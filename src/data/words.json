@@ -1,0 +1,869 @@
+{
+ "version": 1,
+ "words": [
+  {
+   "id": "red",
+   "en": "red",
+   "pl": "czerwony",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "blue",
+   "en": "blue",
+   "pl": "niebieski",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "green",
+   "en": "green",
+   "pl": "zielony",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "yellow",
+   "en": "yellow",
+   "pl": "żółty",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "black",
+   "en": "black",
+   "pl": "czarny",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "white",
+   "en": "white",
+   "pl": "biały",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "pink",
+   "en": "pink",
+   "pl": "różowy",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "orange",
+   "en": "orange",
+   "pl": "pomarańczowy",
+   "unit": 0,
+   "topic": "colours",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "dog",
+   "en": "dog",
+   "pl": "pies",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "cat",
+   "en": "cat",
+   "pl": "kot",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "horse",
+   "en": "horse",
+   "pl": "koń",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "bird",
+   "en": "bird",
+   "pl": "ptak",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "fish",
+   "en": "fish",
+   "pl": "ryba",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "mouse",
+   "en": "mouse",
+   "pl": "mysz",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "rabbit",
+   "en": "rabbit",
+   "pl": "królik",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "frog",
+   "en": "frog",
+   "pl": "żaba",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "head",
+   "en": "head",
+   "pl": "głowa",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "hand",
+   "en": "hand",
+   "pl": "dłoń",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "leg",
+   "en": "leg",
+   "pl": "noga",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "eye",
+   "en": "eye",
+   "pl": "oko",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "ear",
+   "en": "ear",
+   "pl": "ucho",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "nose",
+   "en": "nose",
+   "pl": "nos",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "mouth",
+   "en": "mouth",
+   "pl": "usta",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "arm",
+   "en": "arm",
+   "pl": "ręka",
+   "unit": 0,
+   "topic": "body",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "monday",
+   "en": "Monday",
+   "pl": "poniedziałek",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "tuesday",
+   "en": "Tuesday",
+   "pl": "wtorek",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "wednesday",
+   "en": "Wednesday",
+   "pl": "środa",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "thursday",
+   "en": "Thursday",
+   "pl": "czwartek",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "friday",
+   "en": "Friday",
+   "pl": "piątek",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "saturday",
+   "en": "Saturday",
+   "pl": "sobota",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "sunday",
+   "en": "Sunday",
+   "pl": "niedziela",
+   "unit": 0,
+   "topic": "days",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "one",
+   "en": "one",
+   "pl": "jeden",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "two",
+   "en": "two",
+   "pl": "dwa",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "three",
+   "en": "three",
+   "pl": "trzy",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "five",
+   "en": "five",
+   "pl": "pięć",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "seven",
+   "en": "seven",
+   "pl": "siedem",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "ten",
+   "en": "ten",
+   "pl": "dziesięć",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "twelve",
+   "en": "twelve",
+   "pl": "dwanaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "fifteen",
+   "en": "fifteen",
+   "pl": "piętnaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "twenty",
+   "en": "twenty",
+   "pl": "dwadzieścia",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "fifty",
+   "en": "fifty",
+   "pl": "pięćdziesiąt",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "one-hundred",
+   "en": "one hundred",
+   "pl": "sto",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "pen",
+   "en": "pen",
+   "pl": "długopis",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "pencil",
+   "en": "pencil",
+   "pl": "ołówek",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "rubber",
+   "en": "rubber",
+   "pl": "gumka",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "ruler",
+   "en": "ruler",
+   "pl": "linijka",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "book",
+   "en": "book",
+   "pl": "książka",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "notebook",
+   "en": "notebook",
+   "pl": "zeszyt",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "desk",
+   "en": "desk",
+   "pl": "ławka",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "chair",
+   "en": "chair",
+   "pl": "krzesło",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "schoolbag",
+   "en": "schoolbag",
+   "pl": "tornister",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "board",
+   "en": "board",
+   "pl": "tablica",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "tall",
+   "en": "tall",
+   "pl": "wysoki",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "short",
+   "en": "short",
+   "pl": "niski",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "young",
+   "en": "young",
+   "pl": "młody",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "old",
+   "en": "old",
+   "pl": "stary",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "funny",
+   "en": "funny",
+   "pl": "zabawny",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "friendly",
+   "en": "friendly",
+   "pl": "przyjazny",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "clever",
+   "en": "clever",
+   "pl": "mądry",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "happy",
+   "en": "happy",
+   "pl": "szczęśliwy",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "poland",
+   "en": "Poland",
+   "pl": "Polska",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "england",
+   "en": "England",
+   "pl": "Anglia",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "spain",
+   "en": "Spain",
+   "pl": "Hiszpania",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "italy",
+   "en": "Italy",
+   "pl": "Włochy",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "france",
+   "en": "France",
+   "pl": "Francja",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "germany",
+   "en": "Germany",
+   "pl": "Niemcy",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "the-usa",
+   "en": "the USA",
+   "pl": "USA",
+   "unit": 2,
+   "topic": "countries",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "phone",
+   "en": "phone",
+   "pl": "telefon",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "watch",
+   "en": "watch",
+   "pl": "zegarek",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "bike",
+   "en": "bike",
+   "pl": "rower",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "ball",
+   "en": "ball",
+   "pl": "piłka",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "camera",
+   "en": "camera",
+   "pl": "aparat",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "computer",
+   "en": "computer",
+   "pl": "komputer",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "skateboard",
+   "en": "skateboard",
+   "pl": "deskorolka",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "headphones",
+   "en": "headphones",
+   "pl": "słuchawki",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "comic",
+   "en": "comic",
+   "pl": "komiks",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "game",
+   "en": "game",
+   "pl": "gra",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "key",
+   "en": "key",
+   "pl": "klucz",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "bag",
+   "en": "bag",
+   "pl": "torba",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "umbrella",
+   "en": "umbrella",
+   "pl": "parasol",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "wallet",
+   "en": "wallet",
+   "pl": "portfel",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "t-shirt",
+   "en": "T-shirt",
+   "pl": "koszulka",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "jacket",
+   "en": "jacket",
+   "pl": "kurtka",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "jeans",
+   "en": "jeans",
+   "pl": "dżinsy",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "trousers",
+   "en": "trousers",
+   "pl": "spodnie",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "skirt",
+   "en": "skirt",
+   "pl": "spódnica",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "dress",
+   "en": "dress",
+   "pl": "sukienka",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "shoes",
+   "en": "shoes",
+   "pl": "buty",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "trainers",
+   "en": "trainers",
+   "pl": "adidasy",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "socks",
+   "en": "socks",
+   "pl": "skarpetki",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "hat",
+   "en": "hat",
+   "pl": "kapelusz",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "cap",
+   "en": "cap",
+   "pl": "czapka z daszkiem",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "jumper",
+   "en": "jumper",
+   "pl": "sweter",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "shorts",
+   "en": "shorts",
+   "pl": "szorty",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "scarf",
+   "en": "scarf",
+   "pl": "szalik",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  },
+  {
+   "id": "gloves",
+   "en": "gloves",
+   "pl": "rękawiczki",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 2,
+   "icon": null
+  }
+ ]
+}

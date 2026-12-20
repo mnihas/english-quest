@@ -1,0 +1,239 @@
+{
+ "version": 1,
+ "sentences": [
+  {
+   "id": "s-01",
+   "text": "This is ___ bag.",
+   "answer": "my",
+   "wrong": [
+    "me",
+    "I",
+    "mine"
+   ],
+   "pl": "To jest moja torba.",
+   "unit": 3,
+   "grammar": "possessive adjectives"
+  },
+  {
+   "id": "s-02",
+   "text": "Is this your phone? Yes, it's ___ phone.",
+   "answer": "my",
+   "wrong": [
+    "your",
+    "me",
+    "I"
+   ],
+   "pl": "Czy to twój telefon? Tak, to mój telefon.",
+   "unit": 3,
+   "grammar": "possessive adjectives"
+  },
+  {
+   "id": "s-03",
+   "text": "___ jacket is this? It's Tom's.",
+   "answer": "Whose",
+   "wrong": [
+    "Who",
+    "What",
+    "Where"
+   ],
+   "pl": "Czyja to kurtka? Toma.",
+   "unit": 3,
+   "grammar": "whose"
+  },
+  {
+   "id": "s-04",
+   "text": "It's Anna___ bike.",
+   "answer": "'s",
+   "wrong": [
+    "s'",
+    "is",
+    "are"
+   ],
+   "pl": "To rower Anny.",
+   "unit": 3,
+   "grammar": "possessive 's"
+  },
+  {
+   "id": "s-05",
+   "text": "Look at ___ shoes over there!",
+   "answer": "those",
+   "wrong": [
+    "this",
+    "that",
+    "these"
+   ],
+   "pl": "Spójrz na tamte buty!",
+   "unit": 3,
+   "grammar": "this/that/these/those"
+  },
+  {
+   "id": "s-06",
+   "text": "___ is my cap.",
+   "answer": "This",
+   "wrong": [
+    "These",
+    "Those",
+    "They"
+   ],
+   "pl": "To jest moja czapka.",
+   "unit": 3,
+   "grammar": "this/that/these/those"
+  },
+  {
+   "id": "s-07",
+   "text": "___ are my socks.",
+   "answer": "These",
+   "wrong": [
+    "This",
+    "That",
+    "Is"
+   ],
+   "pl": "To są moje skarpetki.",
+   "unit": 3,
+   "grammar": "this/that/these/those"
+  },
+  {
+   "id": "s-08",
+   "text": "Is ___ your ball over there?",
+   "answer": "that",
+   "wrong": [
+    "these",
+    "those",
+    "this"
+   ],
+   "pl": "Czy tamta piłka jest twoja?",
+   "unit": 3,
+   "grammar": "this/that/these/those"
+  },
+  {
+   "id": "s-09",
+   "text": "Tom has got a dog. ___ dog is black.",
+   "answer": "His",
+   "wrong": [
+    "Her",
+    "He",
+    "Him"
+   ],
+   "pl": "Tom ma psa. Jego pies jest czarny.",
+   "unit": 3,
+   "grammar": "possessive adjectives"
+  },
+  {
+   "id": "s-10",
+   "text": "Kate likes ___ new dress.",
+   "answer": "her",
+   "wrong": [
+    "his",
+    "she",
+    "their"
+   ],
+   "pl": "Kate lubi swoją nową sukienkę.",
+   "unit": 3,
+   "grammar": "possessive adjectives"
+  },
+  {
+   "id": "s-11",
+   "text": "We love ___ school.",
+   "answer": "our",
+   "wrong": [
+    "we",
+    "us",
+    "their"
+   ],
+   "pl": "Kochamy naszą szkołę.",
+   "unit": 3,
+   "grammar": "possessive adjectives"
+  },
+  {
+   "id": "s-12",
+   "text": "They are my friends. ___ house is big.",
+   "answer": "Their",
+   "wrong": [
+    "They",
+    "There",
+    "Our"
+   ],
+   "pl": "To moi przyjaciele. Ich dom jest duży.",
+   "unit": 3,
+   "grammar": "possessive adjectives"
+  },
+  {
+   "id": "s-13",
+   "text": "I ___ ten years old.",
+   "answer": "am",
+   "wrong": [
+    "is",
+    "are",
+    "be"
+   ],
+   "pl": "Mam dziesięć lat.",
+   "unit": 1,
+   "grammar": "be"
+  },
+  {
+   "id": "s-14",
+   "text": "She ___ my sister.",
+   "answer": "is",
+   "wrong": [
+    "am",
+    "are",
+    "be"
+   ],
+   "pl": "Ona jest moją siostrą.",
+   "unit": 1,
+   "grammar": "be"
+  },
+  {
+   "id": "s-15",
+   "text": "It's ___ umbrella.",
+   "answer": "an",
+   "wrong": [
+    "a",
+    "the",
+    "two"
+   ],
+   "pl": "To jest parasol.",
+   "unit": 1,
+   "grammar": "a/an"
+  },
+  {
+   "id": "s-16",
+   "text": "He ___ from Poland.",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "am",
+    "be"
+   ],
+   "pl": "On jest z Polski.",
+   "unit": 2,
+   "grammar": "be"
+  },
+  {
+   "id": "s-17",
+   "text": "___ are you from? I'm from Spain.",
+   "answer": "Where",
+   "wrong": [
+    "What",
+    "Who",
+    "Whose"
+   ],
+   "pl": "Skąd jesteś? Jestem z Hiszpanii.",
+   "unit": 2,
+   "grammar": "wh-questions"
+  },
+  {
+   "id": "s-18",
+   "text": "My trainers ___ new.",
+   "answer": "are",
+   "wrong": [
+    "is",
+    "am",
+    "be"
+   ],
+   "pl": "Moje adidasy są nowe.",
+   "unit": 2,
+   "grammar": "be"
+  }
+ ]
+}
