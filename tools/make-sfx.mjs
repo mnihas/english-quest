@@ -126,8 +126,15 @@ function render(sound) {
   return out;
 }
 
-/** Wyrównuje głośność do wspólnego poziomu i zamienia na 16-bit PCM. */
-function master(samples, peak = 0.8) {
+/**
+ * Wyrównuje głośność do wspólnego poziomu i zamienia na 16-bit PCM.
+ *
+ * Poziom jest niski (szczyt 0.22 ≈ −13 dBFS), bo te efekty grają razem z mową
+ * z Web Speech API, której głośności nie da się podnieść powyżej 100%.
+ * Fala kwadratowa ma RMS bliski szczytowi, więc przy 0.8 efekty zagłuszały wroga;
+ * przy 0.22 ich RMS (≈ −16 dBFS, razy SFX_VOLUME) leży kilka dB pod mową.
+ */
+function master(samples, peak = 0.22) {
   let max = 0;
   for (const sample of samples) max = Math.max(max, Math.abs(sample));
   const gain = max > 0 ? peak / max : 1;

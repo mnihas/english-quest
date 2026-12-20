@@ -28,9 +28,10 @@ export const SFX_SOURCES: Record<SfxName, string> = {
 
 /** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później.
  *
- * Ustawiona niżej niż maksimum, bo przeglądarki nie pozwalają podnieść głośności
- * mowy (Web Speech API) powyżej 100%: żeby głos wroga był o ~35% głośniejszy
- * od efektów, obniżamy efekty (0,6 / 1,35 ≈ 0,44), a mowę puszczamy na maksimum.
+ * Efekty grają wyraźnie ciszej niż mowa wroga: pliki WAV są generowane z szczytem
+ * 0.22 (−13 dBFS, `tools/make-sfx.mjs`), a tutaj schodzimy jeszcze o kolejne ~7 dB,
+ * bo przeglądarki nie pozwalają podnieść mowy (Web Speech API) powyżej 100%.
+ * Efekt: ok. −23 dBFS RMS przy mowie −18…−20 dBFS, czyli głos wroga jest głośniejszy.
  */
 export const SFX_VOLUME = 0.44;
 

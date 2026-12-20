@@ -53,8 +53,11 @@ export function speakEnglish(text: string, options: SpeakOptions = {}): boolean 
   }
 
   const synth = window.speechSynthesis;
-  // Dwa szybkie dotknięcia nie mogą czytać dwóch słów naraz.
-  synth.cancel();
+  // Przerywamy tylko wtedy, gdy coś naprawdę mówi: `cancel()` bez powodu ucina
+  // początek nowej wypowiedzi w Chrome i mowa brzmi wtedy nerwowo.
+  if (synth.speaking) {
+    synth.cancel();
+  }
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = SPEECH_LANG;

@@ -79,12 +79,12 @@ describe('enemies.json', () => {
     expect(problems).toEqual([]);
   });
 
-  it('małe potwory mówią piskliwie i szybko, troll grubo i wolno', () => {
+  it('małe potwory mówią piskliwie, troll grubo i wolno', () => {
     const byId = (id: string) => enemies.find((enemy) => enemy.id === id)!;
 
     const troll = byId('troll');
     expect(troll.voicePitch).toBeLessThanOrEqual(0.5);
-    expect(troll.voiceRate).toBeLessThanOrEqual(0.8);
+    expect(troll.voiceRate).toBeLessThanOrEqual(0.6);
     // Troll jest najgrubszym i najwolniejszym w całej paczce.
     for (const enemy of enemies) {
       expect(troll.voicePitch).toBeLessThanOrEqual(enemy.voicePitch);
@@ -92,8 +92,10 @@ describe('enemies.json', () => {
     }
 
     expect(byId('slime').voicePitch).toBeGreaterThanOrEqual(1.5);
-    expect(byId('slime').voiceRate).toBeGreaterThanOrEqual(1);
     expect(byId('bat').voicePitch).toBeGreaterThanOrEqual(1.5);
+    // Mniejsze potwory mówią szybciej niż troll, ale nie szybciej niż zwykle.
+    expect(byId('slime').voiceRate).toBeLessThanOrEqual(1);
+    expect(byId('bat').voiceRate).toBeLessThanOrEqual(1);
   });
 });
 

@@ -7,7 +7,7 @@
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0108.png",
       "hp": 1,
       "voicePitch": 1.9,
-      "voiceRate": 1.1,
+      "voiceRate": 0.95,
       "cries": ["Squish!", "I am a blob!", "Glub, glub!", "Help me!", "Splat!"]
     },
     {
@@ -16,7 +16,7 @@
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0120.png",
       "hp": 2,
       "voicePitch": 1.8,
-      "voiceRate": 1.15,
+      "voiceRate": 1,
       "cries": ["Flap, flap!", "Squeak!", "Too bright!", "Go away!", "Eek!"]
     },
     {
@@ -25,7 +25,7 @@
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0122.png",
       "hp": 3,
       "voicePitch": 1.7,
-      "voiceRate": 1.05,
+      "voiceRate": 0.9,
       "cries": ["Eight legs!", "No shoe, please!", "Web broke!", "Hiss!", "Run, fly!"]
     },
     {
@@ -43,7 +43,7 @@
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0111.png",
       "hp": 4,
       "voicePitch": 0.8,
-      "voiceRate": 0.8,
+      "voiceRate": 0.75,
       "cries": ["Awooo!", "Big bite!", "I am hungry!", "Rrrgh!", "Run home!"]
     },
     {
@@ -52,7 +52,7 @@
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0088.png",
       "hp": 4,
       "voicePitch": 0.4,
-      "voiceRate": 0.6,
+      "voiceRate": 0.55,
       "cries": ["Ouch, my nose!", "Not fair!", "Me angry!", "Big club!", "You little bug!"]
     }
   ]
