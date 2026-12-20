@@ -17,6 +17,7 @@ import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
 import { paintMutedIcon, paintPronounceIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
+import { readSafeAreaInsets } from '../ui/safeArea';
 import { SpeechBubble } from '../ui/speechBubble';
 
 const wordsData = rawWords as unknown as WordsData;
@@ -496,10 +497,17 @@ export class BattleScene extends Phaser.Scene {
     const margin = Math.max(16, Math.round(unit * 0.035));
     const gap = Math.max(10, Math.round(unit * 0.022));
 
+    // iPhone rysuje grę pod notchem i paskiem gestów, więc wszystkie elementy
+    // muszą mieścić się w bezpiecznym obszarze (reszta urządzeń ma zera).
+    const safe = readSafeAreaInsets();
+    const left = margin + safe.left;
+    const right = width - margin - safe.right;
+    const usable = Math.max(1, right - left);
+
     // --- Górny rząd: serca po lewej, przyciski wymowy i wyciszenia po prawej ---
     // Oba przyciski mają dokładnie ten sam rozmiar i leżą w jednej linii,
     // wyrównanej w pionie ze sercami.
-    const topInset = Math.max(16, margin);
+    const topInset = Math.max(16, margin) + safe.top;
     const controlSize = Phaser.Math.Clamp(Math.round(unit * 0.1), 48, 68);
     let heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
 
@@ -507,7 +515,7 @@ export class BattleScene extends Phaser.Scene {
     const controlsWidth = controlSize * 2 + gap;
     while (
       heartsPixel > 3 &&
-      this.hearts.widthFor(heartsPixel) > width - margin * 2 - controlsWidth - gap
+      this.hearts.widthFor(heartsPixel) > usable - controlsWidth - gap
     ) {
       heartsPixel -= 1;
     }
@@ -516,9 +524,9 @@ export class BattleScene extends Phaser.Scene {
     const topBandHeight = Math.max(heartsHeight, controlSize);
     const bandCenterY = topInset + Math.round(topBandHeight / 2);
 
-    this.hearts.setRect(margin, bandCenterY - Math.round(heartsHeight / 2), heartsPixel);
+    this.hearts.setRect(left, bandCenterY - Math.round(heartsHeight / 2), heartsPixel);
 
-    const rightEdge = width - margin;
+    const rightEdge = right;
     this.muteButton.setRect(
       rightEdge - Math.round(controlSize / 2),
       bandCenterY,
@@ -534,7 +542,7 @@ export class BattleScene extends Phaser.Scene {
 
     // --- Pytanie (pod górnym rzędem serc i przycisków) ---
     const spoken = this.spokenText();
-    const questionWidth = width - margin * 2;
+    const questionWidth = usable;
     const questionFont = Phaser.Math.Clamp(Math.round(unit * 0.058), 22, 54);
 
     // Margines wewnętrzny rośnie razem z czcionką: Phaser liczy wysokość płótna tekstu
@@ -547,7 +555,7 @@ export class BattleScene extends Phaser.Scene {
       .setFontSize(questionFont)
       .setWordWrapWidth(questionWidth)
       .setPadding(textPadding)
-      .setPosition(Math.round(width / 2), questionTop);
+      .setPosition(Math.round(left + usable / 2), questionTop);
 
     const contentBottom = Math.round(this.questionText.getBounds().bottom);
 
@@ -555,14 +563,14 @@ export class BattleScene extends Phaser.Scene {
 
     // --- Cztery duże przyciski odpowiedzi (siatka 2×2) ---
     const answerGap = Math.max(10, Math.round(unit * 0.025));
-    const gridWidth = Math.min(width - margin * 2, landscape ? 820 : 640);
+    const gridWidth = Math.min(usable, landscape ? 820 : 640);
     const cellWidth = Math.round((gridWidth - answerGap) / 2);
     const cellHeight = Math.max(
       56,
       Math.min(Math.round(height * 0.16), 120, Math.round(cellWidth * 0.42)),
     );
-    const gridLeft = Math.round((width - gridWidth) / 2);
-    const gridTop = height - margin - (cellHeight * 2 + answerGap);
+    const gridLeft = Math.round(left + (usable - gridWidth) / 2);
+    const gridTop = height - safe.bottom - margin - (cellHeight * 2 + answerGap);
     const buttonFont = Phaser.Math.Clamp(
       Math.round(Math.min(cellHeight * 0.3, cellWidth * 0.13)),
       15,
@@ -581,8 +589,8 @@ export class BattleScene extends Phaser.Scene {
     const feedbackFont = Phaser.Math.Clamp(Math.round(unit * 0.038), 16, 30);
     this.feedback
       .setFontSize(feedbackFont)
-      .setWordWrapWidth(width - margin * 2)
-      .setPosition(Math.round(width / 2), gridTop - gap);
+      .setWordWrapWidth(usable)
+      .setPosition(Math.round(left + usable / 2), gridTop - gap);
     const feedbackReserve = Math.round(feedbackFont * 2.6);
 
     // --- Bohater i wróg między pytaniem a odpowiedziami ---
@@ -597,8 +605,8 @@ export class BattleScene extends Phaser.Scene {
       Math.floor(Math.min(bandHeight * 0.85, unit * 0.32) / TILE_SIZE),
     );
     const halfSprite = (TILE_SIZE * spriteScale) / 2;
-    const heroX = Math.round(width * (landscape ? 0.24 : 0.26));
-    const enemyX = width - heroX;
+    const heroX = Math.round(left + usable * (landscape ? 0.24 : 0.26));
+    const enemyX = Math.round(left + usable * (landscape ? 0.76 : 0.74));
 
     this.hero.setScale(spriteScale).setPosition(heroX, centerY);
     this.enemy.setScale(spriteScale).setPosition(enemyX, centerY);
@@ -608,8 +616,8 @@ export class BattleScene extends Phaser.Scene {
     const barHeight = Phaser.Math.Clamp(Math.round(unit * 0.03), 16, 26);
     const barX = Phaser.Math.Clamp(
       enemyX - Math.round(barWidth / 2),
-      margin,
-      Math.max(margin, width - margin - barWidth),
+      left,
+      Math.max(left, right - barWidth),
     );
     const barY = centerY - halfSprite - gap - barHeight;
     const nameFont = Phaser.Math.Clamp(Math.round(unit * 0.032), 14, 24);
@@ -623,19 +631,19 @@ export class BattleScene extends Phaser.Scene {
     this.spriteHalf = halfSprite;
     this.layoutGap = gap;
     this.cryFont = Phaser.Math.Clamp(Math.round(unit * 0.026), 13, 22);
-    this.cryMaxWidth = Math.round(Math.min(unit * 0.42, width - margin * 2 - 24));
+    this.cryMaxWidth = Math.round(Math.min(unit * 0.42, usable - 24));
     if (this.cryText !== null) this.showCry();
 
     // --- Napis kończący runę i przycisk „Jeszcze raz” ---
     this.endText
       .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 56))
-      .setWordWrapWidth(width - margin * 2)
-      .setPosition(Math.round(width / 2), Math.round(height * 0.42));
+      .setWordWrapWidth(usable)
+      .setPosition(Math.round(left + usable / 2), Math.round(height * 0.42));
 
-    const restartWidth = Math.round(Math.min(width - margin * 2, 360));
+    const restartWidth = Math.round(Math.min(usable, 360));
     const restartHeight = Math.max(64, Math.round(unit * 0.11));
     this.restartButton.setRect(
-      Math.round(width / 2),
+      Math.round(left + usable / 2),
       Math.round(height * 0.62),
       restartWidth,
       restartHeight,

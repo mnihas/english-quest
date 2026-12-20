@@ -5,6 +5,7 @@ import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } 
 import { parseEnemies } from '../systems/enemies';
 import { unlockSpeech } from '../systems/speech';
 import { formatVersionLabel } from '../systems/version';
+import { readSafeAreaInsets } from '../ui/safeArea';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { EnemiesData } from '../systems/types';
@@ -114,6 +115,7 @@ export class BootScene extends Phaser.Scene {
     const titleSize = Phaser.Math.Clamp(Math.round(unit * 0.11), 28, 96);
     const hintSize = Phaser.Math.Clamp(Math.round(unit * 0.05), 16, 40);
     const versionSize = Phaser.Math.Clamp(Math.round(unit * 0.024), 11, 18);
+    const safe = readSafeAreaInsets();
 
     this.title.setFontSize(titleSize).setPosition(width * 0.5, height * 0.4);
     this.hint
@@ -123,7 +125,10 @@ export class BootScene extends Phaser.Scene {
     this.version
       .setFontSize(versionSize)
       .setPadding(Math.max(2, Math.round(versionSize * 0.15)))
-      .setPosition(width * 0.5, height - Math.max(8, Math.round(unit * 0.02)));
+      .setPosition(
+        width * 0.5,
+        height - safe.bottom - Math.max(8, Math.round(unit * 0.02)),
+      );
   }
 
   private startGame(): void {
