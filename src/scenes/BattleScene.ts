@@ -1,14 +1,16 @@
 import Phaser from 'phaser';
+import rawEnemies from '../data/enemies.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
-import { ENEMY_TEXTURE, HERO_TEXTURE } from '../systems/assets';
-import { answerQuestion, createBattle, pickBattleQuestion } from '../systems/battle';
+import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
+import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
+import { parseEnemies } from '../systems/enemies';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { isSpeechSupported, speakEnglish } from '../systems/speech';
-import type { SentencesData, WordsData } from '../systems/types';
+import type { EnemiesData, SentencesData, WordsData } from '../systems/types';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
 import { paintSpeakerIcon } from '../ui/icons';
@@ -16,6 +18,7 @@ import { PixelButton } from '../ui/pixelButton';
 
 const wordsData = rawWords as unknown as WordsData;
 const sentencesData = rawSentences as unknown as SentencesData;
+const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
 
 const BACKGROUND = 0x14121f;
 const FONT = '"Courier New", "Lucida Console", monospace';
@@ -24,12 +27,8 @@ const ENEMY_NAME_COLOR = '#ffd166';
 const FEEDBACK_GOOD = '#8ef0b0';
 const FEEDBACK_BAD = '#ffb3c0';
 
-/** Bok kafelka Kenney — grafiki bohatera i wroga mają 16×16 pikseli. */
+/** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
-
-/** Nazwa i życie wroga — na razie na sztywno, w zadaniu 1.4 przyjdą z enemies.json. */
-const ENEMY_NAME = 'Troll';
-const ENEMY_MAX_HP = 12;
 
 /** Rozdziały dostępne w PoC i rozdział, którego słówka mają wypadać najczęściej. */
 const UNITS = [0, 1, 2, 3];
@@ -57,6 +56,7 @@ export class BattleScene extends Phaser.Scene {
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
   private speaker!: PixelButton;
+  private restartButton!: PixelButton;
   private buttons: PixelButton[] = [];
 
   constructor() {
@@ -68,18 +68,18 @@ export class BattleScene extends Phaser.Scene {
     this.answering = false;
 
     // Filtr „nearest” = piksele zostają kwadratowe, bez wygładzania krawędzi.
-    for (const key of [HERO_TEXTURE, ENEMY_TEXTURE]) {
+    for (const key of [HERO_TEXTURE, ...ENEMIES.map((enemy) => enemyTextureKey(enemy.id))]) {
       this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
 
     this.rng = createRng(readSeed());
-    this.battle = createBattle({ enemyMaxHp: ENEMY_MAX_HP });
+    this.battle = createBattle({ enemies: ENEMIES });
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
-    this.enemy = this.add.image(0, 0, ENEMY_TEXTURE);
+    this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
 
     this.enemyName = this.add
-      .text(0, 0, ENEMY_NAME, {
+      .text(0, 0, currentEnemy(this.battle).name, {
         fontFamily: FONT,
         fontSize: '20px',
         color: ENEMY_NAME_COLOR,
@@ -90,7 +90,7 @@ export class BattleScene extends Phaser.Scene {
       .setPadding(2);
 
     this.healthBar = new HealthBar(this);
-    this.healthBar.setValue(this.battle.enemyHp, this.battle.enemyMaxHp);
+    this.healthBar.setValue(this.battle.enemyHp, currentEnemy(this.battle).hp);
 
     this.hearts = new Hearts(this, this.battle.playerMaxHp);
     this.hearts.setValue(this.battle.playerHp);
@@ -145,6 +145,12 @@ export class BattleScene extends Phaser.Scene {
       },
     });
 
+    this.restartButton = new PixelButton(this, {
+      label: 'Jeszcze raz',
+      onClick: () => this.scene.restart(),
+    });
+    this.restartButton.setVisible(false);
+
     this.nextQuestion();
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
@@ -181,6 +187,7 @@ export class BattleScene extends Phaser.Scene {
     this.answering = false;
     this.feedback.setVisible(false);
     this.questionText.setText(picked.question.prompt).setVisible(true);
+    this.showEnemy();
 
     for (let index = 0; index < this.buttons.length; index += 1) {
       const button = this.buttons[index]!;
@@ -193,12 +200,22 @@ export class BattleScene extends Phaser.Scene {
     this.layout();
   }
 
+  /** Ustawia grafikę, nazwę i pasek życia bieżącego wroga. */
+  private showEnemy(): void {
+    const enemy = currentEnemy(this.battle);
+    this.enemy.setTexture(enemyTextureKey(enemy.id));
+    this.enemy.setAlpha(1);
+    this.enemyName.setText(enemy.name);
+    this.healthBar.setValue(this.battle.enemyHp, enemy.hp);
+  }
+
   /** Rozlicza odpowiedź w `battle.ts` i pokazuje jej skutek na ekranie. */
   private answer(index: number): void {
     const question = this.question;
     if (question === null || this.answering || this.battle.status !== 'ongoing') return;
     this.answering = true;
 
+    const enemy = currentEnemy(this.battle);
     const isCorrect = index === question.correctIndex;
     const result = answerQuestion(this.battle, question, isCorrect);
     this.battle = result.battle;
@@ -207,13 +224,21 @@ export class BattleScene extends Phaser.Scene {
     this.buttons[index]!.setTone(isCorrect ? 'correct' : 'wrong');
     if (!isCorrect) this.buttons[question.correctIndex]!.setTone('correct');
 
-    this.healthBar.setValue(this.battle.enemyHp, this.battle.enemyMaxHp);
+    // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
+    // pojawia się dopiero przy następnym pytaniu.
+    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
     this.hearts.setValue(this.battle.playerHp);
 
     if (isCorrect) {
-      this.feedback
-        .setText(result.special ? 'Cios specjalny! −2 życia' : 'Dobrze!')
-        .setColor(FEEDBACK_GOOD);
+      if (result.enemyDefeated) {
+        this.feedback
+          .setText(`Pokonałeś: ${enemy.name}!`)
+          .setColor(FEEDBACK_GOOD);
+      } else {
+        this.feedback
+          .setText(result.special ? 'Cios specjalny! −2 życia' : 'Dobrze!')
+          .setColor(FEEDBACK_GOOD);
+      }
     } else {
       const correctAnswer = question.choices[question.correctIndex]!;
       const translation = question.kind === 'gap' ? `\n${question.pl}` : '';
@@ -274,9 +299,10 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** Koniec walki: chowamy pytanie i przyciski, pokazujemy wynik. */
+  /** Koniec runy: chowamy pytanie i przyciski, pokazujemy wynik i „Jeszcze raz”. */
   private finishBattle(): void {
     const won = this.battle.status === 'won';
+    const correct = this.battle.correctAnswers;
 
     this.question = null;
     this.questionText.setVisible(false);
@@ -285,15 +311,16 @@ export class BattleScene extends Phaser.Scene {
     for (const button of this.buttons) button.setVisible(false);
 
     this.endText
-      .setText(won ? 'Wygrana!' : 'Skończyły się serca...')
+      .setText(`${won ? 'Wygrana!' : 'Przegrana...'}\nPoprawne odpowiedzi: ${String(correct)}`)
       .setColor(won ? FEEDBACK_GOOD : FEEDBACK_BAD)
       .setVisible(true);
 
-    this.layout();
+    this.restartButton.setLabel('Jeszcze raz');
+    this.restartButton.setTone('normal');
+    this.restartButton.setVisible(true);
+    this.restartButton.setEnabled(true);
 
-    this.time.delayedCall(600, () => {
-      this.input.once(Phaser.Input.Events.POINTER_DOWN, () => this.scene.restart());
-    });
+    this.layout();
   }
 
   /**
@@ -417,11 +444,21 @@ export class BattleScene extends Phaser.Scene {
       .setPosition(barX + Math.round(barWidth / 2), barY - Math.round(nameFont * 0.35));
     this.healthBar.setRect(barX, barY, barWidth, barHeight);
 
-    // --- Napis kończący walkę, na środku ekranu ---
+    // --- Napis kończący runę i przycisk „Jeszcze raz” ---
     this.endText
       .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 56))
       .setWordWrapWidth(width - margin * 2)
-      .setPosition(Math.round(width / 2), Math.round(height * 0.5));
+      .setPosition(Math.round(width / 2), Math.round(height * 0.42));
+
+    const restartWidth = Math.round(Math.min(width - margin * 2, 360));
+    const restartHeight = Math.max(64, Math.round(unit * 0.11));
+    this.restartButton.setRect(
+      Math.round(width / 2),
+      Math.round(height * 0.62),
+      restartWidth,
+      restartHeight,
+      Phaser.Math.Clamp(Math.round(unit * 0.045), 18, 32),
+    );
   }
 }
 

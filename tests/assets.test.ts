@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_SOURCE, HERO_SOURCE, assetUrl } from '../src/systems/assets';
-import enemyUrl from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0109.png?url';
+import { HERO_SOURCE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../src/systems/assets';
 import heroUrl from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0085.png?url';
 
 /**
- * Grafiki bohatera i wroga pochodzą z paczki Kenney Tiny Dungeon.
+ * Grafiki bohatera i wrogów pochodzą z paczki Kenney Tiny Dungeon.
  * Test pilnuje, że wskazane pliki naprawdę istnieją (import `?url` nie uda się,
  * gdy pliku brak) i że ścieżki w grze zgadzają się z tym, co leży w `public/`.
  */
@@ -14,9 +13,16 @@ describe('grafiki z paczki Kenney', () => {
     expect(heroUrl).toContain('tile_0085');
   });
 
-  it('wróg to kafelek tile_0109.png', () => {
-    expect(ENEMY_SOURCE).toBe('assets/kenney-tiny-dungeon/Tiles/tile_0109.png');
-    expect(enemyUrl).toContain('tile_0109');
+  it('grafiki wrogów biorą się z pola sprite w enemies.json', () => {
+    expect(enemySpriteUrl('kenney-tiny-dungeon/Tiles/tile_0108.png')).toBe(
+      `${import.meta.env.BASE_URL}assets/kenney-tiny-dungeon/Tiles/tile_0108.png`,
+    );
+    expect(enemySpriteUrl('kenney-tiny-dungeon/Tiles/tile_0108.png')).not.toContain('assets//');
+  });
+
+  it('każdy wróg ma własny klucz tekstury', () => {
+    expect(enemyTextureKey('slime')).toBe('enemy-slime');
+    expect(enemyTextureKey('werewolf')).not.toBe(enemyTextureKey('slime'));
   });
 
   it('assetUrl dokleja adres bazowy bez podwójnych ukośników', () => {

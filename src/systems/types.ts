@@ -55,3 +55,24 @@ export interface SentencesData {
   version: number;
   sentences: Sentence[];
 }
+
+/**
+ * Jeden wróg z enemies.json.
+ * Kolejność wpisów to kolejność walk w runie: pierwszy jest najsłabszy.
+ */
+export interface Enemy {
+  /** Unikalne id, np. "slime". Z niego robi się klucz tekstury w Phaserze. */
+  id: string;
+  /** Nazwa po polsku, pokazywana nad paskiem życia, np. "Śluz". */
+  name: string;
+  /** Ścieżka grafiki względem `public/assets/`, np. "kenney-tiny-dungeon/Tiles/tile_0108.png". */
+  sprite: string;
+  /** Życie wroga: 1–4. */
+  hp: number;
+}
+
+/** Zawartość pliku src/data/enemies.json. */
+export interface EnemiesData {
+  version: number;
+  enemies: Enemy[];
+}

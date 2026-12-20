@@ -1,5 +1,11 @@
 import Phaser from 'phaser';
-import { ENEMY_SOURCE, ENEMY_TEXTURE, HERO_SOURCE, HERO_TEXTURE, assetUrl } from '../systems/assets';
+import rawEnemies from '../data/enemies.json';
+import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
+import { parseEnemies } from '../systems/enemies';
+import type { EnemiesData } from '../systems/types';
+
+const enemiesData = rawEnemies as unknown as EnemiesData;
+const ENEMIES = parseEnemies(enemiesData);
 
 const BACKGROUND = 0x14121f;
 const TITLE_COLOR = '#ffd166';
@@ -25,7 +31,11 @@ export class BootScene extends Phaser.Scene {
    */
   preload(): void {
     this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
-    this.load.image(ENEMY_TEXTURE, assetUrl(ENEMY_SOURCE));
+
+    // Wszyscy wrogowie z enemies.json — pliki są malutkie (16×16), więc ładujemy od razu.
+    for (const enemy of ENEMIES) {
+      this.load.image(enemyTextureKey(enemy.id), enemySpriteUrl(enemy.sprite));
+    }
   }
 
   create(): void {

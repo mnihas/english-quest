@@ -1,22 +1,25 @@
 /**
- * Zasady walki.
+ * Zasady walki i kolejki walk.
  *
- * Cała logika bez Phasera: stan walki, obrażenia, serca, serie poprawnych
- * odpowiedzi i kolejka powtórek. Scena Battle tylko woła te funkcje i rysuje
- * wynik, więc wszystko da się przetestować w Vitest.
+ * Cała logika bez Phasera: stan runy, obrażenia, serca, serie poprawnych
+ * odpowiedzi, kolejka wrogów i kolejka powtórek. Scena Battle tylko woła te
+ * funkcje i rysuje wynik, więc wszystko da się przetestować w Vitest.
  *
  * Zasady:
- * - gracz ma 5 serc, wróg tyle, ile poda scena (na razie 12),
+ * - gracz ma 5 serc na całą runę (serca nie wracają między wrogami),
+ * - wrogowie idą po kolei z listy (np. 5 z enemies.json),
  * - poprawna odpowiedź = 1 obrażenie dla wroga,
  * - błędna odpowiedź = 1 serce mniej i powtórka tego słówka w kolejnych pytaniach,
- * - 3 poprawne odpowiedzi z rzędu = cios specjalny za 2 obrażenia.
+ * - 3 poprawne odpowiedzi z rzędu = cios specjalny za 2 obrażenia,
+ * - pokonanie ostatniego wroga = wygrana, 0 serc = przegrana.
  */
 
 import { pickQuestion, questionById } from './questions';
 import type { Question, QuestionKind, QuestionOptions } from './questions';
 import type { Rng } from './rng';
+import type { Enemy } from './types';
 
-/** Ile serc ma gracz na początku walki. */
+/** Ile serc ma gracz na początku runy. */
 export const PLAYER_MAX_HP = 5;
 
 /** Ile poprawnych odpowiedzi z rzędu daje cios specjalny. */
@@ -30,8 +33,9 @@ export const SPECIAL_DAMAGE = 2;
 export const CORRECT_ANSWER_VIEW_MS = 700;
 export const SPECIAL_ANSWER_VIEW_MS = 1100;
 export const WRONG_ANSWER_VIEW_MS = 2000;
+export const ENEMY_DEFEATED_VIEW_MS = 1400;
 
-/** Czy walka trwa, czy już się skończyła. */
+/** Czy runa trwa, czy już się skończyła. */
 export type BattleStatus = 'ongoing' | 'won' | 'lost';
 
 /** Pytanie odłożone do powtórki po błędnej odpowiedzi. */
@@ -42,51 +46,69 @@ export interface ReviewItem {
   kind: QuestionKind;
 }
 
-/** Cały stan jednej walki. Nowy obiekt po każdej odpowiedzi (bez zmieniania w miejscu). */
+/** Cały stan runy. Nowy obiekt po każdej odpowiedzi (bez zmieniania w miejscu). */
 export interface BattleState {
+  /** Wrogowie w kolejności walk. */
+  readonly enemies: readonly Enemy[];
+  /** Indeks wroga, z którym teraz walczymy (0 = pierwszy). */
+  readonly enemyIndex: number;
+  /** Ile życia zostało bieżącemu wrogowi. */
+  readonly enemyHp: number;
   readonly playerHp: number;
   readonly playerMaxHp: number;
-  readonly enemyHp: number;
-  readonly enemyMaxHp: number;
   /** Ile poprawnych odpowiedzi z rzędu (zerowane po błędzie i po ciosie specjalnym). */
   readonly streak: number;
+  /** Ile poprawnych odpowiedzi w całej runie — wynik na ekranie końca. */
+  readonly correctAnswers: number;
   readonly status: BattleStatus;
   /** Pytania do powtórki, w kolejności zgłoszenia. */
   readonly review: readonly ReviewItem[];
 }
 
 export interface BattleConfig {
-  /** Życie wroga na start, np. 12. */
-  enemyMaxHp: number;
+  /** Wrogowie w kolejności walk (z enemies.json). Lista nie może być pusta. */
+  enemies: readonly Enemy[];
   /** Życie gracza; domyślnie PLAYER_MAX_HP (5). */
   playerMaxHp?: number;
 }
 
-/** Tworzy nową walkę: pełne serca i pełne życie wroga. */
+/** Tworzy nową runę: pełne serca i pierwszy wróg z listy. */
 export function createBattle(config: BattleConfig): BattleState {
   const playerMaxHp = config.playerMaxHp ?? PLAYER_MAX_HP;
 
-  if (!Number.isInteger(config.enemyMaxHp) || config.enemyMaxHp <= 0) {
-    throw new RangeError(`battle: złe życie wroga ${String(config.enemyMaxHp)}`);
+  if (!Array.isArray(config.enemies) || config.enemies.length === 0) {
+    throw new RangeError('battle: pusta lista wrogów');
   }
   if (!Number.isInteger(playerMaxHp) || playerMaxHp <= 0) {
     throw new RangeError(`battle: złe życie gracza ${String(playerMaxHp)}`);
   }
 
+  const first = config.enemies[0]!;
+  if (!Number.isInteger(first.hp) || first.hp <= 0) {
+    throw new RangeError(`battle: złe życie wroga ${String(first.hp)}`);
+  }
+
   return {
+    enemies: config.enemies,
+    enemyIndex: 0,
+    enemyHp: first.hp,
     playerHp: playerMaxHp,
     playerMaxHp,
-    enemyHp: config.enemyMaxHp,
-    enemyMaxHp: config.enemyMaxHp,
     streak: 0,
+    correctAnswers: 0,
     status: 'ongoing',
     review: [],
   };
 }
 
+/** Wróg, z którym teraz walczymy. */
+export function currentEnemy(battle: BattleState): Enemy {
+  return battle.enemies[battle.enemyIndex]!;
+}
+
 /** Wynik jednej odpowiedzi — co pokazać i jak długo czekać przed następnym pytaniem. */
 export interface AnswerResult {
-  /** Nowy stan walki. */
+  /** Nowy stan runy. */
   readonly battle: BattleState;
   readonly correct: boolean;
   /** Ile życia stracił wróg (0 przy błędzie). */
@@ -95,6 +117,8 @@ export interface AnswerResult {
   readonly special: boolean;
   /** Ile serc stracił gracz (0 przy poprawnej odpowiedzi). */
   readonly heartsLost: number;
+  /** Czy ten cios pokonał wroga (przechodzimy do następnego albo kończymy runę). */
+  readonly enemyDefeated: boolean;
   readonly status: BattleStatus;
   /** Ile milisekund scena ma czekać przed następnym pytaniem. */
   readonly pauseMs: number;
@@ -103,7 +127,7 @@ export interface AnswerResult {
 /**
  * Rozlicza odpowiedź na pytanie.
  *
- * Gdy walka już się skończyła, nic nie zmienia (zwraca ten sam stan i zero obrażeń).
+ * Gdy runa już się skończyła, nic nie zmienia (zwraca ten sam stan i zero obrażeń).
  */
 export function answerQuestion(
   battle: BattleState,
@@ -117,6 +141,7 @@ export function answerQuestion(
       damage: 0,
       special: false,
       heartsLost: 0,
+      enemyDefeated: false,
       status: battle.status,
       pauseMs: 0,
     };
@@ -126,22 +151,44 @@ export function answerQuestion(
     const streak = battle.streak + 1;
     const special = streak >= STREAK_FOR_SPECIAL;
     const damage = special ? SPECIAL_DAMAGE : NORMAL_DAMAGE;
-    const enemyHp = Math.max(0, battle.enemyHp - damage);
-    const status: BattleStatus = enemyHp === 0 ? 'won' : 'ongoing';
+
+    let enemyHp = Math.max(0, battle.enemyHp - damage);
+    let enemyIndex = battle.enemyIndex;
+    let status: BattleStatus = 'ongoing';
+    let enemyDefeated = false;
+
+    if (enemyHp === 0) {
+      enemyDefeated = true;
+      const next = battle.enemies[enemyIndex + 1];
+
+      if (next !== undefined) {
+        enemyIndex += 1;
+        enemyHp = next.hp;
+      } else {
+        status = 'won';
+      }
+    }
 
     return {
       battle: {
         ...battle,
+        enemyIndex,
         enemyHp,
         streak: special ? 0 : streak,
+        correctAnswers: battle.correctAnswers + 1,
         status,
       },
       correct: true,
       damage,
       special,
       heartsLost: 0,
+      enemyDefeated,
       status,
-      pauseMs: special ? SPECIAL_ANSWER_VIEW_MS : CORRECT_ANSWER_VIEW_MS,
+      pauseMs: enemyDefeated
+        ? ENEMY_DEFEATED_VIEW_MS
+        : special
+          ? SPECIAL_ANSWER_VIEW_MS
+          : CORRECT_ANSWER_VIEW_MS,
     };
   }
 
@@ -160,6 +207,7 @@ export function answerQuestion(
     damage: 0,
     special: false,
     heartsLost: 1,
+    enemyDefeated: false,
     status,
     pauseMs: WRONG_ANSWER_VIEW_MS,
   };
@@ -175,7 +223,7 @@ function addToReview(review: readonly ReviewItem[], question: Question): ReviewI
 
 export type PickBattleQuestionOptions = QuestionOptions;
 
-/** Pytanie dla sceny plus stan walki po zdjęciu go z kolejki powtórek. */
+/** Pytanie dla sceny plus stan runy po zdjęciu go z kolejki powtórek. */
 export interface BattleQuestion {
   readonly battle: BattleState;
   readonly question: Question;

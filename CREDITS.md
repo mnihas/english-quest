@@ -29,12 +29,16 @@ Tekst licencji dołączony w paczkach: `public/assets/kenney-tiny-dungeon/Licens
 oraz `public/assets/kenney-tiny-town/License.txt` (Tiny Dungeon 1.0 z 05.07.2022,
 Tiny Town 1.1 z 11.01.2023 — „License: (Creative Commons Zero, CC0)”).
 
-Grafiki użyte w grze (bohater i wróg w scenie walki; wcześniej ekran testowy z zadania 0.6):
+Grafiki użyte w grze (bohater w scenie walki i wrogowie z `src/data/enemies.json`):
 
 | Plik | Rola | Autor | Licencja |
 | --- | --- | --- | --- |
 | `public/assets/kenney-tiny-dungeon/Tiles/tile_0085.png` | bohater (chłopiec w tunice) | Kenney | CC0 1.0 |
-| `public/assets/kenney-tiny-dungeon/Tiles/tile_0109.png` | wróg (troll/ogr) | Kenney | CC0 1.0 |
+| `public/assets/kenney-tiny-dungeon/Tiles/tile_0108.png` | wróg: Śluz | Kenney | CC0 1.0 |
+| `public/assets/kenney-tiny-dungeon/Tiles/tile_0120.png` | wróg: Nietoperz | Kenney | CC0 1.0 |
+| `public/assets/kenney-tiny-dungeon/Tiles/tile_0122.png` | wróg: Pająk | Kenney | CC0 1.0 |
+| `public/assets/kenney-tiny-dungeon/Tiles/tile_0121.png` | wróg: Duch | Kenney | CC0 1.0 |
+| `public/assets/kenney-tiny-dungeon/Tiles/tile_0111.png` | wróg: Wilkołak (boss) | Kenney | CC0 1.0 |
 
 ## Silnik i biblioteki
 

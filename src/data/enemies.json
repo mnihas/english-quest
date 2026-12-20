@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "enemies": [
+    {
+      "id": "slime",
+      "name": "Śluz",
+      "sprite": "kenney-tiny-dungeon/Tiles/tile_0108.png",
+      "hp": 1
+    },
+    {
+      "id": "bat",
+      "name": "Nietoperz",
+      "sprite": "kenney-tiny-dungeon/Tiles/tile_0120.png",
+      "hp": 2
+    },
+    {
+      "id": "spider",
+      "name": "Pająk",
+      "sprite": "kenney-tiny-dungeon/Tiles/tile_0122.png",
+      "hp": 3
+    },
+    {
+      "id": "ghost",
+      "name": "Duch",
+      "sprite": "kenney-tiny-dungeon/Tiles/tile_0121.png",
+      "hp": 3
+    },
+    {
+      "id": "werewolf",
+      "name": "Wilkołak",
+      "sprite": "kenney-tiny-dungeon/Tiles/tile_0111.png",
+      "hp": 4
+    }
+  ]
+}
