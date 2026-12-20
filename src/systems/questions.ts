@@ -108,8 +108,9 @@ function wordQuestion(
   rng: Rng,
   word: Word,
   allWords: readonly Word[],
+  forcedKind?: QuestionKind,
 ): Question {
-  const kind: QuestionKind = rng.chance(0.5) ? 'pl-en' : 'en-pl';
+  const kind: QuestionKind = forcedKind ?? (rng.chance(0.5) ? 'pl-en' : 'en-pl');
   const pickText = (item: Word): string => (kind === 'pl-en' ? item.en : item.pl);
   const correct = pickText(word);
   const sameTopic = allWords.filter((item) => item.topic === word.topic);
@@ -229,4 +230,40 @@ export function pickQuestion(rng: Rng, options: QuestionOptions): Question {
 
   const allWordsInUnits = words.filter((word) => unitSet.has(word.unit));
   return wordQuestion(rng, rng.pick(unitWords), allWordsInUnits);
+}
+
+/** Dane potrzebne do zbudowania pytania o konkretne słówko albo zdanie. */
+export interface QuestionData {
+  words: readonly Word[];
+  sentences: readonly Sentence[];
+}
+
+/**
+ * Buduje pytanie o konkretny wpis z danych: słówko (`jacket`) albo zdanie (`s-01`).
+ * `kind` wymusza typ pytania („gap”, „pl-en”, „en-pl”) — przydaje się, gdy powtórka
+ * ma wyglądać tak samo jak pytanie, na które dziecko odpowiedziało źle.
+ * Zwraca `null`, gdy takiego wpisu nie ma w danych.
+ */
+export function questionById(
+  rng: Rng,
+  data: QuestionData,
+  id: string,
+  kind?: QuestionKind,
+): Question | null {
+  if (kind === 'gap') {
+    const sentence = data.sentences.find((item) => item.id === id);
+    return sentence === undefined ? null : sentenceQuestion(rng, sentence);
+  }
+
+  const word = data.words.find((item) => item.id === id);
+  if (word !== undefined) {
+    return wordQuestion(rng, word, data.words, kind);
+  }
+
+  if (kind === undefined) {
+    const sentence = data.sentences.find((item) => item.id === id);
+    if (sentence !== undefined) return sentenceQuestion(rng, sentence);
+  }
+
+  return null;
 }

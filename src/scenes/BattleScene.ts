@@ -2,13 +2,15 @@ import Phaser from 'phaser';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
 import { ENEMY_TEXTURE, HERO_TEXTURE } from '../systems/assets';
-import { pickQuestion } from '../systems/questions';
+import { answerQuestion, createBattle, pickBattleQuestion } from '../systems/battle';
+import type { BattleState } from '../systems/battle';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { isSpeechSupported, speakEnglish } from '../systems/speech';
 import type { SentencesData, WordsData } from '../systems/types';
 import { HealthBar } from '../ui/healthBar';
+import { Hearts } from '../ui/hearts';
 import { paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 
@@ -33,17 +35,16 @@ const ENEMY_MAX_HP = 12;
 const UNITS = [0, 1, 2, 3];
 const CURRENT_UNIT = 3;
 
-/** Ile czekamy po odpowiedzi: przy błędzie dłużej, żeby dziecko przeczytało poprawną. */
-const CORRECT_PAUSE_MS = 700;
-const WRONG_PAUSE_MS = 1800;
-
 /**
- * Walka (na razie bez zasad): bohater po lewej, wróg z paskiem życia po prawej,
- * pytanie u góry i cztery duże przyciski odpowiedzi na dole.
- * Dotknięcie odpowiedzi pokazuje, czy jest dobra — obrażenia dołączą w zadaniu 1.3.
+ * Walka: bohater po lewej, wróg z paskiem życia po prawej, serca gracza w lewym
+ * górnym rogu, pytanie u góry i cztery duże przyciski odpowiedzi na dole.
+ *
+ * Cała logika walki (obrażenia, serca, serie, powtórki) jest w `systems/battle.ts`.
+ * Ta scena tylko woła tamte funkcje, rysuje wynik i odgrywa animacje.
  */
 export class BattleScene extends Phaser.Scene {
   private rng!: Rng;
+  private battle!: BattleState;
   private question: Question | null = null;
   private answering = false;
 
@@ -51,8 +52,10 @@ export class BattleScene extends Phaser.Scene {
   private enemy!: Phaser.GameObjects.Image;
   private enemyName!: Phaser.GameObjects.Text;
   private healthBar!: HealthBar;
+  private hearts!: Hearts;
   private questionText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
+  private endText!: Phaser.GameObjects.Text;
   private speaker!: PixelButton;
   private buttons: PixelButton[] = [];
 
@@ -70,6 +73,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.rng = createRng(readSeed());
+    this.battle = createBattle({ enemyMaxHp: ENEMY_MAX_HP });
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, ENEMY_TEXTURE);
@@ -82,10 +86,14 @@ export class BattleScene extends Phaser.Scene {
         fontStyle: 'bold',
         align: 'center',
       })
-      .setOrigin(0.5, 1);
+      .setOrigin(0.5, 1)
+      .setPadding(2);
 
     this.healthBar = new HealthBar(this);
-    this.healthBar.setValue(ENEMY_MAX_HP, ENEMY_MAX_HP);
+    this.healthBar.setValue(this.battle.enemyHp, this.battle.enemyMaxHp);
+
+    this.hearts = new Hearts(this, this.battle.playerMaxHp);
+    this.hearts.setValue(this.battle.playerHp);
 
     this.questionText = this.add
       .text(0, 0, '', {
@@ -106,6 +114,18 @@ export class BattleScene extends Phaser.Scene {
         lineSpacing: 4,
       })
       .setOrigin(0.5, 1)
+      .setPadding(4)
+      .setVisible(false);
+
+    this.endText = this.add
+      .text(0, 0, '', {
+        fontFamily: FONT,
+        fontSize: '32px',
+        color: FEEDBACK_GOOD,
+        align: 'center',
+        lineSpacing: 12,
+      })
+      .setOrigin(0.5)
       .setPadding(4)
       .setVisible(false);
 
@@ -130,27 +150,42 @@ export class BattleScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
+      this.tweens.killAll();
       if (isSpeechSupported()) window.speechSynthesis.cancel();
     });
   }
 
-  /** Losuje nowe pytanie i odblokowuje przyciski odpowiedzi. */
+  /**
+   * Bierze kolejne pytanie: najpierw z kolejki powtórek, potem losowe.
+   * Gdy walka jest skończona, pokazuje jej wynik zamiast pytania.
+   */
   private nextQuestion(): void {
-    const question = pickQuestion(this.rng, {
-      words: wordsData.words,
-      sentences: sentencesData.sentences,
-      units: UNITS,
-      currentUnit: CURRENT_UNIT,
-    });
+    if (this.battle.status !== 'ongoing') {
+      this.finishBattle();
+      return;
+    }
 
-    this.question = question;
+    const picked = pickBattleQuestion(
+      this.rng,
+      {
+        words: wordsData.words,
+        sentences: sentencesData.sentences,
+        units: UNITS,
+        currentUnit: CURRENT_UNIT,
+      },
+      this.battle,
+    );
+
+    this.battle = picked.battle;
+    this.question = picked.question;
     this.answering = false;
     this.feedback.setVisible(false);
-    this.questionText.setText(question.prompt);
+    this.questionText.setText(picked.question.prompt).setVisible(true);
 
     for (let index = 0; index < this.buttons.length; index += 1) {
       const button = this.buttons[index]!;
-      button.setLabel(question.choices[index]!);
+      button.setVisible(true);
+      button.setLabel(picked.question.choices[index]!);
       button.setTone('normal');
       button.setEnabled(true);
     }
@@ -158,22 +193,29 @@ export class BattleScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** Reakcja na dotknięcie odpowiedzi — na razie tylko pokazuje wynik. */
+  /** Rozlicza odpowiedź w `battle.ts` i pokazuje jej skutek na ekranie. */
   private answer(index: number): void {
     const question = this.question;
-    if (question === null || this.answering) return;
+    if (question === null || this.answering || this.battle.status !== 'ongoing') return;
     this.answering = true;
 
     const isCorrect = index === question.correctIndex;
-    const correctAnswer = question.choices[question.correctIndex]!;
+    const result = answerQuestion(this.battle, question, isCorrect);
+    this.battle = result.battle;
 
     for (const button of this.buttons) button.setEnabled(false);
     this.buttons[index]!.setTone(isCorrect ? 'correct' : 'wrong');
     if (!isCorrect) this.buttons[question.correctIndex]!.setTone('correct');
 
+    this.healthBar.setValue(this.battle.enemyHp, this.battle.enemyMaxHp);
+    this.hearts.setValue(this.battle.playerHp);
+
     if (isCorrect) {
-      this.feedback.setText('Dobrze!').setColor(FEEDBACK_GOOD);
+      this.feedback
+        .setText(result.special ? 'Cios specjalny! −2 życia' : 'Dobrze!')
+        .setColor(FEEDBACK_GOOD);
     } else {
+      const correctAnswer = question.choices[question.correctIndex]!;
       const translation = question.kind === 'gap' ? `\n${question.pl}` : '';
       this.feedback
         .setText(`Nie tym razem. Poprawnie: „${correctAnswer}”.${translation}`)
@@ -181,8 +223,76 @@ export class BattleScene extends Phaser.Scene {
     }
     this.feedback.setVisible(true);
 
-    this.time.delayedCall(isCorrect ? CORRECT_PAUSE_MS : WRONG_PAUSE_MS, () => {
-      this.nextQuestion();
+    if (isCorrect) {
+      this.playAttack(this.hero, this.enemy, result.special);
+    } else {
+      this.playAttack(this.enemy, this.hero, false);
+    }
+
+    this.time.delayedCall(result.pauseMs, () => this.nextQuestion());
+  }
+
+  /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
+  private playAttack(
+    attacker: Phaser.GameObjects.Image,
+    defender: Phaser.GameObjects.Image,
+    special: boolean,
+  ): void {
+    this.tweens.killTweensOf(attacker);
+    this.tweens.killTweensOf(defender);
+
+    const startX = attacker.x;
+    const startY = attacker.y;
+    const direction = defender.x >= startX ? 1 : -1;
+    const reach = special ? 34 : 22;
+    const lift = special ? 26 : 18;
+    const duration = special ? 140 : 110;
+
+    this.tweens.add({
+      targets: attacker,
+      x: startX + direction * reach,
+      y: startY - lift,
+      duration,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        attacker.setPosition(startX, startY);
+      },
+    });
+
+    // Trafiony na chwilę znika — widać, że cios doszedł.
+    this.tweens.add({
+      targets: defender,
+      alpha: 0.15,
+      duration: 70,
+      yoyo: true,
+      repeat: special ? 3 : 2,
+      delay: Math.round(duration * 0.6),
+      onComplete: () => {
+        defender.setAlpha(1);
+      },
+    });
+  }
+
+  /** Koniec walki: chowamy pytanie i przyciski, pokazujemy wynik. */
+  private finishBattle(): void {
+    const won = this.battle.status === 'won';
+
+    this.question = null;
+    this.questionText.setVisible(false);
+    this.feedback.setVisible(false);
+    this.speaker.setVisible(false);
+    for (const button of this.buttons) button.setVisible(false);
+
+    this.endText
+      .setText(won ? 'Wygrana!' : 'Skończyły się serca...')
+      .setColor(won ? FEEDBACK_GOOD : FEEDBACK_BAD)
+      .setVisible(true);
+
+    this.layout();
+
+    this.time.delayedCall(600, () => {
+      this.input.once(Phaser.Input.Events.POINTER_DOWN, () => this.scene.restart());
     });
   }
 
@@ -205,7 +315,12 @@ export class BattleScene extends Phaser.Scene {
     const margin = Math.max(16, Math.round(unit * 0.035));
     const gap = Math.max(10, Math.round(unit * 0.022));
 
-    // --- Pytanie i przycisk głośnika ---
+    // --- Serca gracza w lewym górnym rogu ---
+    const topInset = Math.max(16, margin);
+    const heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
+    this.hearts.setRect(margin, topInset, heartsPixel);
+
+    // --- Pytanie i przycisk głośnika (pod sercami) ---
     const spoken = this.spokenText();
     const speakerSize = Phaser.Math.Clamp(Math.round(unit * 0.11), 56, 84);
     const speakerReserve = spoken !== null && landscape ? speakerSize + gap : 0;
@@ -216,22 +331,21 @@ export class BattleScene extends Phaser.Scene {
     // z metryk liter, więc bez niego podkreślniki i góra wersalików bywają obcinane.
     const textPadding = Math.max(3, Math.round(questionFont * 0.12));
 
-    // Pytanie nie może dotykać górnej krawędzi ekranu.
-    const topInset = Math.max(24, margin);
+    const questionTop = topInset + this.hearts.height + Math.round(gap * 0.6);
 
     this.questionText
       .setFontSize(questionFont)
       .setWordWrapWidth(questionWidth)
       .setPadding(textPadding)
-      .setPosition(Math.round(margin + questionWidth / 2), topInset);
+      .setPosition(Math.round(margin + questionWidth / 2), questionTop);
 
     let contentBottom = Math.round(this.questionText.getBounds().bottom);
 
-    this.speaker.setVisible(spoken !== null);
+    this.speaker.setVisible(spoken !== null && this.battle.status === 'ongoing');
     if (spoken !== null) {
       const speakerX = width - margin - Math.round(speakerSize / 2);
       const speakerY = landscape
-        ? Math.round((margin + contentBottom) / 2)
+        ? Math.round((questionTop + contentBottom) / 2)
         : contentBottom + gap + Math.round(speakerSize / 2);
       this.speaker.setRect(speakerX, speakerY, speakerSize, speakerSize);
       if (!landscape) contentBottom = speakerY + Math.round(speakerSize / 2);
@@ -302,6 +416,12 @@ export class BattleScene extends Phaser.Scene {
       .setFontSize(nameFont)
       .setPosition(barX + Math.round(barWidth / 2), barY - Math.round(nameFont * 0.35));
     this.healthBar.setRect(barX, barY, barWidth, barHeight);
+
+    // --- Napis kończący walkę, na środku ekranu ---
+    this.endText
+      .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 56))
+      .setWordWrapWidth(width - margin * 2)
+      .setPosition(Math.round(width / 2), Math.round(height * 0.5));
   }
 }
 
