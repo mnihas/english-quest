@@ -32,7 +32,15 @@ const questionOptions = {
 };
 
 function enemy(id: string, hp: number, name = id): Enemy {
-  return { id, name, sprite: 'kenney-tiny-dungeon/Tiles/tile_0100.png', hp };
+  return {
+    id,
+    name,
+    sprite: 'kenney-tiny-dungeon/Tiles/tile_0100.png',
+    hp,
+    voicePitch: 1,
+    voiceRate: 1,
+    cries: ['Ugh!'],
+  };
 }
 
 /** Pięciu wrogów jak w grze: życie rośnie 1 → 4. */

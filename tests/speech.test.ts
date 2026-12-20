@@ -35,4 +35,41 @@ describe('speakEnglish', () => {
   it('pusty tekst nic nie robi', () => {
     expect(speakEnglish('   ')).toBe(false);
   });
+
+  it('podaje przeglądarce wysokość i tempo głosu', () => {
+    // Atrapa Web Speech API — w Node nie ma mowy, więc podkładamy własną.
+    const spoken: { text: string; pitch: number; rate: number }[] = [];
+    class FakeUtterance {
+      text = '';
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        speechSynthesis: {
+          cancel: () => undefined,
+          speak: (utterance: unknown) => spoken.push(utterance as { text: string; pitch: number; rate: number }),
+          getVoices: () => [],
+        },
+      },
+      configurable: true,
+    });
+    (globalThis as Record<string, unknown>).SpeechSynthesisUtterance = FakeUtterance;
+
+    try {
+      expect(speakEnglish('Ouch, my nose!', { pitch: 0.4, rate: 0.7 })).toBe(true);
+      expect(spoken).toHaveLength(1);
+      expect(spoken[0]!.text).toBe('Ouch, my nose!');
+      expect(spoken[0]!.pitch).toBe(0.4);
+      expect(spoken[0]!.rate).toBe(0.7);
+    } finally {
+      delete (globalThis as Record<string, unknown>).window;
+      delete (globalThis as Record<string, unknown>).SpeechSynthesisUtterance;
+    }
+  });
 });

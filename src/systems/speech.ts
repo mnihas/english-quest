@@ -31,6 +31,8 @@ export function pickEnglishVoice(voices: readonly SpeechSynthesisVoice[]): Speec
 export interface SpeakOptions {
   /** Tempo mowy (1 = normalne). */
   rate?: number;
+  /** Wysokość głosu (0 = bardzo grubo, 1 = normalnie, 2 = piskliwie). */
+  pitch?: number;
 }
 
 /**
@@ -49,6 +51,9 @@ export function speakEnglish(text: string, options: SpeakOptions = {}): boolean 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = SPEECH_LANG;
   utterance.rate = options.rate ?? DEFAULT_SPEECH_RATE;
+  if (options.pitch !== undefined) {
+    utterance.pitch = options.pitch;
+  }
 
   const voice = pickEnglishVoice(synth.getVoices());
   if (voice !== null) {

@@ -69,6 +69,12 @@ export interface Enemy {
   sprite: string;
   /** Życie wroga: 1–4. */
   hp: number;
+  /** Wysokość głosu przy okrzyku (Web Speech API: 0 = bardzo grubo, 2 = piskliwie). */
+  voicePitch: number;
+  /** Tempo okrzyku (1 = normalnie, więcej = szybciej). */
+  voiceRate: number;
+  /** Śmieszne okrzyki po angielsku; po trafieniu losujemy jeden z listy. */
+  cries: readonly string[];
 }
 
 /** Zawartość pliku src/data/enemies.json. */

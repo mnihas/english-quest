@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import rawEnemies from '../src/data/enemies.json';
-import { MAX_ENEMY_HP, MIN_ENEMY_HP, parseEnemies } from '../src/systems/enemies';
-import type { EnemiesData } from '../src/systems/types';
+import { MAX_ENEMY_HP, MIN_ENEMY_HP, parseEnemies, pickEnemyCry } from '../src/systems/enemies';
+import { createRng } from '../src/systems/rng';
+import type { EnemiesData, Enemy } from '../src/systems/types';
 
 const enemiesData = rawEnemies as unknown as EnemiesData;
 const enemies = parseEnemies(enemiesData);
+
+/** Minimalny poprawny wróg do testów sprawdzania danych. */
+function rawEnemy(id: string, hp: number, name = id): Enemy {
+  return {
+    id,
+    name,
+    sprite: 'kenney-tiny-dungeon/Tiles/tile_0108.png',
+    hp,
+    voicePitch: 1,
+    voiceRate: 1,
+    cries: ['Ugh!'],
+  };
+}
 
 /** Wszystkie grafiki z paczki — import `?url` wywali się, gdy pliku brak. */
 const sprites = import.meta.glob('../public/assets/kenney-tiny-dungeon/Tiles/*.png', {
@@ -14,9 +28,9 @@ const sprites = import.meta.glob('../public/assets/kenney-tiny-dungeon/Tiles/*.p
 }) as Record<string, string>;
 
 describe('enemies.json', () => {
-  it('ma 5 wrogów z unikalnym id', () => {
-    expect(enemies).toHaveLength(5);
-    expect(new Set(enemies.map((enemy) => enemy.id)).size).toBe(5);
+  it('ma 6 wrogów z unikalnym id', () => {
+    expect(enemies).toHaveLength(6);
+    expect(new Set(enemies.map((enemy) => enemy.id)).size).toBe(6);
   });
 
   it('każdy wróg ma nazwę po polsku i grafikę z paczki', () => {
@@ -47,6 +61,40 @@ describe('enemies.json', () => {
       expect(value).toBeLessThanOrEqual(MAX_ENEMY_HP);
     }
   });
+
+  it('każdy wróg ma 5 krótkich okrzyków po angielsku', () => {
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      if (enemy.cries.length !== 5) {
+        problems.push(`${enemy.id}: ${String(enemy.cries.length)} okrzyków zamiast 5`);
+      }
+      for (const cry of enemy.cries) {
+        if (cry.trim() === '') problems.push(`${enemy.id}: pusty okrzyk`);
+        // Litery spoza ASCII zdradzają polski tekst zamiast angielskiego.
+        if (!/^[\x20-\x7e]+$/.test(cry)) {
+          problems.push(`${enemy.id}: okrzyk "${cry}" nie jest po angielsku`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('małe potwory mówią piskliwie i szybko, troll grubo i wolno', () => {
+    const byId = (id: string) => enemies.find((enemy) => enemy.id === id)!;
+
+    const troll = byId('troll');
+    expect(troll.voicePitch).toBeLessThanOrEqual(0.5);
+    expect(troll.voiceRate).toBeLessThanOrEqual(0.8);
+    // Troll jest najgrubszym i najwolniejszym w całej paczce.
+    for (const enemy of enemies) {
+      expect(troll.voicePitch).toBeLessThanOrEqual(enemy.voicePitch);
+      expect(troll.voiceRate).toBeLessThanOrEqual(enemy.voiceRate);
+    }
+
+    expect(byId('slime').voicePitch).toBeGreaterThanOrEqual(1.5);
+    expect(byId('slime').voiceRate).toBeGreaterThanOrEqual(1);
+    expect(byId('bat').voicePitch).toBeGreaterThanOrEqual(1.5);
+  });
 });
 
 describe('parseEnemies', () => {
@@ -58,29 +106,66 @@ describe('parseEnemies', () => {
     expect(() =>
       parseEnemies({
         version: 1,
-        enemies: [
-          { id: 'slime', name: 'Śluz', sprite: 'a.png', hp: 1 },
-          { id: 'slime', name: 'Śluz 2', sprite: 'b.png', hp: 2 },
-        ],
+        enemies: [rawEnemy('slime', 1, 'Śluz'), rawEnemy('slime', 2, 'Śluz 2')],
       }),
     ).toThrow(/powtórzone id/);
   });
 
   it('odrzuca życie spoza 1–4', () => {
-    expect(() =>
-      parseEnemies({ version: 1, enemies: [{ id: 'x', name: 'X', sprite: 'a.png', hp: 0 }] }),
-    ).toThrow(RangeError);
-    expect(() =>
-      parseEnemies({ version: 1, enemies: [{ id: 'x', name: 'X', sprite: 'a.png', hp: 5 }] }),
-    ).toThrow(RangeError);
+    expect(() => parseEnemies({ version: 1, enemies: [rawEnemy('x', 0)] })).toThrow(
+      /złe życie/,
+    );
+    expect(() => parseEnemies({ version: 1, enemies: [rawEnemy('x', 5)] })).toThrow(
+      /złe życie/,
+    );
   });
 
   it('odrzuca wpis bez nazwy albo grafiki', () => {
+    expect(() => parseEnemies({ version: 1, enemies: [rawEnemy('x', 1, ' ')] })).toThrow(
+      /nie ma nazwy/,
+    );
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ id: 'x', name: ' ', sprite: 'a.png', hp: 1 }] }),
-    ).toThrow(RangeError);
+      parseEnemies({
+        version: 1,
+        enemies: [{ ...rawEnemy('x', 1), sprite: '' }],
+      }),
+    ).toThrow(/nie ma grafiki/);
+  });
+
+  it('odrzuca zły głos i brak okrzyków', () => {
+    const base = { id: 'x', name: 'X', sprite: 'a.png', hp: 1, voicePitch: 1, voiceRate: 1 };
+
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ id: 'x', name: 'X', sprite: '', hp: 1 }] }),
-    ).toThrow(RangeError);
+      parseEnemies({ version: 1, enemies: [{ ...base, voicePitch: 3, cries: ['Ugh!'] }] }),
+    ).toThrow(/voicePitch/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, voiceRate: 0.1, cries: ['Ugh!'] }] }),
+    ).toThrow(/voiceRate/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, cries: [] }] }),
+    ).toThrow(/cries/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, cries: ['  '] }] }),
+    ).toThrow(/cries/);
+  });
+});
+
+describe('pickEnemyCry', () => {
+  it('losuje okrzyk z listy wroga i powtarza go przy tym samym ziarnie', () => {
+    const enemy = {
+      id: 'x',
+      name: 'X',
+      sprite: 'a.png',
+      hp: 1,
+      voicePitch: 1,
+      voiceRate: 1,
+      cries: ['One!', 'Two!', 'Three!'],
+    };
+
+    const first = pickEnemyCry(createRng(42), enemy);
+    const second = pickEnemyCry(createRng(42), enemy);
+
+    expect(enemy.cries).toContain(first);
+    expect(first).toBe(second);
   });
 });

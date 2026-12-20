@@ -5,18 +5,19 @@ import rawWords from '../data/words.json';
 import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
 import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
-import { parseEnemies } from '../systems/enemies';
+import { parseEnemies, pickEnemyCry } from '../systems/enemies';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { isSpeechSupported, speakEnglish } from '../systems/speech';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
-import type { EnemiesData, SentencesData, WordsData } from '../systems/types';
+import type { EnemiesData, Enemy, SentencesData, WordsData } from '../systems/types';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
 import { paintMutedIcon, paintPronounceIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
+import { SpeechBubble } from '../ui/speechBubble';
 
 const wordsData = rawWords as unknown as WordsData;
 const sentencesData = rawSentences as unknown as SentencesData;
@@ -57,6 +58,14 @@ export class BattleScene extends Phaser.Scene {
   private questionText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
+  private cryBubble!: SpeechBubble;
+  /** Ostatni okrzyk wroga — trzymany, żeby dymek przetrwał obrót ekranu. */
+  private cryText: string | null = null;
+  /** Pół boku wroga i odstęp z ostatniego `layout()` — potrzebne do ustawienia dymku. */
+  private spriteHalf = 32;
+  private layoutGap = 12;
+  private cryFont = 16;
+  private cryMaxWidth = 200;
   private speaker!: PixelButton;
   private muteButton!: PixelButton;
   private restartButton!: PixelButton;
@@ -97,6 +106,9 @@ export class BattleScene extends Phaser.Scene {
 
     this.hearts = new Hearts(this, this.battle.playerMaxHp);
     this.hearts.setValue(this.battle.playerHp);
+
+    this.cryBubble = new SpeechBubble(this);
+    this.cryText = null;
 
     this.questionText = this.add
       .text(0, 0, '', {
@@ -200,6 +212,7 @@ export class BattleScene extends Phaser.Scene {
     this.battle = picked.battle;
     this.question = picked.question;
     this.answering = false;
+    this.hideCry();
     this.feedback.setVisible(false);
     this.questionText.setText(picked.question.prompt).setVisible(true);
     this.showEnemy();
@@ -222,6 +235,34 @@ export class BattleScene extends Phaser.Scene {
     this.enemy.setAlpha(1);
     this.enemyName.setText(enemy.name);
     this.healthBar.setValue(this.battle.enemyHp, enemy.hp);
+  }
+
+  /**
+   * Po trafieniu wróg losuje okrzyk z `cries`: pokazuje go w dymku nad głową
+   * i wypowiada swoim głosem (piskliwie małe potwory, grubo i wolno troll).
+   * Dymek pokazuje tekst także przy wyciszonym dźwięku — wtedy tylko mowa milczy.
+   */
+  private sayEnemyCry(enemy: Enemy): void {
+    const cry = pickEnemyCry(this.rng, enemy);
+    this.cryText = cry;
+    this.showCry();
+
+    if (!isMuted()) {
+      speakEnglish(cry, { pitch: enemy.voicePitch, rate: enemy.voiceRate });
+    }
+  }
+
+  /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
+  private showCry(): void {
+    if (this.cryText === null) return;
+    const anchorX = this.enemy.x - this.spriteHalf - this.layoutGap;
+    const bottomY = this.enemy.y - Math.round(this.spriteHalf * 0.3);
+    this.cryBubble.show(this.cryText, anchorX, bottomY, this.cryFont, this.cryMaxWidth);
+  }
+
+  private hideCry(): void {
+    this.cryText = null;
+    this.cryBubble.hide();
   }
 
   /** Rozlicza odpowiedź w `battle.ts` i pokazuje jej skutek na ekranie. */
@@ -267,6 +308,7 @@ export class BattleScene extends Phaser.Scene {
 
     if (isCorrect) {
       this.playAttack(this.hero, this.enemy, result.special);
+      this.sayEnemyCry(enemy);
     } else {
       this.playAttack(this.enemy, this.hero, false);
     }
@@ -333,6 +375,7 @@ export class BattleScene extends Phaser.Scene {
     this.question = null;
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
+    this.hideCry();
     this.speaker.setVisible(false);
     for (const button of this.buttons) button.setVisible(false);
 
@@ -490,6 +533,13 @@ export class BattleScene extends Phaser.Scene {
       .setFontSize(nameFont)
       .setPosition(barX + Math.round(barWidth / 2), barY - Math.round(nameFont * 0.35));
     this.healthBar.setRect(barX, barY, barWidth, barHeight);
+
+    // --- Dymek okrzyku: przy głowie wroga, rośnie w lewo, żeby nie zasłaniać paska ---
+    this.spriteHalf = halfSprite;
+    this.layoutGap = gap;
+    this.cryFont = Phaser.Math.Clamp(Math.round(unit * 0.026), 13, 22);
+    this.cryMaxWidth = Math.round(Math.min(unit * 0.42, width - margin * 2 - 24));
+    if (this.cryText !== null) this.showCry();
 
     // --- Napis kończący runę i przycisk „Jeszcze raz” ---
     this.endText
