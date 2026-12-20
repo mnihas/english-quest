@@ -101,6 +101,12 @@ export interface SpeakOptions {
    * Scena czeka na to, zanim pokaże następne pytanie.
    */
   onEnd?: () => void;
+  /**
+   * Wywoływane, gdy mowa naprawdę się zaczęła. Na iOS bywa, że `speak()`
+   * kończy się ciszą i żadne zdarzenie nie przychodzi — po tym sygnale
+   * scena wie, że nie ma na co czekać.
+   */
+  onStart?: () => void;
 }
 
 /**
@@ -146,6 +152,7 @@ function speak(
   };
   utterance.onend = finish;
   utterance.onerror = finish;
+  utterance.onstart = (): void => options.onStart?.();
 
   const voice = pickVoice(synth.getVoices(), options.voice ?? null);
   if (voice !== null) {
@@ -171,4 +178,39 @@ export function speakEnglish(text: string, options: SpeakOptions = {}): boolean 
  */
 export function speakPolish(text: string, options: SpeakOptions = {}): boolean {
   return speak(text, POLISH_SPEECH_LANG, pickPolishVoice, options);
+}
+
+/**
+ * Przybliżony czas przeczytania tekstu (ms). Polska mowa to około 12 znaków
+ * na sekundę przy `rate = 1`; dodajemy zapas na start i intonację.
+ * Scena używa tego jako bezpiecznika, gdy przeglądarka nie zgłosi końca mowy.
+ */
+export function estimateSpeechMs(text: string, rate = 1): number {
+  const safeRate = rate > 0 ? rate : 1;
+  const ms = 700 + (text.length * 1000) / (12 * safeRate);
+  return Math.round(Math.min(10000, Math.max(1200, ms)));
+}
+
+/**
+ * Odblokowuje mowę na iOS. Safari pozwala na pierwszą wypowiedź tylko
+ * w obsłudze dotknięcia; późniejsze wypowiedzi wrogów startują z timera,
+ * więc wywołujemy krótką, cichą próbę już przy „Dotknij, aby zacząć”.
+ * Zwraca `false`, gdy przeglądarka nie ma mowy.
+ */
+export function unlockSpeech(): boolean {
+  if (!isSpeechSupported()) {
+    return false;
+  }
+
+  const synth = window.speechSynthesis;
+  if (synth.speaking) {
+    synth.cancel();
+  }
+
+  const utterance = new SpeechSynthesisUtterance(' ');
+  utterance.lang = SPEECH_LANG;
+  utterance.volume = 0;
+  utterance.rate = 2;
+  synth.speak(utterance);
+  return true;
 }

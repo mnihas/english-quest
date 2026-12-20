@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json';
 import { formatBuildId } from './src/systems/version.ts';
 
 // Gra jest publikowana na GitHub Pages pod adresem
@@ -14,6 +15,7 @@ export default defineConfig({
   base,
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
+    __APP_VERSION__: JSON.stringify(pkg.version),
   },
   build: {
     target: 'es2022',

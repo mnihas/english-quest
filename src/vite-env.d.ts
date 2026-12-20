@@ -3,3 +3,6 @@
 
 /** Data i godzina builda, podstawiana przez Vite (patrz vite.config.ts). */
 declare const __BUILD_ID__: string;
+
+/** Numer wersji z package.json, podstawiany przez Vite (patrz vite.config.ts). */
+declare const __APP_VERSION__: string;

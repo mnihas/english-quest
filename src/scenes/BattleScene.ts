@@ -9,7 +9,7 @@ import { parseEnemies, pickEnemyHitLine } from '../systems/enemies';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { isSpeechSupported, speakEnglish, speakPolish } from '../systems/speech';
+import { estimateSpeechMs, isSpeechSupported, speakEnglish, speakPolish } from '../systems/speech';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { EnemiesData, Enemy, SentencesData, WordsData } from '../systems/types';
@@ -40,10 +40,11 @@ const SPECIAL_SFX_MS = 325;
 const CRY_AFTER_SFX_MS = 30;
 
 /**
- * Bezpiecznik dla mowy (ms). Jeśli przeglądarka nie zgłosi końca wypowiedzi,
- * po tym czasie i tak pokazujemy następne pytanie, żeby gra nie stanęła.
+ * Bezpiecznik dla mowy (ms): ile czekamy na sygnał, że mowa naprawdę ruszyła.
+ * Na iOS bez polskiego głosu `speak()` kończy się ciszą i nie wysyła zdarzeń,
+ * więc po tym czasie pokazujemy następne pytanie, zamiast czekać bez końca.
  */
-const MAX_SPEECH_MS = 12000;
+const SPEECH_START_TIMEOUT_MS = 1200;
 
 /** Rozdziały dostępne w PoC i rozdział, którego słówka mają wypadać najczęściej. */
 const UNITS = [0, 1, 2, 3];
@@ -281,18 +282,33 @@ export class BattleScene extends Phaser.Scene {
         this.markSpeechDone(turn);
         return;
       }
-      const started = speakPolish(line, {
+
+      // `started` mówi, czy iOS naprawdę zaczął czytać. Bez tego zdarzenia
+      // (brak polskiego głosu, zablokowana mowa) nie ma na co czekać.
+      let started = false;
+      const startedSpeech = speakPolish(line, {
         pitch: enemy.voicePitch,
         rate: enemy.voiceRate,
         voice: enemy.voice,
+        onStart: () => {
+          started = true;
+        },
         onEnd: () => this.markSpeechDone(turn),
       });
       // Gdy przeglądarka nie ma mowy, nie ma na co czekać.
-      if (!started) this.markSpeechDone(turn);
-    });
+      if (!startedSpeech) {
+        this.markSpeechDone(turn);
+        return;
+      }
 
-    // Bezpiecznik: brak zdarzenia końca mowy nie może zablokować gry.
-    this.time.delayedCall(MAX_SPEECH_MS, () => this.markSpeechDone(turn));
+      this.time.delayedCall(SPEECH_START_TIMEOUT_MS, () => {
+        if (!started) this.markSpeechDone(turn);
+      });
+      // Bezpiecznik: jeśli mowa ruszyła, ale nie zgłosi końca, i tak idziemy dalej.
+      this.time.delayedCall(estimateSpeechMs(line, enemy.voiceRate), () =>
+        this.markSpeechDone(turn),
+      );
+    });
   }
 
   /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  estimateSpeechMs,
   isSpeechSupported,
   pickEnglishVoice,
   pickPolishVoice,
@@ -154,6 +155,67 @@ describe('speakPolish', () => {
     expect(speakPolish('   ')).toBe(false);
   });
 
+  it('woła onStart, gdy mowa naprawdę ruszyła', () => {
+    const utterances: { onstart: (() => void) | null }[] = [];
+    class FakeUtterance {
+      text = '';
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      onstart: (() => void) | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        speechSynthesis: {
+          speaking: false,
+          cancel: () => undefined,
+          speak: (utterance: unknown) =>
+            utterances.push(utterance as { onstart: () => void }),
+          getVoices: () => [],
+        },
+      },
+      configurable: true,
+    });
+    (globalThis as Record<string, unknown>).SpeechSynthesisUtterance = FakeUtterance;
+
+    let started = 0;
+    try {
+      speakPolish('Test startu mowy', { onStart: () => (started += 1) });
+      expect(started).toBe(0);
+      utterances[0]!.onstart?.();
+      expect(started).toBe(1);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
+});
+
+describe('estimateSpeechMs', () => {
+  it('rośnie z długością tekstu i spada z tempem', () => {
+    const slow = estimateSpeechMs('x'.repeat(40), 0.6);
+    const normal = estimateSpeechMs('x'.repeat(40), 1);
+    const fast = estimateSpeechMs('x'.repeat(40), 1.3);
+
+    expect(slow).toBeGreaterThan(normal);
+    expect(normal).toBeGreaterThan(fast);
+    expect(normal).toBeGreaterThan(2500);
+  });
+
+  it('trzyma się sensownych granic', () => {
+    expect(estimateSpeechMs('a', 1)).toBeGreaterThanOrEqual(1200);
+    expect(estimateSpeechMs('x'.repeat(500), 0.1)).toBeLessThanOrEqual(10000);
+  });
+});
+
+describe('speakPolish onEnd', () => {
   it('woła onEnd raz, gdy wypowiedź się skończy albo zgłosi błąd', () => {
     const utterances: {
       onend: (() => void) | null;

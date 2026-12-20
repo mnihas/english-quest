@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBuildId } from '../src/systems/version';
+import { formatBuildId, formatVersionLabel } from '../src/systems/version';
 
 describe('formatBuildId', () => {
   it('formatuje datę jako RRRR-MM-DD GG:MM', () => {
@@ -13,5 +13,11 @@ describe('formatBuildId', () => {
 
   it('nie pokazuje sekund — wersja zmienia się najwyżej co minutę', () => {
     expect(formatBuildId(new Date(2026, 11, 21, 23, 59, 59))).toBe('2026-12-21 23:59');
+  });
+});
+
+describe('formatVersionLabel', () => {
+  it('łączy numer wersji z package.json i datę builda', () => {
+    expect(formatVersionLabel('0.1.0', '2026-12-21 00:14')).toBe('v 0.1.0 · 2026-12-21 00:14');
   });
 });

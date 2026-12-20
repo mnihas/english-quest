@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
-import { BUILD_ID } from '../buildInfo';
+import { APP_VERSION, BUILD_ID } from '../buildInfo';
 import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
 import { parseEnemies } from '../systems/enemies';
+import { unlockSpeech } from '../systems/speech';
+import { formatVersionLabel } from '../systems/version';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { EnemiesData } from '../systems/types';
@@ -75,7 +77,7 @@ export class BootScene extends Phaser.Scene {
     // Mała stopka z wersją builda — pozwala sprawdzić na telefonie,
     // czy działa już nowa wersja po aktualizacji PWA.
     this.version = this.add
-      .text(0, 0, `v ${BUILD_ID}`, {
+      .text(0, 0, formatVersionLabel(APP_VERSION, BUILD_ID), {
         fontFamily: FONT,
         fontSize: '14px',
         color: VERSION_COLOR,
@@ -129,6 +131,10 @@ export class BootScene extends Phaser.Scene {
       return;
     }
     this.starting = true;
+
+    // iOS odblokowuje mowę dopiero w obsłudze dotknięcia. Robimy to tutaj,
+    // bo późniejsze wypowiedzi wrogów startują już z timera, poza gestem.
+    unlockSpeech();
 
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.startGame, this);
     this.cameras.main.fadeOut(250, 0, 0, 0);

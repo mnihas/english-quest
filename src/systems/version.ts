@@ -12,3 +12,11 @@ export function formatBuildId(date: Date): string {
   const minutes = pad(date.getMinutes());
   return `${String(year)}-${month}-${day} ${hours}:${minutes}`;
 }
+
+/**
+ * Etykieta w stopce ekranu startowego: `v 0.1.0 · 2026-12-21 00:14`.
+ * Numer wersji pochodzi z package.json, data z czasu builda.
+ */
+export function formatVersionLabel(version: string, buildId: string): string {
+  return `v ${version} · ${buildId}`;
+}
