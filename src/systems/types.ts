@@ -1,0 +1,57 @@
+/** Wspólne typy danych gry. Klucze odpowiadają dokładnie polom w src/data/*.json. */
+
+/**
+ * Jedno słówko z words.json.
+ * Pytania PL→EN i EN→PL są generowane z tych pól w questions.ts.
+ */
+export interface Word {
+  /** Unikalne id słówka, np. "jacket". */
+  id: string;
+  /** Słowo po angielsku, np. "jacket". */
+  en: string;
+  /** Tłumaczenie po polsku, np. "kurtka". */
+  pl: string;
+  /** Rozdział podręcznika Stay Brainy 4 (0 = Welcome). */
+  unit: number;
+  /** Temat słownictwa, np. "clothes". */
+  topic: string;
+  /** Poziom trudności (1 = podstawowy, 2 = trudniejszy). */
+  level: number;
+  /** Nazwa pliku ikony w public/assets lub null, gdy ikony nie ma. */
+  icon: string | null;
+}
+
+/** Zawartość pliku src/data/words.json. */
+export interface WordsData {
+  version: number;
+  words: Word[];
+}
+
+/** Trzy błędne odpowiedzi zdania, zawsze różne od poprawnej. */
+export type WrongAnswers = [string, string, string];
+
+/**
+ * Jedno zdanie z luką z sentences.json (typ „uzupełnij zdanie”).
+ */
+export interface Sentence {
+  /** Unikalne id zdania, np. "s-01". */
+  id: string;
+  /** Zdanie z dokładnie jedną luką zapisaną jako ___. */
+  text: string;
+  /** Poprawna odpowiedź na lukę. */
+  answer: string;
+  /** Trzy błędne odpowiedzi, każda inna od poprawnej i od siebie. */
+  wrong: WrongAnswers;
+  /** Tłumaczenie zdania po polsku. */
+  pl: string;
+  /** Rozdział podręcznika Stay Brainy 4 (0 = Welcome). */
+  unit: number;
+  /** Zagadnienie gramatyczne, np. "possessive adjectives". */
+  grammar: string;
+}
+
+/** Zawartość pliku src/data/sentences.json. */
+export interface SentencesData {
+  version: number;
+  sentences: Sentence[];
+}
