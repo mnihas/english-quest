@@ -9,3 +9,6 @@ declare const __APP_VERSION__: string;
 
 /** Numer builda (z GitHub Actions), podstawiany przez Vite (patrz vite.config.ts). */
 declare const __BUILD_NUMBER__: string;
+
+/** Krótki hash commita, podstawiany przez Vite w GitHub Actions (patrz vite.config.ts). */
+declare const __COMMIT_SHA__: string;

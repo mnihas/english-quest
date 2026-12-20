@@ -17,9 +17,15 @@ describe('formatBuildId', () => {
 });
 
 describe('formatVersionLabel', () => {
-  it('łączy numer wersji z package.json i datę builda', () => {
-    expect(formatVersionLabel('0.1.0', '42', '2026-12-21 00:14')).toBe(
-      'v 0.1.0 · build 42 · 2026-12-21 00:14',
+  it('łączy wersję, numer builda, hash commita i datę', () => {
+    expect(formatVersionLabel('0.1.0', '42', 'a037b4e', '2026-12-21 00:14')).toBe(
+      'v 0.1.0 · build 42 · a037b4e · 2026-12-21 00:14',
+    );
+  });
+
+  it('pomija hash, gdy build powstał lokalnie', () => {
+    expect(formatVersionLabel('0.1.0', 'dev', '', '2026-12-21 00:14')).toBe(
+      'v 0.1.0 · build dev · 2026-12-21 00:14',
     );
   });
 });

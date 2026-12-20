@@ -14,14 +14,19 @@ export function formatBuildId(date: Date): string {
 }
 
 /**
- * Etykieta w stopce ekranu startowego: `v 0.1.0 · build 42 · 2026-12-21 00:14`.
+ * Etykieta w stopce ekranu startowego:
+ * `v 0.1.0 · build 42 · a037b4e · 2026-12-21 00:14`.
  * Numer wersji pochodzi z package.json, numer builda z GitHub Actions
- * (lokalnie `dev`), a data z czasu builda.
+ * (lokalnie `dev`), hash commita z CI (lokalnie pomijany), a data z czasu builda.
  */
 export function formatVersionLabel(
   version: string,
   buildNumber: string,
+  commit: string,
   buildId: string,
 ): string {
-  return `v ${version} · build ${buildNumber} · ${buildId}`;
+  const parts = [`v ${version}`, `build ${buildNumber}`];
+  if (commit !== '') parts.push(commit);
+  parts.push(buildId);
+  return parts.join(' · ');
 }

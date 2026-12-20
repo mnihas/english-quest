@@ -9,4 +9,8 @@ export const APP_VERSION: string =
 export const BUILD_NUMBER: string =
   typeof __BUILD_NUMBER__ === 'string' ? __BUILD_NUMBER__ : 'dev';
 
+/** Krótki hash commita (7 znaków); pusty poza GitHub Actions. */
+export const COMMIT_SHA: string =
+  typeof __COMMIT_SHA__ === 'string' ? __COMMIT_SHA__ : '';
+
 export const BUILD_ID: string = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev';

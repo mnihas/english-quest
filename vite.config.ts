@@ -19,11 +19,15 @@ const buildId = formatBuildId(new Date());
 // uruchomieniem workflow. Lokalnie pokazujemy "dev", żeby nie udawać numeru z CI.
 const buildNumber = process.env.GITHUB_RUN_NUMBER ?? process.env.BUILD_NUMBER ?? 'dev';
 
+// Krótki hash commita — w Actions jest w GITHUB_SHA; lokalnie go pomijamy.
+const commitSha = (process.env.GITHUB_SHA ?? process.env.COMMIT_SHA ?? '').slice(0, 7);
+
 export default defineConfig({
   base,
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
     __BUILD_NUMBER__: JSON.stringify(buildNumber),
+    __COMMIT_SHA__: JSON.stringify(commitSha),
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   build: {
