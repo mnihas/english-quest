@@ -5,11 +5,11 @@ import rawWords from '../data/words.json';
 import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
 import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
-import { parseEnemies, pickEnemyCry } from '../systems/enemies';
+import { parseEnemies, pickEnemyCry, pickEnemyHitLine } from '../systems/enemies';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { isSpeechSupported, speakEnglish } from '../systems/speech';
+import { isSpeechSupported, speakEnglish, speakPolish } from '../systems/speech';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { EnemiesData, Enemy, SentencesData, WordsData } from '../systems/types';
@@ -67,6 +67,8 @@ export class BattleScene extends Phaser.Scene {
   private cryBubble!: SpeechBubble;
   /** Ostatni okrzyk wroga — trzymany, żeby dymek przetrwał obrót ekranu. */
   private cryText: string | null = null;
+  /** Ostatnia polska kwestia — żeby wróg nie powtórzył jej dwa razy z rzędu. */
+  private lastHitLine: string | null = null;
   /** Pół boku wroga i odstęp z ostatniego `layout()` — potrzebne do ustawienia dymku. */
   private spriteHalf = 32;
   private layoutGap = 12;
@@ -115,6 +117,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.cryBubble = new SpeechBubble(this);
     this.cryText = null;
+    this.lastHitLine = null;
 
     this.questionText = this.add
       .text(0, 0, '', {
@@ -244,20 +247,26 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Po trafieniu wróg losuje okrzyk z `cries`: pokazuje go w dymku nad głową
-   * i wypowiada swoim głosem (piskliwie małe potwory, grubo i wolno troll).
-   * Mowa startuje dopiero po odgłosie trafienia, żeby się nie nakładały.
-   * Dymek pokazuje tekst także przy wyciszonym dźwięku — wtedy tylko mowa milczy.
+   * Po trafieniu wróg mówi polską kwestię z `hitLinesPl`: pokazuje ją w dymku
+   * nad głową i wypowiada swoim głosem (piskliwie małe potwory, grubo i wolno troll).
+   * Najpierw pada krótki angielski okrzyk z `cries`, potem polska kwestia —
+   * oba z tym samym pitch i tempem. Mowa startuje po odgłosie trafienia,
+   * żeby się nie nakładały. Dymek pokazuje tekst także przy wyciszonym dźwięku.
    */
   private sayEnemyCry(enemy: Enemy, special: boolean): void {
     const cry = pickEnemyCry(this.rng, enemy);
-    this.cryText = cry;
+    const line = pickEnemyHitLine(this.rng, enemy, this.lastHitLine);
+    this.lastHitLine = line;
+    this.cryText = line;
     this.showCry();
 
     const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
     this.time.delayedCall(delay, () => {
       if (isMuted()) return;
-      speakEnglish(cry, { pitch: enemy.voicePitch, rate: enemy.voiceRate });
+      const voice = { pitch: enemy.voicePitch, rate: enemy.voiceRate };
+      speakEnglish(cry, voice);
+      // Polska kwestia czeka w kolejce (`interrupt: false`), więc nie ucina okrzyku.
+      speakPolish(line, { ...voice, interrupt: false });
     });
   }
 

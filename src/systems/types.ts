@@ -75,6 +75,11 @@ export interface Enemy {
   voiceRate: number;
   /** Śmieszne okrzyki po angielsku; po trafieniu losujemy jeden z listy. */
   cries: readonly string[];
+  /**
+   * Śmieszne kwestie po polsku, które wróg mówi po trafieniu.
+   * Każda to jedno krótkie zdanie (max 50 znaków), żeby zmieściła się w dymku.
+   */
+  hitLinesPl: readonly string[];
 }
 
 /** Zawartość pliku src/data/enemies.json. */

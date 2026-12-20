@@ -58,9 +58,11 @@ export class SpeechBubble {
 
     const maxLeft = Math.max(margin, this.scene.scale.width - margin - boxWidth);
     const left = Math.round(Phaser.Math.Clamp(anchorX - boxWidth, margin, maxLeft));
-    const top = Math.round(bottomY - boxHeight);
+    // Dłuższa kwestia rośnie w górę — nie może wyjść poza górną krawędź ekranu.
+    const top = Math.round(Math.max(margin, bottomY - boxHeight));
+    const shift = top + boxHeight - bottomY;
 
-    this.text.setPosition(left + pad, bottomY - pad);
+    this.text.setPosition(left + pad, bottomY - pad + shift);
 
     this.box.clear();
     this.box.fillStyle(BUBBLE_FILL, 0.95);

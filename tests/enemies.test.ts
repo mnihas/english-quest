@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import rawEnemies from '../src/data/enemies.json';
-import { MAX_ENEMY_HP, MIN_ENEMY_HP, parseEnemies, pickEnemyCry } from '../src/systems/enemies';
+import {
+  MAX_ENEMY_HP,
+  MAX_HIT_LINE_LENGTH,
+  MIN_ENEMY_HP,
+  parseEnemies,
+  pickEnemyCry,
+  pickEnemyHitLine,
+} from '../src/systems/enemies';
 import { createRng } from '../src/systems/rng';
 import type { EnemiesData, Enemy } from '../src/systems/types';
 
@@ -17,6 +24,7 @@ function rawEnemy(id: string, hp: number, name = id): Enemy {
     voicePitch: 1,
     voiceRate: 1,
     cries: ['Ugh!'],
+    hitLinesPl: ['Auć!'],
   };
 }
 
@@ -79,6 +87,26 @@ describe('enemies.json', () => {
     expect(problems).toEqual([]);
   });
 
+  it('każdy wróg ma 8 polskich kwestii po trafieniu, krótkich i różnych', () => {
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      if (enemy.hitLinesPl.length !== 8) {
+        problems.push(`${enemy.id}: ${String(enemy.hitLinesPl.length)} kwestii zamiast 8`);
+      }
+      const seen = new Set<string>();
+      for (const line of enemy.hitLinesPl) {
+        if (line.trim() === '') problems.push(`${enemy.id}: pusta kwestia`);
+        if (line.length > MAX_HIT_LINE_LENGTH) {
+          problems.push(`${enemy.id}: "${line}" ma ${String(line.length)} znaków`);
+        }
+        if (line.includes('\n')) problems.push(`${enemy.id}: kwestia w kilku liniach`);
+        if (seen.has(line)) problems.push(`${enemy.id}: powtórzona kwestia "${line}"`);
+        seen.add(line);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
   it('małe potwory mówią piskliwie, troll grubo i wolno', () => {
     const byId = (id: string) => enemies.find((enemy) => enemy.id === id)!;
 
@@ -135,7 +163,15 @@ describe('parseEnemies', () => {
   });
 
   it('odrzuca zły głos i brak okrzyków', () => {
-    const base = { id: 'x', name: 'X', sprite: 'a.png', hp: 1, voicePitch: 1, voiceRate: 1 };
+    const base = {
+      id: 'x',
+      name: 'X',
+      sprite: 'a.png',
+      hp: 1,
+      voicePitch: 1,
+      voiceRate: 1,
+      hitLinesPl: ['Auć!'],
+    };
 
     expect(() =>
       parseEnemies({ version: 1, enemies: [{ ...base, voicePitch: 3, cries: ['Ugh!'] }] }),
@@ -150,6 +186,28 @@ describe('parseEnemies', () => {
       parseEnemies({ version: 1, enemies: [{ ...base, cries: ['  '] }] }),
     ).toThrow(/cries/);
   });
+
+  it('odrzuca brak, pustą albo za długą polską kwestię', () => {
+    const base = {
+      id: 'x',
+      name: 'X',
+      sprite: 'a.png',
+      hp: 1,
+      voicePitch: 1,
+      voiceRate: 1,
+      cries: ['Ugh!'],
+    };
+
+    expect(() => parseEnemies({ version: 1, enemies: [{ ...base } as unknown as Enemy] })).toThrow(
+      /hitLinesPl/,
+    );
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: [' '] }] }),
+    ).toThrow(/hitLinesPl/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: ['x'.repeat(51)] }] }),
+    ).toThrow(/za długą kwestię/);
+  });
 });
 
 describe('pickEnemyCry', () => {
@@ -162,12 +220,46 @@ describe('pickEnemyCry', () => {
       voicePitch: 1,
       voiceRate: 1,
       cries: ['One!', 'Two!', 'Three!'],
+      hitLinesPl: ['Raz!'],
     };
-
     const first = pickEnemyCry(createRng(42), enemy);
     const second = pickEnemyCry(createRng(42), enemy);
 
     expect(enemy.cries).toContain(first);
+    expect(first).toBe(second);
+  });
+});
+
+describe('pickEnemyHitLine', () => {
+  const enemy: Enemy = {
+    id: 'x',
+    name: 'X',
+    sprite: 'a.png',
+    hp: 1,
+    voicePitch: 1,
+    voiceRate: 1,
+    cries: ['Ugh!'],
+    hitLinesPl: ['Raz!', 'Dwa!', 'Trzy!'],
+  };
+
+  it('losuje kwestię z listy wroga', () => {
+    expect(enemy.hitLinesPl).toContain(pickEnemyHitLine(createRng(7), enemy));
+  });
+
+  it('nie powtarza kwestii podanej jako ostatnia', () => {
+    for (let seed = 1; seed <= 50; seed += 1) {
+      expect(pickEnemyHitLine(createRng(seed), enemy, 'Dwa!')).not.toBe('Dwa!');
+    }
+  });
+
+  it('przy jednej kwestii zwraca ją, choćby była powtórką', () => {
+    const single = { ...enemy, hitLinesPl: ['Auć!'] };
+    expect(pickEnemyHitLine(createRng(1), single, 'Auć!')).toBe('Auć!');
+  });
+
+  it('przy tym samym ziarnie daje tę samą kwestię', () => {
+    const first = pickEnemyHitLine(createRng(42), enemy);
+    const second = pickEnemyHitLine(createRng(42), enemy);
     expect(first).toBe(second);
   });
 });

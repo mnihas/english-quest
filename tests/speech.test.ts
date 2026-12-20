@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isSpeechSupported, pickEnglishVoice, speakEnglish } from '../src/systems/speech';
+import {
+  isSpeechSupported,
+  pickEnglishVoice,
+  pickPolishVoice,
+  speakEnglish,
+  speakPolish,
+} from '../src/systems/speech';
 
 /** Atrapa głosu z przeglądarki — w testach nie ma prawdziwej listy głosów. */
 function voice(lang: string, name: string): SpeechSynthesisVoice {
@@ -23,6 +29,99 @@ describe('pickEnglishVoice', () => {
 
   it('przy pustej liście zwraca null', () => {
     expect(pickEnglishVoice([])).toBeNull();
+  });
+});
+
+describe('pickPolishVoice', () => {
+  it('wybiera polski głos pl-PL', () => {
+    const voices = [voice('en-GB', 'English UK'), voice('pl-PL', 'Polski')];
+    expect(pickPolishVoice(voices)?.name).toBe('Polski');
+  });
+
+  it('bez pl-PL bierze inny polski głos', () => {
+    const voices = [voice('en-GB', 'English UK'), voice('pl', 'Polski ogólny')];
+    expect(pickPolishVoice(voices)?.name).toBe('Polski ogólny');
+  });
+
+  it('bez polskiego głosu zwraca null', () => {
+    expect(pickPolishVoice([voice('en-GB', 'English UK')])).toBeNull();
+  });
+});
+
+/** Atrapa Web Speech API, która zapisuje, co poszło do przeglądarki. */
+function installFakeSpeech(): {
+  spoken: { text: string; lang: string; pitch: number; rate: number; volume: number }[];
+  canceled: () => number;
+} {
+  const spoken: { text: string; lang: string; pitch: number; rate: number; volume: number }[] = [];
+  let cancelCount = 0;
+  class FakeUtterance {
+    text = '';
+    lang = '';
+    rate = 1;
+    pitch = 1;
+    volume = 1;
+    voice: SpeechSynthesisVoice | null = null;
+    constructor(text: string) {
+      this.text = text;
+    }
+  }
+
+  Object.defineProperty(globalThis, 'window', {
+    value: {
+      speechSynthesis: {
+        speaking: true,
+        cancel: () => {
+          cancelCount += 1;
+        },
+        speak: (utterance: unknown) =>
+          spoken.push(
+            utterance as { text: string; lang: string; pitch: number; rate: number; volume: number },
+          ),
+        getVoices: () => [voice('en-GB', 'English UK'), voice('pl-PL', 'Polski')],
+      },
+    },
+    configurable: true,
+  });
+  (globalThis as Record<string, unknown>).SpeechSynthesisUtterance = FakeUtterance;
+
+  return { spoken, canceled: () => cancelCount };
+}
+
+function removeFakeSpeech(): void {
+  delete (globalThis as Record<string, unknown>).window;
+  delete (globalThis as Record<string, unknown>).SpeechSynthesisUtterance;
+}
+
+describe('speakPolish', () => {
+  it('czyta polską kwestię głosem pl-PL z pitch i tempem wroga', () => {
+    const fake = installFakeSpeech();
+
+    try {
+      expect(speakPolish('Auć! Mój nos!', { pitch: 0.4, rate: 0.55 })).toBe(true);
+      expect(fake.spoken).toHaveLength(1);
+      expect(fake.spoken[0]!.text).toBe('Auć! Mój nos!');
+      expect(fake.spoken[0]!.lang).toBe('pl-PL');
+      expect(fake.spoken[0]!.pitch).toBe(0.4);
+      expect(fake.spoken[0]!.rate).toBe(0.55);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
+
+  it('z interrupt: false nie ucina mówionego okrzyku', () => {
+    const fake = installFakeSpeech();
+
+    try {
+      speakPolish('Dobra, dobra!', { interrupt: false });
+      expect(fake.canceled()).toBe(0);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
+
+  it('pusty tekst nic nie robi', () => {
+    expect(speakPolish('   ')).toBe(false);
   });
 });
 

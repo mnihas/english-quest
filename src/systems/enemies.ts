@@ -24,6 +24,15 @@ export const MAX_VOICE_RATE = 2;
 /** Ile okrzyków musi mieć wróg, żeby losowanie miało sens. */
 export const MIN_ENEMY_CRIES = 1;
 
+/** Ile polskich kwestii po trafieniu musi mieć wróg. */
+export const MIN_ENEMY_HIT_LINES = 1;
+
+/**
+ * Maksymalna długość polskiej kwestii. Dłuższy tekst nie mieści się
+ * w dymku nad wrogiem na iPhonie.
+ */
+export const MAX_HIT_LINE_LENGTH = 50;
+
 /**
  * Sprawdza listę wrogów i zwraca ją jako niemodyfikowalną tablicę.
  * Rzuca `RangeError`, gdy dane są niespójne.
@@ -85,8 +94,25 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
     ) {
       throw new RangeError(`enemies: ${enemy.id} nie ma listy okrzyków (cries)`);
     }
+    if (
+      !Array.isArray(enemy.hitLinesPl) ||
+      enemy.hitLinesPl.length < MIN_ENEMY_HIT_LINES ||
+      enemy.hitLinesPl.some((line) => typeof line !== 'string' || line.trim() === '')
+    ) {
+      throw new RangeError(`enemies: ${enemy.id} nie ma listy polskich kwestii (hitLinesPl)`);
+    }
+    const tooLong = enemy.hitLinesPl.find((line) => line.length > MAX_HIT_LINE_LENGTH);
+    if (tooLong !== undefined) {
+      throw new RangeError(
+        `enemies: ${enemy.id} ma za długą kwestię (${String(tooLong.length)} znaków, max ${String(MAX_HIT_LINE_LENGTH)}): "${tooLong}"`,
+      );
+    }
 
-    enemies.push({ ...enemy, cries: enemy.cries.slice() });
+    enemies.push({
+      ...enemy,
+      cries: enemy.cries.slice(),
+      hitLinesPl: enemy.hitLinesPl.slice(),
+    });
   }
 
   return enemies;
@@ -98,4 +124,19 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
  */
 export function pickEnemyCry(rng: Rng, enemy: Enemy): string {
   return rng.pick(enemy.cries);
+}
+
+/**
+ * Losuje polską kwestię po trafieniu, ale nigdy nie powtarza `lastLine`
+ * (kwestii powiedzianej przed chwilą). Gdy wróg ma tylko jedną kwestię,
+ * zwraca ją mimo wszystko.
+ */
+export function pickEnemyHitLine(
+  rng: Rng,
+  enemy: Enemy,
+  lastLine: string | null = null,
+): string {
+  const fresh =
+    lastLine === null ? enemy.hitLinesPl : enemy.hitLinesPl.filter((line) => line !== lastLine);
+  return rng.pick(fresh.length > 0 ? fresh : enemy.hitLinesPl);
 }
