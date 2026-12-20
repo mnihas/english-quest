@@ -642,37 +642,56 @@ export class BattleScene extends Phaser.Scene {
     const feedbackReserve = Math.round(feedbackFont * 2.6);
 
     // --- Bohater i wróg między pytaniem a odpowiedziami ---
+    // Układ od góry: nazwa wroga, pasek życia, dopiero pod nimi sprite. Cały blok
+    // liczymy od dolnej krawędzi pytania, więc długie zdanie zawinięte na iPhonie
+    // nie wchodzi już na nazwę ani na pasek życia.
     const charTop = contentBottom + gap * 2;
     const charBottom = gridTop - gap - feedbackReserve;
-    const bandHeight = Math.max(96, charBottom - charTop);
-    const centerY = Math.round((charTop + charBottom) / 2);
+
+    const barWidth = Math.round(Math.min(unit * 0.36, 240));
+    const barHeight = Phaser.Math.Clamp(Math.round(unit * 0.03), 16, 26);
+    const nameFont = Phaser.Math.Clamp(Math.round(unit * 0.032), 14, 24);
+
+    const nameHeight = Math.round(nameFont * 1.25);
+    const labelHeight = nameHeight + Math.round(gap * 0.3) + barHeight;
+    const spriteSpace = Math.max(
+      2 * TILE_SIZE,
+      charBottom - charTop - labelHeight - gap,
+    );
 
     // Tylko całkowita wielokrotność kafelka — ułamkowa skala psuje pixel-art.
     const spriteScale = Math.max(
       2,
-      Math.floor(Math.min(bandHeight * 0.85, unit * 0.32) / TILE_SIZE),
+      Math.floor(Math.min(spriteSpace, unit * 0.32) / TILE_SIZE),
     );
-    const halfSprite = (TILE_SIZE * spriteScale) / 2;
+    const spriteSize = TILE_SIZE * spriteScale;
+    const halfSprite = spriteSize / 2;
+
+    // Cały blok (nazwa + pasek + sprite) wyśrodkowany w pasie między pytaniem a odpowiedziami.
+    const blockHeight = labelHeight + gap + spriteSize;
+    const blockTop = Math.round(
+      charTop + Math.max(0, (charBottom - charTop - blockHeight) / 2),
+    );
+    const nameBottom = blockTop + nameHeight;
+    const barY = nameBottom + Math.round(gap * 0.3);
+    const spriteTop = barY + barHeight + gap;
+    const centerY = Math.round(spriteTop + halfSprite);
     const heroX = Math.round(left + usable * (landscape ? 0.24 : 0.26));
     const enemyX = Math.round(left + usable * (landscape ? 0.76 : 0.74));
 
     this.hero.setScale(spriteScale).setPosition(heroX, centerY);
     this.enemy.setScale(spriteScale).setPosition(enemyX, centerY);
 
-    // --- Pasek życia tuż nad wrogiem ---
-    const barWidth = Math.round(Math.min(unit * 0.36, 240));
-    const barHeight = Phaser.Math.Clamp(Math.round(unit * 0.03), 16, 26);
+    // --- Pasek życia pod nazwą, nad wrogiem ---
     const barX = Phaser.Math.Clamp(
       enemyX - Math.round(barWidth / 2),
       left,
       Math.max(left, right - barWidth),
     );
-    const barY = centerY - halfSprite - gap - barHeight;
-    const nameFont = Phaser.Math.Clamp(Math.round(unit * 0.032), 14, 24);
 
     this.enemyName
       .setFontSize(nameFont)
-      .setPosition(barX + Math.round(barWidth / 2), barY - Math.round(nameFont * 0.35));
+      .setPosition(barX + Math.round(barWidth / 2), nameBottom);
     this.healthBar.setRect(barX, barY, barWidth, barHeight);
 
     // --- Dymek okrzyku: przy głowie wroga, rośnie w lewo, żeby nie zasłaniać paska ---
