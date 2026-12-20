@@ -368,52 +368,62 @@ export class BattleScene extends Phaser.Scene {
     const margin = Math.max(16, Math.round(unit * 0.035));
     const gap = Math.max(10, Math.round(unit * 0.022));
 
-    // --- Serca gracza w lewym górnym rogu ---
+    // --- Górny rząd: serca po lewej, przyciski wymowy i wyciszenia po prawej ---
+    // Oba przyciski mają dokładnie ten sam rozmiar i leżą w jednej linii,
+    // wyrównanej w pionie ze sercami.
     const topInset = Math.max(16, margin);
-    const heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
-    this.hearts.setRect(margin, topInset, heartsPixel);
+    const controlSize = Phaser.Math.Clamp(Math.round(unit * 0.1), 48, 68);
+    let heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
 
-    // --- Przycisk wyciszenia w prawym górnym rogu (mniejszy niż przycisk wymowy) ---
-    const muteSize = Phaser.Math.Clamp(Math.round(unit * 0.075), 44, 56);
+    // Na wąskim ekranie serca muszą się zmieścić obok przycisków.
+    const controlsWidth = controlSize * 2 + gap;
+    while (
+      heartsPixel > 3 &&
+      this.hearts.widthFor(heartsPixel) > width - margin * 2 - controlsWidth - gap
+    ) {
+      heartsPixel -= 1;
+    }
+
+    const heartsHeight = this.hearts.heightFor(heartsPixel);
+    const topBandHeight = Math.max(heartsHeight, controlSize);
+    const bandCenterY = topInset + Math.round(topBandHeight / 2);
+
+    this.hearts.setRect(margin, bandCenterY - Math.round(heartsHeight / 2), heartsPixel);
+
+    const rightEdge = width - margin;
     this.muteButton.setRect(
-      width - margin - Math.round(muteSize / 2),
-      topInset + Math.round(muteSize / 2),
-      muteSize,
-      muteSize,
+      rightEdge - Math.round(controlSize / 2),
+      bandCenterY,
+      controlSize,
+      controlSize,
+    );
+    this.speaker.setRect(
+      rightEdge - controlSize - gap - Math.round(controlSize / 2),
+      bandCenterY,
+      controlSize,
+      controlSize,
     );
 
-    // --- Pytanie i przycisk głośnika (pod sercami) ---
+    // --- Pytanie (pod górnym rzędem serc i przycisków) ---
     const spoken = this.spokenText();
-    const speakerSize = Phaser.Math.Clamp(Math.round(unit * 0.11), 56, 84);
-    const speakerReserve = spoken !== null && landscape ? speakerSize + gap : 0;
-    const questionWidth = width - margin * 2 - speakerReserve;
+    const questionWidth = width - margin * 2;
     const questionFont = Phaser.Math.Clamp(Math.round(unit * 0.058), 22, 54);
 
     // Margines wewnętrzny rośnie razem z czcionką: Phaser liczy wysokość płótna tekstu
     // z metryk liter, więc bez niego podkreślniki i góra wersalików bywają obcinane.
     const textPadding = Math.max(3, Math.round(questionFont * 0.12));
 
-    const questionTop = topInset + Math.max(this.hearts.height, muteSize) + Math.round(gap * 0.6);
+    const questionTop = topInset + topBandHeight + Math.round(gap * 0.6);
 
     this.questionText
       .setFontSize(questionFont)
       .setWordWrapWidth(questionWidth)
       .setPadding(textPadding)
-      .setPosition(Math.round(margin + questionWidth / 2), questionTop);
+      .setPosition(Math.round(width / 2), questionTop);
 
-    let contentBottom = Math.round(this.questionText.getBounds().bottom);
+    const contentBottom = Math.round(this.questionText.getBounds().bottom);
 
     this.speaker.setVisible(spoken !== null && this.battle.status === 'ongoing');
-    if (spoken !== null) {
-      const speakerX = width - margin - Math.round(speakerSize / 2);
-      // Dymek wymowy nie może nachodzić na przycisk wyciszenia w rogu ekranu.
-      const speakerMinY = topInset + muteSize + gap + Math.round(speakerSize / 2);
-      const speakerY = landscape
-        ? Math.max(Math.round((questionTop + contentBottom) / 2), speakerMinY)
-        : contentBottom + gap + Math.round(speakerSize / 2);
-      this.speaker.setRect(speakerX, speakerY, speakerSize, speakerSize);
-      if (!landscape) contentBottom = speakerY + Math.round(speakerSize / 2);
-    }
 
     // --- Cztery duże przyciski odpowiedzi (siatka 2×2) ---
     const answerGap = Math.max(10, Math.round(unit * 0.025));

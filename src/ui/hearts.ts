@@ -38,12 +38,23 @@ export class Hearts {
 
   /** Szerokość całego rzędu serc w pikselach ekranu. */
   get width(): number {
-    return this.max * HEART_WIDTH * this.pixel + (this.max - 1) * this.gap;
+    return this.widthFor(this.pixel);
   }
 
   /** Wysokość serca w pikselach ekranu. */
   get height(): number {
-    return HEART_HEIGHT * this.pixel;
+    return this.heightFor(this.pixel);
+  }
+
+  /** Szerokość rzędu serc dla podanej wielkości piksela (przed ustawieniem `setRect`). */
+  widthFor(pixel: number): number {
+    const px = Math.max(2, Math.round(pixel));
+    return this.max * HEART_WIDTH * px + (this.max - 1) * Math.max(2, Math.round(px * 1.5));
+  }
+
+  /** Wysokość serca dla podanej wielkości piksela. */
+  heightFor(pixel: number): number {
+    return HEART_HEIGHT * Math.max(2, Math.round(pixel));
   }
 
   private get gap(): number {
