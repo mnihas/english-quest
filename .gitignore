@@ -5,6 +5,3 @@ coverage/
 *.local
 .DS_Store
 .vite/
-
-# Instrukcje dla agenta: zostają tylko lokalnie, nie idą do publicznego repo
-AGENTS.md
