@@ -591,19 +591,33 @@ export class BattleScene extends Phaser.Scene {
     // --- Pytanie (pod górnym rzędem serc i przycisków) ---
     const spoken = this.spokenText();
     const questionWidth = usable;
-    const questionFont = Phaser.Math.Clamp(Math.round(unit * 0.058), 22, 54);
+    let questionFont = Phaser.Math.Clamp(Math.round(unit * 0.058), 22, 54);
+    const minQuestionFont = Math.max(16, Math.round(questionFont * 0.6));
+    const maxQuestionLines = 2;
 
     // Margines wewnętrzny rośnie razem z czcionką: Phaser liczy wysokość płótna tekstu
     // z metryk liter, więc bez niego podkreślniki i góra wersalików bywają obcinane.
-    const textPadding = Math.max(3, Math.round(questionFont * 0.12));
+    const applyQuestionFont = (): void => {
+      this.questionText
+        .setFontSize(questionFont)
+        .setWordWrapWidth(questionWidth)
+        .setPadding(Math.max(3, Math.round(questionFont * 0.12)));
+    };
+
+    applyQuestionFont();
+    // Długie zdanie zwęża czcionkę pytania do dwóch linii, zamiast odbierać
+    // miejsce wrogowi — sprite'y mają zostać duże.
+    while (
+      questionFont > minQuestionFont &&
+      this.questionText.getWrappedText().length > maxQuestionLines
+    ) {
+      questionFont = Math.max(minQuestionFont, questionFont - 2);
+      applyQuestionFont();
+    }
 
     const questionTop = topInset + topBandHeight + Math.round(gap * 0.6);
 
-    this.questionText
-      .setFontSize(questionFont)
-      .setWordWrapWidth(questionWidth)
-      .setPadding(textPadding)
-      .setPosition(Math.round(left + usable / 2), questionTop);
+    this.questionText.setPosition(Math.round(left + usable / 2), questionTop);
 
     const contentBottom = Math.round(this.questionText.getBounds().bottom);
 
