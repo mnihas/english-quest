@@ -3,6 +3,12 @@
 Karciana gra do nauki angielskiego (pixel-art). Projekt w Phaser 4 + TypeScript + Vite.
 Zasady projektu opisuje `AGENTS.md`, listę zadań `ZADANIA.md`.
 
+## Gra online
+
+https://mnihas.github.io/english-quest/
+
+Wdrożenie robi się samo po każdym pushu na `main` (`.github/workflows/deploy.yml`).
+
 ## Uruchomienie
 
 ```
