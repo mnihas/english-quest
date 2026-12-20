@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BUILD_ID } from '../buildInfo';
 import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
 import { parseEnemies } from '../systems/enemies';
@@ -12,6 +13,7 @@ const ENEMIES = parseEnemies(enemiesData);
 const BACKGROUND = 0x14121f;
 const TITLE_COLOR = '#ffd166';
 const HINT_COLOR = '#e8e3ff';
+const VERSION_COLOR = '#7f7a99';
 const FONT = '"Courier New", "Lucida Console", monospace';
 
 /**
@@ -21,6 +23,7 @@ const FONT = '"Courier New", "Lucida Console", monospace';
 export class BootScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
+  private version!: Phaser.GameObjects.Text;
   private starting = false;
 
   constructor() {
@@ -69,6 +72,17 @@ export class BootScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    // Mała stopka z wersją builda — pozwala sprawdzić na telefonie,
+    // czy działa już nowa wersja po aktualizacji PWA.
+    this.version = this.add
+      .text(0, 0, `v ${BUILD_ID}`, {
+        fontFamily: FONT,
+        fontSize: '14px',
+        color: VERSION_COLOR,
+        align: 'center',
+      })
+      .setOrigin(0.5, 1);
+
     // Delikatne mruganie zachęty — widoczne bez wskazywania myszką.
     this.tweens.add({
       targets: this.hint,
@@ -97,12 +111,17 @@ export class BootScene extends Phaser.Scene {
 
     const titleSize = Phaser.Math.Clamp(Math.round(unit * 0.11), 28, 96);
     const hintSize = Phaser.Math.Clamp(Math.round(unit * 0.05), 16, 40);
+    const versionSize = Phaser.Math.Clamp(Math.round(unit * 0.024), 11, 18);
 
     this.title.setFontSize(titleSize).setPosition(width * 0.5, height * 0.4);
     this.hint
       .setFontSize(hintSize)
       .setWordWrapWidth(width * 0.9)
       .setPosition(width * 0.5, height * 0.6);
+    this.version
+      .setFontSize(versionSize)
+      .setPadding(Math.max(2, Math.round(versionSize * 0.15)))
+      .setPosition(width * 0.5, height - Math.max(8, Math.round(unit * 0.02)));
   }
 
   private startGame(): void {

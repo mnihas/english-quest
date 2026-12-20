@@ -1,12 +1,20 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { formatBuildId } from './src/systems/version.ts';
 
 // Gra jest publikowana na GitHub Pages pod adresem
 // https://<użytkownik>.github.io/english-quest/ — dlatego base musi zawierać nazwę repo.
 const base = '/english-quest/';
 
+// Data i godzina builda — pokazywana na ekranie startowym, żeby dało się sprawdzić,
+// która wersja działa na telefonie. Wstrzykiwana do kodu przez `define`.
+const buildId = formatBuildId(new Date());
+
 export default defineConfig({
   base,
+  define: {
+    __BUILD_ID__: JSON.stringify(buildId),
+  },
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,
@@ -14,7 +22,8 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // Rejestrację robi src/pwa.ts, żeby nie przeładowywać strony w środku walki.
+      injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
         name: 'English Quest',
@@ -50,6 +59,11 @@ export default defineConfig({
         // Pliki gry muszą być w cache, żeby działała bez internetu.
         globPatterns: ['**/*.{js,css,html,png,svg,json,woff,woff2,mp3,ogg,wav}'],
         cleanupOutdatedCaches: true,
+        // Nowy service worker od razu przejmuje kontrolę. Samo `registerType: 'autoUpdate'`
+        // ustawia te flagi tylko przy `injectRegister: 'auto'`, a my rejestrujemy SW ręcznie.
+        // Bez tego nowa wersja czekałaby w kolejce i nie wiadomo kiedy by się włączyła.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

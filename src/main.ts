@@ -3,6 +3,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
 import './styles.css';
+import './pwa';
 
 /**
  * Rozmiar gry to zawsze pełny ekran (tryb RESIZE), więc gra działa

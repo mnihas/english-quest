@@ -1,0 +1,5 @@
+/// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/client" />
+
+/** Data i godzina builda, podstawiana przez Vite (patrz vite.config.ts). */
+declare const __BUILD_ID__: string;
