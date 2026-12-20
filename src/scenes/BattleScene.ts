@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
@@ -6,15 +7,22 @@ import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
 import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
 import { parseEnemies, pickEnemyHitLine } from '../systems/enemies';
+import {
+  parseEffects,
+  pickComicWord,
+  pickHitEffect,
+  pickSpecialEffects,
+} from '../systems/effects';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { estimateSpeechMs, isSpeechSupported, speakEnglish, speakPolish } from '../systems/speech';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
-import type { EnemiesData, Enemy, SentencesData, WordsData } from '../systems/types';
+import type { EnemiesData, Enemy, EffectsData, SentencesData, WordsData } from '../systems/types';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
+import { HitEffectPlayer } from '../ui/hitEffects';
 import { paintMutedIcon, paintPronounceIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { readSafeAreaInsets } from '../ui/safeArea';
@@ -23,6 +31,7 @@ import { SpeechBubble } from '../ui/speechBubble';
 const wordsData = rawWords as unknown as WordsData;
 const sentencesData = rawSentences as unknown as SentencesData;
 const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
+const EFFECTS = parseEffects(rawEffects as unknown as EffectsData);
 
 const BACKGROUND = 0x14121f;
 const FONT = '"Courier New", "Lucida Console", monospace';
@@ -73,6 +82,8 @@ export class BattleScene extends Phaser.Scene {
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
   private cryBubble!: SpeechBubble;
+  /** Animacje śmiesznych efektów po trafieniu (naleśnik, gwiazdki, dymek, odlot). */
+  private hitEffects!: HitEffectPlayer;
   /** Ostatni okrzyk wroga — trzymany, żeby dymek przetrwał obrót ekranu. */
   private cryText: string | null = null;
   /** Ostatnia polska kwestia — żeby wróg nie powtórzył jej dwa razy z rzędu. */
@@ -131,6 +142,7 @@ export class BattleScene extends Phaser.Scene {
     this.cryBubble = new SpeechBubble(this);
     this.cryText = null;
     this.lastHitLine = null;
+    this.hitEffects = new HitEffectPlayer(this);
     this.turnId = 0;
     this.turnPauseDone = true;
     this.turnSpeechDone = true;
@@ -210,6 +222,7 @@ export class BattleScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.tweens.killAll();
+      this.hitEffects.clear();
       if (isSpeechSupported()) window.speechSynthesis.cancel();
     });
   }
@@ -239,6 +252,7 @@ export class BattleScene extends Phaser.Scene {
     this.question = picked.question;
     this.answering = false;
     this.hideCry();
+    this.hitEffects.clear();
     this.feedback.setVisible(false);
     this.questionText.setText(picked.question.prompt).setVisible(true);
     this.showEnemy();
@@ -375,6 +389,7 @@ export class BattleScene extends Phaser.Scene {
 
     if (isCorrect) {
       this.playAttack(this.hero, this.enemy, result.special);
+      this.playHitEffect(result.special);
       this.sayEnemyCry(enemy, result.special, turn);
     } else {
       this.playAttack(this.enemy, this.hero, false);
@@ -402,11 +417,43 @@ export class BattleScene extends Phaser.Scene {
     this.tryAdvanceTurn();
   }
 
+  /**
+   * Losuje efekt (albo dwa różne przy ciosie specjalnym), rysuje go na wrogu
+   * i gra jego dźwięk. Efekty są tylko ozdobą: nie opóźniają tury, a scena
+   * usuwa je przy następnym pytaniu (`hitEffects.clear()`).
+   */
+  private playHitEffect(special: boolean): void {
+    const ids = special
+      ? pickSpecialEffects(this.rng, EFFECTS.effects)
+      : [pickHitEffect(this.rng, EFFECTS.effects)];
+    const comicWord = ids.includes('comic') ? pickComicWord(this.rng, EFFECTS.comicWords) : '';
+
+    this.hitEffects.play(ids, this.enemy, {
+      baseScale: this.enemy.scaleX,
+      headX: this.enemy.x,
+      headY: this.enemy.y - this.spriteHalf - 12,
+      fontSize: this.cryFont,
+      comicWord,
+    });
+
+    // Dźwięki efektów grają chwilę po głównym odgłosie trafienia, żeby się nie zlewały.
+    ids.forEach((id, index) => this.playSfx(id, 40 + index * 90));
+  }
+
   /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */
-  private playSfx(name: SfxName): void {
+  private playSfx(name: SfxName, delayMs = 0): void {
     if (isMuted()) return;
-    if (!this.cache.audio.exists(SFX_KEYS[name])) return;
-    this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
+
+    const start = (): void => {
+      if (!this.cache.audio.exists(SFX_KEYS[name])) return;
+      this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
+    };
+
+    if (delayMs > 0) {
+      this.time.delayedCall(delayMs, start);
+    } else {
+      start();
+    }
   }
 
   /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
@@ -462,6 +509,7 @@ export class BattleScene extends Phaser.Scene {
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
     this.hideCry();
+    this.hitEffects.clear();
     this.speaker.setVisible(false);
     for (const button of this.buttons) button.setVisible(false);
 

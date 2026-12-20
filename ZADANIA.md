@@ -21,4 +21,4 @@ Jedno zadanie = jedna sesja. Po wykonaniu zmień `[ ]` na `[x]`.
 - [x] 1.6 Śmieszne głosy i okrzyki wrogów: pole `cry` w `enemies.json` (krótki okrzyk, np. „Muuu!”), dymek z okrzykiem i osobny głos jsfxr dla każdego wroga; okrzyk przy pojawieniu się wroga i po trafieniu.
 - [ ] 1.7 Losowe przebrania wrogów ze słówek: przy losowaniu toru wróg dostaje przebranie z `words.json` (np. „Potwór w kurtce”, ikona ubrania); losowanie przez `rng.ts` i zapis w stanie runy, żeby to samo ziarno dawało te same przebrania; test w `tests/`.
 - [ ] 1.8 Złoty wróg (rzadki wariant): ok. 10% szans na złoty wariant wroga (szansa w `enemies.json`): więcej życia i mocniejsze ciosy, ale po wygranej dodatkowe serce; złote barwy i inny okrzyk.
-- [ ] 1.9 Śmieszny efekt trafienia wroga: po poprawnym ciosie wróg się trzęsie i mruga, wylatują gwiazdki, pojawia się komiczny wykrzyknik („BUM!”, „ŁUP!”) i pasujący dźwięk; mocniejszy efekt przy ciosie specjalnym.
+- [x] 1.9 Śmieszny efekt trafienia wroga: po poprawnym ciosie wróg się trzęsie i mruga, wylatują gwiazdki, pojawia się komiczny wykrzyknik („BUM!”, „ŁUP!”) i pasujący dźwięk; mocniejszy efekt przy ciosie specjalnym.

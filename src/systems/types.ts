@@ -99,3 +99,15 @@ export interface EnemiesData {
   version: number;
   enemies: Enemy[];
 }
+
+/** Śmieszny efekt po trafieniu wroga (animacja w scenie walki). */
+export type HitEffectId = 'squash' | 'stars' | 'comic' | 'flight';
+
+/** Zawartość pliku src/data/effects.json. */
+export interface EffectsData {
+  version: number;
+  /** Dostępne efekty; scena potrafi odegrać każdy z tej listy. */
+  effects: HitEffectId[];
+  /** Napisy do dymku komiksowego, np. „BONK!”. */
+  comicWords: string[];
+}

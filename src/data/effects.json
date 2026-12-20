@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "effects": ["squash", "stars", "comic", "flight"],
+  "comicWords": ["BONK!", "BOING!", "PLOP!", "ŁUP!", "ZONK!"]
+}

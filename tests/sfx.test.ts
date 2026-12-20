@@ -12,12 +12,21 @@ const files = import.meta.glob('../public/assets/sfx/*.wav', {
 const names = Object.keys(SFX_KEYS) as SfxName[];
 
 describe('efekty dźwiękowe', () => {
-  it('są cztery: poprawna odpowiedź, błąd, cios specjalny i wygrana', () => {
-    expect(names.sort()).toEqual(['correct', 'special', 'win', 'wrong']);
+  it('jest osiem: cztery odpowiedzi i cztery efekty trafienia', () => {
+    expect(names.sort()).toEqual([
+      'comic',
+      'correct',
+      'flight',
+      'special',
+      'squash',
+      'stars',
+      'win',
+      'wrong',
+    ]);
   });
 
   it('każdy dźwięk ma własny klucz i ścieżkę w assets/sfx', () => {
-    expect(new Set(names.map((name) => SFX_KEYS[name])).size).toBe(4);
+    expect(new Set(names.map((name) => SFX_KEYS[name])).size).toBe(names.length);
 
     const problems: string[] = [];
     for (const name of names) {

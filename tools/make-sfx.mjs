@@ -79,6 +79,39 @@ const SOUNDS = {
       { wave: 'triangle', from: 1318, to: 1318, ms: 320, volume: 0.8 },
     ],
   },
+
+  // Naleśnik: niski „klap” i sprężyste „boing” w górę.
+  squash: {
+    segments: [
+      { wave: 'square', from: 210, to: 90, ms: 70, volume: 0.7 },
+      { wave: 'square', from: 110, to: 470, ms: 150, volume: 0.75 },
+    ],
+  },
+
+  // Gwiazdki: trzy drobne, wznoszące się błyski jak dzwoneczki.
+  stars: {
+    segments: [
+      { wave: 'triangle', from: 1320, to: 1480, ms: 60, volume: 0.6 },
+      { wave: 'triangle', from: 1650, to: 1810, ms: 60, volume: 0.6 },
+      { wave: 'triangle', from: 1980, to: 2200, ms: 90, volume: 0.65 },
+    ],
+  },
+
+  // Komiks: krótki trzask i niski „bonk” pod napisem BONK!/ŁUP!.
+  comic: {
+    segments: [
+      { wave: 'noise', from: 1, to: 1, ms: 55, volume: 0.55 },
+      { wave: 'square', from: 720, to: 240, ms: 110, volume: 0.75 },
+    ],
+  },
+
+  // Odlot: szum powietrza i opadający ślizg, jakby wróg odlatywał.
+  flight: {
+    segments: [
+      { wave: 'noise', from: 1, to: 1, ms: 120, volume: 0.5 },
+      { wave: 'saw', from: 640, to: 210, ms: 180, volume: 0.7 },
+    ],
+  },
 };
 
 /** Syntezuje dźwięk do tablicy próbek [-1, 1]. */

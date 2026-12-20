@@ -8,7 +8,15 @@
  * więc da się go testować i podmienić później na inne dźwięki.
  */
 
-export type SfxName = 'correct' | 'wrong' | 'special' | 'win';
+export type SfxName =
+  | 'correct'
+  | 'wrong'
+  | 'special'
+  | 'win'
+  | 'squash'
+  | 'stars'
+  | 'comic'
+  | 'flight';
 
 /** Klucz dźwięku w cache Phasera. */
 export const SFX_KEYS: Record<SfxName, string> = {
@@ -16,6 +24,10 @@ export const SFX_KEYS: Record<SfxName, string> = {
   wrong: 'sfx-wrong',
   special: 'sfx-special',
   win: 'sfx-win',
+  squash: 'sfx-squash',
+  stars: 'sfx-stars',
+  comic: 'sfx-comic',
+  flight: 'sfx-flight',
 };
 
 /** Ścieżki plików względem katalogu `public/`. */
@@ -24,6 +36,10 @@ export const SFX_SOURCES: Record<SfxName, string> = {
   wrong: 'assets/sfx/wrong.wav',
   special: 'assets/sfx/special.wav',
   win: 'assets/sfx/win.wav',
+  squash: 'assets/sfx/squash.wav',
+  stars: 'assets/sfx/stars.wav',
+  comic: 'assets/sfx/comic.wav',
+  flight: 'assets/sfx/flight.wav',
 };
 
 /** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później.

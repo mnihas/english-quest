@@ -51,6 +51,10 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/wrong.wav` | błędna odpowiedź | English Quest (własne) | CC0 |
 | `public/assets/sfx/special.wav` | cios specjalny | English Quest (własne) | CC0 |
 | `public/assets/sfx/win.wav` | wygrana | English Quest (własne) | CC0 |
+| `public/assets/sfx/squash.wav` | efekt „naleśnik” | English Quest (własne) | CC0 |
+| `public/assets/sfx/stars.wav` | efekt „gwiazdki” | English Quest (własne) | CC0 |
+| `public/assets/sfx/comic.wav` | efekt „komiks” | English Quest (własne) | CC0 |
+| `public/assets/sfx/flight.wav` | efekt „odlot” | English Quest (własne) | CC0 |
 
 ## Silnik i biblioteki
 
