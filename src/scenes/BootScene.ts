@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { ENEMY_SOURCE, ENEMY_TEXTURE, HERO_SOURCE, HERO_TEXTURE, assetUrl } from '../systems/assets';
 
 const BACKGROUND = 0x14121f;
 const TITLE_COLOR = '#ffd166';
@@ -16,6 +17,15 @@ export class BootScene extends Phaser.Scene {
 
   constructor() {
     super('Boot');
+  }
+
+  /**
+   * Grafiki wczytujemy, zanim gracz dotknie ekranu — pliki są malutkie (16×16),
+   * a dzięki temu ekran testowy pojawia się od razu, bez migotania.
+   */
+  preload(): void {
+    this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
+    this.load.image(ENEMY_TEXTURE, assetUrl(ENEMY_SOURCE));
   }
 
   create(): void {
@@ -87,7 +97,7 @@ export class BootScene extends Phaser.Scene {
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.startGame, this);
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start('Menu');
+      this.scene.start('Test');
     });
   }
 }

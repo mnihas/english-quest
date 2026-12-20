@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
+import { TestScene } from './scenes/TestScene';
 import './styles.css';
 
 /**
@@ -20,7 +21,7 @@ const config: Phaser.Types.Core.GameConfig = {
     width: window.innerWidth,
     height: window.innerHeight,
   },
-  scene: [BootScene, MenuScene],
+  scene: [BootScene, TestScene, MenuScene],
 };
 
 new Phaser.Game(config);
