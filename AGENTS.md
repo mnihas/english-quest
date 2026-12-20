@@ -85,6 +85,7 @@ tests/               testy Vitest dla src/systems
 - Nie uruchamiaj przeglądarki do sprawdzania gry; grę na ekranie sprawdza użytkownik.
 - Nie uruchamiaj niczego w Windows (powershell.exe, cmd.exe, pliki .exe). Nie czytaj, nie przeszukuj
   i nie zapisuj niczego w `/mnt/c` ani poza `~/english-quest` (wyjątek: narzędzia w `~/.nvm`,
-  `~/.local/bin`). Jeśli brakuje pliku, zapytaj użytkownika, gdzie jest, zamiast go szukać.
+  `~/.local/bin` oraz pliki tymczasowe w `/tmp`). Jeśli brakuje pliku, zapytaj użytkownika, gdzie jest,
+  zamiast go szukać.
 - Gdy utkniesz na błędzie po 2 próbach, zatrzymaj się i opisz problem zamiast próbować dalej.
 - Lista zadań jest w `ZADANIA.md`. Po zrobieniu zadania zaznacz je tam jako wykonane.
