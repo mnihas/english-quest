@@ -33,6 +33,12 @@ const FEEDBACK_BAD = '#ffb3c0';
 /** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
 
+/** Czas trwania odgłosów trafienia (ms) — głos wroga startuje dopiero po nich. */
+const CORRECT_SFX_MS = 190;
+const SPECIAL_SFX_MS = 325;
+/** Chwila ciszy po odgłosie, żeby mowa nie zaczynała się w jego ostatniej nutce. */
+const CRY_AFTER_SFX_MS = 30;
+
 /** Rozdziały dostępne w PoC i rozdział, którego słówka mają wypadać najczęściej. */
 const UNITS = [0, 1, 2, 3];
 const CURRENT_UNIT = 3;
@@ -240,16 +246,19 @@ export class BattleScene extends Phaser.Scene {
   /**
    * Po trafieniu wróg losuje okrzyk z `cries`: pokazuje go w dymku nad głową
    * i wypowiada swoim głosem (piskliwie małe potwory, grubo i wolno troll).
+   * Mowa startuje dopiero po odgłosie trafienia, żeby się nie nakładały.
    * Dymek pokazuje tekst także przy wyciszonym dźwięku — wtedy tylko mowa milczy.
    */
-  private sayEnemyCry(enemy: Enemy): void {
+  private sayEnemyCry(enemy: Enemy, special: boolean): void {
     const cry = pickEnemyCry(this.rng, enemy);
     this.cryText = cry;
     this.showCry();
 
-    if (!isMuted()) {
+    const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
+    this.time.delayedCall(delay, () => {
+      if (isMuted()) return;
       speakEnglish(cry, { pitch: enemy.voicePitch, rate: enemy.voiceRate });
-    }
+    });
   }
 
   /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
@@ -308,7 +317,7 @@ export class BattleScene extends Phaser.Scene {
 
     if (isCorrect) {
       this.playAttack(this.hero, this.enemy, result.special);
-      this.sayEnemyCry(enemy);
+      this.sayEnemyCry(enemy, result.special);
     } else {
       this.playAttack(this.enemy, this.hero, false);
     }

@@ -12,6 +12,12 @@ const SPEECH_LANG = 'en-GB';
 /** Domyślne tempo — trochę wolniej niż normalnie, żeby dziecko usłyszało słowo. */
 const DEFAULT_SPEECH_RATE = 0.85;
 
+/**
+ * Głośność mowy. Web Speech API przyjmuje tylko 0–1 (1 = maksimum przeglądarki),
+ * więc mowa zawsze idzie na maksimum, a ciszej grają efekty (`SFX_VOLUME`).
+ */
+const SPEECH_VOLUME = 1;
+
 export function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
@@ -33,6 +39,8 @@ export interface SpeakOptions {
   rate?: number;
   /** Wysokość głosu (0 = bardzo grubo, 1 = normalnie, 2 = piskliwie). */
   pitch?: number;
+  /** Głośność mowy; przeglądarka przyjmuje najwyżej 1. */
+  volume?: number;
 }
 
 /**
@@ -51,6 +59,7 @@ export function speakEnglish(text: string, options: SpeakOptions = {}): boolean 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = SPEECH_LANG;
   utterance.rate = options.rate ?? DEFAULT_SPEECH_RATE;
+  utterance.volume = options.volume ?? SPEECH_VOLUME;
   if (options.pitch !== undefined) {
     utterance.pitch = options.pitch;
   }

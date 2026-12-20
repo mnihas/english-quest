@@ -26,8 +26,13 @@ export const SFX_SOURCES: Record<SfxName, string> = {
   win: 'assets/sfx/win.wav',
 };
 
-/** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później. */
-export const SFX_VOLUME = 0.6;
+/** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później.
+ *
+ * Ustawiona niżej niż maksimum, bo przeglądarki nie pozwalają podnieść głośności
+ * mowy (Web Speech API) powyżej 100%: żeby głos wroga był o ~35% głośniejszy
+ * od efektów, obniżamy efekty (0,6 / 1,35 ≈ 0,44), a mowę puszczamy na maksimum.
+ */
+export const SFX_VOLUME = 0.44;
 
 /**
  * Czy dźwięk jest wyciszony.
