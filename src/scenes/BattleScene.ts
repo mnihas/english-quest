@@ -94,7 +94,8 @@ export class BattleScene extends Phaser.Scene {
         color: QUESTION_COLOR,
         align: 'center',
       })
-      .setOrigin(0.5, 0);
+      .setOrigin(0.5, 0)
+      .setPadding(4);
 
     this.feedback = this.add
       .text(0, 0, '', {
@@ -105,6 +106,7 @@ export class BattleScene extends Phaser.Scene {
         lineSpacing: 4,
       })
       .setOrigin(0.5, 1)
+      .setPadding(4)
       .setVisible(false);
 
     this.buttons = [0, 1, 2, 3].map(
@@ -210,10 +212,18 @@ export class BattleScene extends Phaser.Scene {
     const questionWidth = width - margin * 2 - speakerReserve;
     const questionFont = Phaser.Math.Clamp(Math.round(unit * 0.058), 22, 54);
 
+    // Margines wewnętrzny rośnie razem z czcionką: Phaser liczy wysokość płótna tekstu
+    // z metryk liter, więc bez niego podkreślniki i góra wersalików bywają obcinane.
+    const textPadding = Math.max(3, Math.round(questionFont * 0.12));
+
+    // Pytanie nie może dotykać górnej krawędzi ekranu.
+    const topInset = Math.max(24, margin);
+
     this.questionText
       .setFontSize(questionFont)
       .setWordWrapWidth(questionWidth)
-      .setPosition(Math.round(margin + questionWidth / 2), margin);
+      .setPadding(textPadding)
+      .setPosition(Math.round(margin + questionWidth / 2), topInset);
 
     let contentBottom = Math.round(this.questionText.getBounds().bottom);
 

@@ -63,6 +63,10 @@ export class PixelButton {
 
     this.graphics = scene.add.graphics();
     this.iconGraphics = scene.add.graphics();
+    // Etykieta jest zawsze widoczna: pusty napis i tak nic nie rysuje, a dzięki temu
+    // `setLabel` nie musi (i nie może) zapomnieć o pokazaniu tekstu.
+    // Margines wewnętrzny (`setPadding`) chroni znaki przed przycięciem przez krawędź
+    // płótna tekstu — Phaser liczy jego wysokość tylko z metryk liter.
     this.text = scene.add
       .text(0, 0, config.label ?? '', {
         fontFamily: FONT,
@@ -71,7 +75,7 @@ export class PixelButton {
         align: 'center',
       })
       .setOrigin(0.5)
-      .setVisible((config.label ?? '') !== '');
+      .setPadding(2);
 
     this.root = scene.add.container(0, 0, [this.graphics, this.iconGraphics, this.text]);
     this.root.setSize(this.width, this.height);
@@ -105,8 +109,8 @@ export class PixelButton {
   }
 
   setLabel(label: string): void {
-    // Przycisk tworzony bez etykiety ma ukryty tekst — po ustawieniu treści trzeba go pokazać.
-    this.text.setText(label).setVisible(label !== '');
+    this.text.setText(label);
+    this.text.setVisible(true);
   }
 
   setTone(tone: ButtonTone): void {
