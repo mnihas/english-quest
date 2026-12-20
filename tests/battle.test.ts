@@ -40,6 +40,7 @@ function enemy(id: string, hp: number, name = id): Enemy {
     voicePitch: 1,
     voiceRate: 1,
     cries: ['Ugh!'],
+    voice: 'male',
     hitLinesPl: ['Auć!'],
   };
 }

@@ -24,6 +24,7 @@ function rawEnemy(id: string, hp: number, name = id): Enemy {
     voicePitch: 1,
     voiceRate: 1,
     cries: ['Ugh!'],
+    voice: 'female' as const,
     hitLinesPl: ['Auć!'],
   };
 }
@@ -107,7 +108,19 @@ describe('enemies.json', () => {
     expect(problems).toEqual([]);
   });
 
-  it('małe potwory mówią piskliwie, troll grubo i wolno', () => {
+  it('każdy wróg ma głos męski albo żeński, oba są w użyciu', () => {
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      if (enemy.voice !== 'male' && enemy.voice !== 'female') {
+        problems.push(`${enemy.id}: zły głos "${String(enemy.voice)}"`);
+      }
+    }
+    expect(problems).toEqual([]);
+    expect(enemies.some((enemy) => enemy.voice === 'male')).toBe(true);
+    expect(enemies.some((enemy) => enemy.voice === 'female')).toBe(true);
+  });
+
+  it('małe potwory mówią piskliwie i szybko, troll grubo i wolno', () => {
     const byId = (id: string) => enemies.find((enemy) => enemy.id === id)!;
 
     const troll = byId('troll');
@@ -121,9 +134,12 @@ describe('enemies.json', () => {
 
     expect(byId('slime').voicePitch).toBeGreaterThanOrEqual(1.5);
     expect(byId('bat').voicePitch).toBeGreaterThanOrEqual(1.5);
-    // Mniejsze potwory mówią szybciej niż troll, ale nie szybciej niż zwykle.
-    expect(byId('slime').voiceRate).toBeLessThanOrEqual(1);
-    expect(byId('bat').voiceRate).toBeLessThanOrEqual(1);
+    // Mniejsze potwory mówią szybciej niż normalnie — lokalne głosy
+    // reagują na tempo, a prawie nie reagują na wysokość.
+    expect(byId('slime').voiceRate).toBeGreaterThan(1);
+    expect(byId('bat').voiceRate).toBeGreaterThan(byId('slime').voiceRate);
+    expect(byId('slime').voiceRate).toBeLessThanOrEqual(1.35);
+    expect(byId('bat').voiceRate).toBeLessThanOrEqual(1.35);
   });
 });
 
@@ -171,6 +187,7 @@ describe('parseEnemies', () => {
       voicePitch: 1,
       voiceRate: 1,
       hitLinesPl: ['Auć!'],
+      voice: 'female' as const,
     };
 
     expect(() =>
@@ -196,6 +213,7 @@ describe('parseEnemies', () => {
       voicePitch: 1,
       voiceRate: 1,
       cries: ['Ugh!'],
+      voice: 'female' as const,
     };
 
     expect(() => parseEnemies({ version: 1, enemies: [{ ...base } as unknown as Enemy] })).toThrow(
@@ -207,6 +225,26 @@ describe('parseEnemies', () => {
     expect(() =>
       parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: ['x'.repeat(51)] }] }),
     ).toThrow(/za długą kwestię/);
+  });
+
+  it('odrzuca nieznaną płeć głosu', () => {
+    const base = {
+      id: 'x',
+      name: 'X',
+      sprite: 'a.png',
+      hp: 1,
+      voicePitch: 1,
+      voiceRate: 1,
+      cries: ['Ugh!'],
+      hitLinesPl: ['Auć!'],
+    };
+
+    expect(() =>
+      parseEnemies({
+        version: 1,
+        enemies: [{ ...base, voice: 'robot' as unknown as 'male' }],
+      }),
+    ).toThrow(/zły głos/);
   });
 });
 
@@ -221,6 +259,7 @@ describe('pickEnemyCry', () => {
       voiceRate: 1,
       cries: ['One!', 'Two!', 'Three!'],
       hitLinesPl: ['Raz!'],
+      voice: 'female' as const,
     };
     const first = pickEnemyCry(createRng(42), enemy);
     const second = pickEnemyCry(createRng(42), enemy);
@@ -240,6 +279,7 @@ describe('pickEnemyHitLine', () => {
     voiceRate: 1,
     cries: ['Ugh!'],
     hitLinesPl: ['Raz!', 'Dwa!', 'Trzy!'],
+    voice: 'male' as const,
   };
 
   it('losuje kwestię z listy wroga', () => {

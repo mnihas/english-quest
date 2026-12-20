@@ -6,6 +6,8 @@
  * Czysty TypeScript bez Phaser, żeby dało się testować w Vitest.
  */
 
+import type { EnemyVoice } from './types';
+
 /** Język wymowy angielskich słówek. en-GB pasuje do podręcznika Stay Brainy. */
 const SPEECH_LANG = 'en-GB';
 
@@ -38,15 +40,46 @@ export function pickEnglishVoice(voices: readonly SpeechSynthesisVoice[]): Speec
 }
 
 /**
- * Wybiera polski głos do kwestii wroga: najpierw pl-PL, potem dowolny polski.
- * Zwraca `null`, gdy w systemie nie ma polskiego głosu (wtedy czyta systemowy).
+ * Fragmenty nazw głosów żeńskich i męskich. Web Speech API nie podaje płci,
+ * więc rozpoznajemy ją po nazwach głosów systemowych (Windows i iOS).
  */
-export function pickPolishVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+const FEMALE_VOICE_HINTS = ['paulina', 'zosia', 'zofia', 'ewa', 'maja', 'magdalena', 'agnieszka', 'female', 'kobieta'];
+const MALE_VOICE_HINTS = ['adam', 'krzysztof', 'michal', 'piotr', 'jan', 'male', 'mezczyzna'];
+
+/**
+ * Wybiera polski głos do kwestii wroga.
+ *
+ * Kolejność: głosy lokalne przed sieciowymi (działają offline, a to wymóg PWA),
+ * a wśród nich ten pasujący płcią do wroga. Głosy sieciowe są tylko awaryjnie.
+ * Gdy nie ma dopasowania płci, zostaje pierwszy lokalny pl-PL.
+ */
+export function pickPolishVoice(
+  voices: readonly SpeechSynthesisVoice[],
+  preferred: EnemyVoice | null = null,
+): SpeechSynthesisVoice | null {
   const polishVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith('pl'));
-  const polish = polishVoices.find(
+  if (polishVoices.length === 0) {
+    return null;
+  }
+
+  const localVoices = polishVoices.filter((voice) => voice.localService);
+  const pool = localVoices.length > 0 ? localVoices : polishVoices;
+
+  if (preferred !== null) {
+    const hints = preferred === 'female' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
+    const match = pool.find((voice) => {
+      const name = voice.name.toLowerCase();
+      return hints.some((hint) => name.includes(hint));
+    });
+    if (match !== undefined) {
+      return match;
+    }
+  }
+
+  const exact = pool.find(
     (voice) => voice.lang.toLowerCase() === POLISH_SPEECH_LANG.toLowerCase(),
   );
-  return polish ?? polishVoices[0] ?? null;
+  return exact ?? pool[0] ?? null;
 }
 
 export interface SpeakOptions {
@@ -61,6 +94,8 @@ export interface SpeakOptions {
    * `false` ustawia wypowiedź w kolejce — np. polska kwestia po angielskim okrzyku.
    */
   interrupt?: boolean;
+  /** Płeć polskiego głosu (tylko dla `speakPolish`). */
+  voice?: EnemyVoice;
 }
 
 /**
@@ -71,7 +106,10 @@ export interface SpeakOptions {
 function speak(
   text: string,
   lang: string,
-  pickVoice: (voices: readonly SpeechSynthesisVoice[]) => SpeechSynthesisVoice | null,
+  pickVoice: (
+    voices: readonly SpeechSynthesisVoice[],
+    preferred: EnemyVoice | null,
+  ) => SpeechSynthesisVoice | null,
   options: SpeakOptions,
 ): boolean {
   if (!isSpeechSupported() || text.trim() === '') {
@@ -93,7 +131,7 @@ function speak(
     utterance.pitch = options.pitch;
   }
 
-  const voice = pickVoice(synth.getVoices());
+  const voice = pickVoice(synth.getVoices(), options.voice ?? null);
   if (voice !== null) {
     utterance.voice = voice;
   }
@@ -112,7 +150,8 @@ export function speakEnglish(text: string, options: SpeakOptions = {}): boolean 
 
 /**
  * Czyta polską kwestię wroga głosem pl-PL (ten sam pitch i tempo co okrzyk).
- * Użyj `interrupt: false`, żeby dopisać ją do kolejki po angielskim okrzyku.
+ * Użyj `interrupt: false`, żeby dopisać ją do kolejki po angielskim okrzyku,
+ * oraz `voice`, żeby wybrać głos męski albo żeński.
  */
 export function speakPolish(text: string, options: SpeakOptions = {}): boolean {
   return speak(text, POLISH_SPEECH_LANG, pickPolishVoice, options);

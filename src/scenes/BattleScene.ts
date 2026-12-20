@@ -266,7 +266,7 @@ export class BattleScene extends Phaser.Scene {
       const voice = { pitch: enemy.voicePitch, rate: enemy.voiceRate };
       speakEnglish(cry, voice);
       // Polska kwestia czeka w kolejce (`interrupt: false`), więc nie ucina okrzyku.
-      speakPolish(line, { ...voice, interrupt: false });
+      speakPolish(line, { ...voice, voice: enemy.voice, interrupt: false });
     });
   }
 

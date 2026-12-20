@@ -7,7 +7,7 @@
  */
 
 import type { Rng } from './rng';
-import type { EnemiesData, Enemy } from './types';
+import type { EnemiesData, Enemy, EnemyVoice } from './types';
 
 /** Zakres życia wroga przyjęty w danych. */
 export const MIN_ENEMY_HP = 1;
@@ -32,6 +32,9 @@ export const MIN_ENEMY_HIT_LINES = 1;
  * w dymku nad wrogiem na iPhonie.
  */
 export const MAX_HIT_LINE_LENGTH = 50;
+
+/** Dozwolone płcie głosu wroga. */
+const ENEMY_VOICES: readonly EnemyVoice[] = ['male', 'female'];
 
 /**
  * Sprawdza listę wrogów i zwraca ją jako niemodyfikowalną tablicę.
@@ -93,6 +96,11 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
       enemy.cries.some((cry) => typeof cry !== 'string' || cry.trim() === '')
     ) {
       throw new RangeError(`enemies: ${enemy.id} nie ma listy okrzyków (cries)`);
+    }
+    if (!ENEMY_VOICES.includes(enemy.voice)) {
+      throw new RangeError(
+        `enemies: ${enemy.id} ma zły głos "${String(enemy.voice)}" (ma być "male" albo "female")`,
+      );
     }
     if (
       !Array.isArray(enemy.hitLinesPl) ||

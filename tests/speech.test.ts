@@ -8,8 +8,8 @@ import {
 } from '../src/systems/speech';
 
 /** Atrapa głosu z przeglądarki — w testach nie ma prawdziwej listy głosów. */
-function voice(lang: string, name: string): SpeechSynthesisVoice {
-  return { lang, name } as SpeechSynthesisVoice;
+function voice(lang: string, name: string, localService = true): SpeechSynthesisVoice {
+  return { lang, name, localService } as SpeechSynthesisVoice;
 }
 
 describe('pickEnglishVoice', () => {
@@ -45,6 +45,36 @@ describe('pickPolishVoice', () => {
 
   it('bez polskiego głosu zwraca null', () => {
     expect(pickPolishVoice([voice('en-GB', 'English UK')])).toBeNull();
+  });
+
+  it('wybiera głos żeński dla małych potworów', () => {
+    const voices = [
+      voice('pl-PL', 'Microsoft Adam - Polish (Poland)'),
+      voice('pl-PL', 'Microsoft Paulina - Polish (Poland)'),
+    ];
+    expect(pickPolishVoice(voices, 'female')?.name).toContain('Paulina');
+  });
+
+  it('wybiera głos męski dla dużych potworów', () => {
+    const voices = [
+      voice('pl-PL', 'Microsoft Paulina - Polish (Poland)'),
+      voice('pl-PL', 'Microsoft Adam - Polish (Poland)'),
+    ];
+    expect(pickPolishVoice(voices, 'male')?.name).toContain('Adam');
+  });
+
+  it('preferuje głos lokalny, nawet gdy sieciowy pasuje płcią', () => {
+    const voices = [
+      voice('pl-PL', 'Google polski', false),
+      voice('pl-PL', 'Microsoft Adam - Polish (Poland)', true),
+    ];
+    // Głos sieciowy nie działa offline, więc lokalny wygrywa.
+    expect(pickPolishVoice(voices, 'female')?.name).toContain('Adam');
+  });
+
+  it('gdy nie zna płci głosu, bierze pierwszy lokalny', () => {
+    const voices = [voice('pl-PL', 'Microsoft Halina')];
+    expect(pickPolishVoice(voices, 'male')?.name).toBe('Microsoft Halina');
   });
 });
 

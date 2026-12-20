@@ -57,6 +57,13 @@ export interface SentencesData {
 }
 
 /**
+ * Płeć głosu wroga. Rozróżnienie jest potrzebne, bo lokalne głosy polskie
+ * (np. Microsoft Adam i Paulina) prawie nie reagują na zmianę wysokości,
+ * a różnica męski/żeński jest słyszalna od razu.
+ */
+export type EnemyVoice = 'male' | 'female';
+
+/**
  * Jeden wróg z enemies.json.
  * Kolejność wpisów to kolejność walk w runie: pierwszy jest najsłabszy.
  */
@@ -75,6 +82,11 @@ export interface Enemy {
   voiceRate: number;
   /** Śmieszne okrzyki po angielsku; po trafieniu losujemy jeden z listy. */
   cries: readonly string[];
+  /**
+   * Płeć głosu, którym wróg mówi po polsku:
+   * "female" dla małych i szybkich potworów, "male" dla dużych i ciężkich.
+   */
+  voice: EnemyVoice;
   /**
    * Śmieszne kwestie po polsku, które wróg mówi po trafieniu.
    * Każda to jedno krótkie zdanie (max 50 znaków), żeby zmieściła się w dymku.
