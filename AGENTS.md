@@ -80,5 +80,10 @@ tests/               testy Vitest dla src/systems
   oraz czy coś wymaga jego decyzji.
 - Nie usuwaj ani nie przepisuj działających części bez wyraźnej potrzeby. Nie zmieniaj tego pliku
   bez zgody użytkownika.
+- Nigdy nie używaj `sudo` i nie instaluj pakietów systemowych. Jeśli coś tego wymaga, zatrzymaj się
+  i napisz użytkownikowi, jakie polecenie ma wpisać sam.
+- Nie uruchamiaj przeglądarki do sprawdzania gry; grę na ekranie sprawdza użytkownik.
+- Nie uruchamiaj niczego w Windows (powershell.exe, cmd.exe, pliki .exe) i nie zapisuj plików w `/mnt/c`.
+  Pracujesz tylko w `~/english-quest`.
 - Gdy utkniesz na błędzie po 2 próbach, zatrzymaj się i opisz problem zamiast próbować dalej.
 - Lista zadań jest w `ZADANIA.md`. Po zrobieniu zadania zaznacz je tam jako wykonane.
