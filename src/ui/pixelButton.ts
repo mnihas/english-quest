@@ -105,7 +105,8 @@ export class PixelButton {
   }
 
   setLabel(label: string): void {
-    this.text.setText(label);
+    // Przycisk tworzony bez etykiety ma ukryty tekst — po ustawieniu treści trzeba go pokazać.
+    this.text.setText(label).setVisible(label !== '');
   }
 
   setTone(tone: ButtonTone): void {
