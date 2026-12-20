@@ -5,7 +5,7 @@ import rawWords from '../data/words.json';
 import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
 import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
-import { parseEnemies, pickEnemyCry, pickEnemyHitLine } from '../systems/enemies';
+import { parseEnemies, pickEnemyHitLine } from '../systems/enemies';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
@@ -39,6 +39,12 @@ const SPECIAL_SFX_MS = 325;
 /** Chwila ciszy po odgłosie, żeby mowa nie zaczynała się w jego ostatniej nutce. */
 const CRY_AFTER_SFX_MS = 30;
 
+/**
+ * Bezpiecznik dla mowy (ms). Jeśli przeglądarka nie zgłosi końca wypowiedzi,
+ * po tym czasie i tak pokazujemy następne pytanie, żeby gra nie stanęła.
+ */
+const MAX_SPEECH_MS = 12000;
+
 /** Rozdziały dostępne w PoC i rozdział, którego słówka mają wypadać najczęściej. */
 const UNITS = [0, 1, 2, 3];
 const CURRENT_UNIT = 3;
@@ -69,6 +75,11 @@ export class BattleScene extends Phaser.Scene {
   private cryText: string | null = null;
   /** Ostatnia polska kwestia — żeby wróg nie powtórzył jej dwa razy z rzędu. */
   private lastHitLine: string | null = null;
+  /** Numer bieżącej tury odpowiedzi — spóźnione timery i mowa go sprawdzają. */
+  private turnId = 0;
+  private turnPauseDone = true;
+  private turnSpeechDone = true;
+  private turnAdvanced = true;
   /** Pół boku wroga i odstęp z ostatniego `layout()` — potrzebne do ustawienia dymku. */
   private spriteHalf = 32;
   private layoutGap = 12;
@@ -118,6 +129,10 @@ export class BattleScene extends Phaser.Scene {
     this.cryBubble = new SpeechBubble(this);
     this.cryText = null;
     this.lastHitLine = null;
+    this.turnId = 0;
+    this.turnPauseDone = true;
+    this.turnSpeechDone = true;
+    this.turnAdvanced = true;
 
     this.questionText = this.add
       .text(0, 0, '', {
@@ -249,12 +264,11 @@ export class BattleScene extends Phaser.Scene {
   /**
    * Po trafieniu wróg mówi polską kwestię z `hitLinesPl`: pokazuje ją w dymku
    * nad głową i wypowiada swoim głosem (piskliwie małe potwory, grubo i wolno troll).
-   * Najpierw pada krótki angielski okrzyk z `cries`, potem polska kwestia —
-   * oba z tym samym pitch i tempem. Mowa startuje po odgłosie trafienia,
-   * żeby się nie nakładały. Dymek pokazuje tekst także przy wyciszonym dźwięku.
+   * Angielskie okrzyki z `cries` zostają w danych, ale nie są już wypowiadane —
+   * dymek i mowa niosą tylko polską kwestię. Mowa startuje po odgłosie trafienia,
+   * a następne pytanie czeka na jej koniec (`markSpeechDone`).
    */
-  private sayEnemyCry(enemy: Enemy, special: boolean): void {
-    const cry = pickEnemyCry(this.rng, enemy);
+  private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
     const line = pickEnemyHitLine(this.rng, enemy, this.lastHitLine);
     this.lastHitLine = line;
     this.cryText = line;
@@ -262,12 +276,23 @@ export class BattleScene extends Phaser.Scene {
 
     const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
     this.time.delayedCall(delay, () => {
-      if (isMuted()) return;
-      const voice = { pitch: enemy.voicePitch, rate: enemy.voiceRate };
-      speakEnglish(cry, voice);
-      // Polska kwestia czeka w kolejce (`interrupt: false`), więc nie ucina okrzyku.
-      speakPolish(line, { ...voice, voice: enemy.voice, interrupt: false });
+      if (turn !== this.turnId) return;
+      if (isMuted()) {
+        this.markSpeechDone(turn);
+        return;
+      }
+      const started = speakPolish(line, {
+        pitch: enemy.voicePitch,
+        rate: enemy.voiceRate,
+        voice: enemy.voice,
+        onEnd: () => this.markSpeechDone(turn),
+      });
+      // Gdy przeglądarka nie ma mowy, nie ma na co czekać.
+      if (!started) this.markSpeechDone(turn);
     });
+
+    // Bezpiecznik: brak zdarzenia końca mowy nie może zablokować gry.
+    this.time.delayedCall(MAX_SPEECH_MS, () => this.markSpeechDone(turn));
   }
 
   /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
@@ -293,6 +318,13 @@ export class BattleScene extends Phaser.Scene {
     const isCorrect = index === question.correctIndex;
     const result = answerQuestion(this.battle, question, isCorrect);
     this.battle = result.battle;
+
+    // Nowa tura: pytanie wróci dopiero, gdy minie pauza i skończy się mowa wroga.
+    const turn = this.turnId + 1;
+    this.turnId = turn;
+    this.turnPauseDone = false;
+    this.turnSpeechDone = !isCorrect || isMuted() || !isSpeechSupported();
+    this.turnAdvanced = false;
 
     for (const button of this.buttons) button.setEnabled(false);
     this.buttons[index]!.setTone(isCorrect ? 'correct' : 'wrong');
@@ -326,12 +358,31 @@ export class BattleScene extends Phaser.Scene {
 
     if (isCorrect) {
       this.playAttack(this.hero, this.enemy, result.special);
-      this.sayEnemyCry(enemy, result.special);
+      this.sayEnemyCry(enemy, result.special, turn);
     } else {
       this.playAttack(this.enemy, this.hero, false);
     }
 
-    this.time.delayedCall(result.pauseMs, () => this.nextQuestion());
+    this.time.delayedCall(result.pauseMs, () => {
+      if (turn !== this.turnId) return;
+      this.turnPauseDone = true;
+      this.tryAdvanceTurn();
+    });
+  }
+
+  /** Kończy turę tylko wtedy, gdy minęła pauza i mowa wroga już się skończyła. */
+  private tryAdvanceTurn(): void {
+    if (this.turnAdvanced || !this.turnPauseDone || !this.turnSpeechDone) return;
+    if (!this.sys.isActive()) return;
+    this.turnAdvanced = true;
+    this.nextQuestion();
+  }
+
+  /** Zgłasza koniec mowy w danej turze; spóźnione zdarzenia starych tur są ignorowane. */
+  private markSpeechDone(turn: number): void {
+    if (turn !== this.turnId) return;
+    this.turnSpeechDone = true;
+    this.tryAdvanceTurn();
   }
 
   /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */

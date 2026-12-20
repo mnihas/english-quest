@@ -96,6 +96,11 @@ export interface SpeakOptions {
   interrupt?: boolean;
   /** Płeć polskiego głosu (tylko dla `speakPolish`). */
   voice?: EnemyVoice;
+  /**
+   * Wywoływane, gdy przeglądarka skończy czytać (albo zgłosi błąd).
+   * Scena czeka na to, zanim pokaże następne pytanie.
+   */
+  onEnd?: () => void;
 }
 
 /**
@@ -130,6 +135,17 @@ function speak(
   if (options.pitch !== undefined) {
     utterance.pitch = options.pitch;
   }
+
+  // `onerror` też kończy wypowiedź (np. przerwanie przez cancel()), więc wołamy
+  // ten sam koniec — inaczej scena czekałaby na pytanie w nieskończoność.
+  let finished = false;
+  const finish = (): void => {
+    if (finished) return;
+    finished = true;
+    options.onEnd?.();
+  };
+  utterance.onend = finish;
+  utterance.onerror = finish;
 
   const voice = pickVoice(synth.getVoices(), options.voice ?? null);
   if (voice !== null) {

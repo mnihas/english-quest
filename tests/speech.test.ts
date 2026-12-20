@@ -153,6 +153,53 @@ describe('speakPolish', () => {
   it('pusty tekst nic nie robi', () => {
     expect(speakPolish('   ')).toBe(false);
   });
+
+  it('woła onEnd raz, gdy wypowiedź się skończy albo zgłosi błąd', () => {
+    const utterances: {
+      onend: (() => void) | null;
+      onerror: (() => void) | null;
+    }[] = [];
+    class FakeUtterance {
+      text = '';
+      lang = '';
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        speechSynthesis: {
+          speaking: false,
+          cancel: () => undefined,
+          speak: (utterance: unknown) =>
+            utterances.push(utterance as { onend: () => void; onerror: () => void }),
+          getVoices: () => [],
+        },
+      },
+      configurable: true,
+    });
+    (globalThis as Record<string, unknown>).SpeechSynthesisUtterance = FakeUtterance;
+
+    let calls = 0;
+    try {
+      expect(speakPolish('Test końca mowy', { onEnd: () => (calls += 1) })).toBe(true);
+      expect(calls).toBe(0);
+      utterances[0]!.onend?.();
+      expect(calls).toBe(1);
+      // Błąd po normalnym końcu nie woła `onEnd` drugi raz.
+      utterances[0]!.onerror?.();
+      expect(calls).toBe(1);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
 });
 
 describe('speakEnglish', () => {
