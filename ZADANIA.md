@@ -14,7 +14,7 @@ Jedno zadanie = jedna sesja. Po wykonaniu zmień `[ ]` na `[x]`.
 ## Etap 1: PoC walki
 
 - [x] 1.1 `questions.ts`: pytania PL→EN, EN→PL (4 odpowiedzi) i „uzupełnij zdanie” z danych, z testami.
-- [ ] 1.2 Scena Battle: bohater, wróg z paskiem życia, pytanie, 4 duże przyciski odpowiedzi.
+- [x] 1.2 Scena Battle: bohater, wróg z paskiem życia, pytanie, 4 duże przyciski odpowiedzi.
 - [ ] 1.3 Zasady walki: serca gracza, obrażenia, cios specjalny po 3 poprawnych z rzędu, pokazanie poprawnej odpowiedzi po błędzie.
 - [ ] 1.4 Kolejka 5 wrogów z `enemies.json`, ekran wygranej i przegranej.
 - [ ] 1.5 Dźwięki (jsfxr) i wymowa słówka po angielsku przyciskiem głośnika.

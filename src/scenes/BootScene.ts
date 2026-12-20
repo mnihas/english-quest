@@ -21,7 +21,7 @@ export class BootScene extends Phaser.Scene {
 
   /**
    * Grafiki wczytujemy, zanim gracz dotknie ekranu — pliki są malutkie (16×16),
-   * a dzięki temu ekran testowy pojawia się od razu, bez migotania.
+   * a dzięki temu scena walki pojawia się od razu, bez migotania.
    */
   preload(): void {
     this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
@@ -97,7 +97,7 @@ export class BootScene extends Phaser.Scene {
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.startGame, this);
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start('Test');
+      this.scene.start('Battle');
     });
   }
 }

@@ -29,7 +29,7 @@ Tekst licencji dołączony w paczkach: `public/assets/kenney-tiny-dungeon/Licens
 oraz `public/assets/kenney-tiny-town/License.txt` (Tiny Dungeon 1.0 z 05.07.2022,
 Tiny Town 1.1 z 11.01.2023 — „License: (Creative Commons Zero, CC0)”).
 
-Grafiki użyte na ekranie testowym (zadanie 0.6):
+Grafiki użyte w grze (bohater i wróg w scenie walki; wcześniej ekran testowy z zadania 0.6):
 
 | Plik | Rola | Autor | Licencja |
 | --- | --- | --- | --- |
