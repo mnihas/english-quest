@@ -10,10 +10,12 @@ import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { isSpeechSupported, speakEnglish } from '../systems/speech';
+import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
+import type { SfxName } from '../systems/sfx';
 import type { EnemiesData, SentencesData, WordsData } from '../systems/types';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
-import { paintSpeakerIcon } from '../ui/icons';
+import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 
 const wordsData = rawWords as unknown as WordsData;
@@ -56,6 +58,7 @@ export class BattleScene extends Phaser.Scene {
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
   private speaker!: PixelButton;
+  private muteButton!: PixelButton;
   private restartButton!: PixelButton;
   private buttons: PixelButton[] = [];
 
@@ -150,6 +153,18 @@ export class BattleScene extends Phaser.Scene {
       onClick: () => this.scene.restart(),
     });
     this.restartButton.setVisible(false);
+
+    // Dźwięk jest wyciszony tylko wtedy, gdy gracz sam go wyciszył —
+    // stan trzyma `systems/sfx.ts`, więc przetrwa restart sceny.
+    this.sound.mute = isMuted();
+    this.muteButton = new PixelButton(this, {
+      icon: isMuted() ? paintMutedIcon : paintSpeakerIcon,
+      onClick: () => {
+        const muted = toggleMuted();
+        this.sound.mute = muted;
+        this.muteButton.setIcon(muted ? paintMutedIcon : paintSpeakerIcon);
+      },
+    });
 
     this.nextQuestion();
 
@@ -248,6 +263,8 @@ export class BattleScene extends Phaser.Scene {
     }
     this.feedback.setVisible(true);
 
+    this.playSfx(!isCorrect ? 'wrong' : result.special || result.enemyDefeated ? 'special' : 'correct');
+
     if (isCorrect) {
       this.playAttack(this.hero, this.enemy, result.special);
     } else {
@@ -255,6 +272,13 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.time.delayedCall(result.pauseMs, () => this.nextQuestion());
+  }
+
+  /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */
+  private playSfx(name: SfxName): void {
+    if (isMuted()) return;
+    if (!this.cache.audio.exists(SFX_KEYS[name])) return;
+    this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
   }
 
   /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
@@ -304,6 +328,8 @@ export class BattleScene extends Phaser.Scene {
     const won = this.battle.status === 'won';
     const correct = this.battle.correctAnswers;
 
+    this.playSfx(won ? 'win' : 'wrong');
+
     this.question = null;
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
@@ -347,6 +373,15 @@ export class BattleScene extends Phaser.Scene {
     const heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
     this.hearts.setRect(margin, topInset, heartsPixel);
 
+    // --- Przycisk wyciszenia w prawym górnym rogu ---
+    const muteSize = Phaser.Math.Clamp(Math.round(unit * 0.095), 44, 64);
+    this.muteButton.setRect(
+      width - margin - Math.round(muteSize / 2),
+      topInset + Math.round(muteSize / 2),
+      muteSize,
+      muteSize,
+    );
+
     // --- Pytanie i przycisk głośnika (pod sercami) ---
     const spoken = this.spokenText();
     const speakerSize = Phaser.Math.Clamp(Math.round(unit * 0.11), 56, 84);
@@ -358,7 +393,7 @@ export class BattleScene extends Phaser.Scene {
     // z metryk liter, więc bez niego podkreślniki i góra wersalików bywają obcinane.
     const textPadding = Math.max(3, Math.round(questionFont * 0.12));
 
-    const questionTop = topInset + this.hearts.height + Math.round(gap * 0.6);
+    const questionTop = topInset + Math.max(this.hearts.height, muteSize) + Math.round(gap * 0.6);
 
     this.questionText
       .setFontSize(questionFont)

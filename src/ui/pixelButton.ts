@@ -49,7 +49,7 @@ export class PixelButton {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly iconGraphics: Phaser.GameObjects.Graphics;
   private readonly text: Phaser.GameObjects.Text;
-  private readonly icon: IconPainter | null;
+  private icon: IconPainter | null;
   private readonly handleClick: () => void;
 
   private width = 160;
@@ -111,6 +111,12 @@ export class PixelButton {
   setLabel(label: string): void {
     this.text.setText(label);
     this.text.setVisible(true);
+  }
+
+  /** Zmienia ikonę przycisku (np. głośnik ↔ przekreślony głośnik). */
+  setIcon(icon: IconPainter | null): void {
+    this.icon = icon;
+    this.applyStyle();
   }
 
   setTone(tone: ButtonTone): void {

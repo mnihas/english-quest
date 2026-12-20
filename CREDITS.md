@@ -40,6 +40,18 @@ Grafiki użyte w grze (bohater w scenie walki i wrogowie z `src/data/enemies.jso
 | `public/assets/kenney-tiny-dungeon/Tiles/tile_0121.png` | wróg: Duch | Kenney | CC0 1.0 |
 | `public/assets/kenney-tiny-dungeon/Tiles/tile_0111.png` | wróg: Wilkołak (boss) | Kenney | CC0 1.0 |
 
+## Dźwięki (`public/assets/sfx/`)
+
+Efekty wygenerowane własnym skryptem `tools/make-sfx.mjs` (synteza fal w stylu retro,
+bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
+
+| Plik | Zastosowanie | Autor | Licencja |
+| --- | --- | --- | --- |
+| `public/assets/sfx/correct.wav` | poprawna odpowiedź | English Quest (własne) | CC0 |
+| `public/assets/sfx/wrong.wav` | błędna odpowiedź | English Quest (własne) | CC0 |
+| `public/assets/sfx/special.wav` | cios specjalny | English Quest (własne) | CC0 |
+| `public/assets/sfx/win.wav` | wygrana | English Quest (własne) | CC0 |
+
 ## Silnik i biblioteki
 
 - Phaser 4 — MIT, https://phaser.io

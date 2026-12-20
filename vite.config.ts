@@ -48,7 +48,7 @@ export default defineConfig({
       },
       workbox: {
         // Pliki gry muszą być w cache, żeby działała bez internetu.
-        globPatterns: ['**/*.{js,css,html,png,svg,json,woff,woff2,mp3,ogg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,json,woff,woff2,mp3,ogg,wav}'],
         cleanupOutdatedCaches: true,
       },
     }),

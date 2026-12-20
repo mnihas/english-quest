@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
 import { parseEnemies } from '../systems/enemies';
+import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
+import type { SfxName } from '../systems/sfx';
 import type { EnemiesData } from '../systems/types';
 
 const enemiesData = rawEnemies as unknown as EnemiesData;
@@ -35,6 +37,11 @@ export class BootScene extends Phaser.Scene {
     // Wszyscy wrogowie z enemies.json — pliki są malutkie (16×16), więc ładujemy od razu.
     for (const enemy of ENEMIES) {
       this.load.image(enemyTextureKey(enemy.id), enemySpriteUrl(enemy.sprite));
+    }
+
+    // Efekty dźwiękowe (własne WAV z tools/make-sfx.mjs).
+    for (const name of Object.keys(SFX_KEYS) as SfxName[]) {
+      this.load.audio(SFX_KEYS[name], assetUrl(SFX_SOURCES[name]));
     }
   }
 
