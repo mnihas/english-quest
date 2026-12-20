@@ -11,6 +11,7 @@
  * - poprawna odpowiedź = 1 obrażenie dla wroga,
  * - błędna odpowiedź = 1 serce mniej i powtórka tego słówka w kolejnych pytaniach,
  * - 3 poprawne odpowiedzi z rzędu = cios specjalny za 2 obrażenia,
+ * - seria poprawnych odpowiedzi nie zeruje się przy zmianie wroga (przenosi się dalej),
  * - pokonanie ostatniego wroga = wygrana, 0 serc = przegrana.
  */
 
