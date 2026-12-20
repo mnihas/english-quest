@@ -15,7 +15,7 @@ import type { SfxName } from '../systems/sfx';
 import type { EnemiesData, SentencesData, WordsData } from '../systems/types';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
-import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
+import { paintMutedIcon, paintPronounceIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 
 const wordsData = rawWords as unknown as WordsData;
@@ -141,7 +141,7 @@ export class BattleScene extends Phaser.Scene {
     );
 
     this.speaker = new PixelButton(this, {
-      icon: paintSpeakerIcon,
+      icon: paintPronounceIcon,
       onClick: () => {
         const text = this.spokenText();
         if (text !== null) speakEnglish(text);
@@ -373,8 +373,8 @@ export class BattleScene extends Phaser.Scene {
     const heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
     this.hearts.setRect(margin, topInset, heartsPixel);
 
-    // --- Przycisk wyciszenia w prawym górnym rogu ---
-    const muteSize = Phaser.Math.Clamp(Math.round(unit * 0.095), 44, 64);
+    // --- Przycisk wyciszenia w prawym górnym rogu (mniejszy niż przycisk wymowy) ---
+    const muteSize = Phaser.Math.Clamp(Math.round(unit * 0.075), 44, 56);
     this.muteButton.setRect(
       width - margin - Math.round(muteSize / 2),
       topInset + Math.round(muteSize / 2),
@@ -406,8 +406,10 @@ export class BattleScene extends Phaser.Scene {
     this.speaker.setVisible(spoken !== null && this.battle.status === 'ongoing');
     if (spoken !== null) {
       const speakerX = width - margin - Math.round(speakerSize / 2);
+      // Dymek wymowy nie może nachodzić na przycisk wyciszenia w rogu ekranu.
+      const speakerMinY = topInset + muteSize + gap + Math.round(speakerSize / 2);
       const speakerY = landscape
-        ? Math.round((questionTop + contentBottom) / 2)
+        ? Math.max(Math.round((questionTop + contentBottom) / 2), speakerMinY)
         : contentBottom + gap + Math.round(speakerSize / 2);
       this.speaker.setRect(speakerX, speakerY, speakerSize, speakerSize);
       if (!landscape) contentBottom = speakerY + Math.round(speakerSize / 2);
