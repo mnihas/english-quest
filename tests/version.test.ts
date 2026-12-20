@@ -18,6 +18,8 @@ describe('formatBuildId', () => {
 
 describe('formatVersionLabel', () => {
   it('łączy numer wersji z package.json i datę builda', () => {
-    expect(formatVersionLabel('0.1.0', '2026-12-21 00:14')).toBe('v 0.1.0 · 2026-12-21 00:14');
+    expect(formatVersionLabel('0.1.0', '42', '2026-12-21 00:14')).toBe(
+      'v 0.1.0 · build 42 · 2026-12-21 00:14',
+    );
   });
 });

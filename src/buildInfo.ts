@@ -6,4 +6,7 @@
 export const APP_VERSION: string =
   typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
 
+export const BUILD_NUMBER: string =
+  typeof __BUILD_NUMBER__ === 'string' ? __BUILD_NUMBER__ : 'dev';
+
 export const BUILD_ID: string = typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev';

@@ -3,6 +3,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json';
 import { formatBuildId } from './src/systems/version.ts';
 
+// Vite config działa w Node, ale projekt nie ma @types/node — deklarujemy tylko
+// to jedno pole, żeby odczytać numer builda bez dokładania zależności.
+declare const process: { env: Record<string, string | undefined> };
+
 // Gra jest publikowana na GitHub Pages pod adresem
 // https://<użytkownik>.github.io/english-quest/ — dlatego base musi zawierać nazwę repo.
 const base = '/english-quest/';
@@ -11,10 +15,15 @@ const base = '/english-quest/';
 // która wersja działa na telefonie. Wstrzykiwana do kodu przez `define`.
 const buildId = formatBuildId(new Date());
 
+// Numer builda: GitHub Actions ustawia GITHUB_RUN_NUMBER, który rośnie z każdym
+// uruchomieniem workflow. Lokalnie pokazujemy "dev", żeby nie udawać numeru z CI.
+const buildNumber = process.env.GITHUB_RUN_NUMBER ?? process.env.BUILD_NUMBER ?? 'dev';
+
 export default defineConfig({
   base,
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
+    __BUILD_NUMBER__: JSON.stringify(buildNumber),
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   build: {

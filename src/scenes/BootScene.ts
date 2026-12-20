@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { APP_VERSION, BUILD_ID } from '../buildInfo';
+import { APP_VERSION, BUILD_ID, BUILD_NUMBER } from '../buildInfo';
 import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
 import { parseEnemies } from '../systems/enemies';
@@ -78,7 +78,7 @@ export class BootScene extends Phaser.Scene {
     // Mała stopka z wersją builda — pozwala sprawdzić na telefonie,
     // czy działa już nowa wersja po aktualizacji PWA.
     this.version = this.add
-      .text(0, 0, formatVersionLabel(APP_VERSION, BUILD_ID), {
+      .text(0, 0, formatVersionLabel(APP_VERSION, BUILD_NUMBER, BUILD_ID), {
         fontFamily: FONT,
         fontSize: '14px',
         color: VERSION_COLOR,
