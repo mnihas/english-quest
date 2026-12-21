@@ -1,0 +1,114 @@
+# English Quest: interfejs (UI)
+
+Jak wyglądają ekrany. Liczby odpowiadają kodowi (`src/systems/layout.ts`,
+`src/ui/textStyles.ts`, `src/ui/factions.ts`). Gdy zmieniasz wygląd, zmień też ten plik.
+
+Makieta ekranu walki (propozycja, nie wszystko jest wdrożone):
+https://claude.ai/artifact/Ure4rnGu9GD8WXKnLL947c
+
+## 1. Zasady ogólne
+
+- Rozdzielczość logiczna **960×540**, tryb `Phaser.Scale.EXPAND`: wysokość zawsze 540,
+  na szerszych ekranach rośnie szerokość. Elementy przy krawędziach przypinamy do lewej
+  lub prawej krawędzi, środek liczymy od środka ekranu. Żadnych pozycji z
+  `window.innerWidth/innerHeight` w scenach (W-50).
+- Gra tylko w poziomie. Telefon w pionie: nakładka HTML „Obróć telefon poziomo” (`index.html`, `#rotate-overlay`).
+- Tło gry `#14121f`. Pixel art bez wygładzania (`pixelArt: true`, `roundPixels: true`).
+- Dotyk: przyciski min. 44×44, nic nie zależy od hover (W-56).
+- Napisy po polsku, w `src/data/texts.json`. Angielski tylko w słowach i odpowiedziach.
+
+## 2. Czcionki i kolory (W-52)
+
+| Styl | Czcionka | Rozmiar | Użycie |
+|---|---|---|---|
+| title | Press Start 2P | tylko 16, 24, 32, 48… (wielokrotności 8) | tytuły, nazwy kart |
+| body / small | VT323 | min. 20 px | cała reszta |
+
+- Czcionki lokalnie w `public/fonts/` (OFL, wpis w `CREDITS.md`). Gra startuje dopiero po ich załadowaniu.
+- Wszystkie style tylko w `src/ui/textStyles.ts`, bez stylów wpisanych w scenach.
+- Rozdzielczość tekstu = `devicePixelRatio` × skala gry (`src/ui/textResolution.ts`).
+- Kolory tekstu: tytuł `#ffd166`, zwykły `#e8e3ff`, wersja `#c9c1f0`, dobrze `#8ef0b0`,
+  źle `#ffb3c0`, KRYTYK `#ffd166`. Żaden tekst ciemniejszy niż `#a59ad6` na tle gry.
+- Frakcje: Kowale `#e4572e` (młotek), Kupcy `#f2c14e` (moneta), Strażnicy `#5aa9e6` (tarcza).
+
+## 3. Ekran walki (960×540)
+
+```
+y 0–50     PASEK GÓRNY: serca, tarcza, COMBO xN            [Talia] [dźwięk]
+y 55–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
+                                   ┌ STÓŁ ┐       pasek życia
+                                   └──────┘       wróg (prawo)
+y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
+```
+
+- **Pasek górny** (0–50): serca, tarcza z liczbą, „COMBO xN”; po prawej przyciski
+  „Talia” i wyciszenie, oba 44×44.
+- **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
+  (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
+  nad stołem, nie na jego ramce.
+- **Stół** na środku, szer. max 420, przerywana ramka, podpis „Zagrane w tej turze”
+  przy górnej krawędzi. Miniatury zagranych kart z obrazkiem i nazwą; nad każdą osobny
+  wiersz (min. 28 px) na efekt („−2”, „+1 tarcza”), przy premii „Sojusz! +1” w kolorze
+  frakcji. Na dole „Ta tura: obrażenia X, tarcza Y”. Przy 5 kartach miniatury się zwężają.
+- **Ręka** (260–530): karty 170×250 obok siebie, do 6 kart (przy większej liczbie się zwężają
+  albo zachodzą). Wróg i bohater nie zachodzą na rękę.
+- **Stosy** 90×126 w dolnych rogach: „Do dobrania” (lewy, 2–3 rewersy) i „Odrzucone”
+  (prawy, przygaszona wierzchnia karta). Liczba kart w kółku, podpis pod stosem.
+- **Przycisk „Koniec tury”** 120×56, prawy dół, 8 px nad stosem odrzuconych; widoczny
+  tylko w turze gracza (W-12). Pozycja liczona w `BattleScene.layout()`, nie w `layout.ts`.
+- **Zapowiedź akcji wroga** na lewo od imienia wroga: ikona 26 px + liczba (VT323 20).
+  Miecz żółty `#ffd166` (atak), czaszka czerwona `#ff6b6b` (mocny), tarcza błękitna `#aad4ff` (obrona) (W-14).
+- **Tarcza wroga**: plakietka z liczbą przy wrogu, gdy wróg się broni.
+
+### 3.1 Karta w ręce
+
+Od góry: pasek w kolorze frakcji z nazwą karty (max 2 linie, bez linii z nazwą
+frakcji) → duży obrazek (kafelek Kenney powiększony albo Phaser Graphics, pole `art`
+w `deck.json`) → duże efekty (miecz z liczbą obrażeń, „+1 tarcza”, „+1 karta”, „+2 serca”)
+→ ramka premii sojuszu zapisana wprost, np. „z Kowalem: +1 cios” (świeci i pulsuje,
+gdy aktywna) → „dotknij, aby zagrać”. **Słowa do tłumaczenia nie ma na karcie.**
+Karty stoją prosto (bez obrotu). Przytrzymanie karty pokazuje dymek z jednym zdaniem
+wyjaśnienia (`card.hint.*` w `texts.json`). Zablokowana karta jest przygaszona.
+
+### 3.2 Okienko odpowiedzi
+
+Tło przyciemnione, okienko z nazwą karty, polskim słowem i 4 dużymi przyciskami
+z odpowiedziami po angielsku. [plan, W-24] przycisk głośnika.
+
+### 3.3 Inne ekrany walki
+
+- **Talia** (przycisk): 3 listy (do dobrania, odrzucone, w ręce), miniatury z obrazkiem,
+  takie same karty zgrupowane z licznikiem „Uderzenie x4”.
+- **Nagroda**: „Wybierz jedną kartę do talii”, 3 duże karty jak w ręce. Pokonany wróg
+  i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najlepsze combo.
+- **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przycisk „Jeszcze raz”.
+
+## 4. Animacje (200–300 ms)
+
+- Dobranie: karta leci ze stosu do ręki. Zagranie: z ręki na stół.
+- Koniec tury: stół i reszta ręki lecą na odrzucone. Tasowanie: odrzucone wracają na stos z napisem „Tasowanie!”.
+- Efekty jako wylatujące napisy przy celu: „−2” nad wrogiem, „+1 tarcza” i „+2 serca”
+  przy bohaterze, „+1 karta” przy ręce.
+- Trafienie wroga: jeden z 4 efektów (zgniecenie, gwiazdki, komiks „BUM!”, odlot).
+- Tura wroga: wróg doskakuje do bohatera, bohater miga, przy sercach „−N” albo przy
+  tarczy „zablokowane!”; przy obronie „Wróg się broni!” i „+N tarcza wroga”.
+- Obrażenia bohatera (pudło, cios wroga): napis zaczyna powiększony (skala 1.3) i maleje do 1.
+
+## 5. Ekran startowy
+
+„English Quest” (Press Start 2P), „Dotknij, aby zacząć”, na dole wersja i build
+(VT323 20 px, `#c9c1f0`). [plan, W-67] pełne menu.
+
+## 6. Dziennik drobnych zmian UI
+
+Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
+Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
+
+| Data | Zmiana | Powód |
+|---|---|---|
+| 2026-12-21 | Karty w ręce bez obrotu, większe czcionki | rozmyte napisy na kartach |
+| 2026-12-21 | Czcionki Press Start 2P i VT323, minimalne rozmiary i kontrast | cienka czcionka gubiła kreski liter |
+| 2026-12-21 | Wiersz na efekt nad miniaturą na stole, nazwa miniatury zawijana do 2 linii | „+2 tarcze” nachodziło na podpis |
+| 2026-12-21 | Rozdzielczość 960×540, tylko poziomo, nowy układ stref | napisy nachodziły na siebie na iPhonie w poziomie |
+| 2026-12-21 | Przycisk „Koniec tury”, ikona zapowiedzi akcji wroga, plakietka tarczy wroga | tura wroga (W-12, W-14) |
+| 2026-12-21 | Mocniejszy napis obrażeń bohatera (start w skali 1.3) | strata serca była mało widoczna |
