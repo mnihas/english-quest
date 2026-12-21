@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { text } from '../systems/texts';
 
 const BACKGROUND = 0x14121f;
 const FONT = '"Courier New", "Lucida Console", monospace';
@@ -19,7 +20,7 @@ export class MenuScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
     this.title = this.add
-      .text(0, 0, 'English Quest', {
+      .text(0, 0, text('app.title'), {
         fontFamily: FONT,
         fontSize: '40px',
         color: '#ffd166',
@@ -29,7 +30,7 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.info = this.add
-      .text(0, 0, 'Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.', {
+      .text(0, 0, text('menu.info'), {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#e8e3ff',

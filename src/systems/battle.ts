@@ -1,51 +1,39 @@
 /**
- * Zasady walki i kolejki walk.
+ * Zasady walki na karty.
  *
- * Cała logika bez Phasera: stan runy, obrażenia, serca, serie poprawnych
- * odpowiedzi, kolejka wrogów i kolejka powtórek. Scena Battle tylko woła te
- * funkcje i rysuje wynik, więc wszystko da się przetestować w Vitest.
+ * Gracz ma talię kart akcji (deck.json). W turze dostaje 3 karty, a każda
+ * karta ma przypisane słówko. Zagranie karty = poprawna odpowiedź na jej
+ * słówko. Błędna odpowiedź oznacza, że karta przepada, a wróg atakuje.
  *
  * Zasady:
- * - gracz ma 5 serc na całą runę (serca nie wracają między wrogami),
- * - wrogowie idą po kolei z listy (np. 5 z enemies.json),
- * - poprawna odpowiedź = 1 obrażenie dla wroga,
- * - błędna odpowiedź = 1 serce mniej i powtórka tego słówka w kolejnych pytaniach,
- * - 3 poprawne odpowiedzi z rzędu = cios specjalny za 2 obrażenia,
- * - seria poprawnych odpowiedzi nie zeruje się przy zmianie wroga (przenosi się dalej),
- * - pokonanie ostatniego wroga = wygrana, 0 serc = przegrana.
+ * - poprawna odpowiedź zadaje obrażenia karty (plus efekty i bonus sojuszu),
+ * - seria poprawnych odpowiedzi daje mnożnik x2, x3, x4; pomyłka zeruje serię,
+ * - odpowiedź w ciągu 3 sekund to KRYTYK: podwójne obrażenia,
+ * - tarcza pochłania ciosy wroga (jeden punkt = jeden cios),
+ * - uzdrowienie nie przekracza maksymalnej liczby serc,
+ * - pokonanie ostatniego wroga kończy runę wygraną, 0 serc = przegrana.
+ *
+ * Cały moduł to czysty TypeScript bez Phasera, więc da się go testować.
  */
 
-import { pickQuestion, questionById } from './questions';
-import type { Question, QuestionKind, QuestionOptions } from './questions';
-import type { Rng } from './rng';
-import type { Enemy } from './types';
+import type { CardEffect, Enemy, FactionId } from './types';
 
 /** Ile serc ma gracz na początku runy. */
 export const PLAYER_MAX_HP = 5;
 
-/** Ile poprawnych odpowiedzi z rzędu daje cios specjalny. */
-export const STREAK_FOR_SPECIAL = 3;
+/** Odpowiedź w tym czasie (ms) liczy się jako KRYTYK. */
+export const CRITIC_WINDOW_MS = 3000;
 
-/** Obrażenia zwykłego ataku i ciosu specjalnego. */
-export const NORMAL_DAMAGE = 1;
-export const SPECIAL_DAMAGE = 2;
+/** Maksymalny mnożnik combo (x4). */
+export const MAX_COMBO_MULTIPLIER = 4;
 
-/** Ile scena czeka po odpowiedzi (ms): przy błędzie dłużej, żeby przeczytać poprawną. */
+/** Pauzy po odpowiedzi — scena czeka tyle, zanim pokaże następną kartę. */
 export const CORRECT_ANSWER_VIEW_MS = 700;
-export const SPECIAL_ANSWER_VIEW_MS = 1100;
+export const CRITIC_ANSWER_VIEW_MS = 950;
 export const WRONG_ANSWER_VIEW_MS = 2000;
 export const ENEMY_DEFEATED_VIEW_MS = 1400;
 
-/** Czy runa trwa, czy już się skończyła. */
 export type BattleStatus = 'ongoing' | 'won' | 'lost';
-
-/** Pytanie odłożone do powtórki po błędnej odpowiedzi. */
-export interface ReviewItem {
-  /** id słówka z words.json albo zdania z sentences.json. */
-  id: string;
-  /** Typ pytania — powtórka wygląda tak samo jak pytanie, na które było źle. */
-  kind: QuestionKind;
-}
 
 /** Cały stan runy. Nowy obiekt po każdej odpowiedzi (bez zmieniania w miejscu). */
 export interface BattleState {
@@ -57,13 +45,17 @@ export interface BattleState {
   readonly enemyHp: number;
   readonly playerHp: number;
   readonly playerMaxHp: number;
-  /** Ile poprawnych odpowiedzi z rzędu (zerowane po błędzie i po ciosie specjalnym). */
-  readonly streak: number;
-  /** Ile poprawnych odpowiedzi w całej runie — wynik na ekranie końca. */
+  /** Ile ciosów wroga pochłonie tarcza (każdy punkt = jeden cios). */
+  readonly shield: number;
+  /** Ile poprawnych odpowiedzi z rzędu (pomyłka zeruje). */
+  readonly combo: number;
+  /** Najdłuższa seria w tej runie — kandydat na rekord. */
+  readonly maxCombo: number;
+  /** Ile poprawnych odpowiedzi w całej runie. */
   readonly correctAnswers: number;
+  /** Frakcje kart zagranych w tej turze (dla bonusu sojuszu). */
+  readonly playedFactions: readonly FactionId[];
   readonly status: BattleStatus;
-  /** Pytania do powtórki, w kolejności zgłoszenia. */
-  readonly review: readonly ReviewItem[];
 }
 
 export interface BattleConfig {
@@ -95,10 +87,12 @@ export function createBattle(config: BattleConfig): BattleState {
     enemyHp: first.hp,
     playerHp: playerMaxHp,
     playerMaxHp,
-    streak: 0,
+    shield: 0,
+    combo: 0,
+    maxCombo: 0,
     correctAnswers: 0,
+    playedFactions: [],
     status: 'ongoing',
-    review: [],
   };
 }
 
@@ -107,153 +101,218 @@ export function currentEnemy(battle: BattleState): Enemy {
   return battle.enemies[battle.enemyIndex]!;
 }
 
-/** Wynik jednej odpowiedzi — co pokazać i jak długo czekać przed następnym pytaniem. */
-export interface AnswerResult {
-  /** Nowy stan runy. */
+/** Mnożnik obrażeń za serię: 1 → x1, 2 → x2, 3 → x3, 4 i więcej → x4. */
+export function comboMultiplier(combo: number): number {
+  if (combo >= MAX_COMBO_MULTIPLIER) return MAX_COMBO_MULTIPLIER;
+  if (combo >= 3) return 3;
+  if (combo >= 2) return 2;
+  return 1;
+}
+
+/** Czy w tej turze zagrano już kartę tej frakcji (bonus sojuszu). */
+export function hasAllyBonus(battle: BattleState, card: { faction: FactionId }): boolean {
+  return battle.playedFactions.includes(card.faction);
+}
+
+/** Zeruje frakcje zagrane w poprzedniej turze — wołane przy dobraniu ręki. */
+export function beginTurn(battle: BattleState): BattleState {
+  if (battle.playedFactions.length === 0) return battle;
+  return { ...battle, playedFactions: [] };
+}
+
+export interface CardPlay {
+  /** Karta, którą gracz właśnie zagrał (albo która przepadła). */
+  readonly card: {
+    damage: number;
+    faction: FactionId;
+    effect: CardEffect | null;
+    ally: CardEffect | null;
+  };
+  /** Czy odpowiedź na słówko karty była poprawna. */
+  readonly correct: boolean;
+  /** Ile milisekund gracz myślał nad odpowiedzią. */
+  readonly answerMs: number;
+}
+
+export interface CardPlayResult {
   readonly battle: BattleState;
   readonly correct: boolean;
-  /** Ile życia stracił wróg (0 przy błędzie). */
+  /** Ile życia stracił wróg (0 przy pomyłce albo karcie bez obrażeń). */
   readonly damage: number;
-  /** Czy to był cios specjalny po trzech poprawnych z rzędu. */
-  readonly special: boolean;
-  /** Ile serc stracił gracz (0 przy poprawnej odpowiedzi). */
+  /** Czy padł KRYTYK (odpowiedź w ciągu 3 sekund). */
+  readonly critic: boolean;
+  /** Mnożnik serii użyty w tym ciosie (x1–x4). */
+  readonly comboMultiplier: number;
+  /** Czy zadziałał bonus sojuszu (druga karta tej frakcji w turze). */
+  readonly allyBonus: boolean;
+  /** Ile serc gracz odzyskał (0, gdy był pełny). */
+  readonly healed: number;
+  /** Ile punktów tarczy doszło. */
+  readonly shieldGained: number;
+  /** Ile kart gracz ma dobrać dzięki efektowi. */
+  readonly drawCount: number;
+  /** Ile serc stracił gracz (0, gdy tarcza pochłonęła cios). */
   readonly heartsLost: number;
+  /** Czy tarcza pochłonęła cios wroga. */
+  readonly shieldAbsorbed: boolean;
   /** Czy ten cios pokonał wroga (przechodzimy do następnego albo kończymy runę). */
   readonly enemyDefeated: boolean;
   readonly status: BattleStatus;
-  /** Ile milisekund scena ma czekać przed następnym pytaniem. */
+  /** Ile milisekund scena ma czekać przed następną kartą. */
   readonly pauseMs: number;
 }
 
+/** Wynik bez zmian — gdy runa już się skończyła. */
+function unchanged(battle: BattleState, correct: boolean): CardPlayResult {
+  return {
+    battle,
+    correct,
+    damage: 0,
+    critic: false,
+    comboMultiplier: 1,
+    allyBonus: false,
+    healed: 0,
+    shieldGained: 0,
+    drawCount: 0,
+    heartsLost: 0,
+    shieldAbsorbed: false,
+    enemyDefeated: false,
+    status: battle.status,
+    pauseMs: 0,
+  };
+}
+
 /**
- * Rozlicza odpowiedź na pytanie.
+ * Rozlicza zagranie jednej karty.
  *
- * Gdy runa już się skończyła, nic nie zmienia (zwraca ten sam stan i zero obrażeń).
+ * Gdy runa już się skończyła, nic nie zmienia (zwraca ten sam stan i zera).
  */
-export function answerQuestion(
-  battle: BattleState,
-  question: Question,
-  isCorrect: boolean,
-): AnswerResult {
+export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
   if (battle.status !== 'ongoing') {
-    return {
-      battle,
-      correct: isCorrect,
-      damage: 0,
-      special: false,
-      heartsLost: 0,
-      enemyDefeated: false,
-      status: battle.status,
-      pauseMs: 0,
-    };
+    return unchanged(battle, play.correct);
   }
 
-  if (isCorrect) {
-    const streak = battle.streak + 1;
-    const special = streak >= STREAK_FOR_SPECIAL;
-    const damage = special ? SPECIAL_DAMAGE : NORMAL_DAMAGE;
+  const answerMs = Number.isFinite(play.answerMs)
+    ? Math.max(0, play.answerMs)
+    : Number.POSITIVE_INFINITY;
+  const critic = play.correct && answerMs <= CRITIC_WINDOW_MS;
 
-    let enemyHp = Math.max(0, battle.enemyHp - damage);
-    let enemyIndex = battle.enemyIndex;
-    let status: BattleStatus = 'ongoing';
-    let enemyDefeated = false;
-
-    if (enemyHp === 0) {
-      enemyDefeated = true;
-      const next = battle.enemies[enemyIndex + 1];
-
-      if (next !== undefined) {
-        enemyIndex += 1;
-        enemyHp = next.hp;
-      } else {
-        status = 'won';
-      }
-    }
+  if (!play.correct) {
+    const shieldAbsorbed = battle.shield > 0;
+    const shield = shieldAbsorbed ? battle.shield - 1 : 0;
+    const playerHp = shieldAbsorbed ? battle.playerHp : Math.max(0, battle.playerHp - 1);
+    const status: BattleStatus = playerHp === 0 ? 'lost' : 'ongoing';
 
     return {
       battle: {
         ...battle,
-        enemyIndex,
-        enemyHp,
-        streak: special ? 0 : streak,
-        correctAnswers: battle.correctAnswers + 1,
+        shield,
+        playerHp,
+        combo: 0,
         status,
       },
-      correct: true,
-      damage,
-      special,
-      heartsLost: 0,
-      enemyDefeated,
+      correct: false,
+      damage: 0,
+      critic: false,
+      comboMultiplier: 1,
+      allyBonus: false,
+      healed: 0,
+      shieldGained: 0,
+      drawCount: 0,
+      heartsLost: shieldAbsorbed ? 0 : 1,
+      shieldAbsorbed,
+      enemyDefeated: false,
       status,
-      pauseMs: enemyDefeated
-        ? ENEMY_DEFEATED_VIEW_MS
-        : special
-          ? SPECIAL_ANSWER_VIEW_MS
-          : CORRECT_ANSWER_VIEW_MS,
+      pauseMs: WRONG_ANSWER_VIEW_MS,
     };
   }
 
-  const playerHp = Math.max(0, battle.playerHp - 1);
-  const status: BattleStatus = playerHp === 0 ? 'lost' : 'ongoing';
+  const allyBonus = hasAllyBonus(battle, play.card);
+  const effects: CardEffect[] = [];
+  if (play.card.effect !== null) effects.push(play.card.effect);
+  if (allyBonus && play.card.ally !== null) effects.push(play.card.ally);
+
+  let bonusDamage = 0;
+  let heal = 0;
+  let shieldGained = 0;
+  let drawCount = 0;
+
+  for (const effect of effects) {
+    switch (effect.type) {
+      case 'damage':
+        bonusDamage += Math.max(0, effect.value);
+        break;
+      case 'heart':
+        heal += Math.max(0, effect.value);
+        break;
+      case 'shield':
+        shieldGained += Math.max(0, effect.value);
+        break;
+      case 'draw':
+        drawCount += Math.max(0, effect.value);
+        break;
+    }
+  }
+
+  const combo = battle.combo + 1;
+  const multiplier = comboMultiplier(combo);
+  const baseDamage = Math.max(0, Math.round(play.card.damage)) + bonusDamage;
+  const damage = baseDamage * multiplier * (critic ? 2 : 1);
+
+  const playerHp = Math.min(battle.playerMaxHp, battle.playerHp + heal);
+  const healed = playerHp - battle.playerHp;
+  const shield = battle.shield + shieldGained;
+
+  let enemyHp = Math.max(0, battle.enemyHp - damage);
+  let enemyIndex = battle.enemyIndex;
+  let status: BattleStatus = 'ongoing';
+  let enemyDefeated = false;
+
+  if (enemyHp === 0) {
+    enemyDefeated = true;
+    const next = battle.enemies[enemyIndex + 1];
+
+    if (next !== undefined) {
+      enemyIndex += 1;
+      enemyHp = next.hp;
+    } else {
+      status = 'won';
+    }
+  }
+
+  const playedFactions = battle.playedFactions.includes(play.card.faction)
+    ? battle.playedFactions
+    : [...battle.playedFactions, play.card.faction];
 
   return {
     battle: {
       ...battle,
+      enemyIndex,
+      enemyHp,
       playerHp,
-      streak: 0,
+      shield,
+      combo,
+      maxCombo: Math.max(battle.maxCombo, combo),
+      correctAnswers: battle.correctAnswers + 1,
+      playedFactions,
       status,
-      review: addToReview(battle.review, question),
     },
-    correct: false,
-    damage: 0,
-    special: false,
-    heartsLost: 1,
-    enemyDefeated: false,
+    correct: true,
+    damage,
+    critic,
+    comboMultiplier: multiplier,
+    allyBonus,
+    healed,
+    shieldGained,
+    drawCount,
+    heartsLost: 0,
+    shieldAbsorbed: false,
+    enemyDefeated,
     status,
-    pauseMs: WRONG_ANSWER_VIEW_MS,
+    pauseMs: enemyDefeated
+      ? ENEMY_DEFEATED_VIEW_MS
+      : critic
+        ? CRITIC_ANSWER_VIEW_MS
+        : CORRECT_ANSWER_VIEW_MS,
   };
-}
-
-/** Dopisuje pytanie do kolejki powtórek, bez duplikatów. */
-function addToReview(review: readonly ReviewItem[], question: Question): ReviewItem[] {
-  if (review.some((item) => item.id === question.id)) {
-    return review.slice();
-  }
-  return [...review, { id: question.id, kind: question.kind }];
-}
-
-export type PickBattleQuestionOptions = QuestionOptions;
-
-/** Pytanie dla sceny plus stan runy po zdjęciu go z kolejki powtórek. */
-export interface BattleQuestion {
-  readonly battle: BattleState;
-  readonly question: Question;
-}
-
-/**
- * Wybiera następne pytanie.
- *
- * Najpierw idą powtórki (słówka i zdania, na które dziecko odpowiedziało źle,
- * pytane jeszcze raz w tej samej formie). Dopiero gdy kolejka jest pusta,
- * losujemy nowe pytanie z `questions.ts`.
- */
-export function pickBattleQuestion(
-  rng: Rng,
-  options: PickBattleQuestionOptions,
-  battle: BattleState,
-): BattleQuestion {
-  let review = battle.review.slice();
-
-  while (review.length > 0) {
-    const item = review[0]!;
-    review = review.slice(1);
-
-    const question = questionById(rng, options, item.id, item.kind);
-    if (question !== null) {
-      return { battle: { ...battle, review }, question };
-    }
-    // Wpis zniknął z danych (np. po podmianie words.json) — pomijamy powtórkę.
-  }
-
-  return { battle: { ...battle, review }, question: pickQuestion(rng, options) };
 }

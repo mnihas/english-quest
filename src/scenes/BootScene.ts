@@ -4,6 +4,7 @@ import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
 import { parseEnemies } from '../systems/enemies';
 import { unlockSpeech } from '../systems/speech';
+import { text } from '../systems/texts';
 import { formatVersionLabel } from '../systems/version';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
@@ -56,7 +57,7 @@ export class BootScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
     this.title = this.add
-      .text(0, 0, 'English Quest', {
+      .text(0, 0, text('app.title'), {
         fontFamily: FONT,
         fontSize: '48px',
         color: TITLE_COLOR,
@@ -66,7 +67,7 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.hint = this.add
-      .text(0, 0, 'Dotknij, aby zacząć', {
+      .text(0, 0, text('boot.tap'), {
         fontFamily: FONT,
         fontSize: '24px',
         color: HINT_COLOR,

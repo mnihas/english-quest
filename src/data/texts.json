@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "texts": {
+    "app.title": "English Quest",
+    "boot.tap": "Dotknij, aby zacząć",
+    "menu.info": "Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.",
+
+    "battle.playHint": "Dotknij karty, żeby zagrać",
+    "battle.correct": "Dobrze!",
+    "battle.correctDamage": "Dobrze! −{n} życia",
+    "battle.critic": "KRYTYK!",
+    "battle.critDamage": "KRYTYK! −{n} życia",
+    "battle.criticFeedback": "KRYTYK! Podwójne obrażenia!",
+    "battle.combo": "Combo x{n}",
+    "battle.shieldCount": "Tarcza {n}",
+    "battle.status": "Combo x{combo}   Tarcza {shield}",
+    "battle.wrong": "Nie tym razem. Poprawnie: „{answer}”.",
+    "battle.enemyDefeated": "Pokonałeś: {name}!",
+    "battle.healed": "Odzyskujesz serce!",
+    "battle.shieldGained": "Tarcza +{n}!",
+    "battle.drew": "Dobierasz kartę!",
+    "battle.shieldAbsorb": "Tarcza zatrzymuje cios!",
+    "battle.enemyHit": "Tracisz serce!",
+    "battle.ally": "Sojusz! {effect}",
+    "battle.won": "Wygrana!",
+    "battle.lost": "Przegrana...",
+    "battle.correctCount": "Dobre odpowiedzi: {n}",
+    "battle.record": "Nowy rekord!",
+    "battle.restart": "Jeszcze raz",
+    "battle.reward": "Wybierz jedną kartę do talii",
+    "battle.rewardHint": "Dotknij karty, żeby ją wziąć",
+    "battle.deckCount": "Karty w talii: {n}",
+
+    "card.damage": "Cios: {n}",
+    "card.word": "Słowo: {word}",
+    "card.ally": "Sojusz: {effect}",
+    "card.faction": "{faction} • Cios {damage}",
+
+    "effect.damage": "Cios +{n}",
+    "effect.heart": "Serce +{n}",
+    "effect.shield": "Tarcza +{n}",
+    "effect.draw": "Dobierz +{n}",
+
+    "faction.kowale": "Kowale",
+    "faction.kupcy": "Kupcy",
+    "faction.straznicy": "Strażnicy"
+  }
+}

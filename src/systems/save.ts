@@ -1,0 +1,174 @@
+/**
+ * Zapis gry.
+ *
+ * Cały stan trzymamy w JEDNYM obiekcie `SaveData` z polem `version`.
+ * Gra czyta i pisze wyłącznie przez ten moduł, więc później wystarczy
+ * podmienić localStorage na serwer bez ruszania scen.
+ *
+ * Moduł nie używa Phasera. Magazyn można podać z zewnątrz (testy), a gdy
+ * localStorage jest niedostępny (prywatna karta, brak zgody), gra działa
+ * dalej z domyślnym zapisem w pamięci.
+ */
+
+import type { WordProgress, WordProgressMap } from './difficulty';
+
+/** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
+export const SAVE_VERSION = 1;
+
+/** Klucz w localStorage. */
+export const SAVE_KEY = 'english-quest/save';
+
+export interface RunRecords {
+  /** Najdłuższa seria poprawnych odpowiedzi z rzędu. */
+  readonly longestCombo: number;
+  /** Najszybsza wygrana runa w milisekundach; null = jeszcze żadnej. */
+  readonly fastestRunMs: number | null;
+}
+
+/** Cały zapis gry. */
+export interface SaveData {
+  version: number;
+  records: RunRecords;
+  /** Postęp słówek — rośnie z każdą odpowiedzią i przetrwa zamknięcie gry. */
+  words: WordProgressMap;
+}
+
+/** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/** Nowy, pusty zapis. */
+export function createEmptySave(): SaveData {
+  return {
+    version: SAVE_VERSION,
+    records: { longestCombo: 0, fastestRunMs: null },
+    words: {},
+  };
+}
+
+/** Domyślny magazyn przeglądarki; null, gdy go nie ma albo jest zablokowany. */
+function defaultStorage(): StorageLike | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Sprawdza pojedynczy wpis postępu słówka; zwraca null, gdy jest zepsuty. */
+function sanitizeWordProgress(value: unknown): WordProgress | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const entry = value as Partial<WordProgress>;
+  const streak = entry.streak;
+  const lastWrong = entry.lastWrong;
+  if (typeof streak !== 'number' || !Number.isInteger(streak) || streak < 0) return null;
+  if (typeof lastWrong !== 'boolean') return null;
+  return { streak, lastWrong };
+}
+
+/** Czyści mapę postępu słówek, pomijając uszkodzone wpisy. */
+function sanitizeWords(value: unknown): WordProgressMap {
+  if (typeof value !== 'object' || value === null) return {};
+  const words: WordProgressMap = {};
+  for (const [id, entry] of Object.entries(value)) {
+    const clean = sanitizeWordProgress(entry);
+    if (clean !== null) words[id] = clean;
+  }
+  return words;
+}
+
+/**
+ * Wczytuje zapis. Brak wpisu, zły JSON albo inna wersja formatu dają
+ * czysty zapis zamiast wywalać grę.
+ */
+export function loadSave(storage: StorageLike | null = defaultStorage()): SaveData {
+  if (storage === null) return createEmptySave();
+
+  let raw: string | null;
+  try {
+    raw = storage.getItem(SAVE_KEY);
+  } catch {
+    return createEmptySave();
+  }
+  if (raw === null) return createEmptySave();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return createEmptySave();
+  }
+  if (typeof parsed !== 'object' || parsed === null) return createEmptySave();
+
+  const value = parsed as Partial<SaveData>;
+  if (value.version !== SAVE_VERSION) return createEmptySave();
+
+  const records = value.records as Partial<RunRecords> | undefined;
+  const longestCombo =
+    records !== undefined &&
+    typeof records.longestCombo === 'number' &&
+    Number.isInteger(records.longestCombo) &&
+    records.longestCombo >= 0
+      ? records.longestCombo
+      : 0;
+  const fastestRunMs =
+    records !== undefined &&
+    typeof records.fastestRunMs === 'number' &&
+    Number.isFinite(records.fastestRunMs) &&
+    records.fastestRunMs >= 0
+      ? records.fastestRunMs
+      : null;
+
+  return {
+    version: SAVE_VERSION,
+    records: { longestCombo, fastestRunMs },
+    words: sanitizeWords(value.words),
+  };
+}
+
+/** Zapisuje stan gry. Błąd magazynu (np. pełna pamięć) nie psuje gry. */
+export function writeSave(data: SaveData, storage: StorageLike | null = defaultStorage()): void {
+  if (storage === null) return;
+  try {
+    storage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch {
+    // Brak miejsca albo zablokowany zapis — zostajemy z grą w pamięci.
+  }
+}
+
+export interface RecordUpdateInput {
+  /** Najdłuższe combo zakończonej runy. */
+  combo: number;
+  /** Czas wygranej runy w ms; null/pominięte przy przegranej. */
+  runMs?: number | null;
+}
+
+export interface RecordUpdate {
+  records: RunRecords;
+  /** Czy padł rekord najdłuższego combo. */
+  newCombo: boolean;
+  /** Czy padł rekord najszybszej wygranej runy. */
+  newFastest: boolean;
+}
+
+/** Porównuje wynik runy z rekordami i zwraca nowe rekordy oraz informację, co padło. */
+export function updateRecords(records: RunRecords, input: RecordUpdateInput): RecordUpdate {
+  const combo = Math.max(0, Math.floor(input.combo));
+  const newCombo = combo > records.longestCombo;
+  const longestCombo = newCombo ? combo : records.longestCombo;
+
+  let fastestRunMs = records.fastestRunMs;
+  let newFastest = false;
+  const runMs = input.runMs;
+  if (runMs !== undefined && runMs !== null && Number.isFinite(runMs) && runMs >= 0) {
+    if (fastestRunMs === null || runMs < fastestRunMs) {
+      fastestRunMs = Math.round(runMs);
+      newFastest = true;
+    }
+  }
+
+  return { records: { longestCombo, fastestRunMs }, newCombo, newFastest };
+}

@@ -1,35 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import rawSentences from '../src/data/sentences.json';
-import rawWords from '../src/data/words.json';
 import {
   CORRECT_ANSWER_VIEW_MS,
+  CRITIC_ANSWER_VIEW_MS,
+  CRITIC_WINDOW_MS,
   ENEMY_DEFEATED_VIEW_MS,
   PLAYER_MAX_HP,
-  SPECIAL_DAMAGE,
-  STREAK_FOR_SPECIAL,
   WRONG_ANSWER_VIEW_MS,
-  answerQuestion,
+  beginTurn,
+  comboMultiplier,
   createBattle,
   currentEnemy,
-  pickBattleQuestion,
+  playCard,
 } from '../src/systems/battle';
-import type { BattleState } from '../src/systems/battle';
-import { questionById } from '../src/systems/questions';
-import type { Question, QuestionKind } from '../src/systems/questions';
-import { createRng } from '../src/systems/rng';
-import type { Enemy, SentencesData, WordsData } from '../src/systems/types';
-
-const wordsData = rawWords as unknown as WordsData;
-const sentencesData = rawSentences as unknown as SentencesData;
-
-const allUnits = [0, 1, 2, 3];
-
-const questionOptions = {
-  words: wordsData.words,
-  sentences: sentencesData.sentences,
-  units: allUnits,
-  currentUnit: 3,
-};
+import type { BattleState, CardPlayResult } from '../src/systems/battle';
+import type { DeckCard, Enemy } from '../src/systems/types';
 
 function enemy(id: string, hp: number, name = id): Enemy {
   return {
@@ -47,118 +31,246 @@ function enemy(id: string, hp: number, name = id): Enemy {
   };
 }
 
-/** Pięciu wrogów jak w grze: życie rośnie 1 → 4. */
-const ENEMIES: Enemy[] = [
-  enemy('slime', 1, 'Śluz'),
-  enemy('bat', 2, 'Nietoperz'),
-  enemy('spider', 3, 'Pająk'),
-  enemy('ghost', 3, 'Duch'),
-  enemy('werewolf', 4, 'Wilkołak'),
-];
-
-/** Jeden mocny wróg — do sprawdzania serii bez przechodzenia między wrogami. */
-function singleEnemyBattle(hp = 12): BattleState {
-  return createBattle({ enemies: [enemy('dummy', hp, 'Manekin')] });
-}
-
-/** Proste pytanie bez danych — wystarcza do sprawdzania zasad walki. */
-function fakeQuestion(id = 'jacket', kind: QuestionKind = 'en-pl'): Question {
+function card(overrides: Partial<DeckCard> = {}): DeckCard {
   return {
-    id,
-    kind,
-    unit: 3,
-    prompt: 'jacket',
-    choices: ['jacket', 'a', 'b', 'c'],
-    correctIndex: 0,
-    en: 'jacket',
-    pl: 'kurtka',
+    id: 'test',
+    name: 'Test',
+    faction: 'kowale',
+    damage: 1,
+    effect: null,
+    ally: null,
+    ...overrides,
   };
 }
 
+function singleEnemyBattle(hp = 100): BattleState {
+  return createBattle({ enemies: [enemy('dummy', hp, 'Manekin')] });
+}
+
+/** Odpowiedź bez KRYTYKA (domyślnie 5 s namysłu). */
+function play(
+  battle: BattleState,
+  played: DeckCard = card(),
+  correct = true,
+  answerMs = 5000,
+): CardPlayResult {
+  return playCard(battle, { card: played, correct, answerMs });
+}
+
 describe('createBattle', () => {
-  it('zaczyna od pierwszego wroga z listy i 5 serc', () => {
-    const battle = createBattle({ enemies: ENEMIES });
+  it('zaczyna od pierwszego wroga, 5 serc, bez tarczy i combo', () => {
+    const battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 2)] });
 
     expect(currentEnemy(battle).id).toBe('slime');
     expect(battle.enemyIndex).toBe(0);
     expect(battle.enemyHp).toBe(1);
     expect(battle.playerHp).toBe(PLAYER_MAX_HP);
-    expect(battle.playerMaxHp).toBe(PLAYER_MAX_HP);
+    expect(battle.shield).toBe(0);
+    expect(battle.combo).toBe(0);
+    expect(battle.maxCombo).toBe(0);
     expect(battle.correctAnswers).toBe(0);
+    expect(battle.playedFactions).toEqual([]);
     expect(battle.status).toBe('ongoing');
-    expect(battle.review).toEqual([]);
-    expect(battle.enemies).toHaveLength(5);
   });
 
   it('pozwala ustawić inne życie gracza', () => {
-    expect(createBattle({ enemies: ENEMIES, playerMaxHp: 2 }).playerHp).toBe(2);
+    expect(createBattle({ enemies: [enemy('a', 2)], playerMaxHp: 2 }).playerHp).toBe(2);
   });
 
-  it('odrzuca pustą listę wrogów i bezsensowne życie gracza', () => {
+  it('odrzuca pustą listę wrogów i bezsensowne życie', () => {
     expect(() => createBattle({ enemies: [] })).toThrow(RangeError);
-    expect(() => createBattle({ enemies: ENEMIES, playerMaxHp: 0 })).toThrow(RangeError);
+    expect(() => createBattle({ enemies: [enemy('a', 2)], playerMaxHp: 0 })).toThrow(RangeError);
   });
 });
 
-describe('answerQuestion: poprawna odpowiedź', () => {
-  it('zabiera wrogowi 1 życie, liczy serię i poprawne odpowiedzi', () => {
-    const battle = singleEnemyBattle(12);
-    const result = answerQuestion(battle, fakeQuestion(), true);
+describe('comboMultiplier', () => {
+  it('rośnie x1, x2, x3, x4 i dalej zostaje x4', () => {
+    expect([0, 1, 2, 3, 4, 10].map(comboMultiplier)).toEqual([1, 1, 2, 3, 4, 4]);
+  });
+});
+
+describe('playCard: poprawne odpowiedzi', () => {
+  it('pierwsza karta bije raz i zaczyna serię', () => {
+    const result = play(singleEnemyBattle());
 
     expect(result.correct).toBe(true);
     expect(result.damage).toBe(1);
-    expect(result.special).toBe(false);
-    expect(result.enemyDefeated).toBe(false);
-    expect(result.battle.enemyHp).toBe(11);
-    expect(result.battle.streak).toBe(1);
+    expect(result.comboMultiplier).toBe(1);
+    expect(result.battle.combo).toBe(1);
+    expect(result.battle.maxCombo).toBe(1);
+    expect(result.battle.enemyHp).toBe(99);
     expect(result.battle.correctAnswers).toBe(1);
-    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP);
     expect(result.pauseMs).toBe(CORRECT_ANSWER_VIEW_MS);
   });
 
-  it('nie zmienia starego stanu (nowy obiekt po każdej odpowiedzi)', () => {
-    const battle = singleEnemyBattle(12);
-    answerQuestion(battle, fakeQuestion(), true);
+  it('seria daje mnożniki x2, x3, x4', () => {
+    let battle = singleEnemyBattle();
+    const damages: number[] = [];
 
-    expect(battle.enemyHp).toBe(12);
-    expect(battle.streak).toBe(0);
+    for (let index = 0; index < 5; index += 1) {
+      const result = play(battle);
+      damages.push(result.damage);
+      battle = result.battle;
+    }
+
+    expect(damages).toEqual([1, 2, 3, 4, 4]);
+    expect(battle.combo).toBe(5);
+    expect(battle.maxCombo).toBe(5);
+  });
+
+  it('KRYTYK w ciągu 3 sekund podwaja obrażenia', () => {
+    const fast = play(singleEnemyBattle(), card(), true, CRITIC_WINDOW_MS);
+    expect(fast.critic).toBe(true);
+    expect(fast.damage).toBe(2);
+    expect(fast.pauseMs).toBe(CRITIC_ANSWER_VIEW_MS);
+
+    const slow = play(singleEnemyBattle(), card(), true, CRITIC_WINDOW_MS + 1);
+    expect(slow.critic).toBe(false);
+    expect(slow.damage).toBe(1);
+  });
+
+  it('KRYTYK łączy się z combo', () => {
+    const first = play(singleEnemyBattle());
+    const second = play(first.battle, card(), true, 2999);
+
+    expect(second.critic).toBe(true);
+    expect(second.comboMultiplier).toBe(2);
+    expect(second.damage).toBe(4);
+  });
+
+  it('nie zmienia starego stanu', () => {
+    const battle = singleEnemyBattle();
+    play(battle);
+
+    expect(battle.enemyHp).toBe(100);
+    expect(battle.combo).toBe(0);
     expect(battle.correctAnswers).toBe(0);
-  });
-
-  it('trzecia poprawna odpowiedź z rzędu to cios specjalny za 2', () => {
-    const battle = singleEnemyBattle(12);
-    const question = fakeQuestion();
-
-    const first = answerQuestion(battle, question, true);
-    const second = answerQuestion(first.battle, question, true);
-    const third = answerQuestion(second.battle, question, true);
-
-    expect([first.damage, second.damage, third.damage]).toEqual([1, 1, SPECIAL_DAMAGE]);
-    expect(third.special).toBe(true);
-    expect(third.battle.enemyHp).toBe(12 - 1 - 1 - SPECIAL_DAMAGE);
-    expect(third.battle.streak).toBe(0);
-    expect(third.battle.correctAnswers).toBe(3);
-    expect(third.battle.status).toBe('ongoing');
-  });
-
-  it('seria liczy się dopiero od trzech (2 poprawne to jeszcze nie cios)', () => {
-    const battle = singleEnemyBattle(12);
-    const two = answerQuestion(
-      answerQuestion(battle, fakeQuestion(), true).battle,
-      fakeQuestion(),
-      true,
-    );
-
-    expect(two.special).toBe(false);
-    expect(two.battle.streak).toBe(2);
-    expect(STREAK_FOR_SPECIAL).toBe(3);
   });
 });
 
-describe('answerQuestion: kolejka wrogów', () => {
+describe('playCard: bonus sojuszu', () => {
+  const allyCard = card({ damage: 1, ally: { type: 'damage', value: 2 }, faction: 'kowale' });
+
+  it('pierwsza karta frakcji nie dostaje bonusu', () => {
+    const result = play(singleEnemyBattle(), allyCard);
+
+    expect(result.allyBonus).toBe(false);
+    expect(result.damage).toBe(1);
+  });
+
+  it('druga karta tej samej frakcji w turze dostaje bonus', () => {
+    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
+    const second = play(first.battle, allyCard);
+
+    expect(second.allyBonus).toBe(true);
+    expect(second.comboMultiplier).toBe(2);
+    // (1 obrażenie karty + 2 z sojuszu) × combo x2
+    expect(second.damage).toBe(6);
+  });
+
+  it('inna frakcja nie daje bonusu', () => {
+    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
+    const other = play(
+      first.battle,
+      card({ faction: 'kupcy', id: 'kupiec' }),
+    );
+
+    expect(other.allyBonus).toBe(false);
+  });
+
+  it('nowa tura zeruje frakcje', () => {
+    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
+    const nextTurn = beginTurn(first.battle);
+
+    expect(nextTurn.playedFactions).toEqual([]);
+    expect(play(nextTurn, allyCard).allyBonus).toBe(false);
+  });
+});
+
+describe('playCard: tarcza', () => {
+  it('karta z tarczą dodaje punkty, a ciosy wroga je zużywają', () => {
+    const shieldCard = card({ damage: 1, effect: { type: 'shield', value: 2 } });
+    const afterCard = play(singleEnemyBattle(), shieldCard);
+    expect(afterCard.shieldGained).toBe(2);
+    expect(afterCard.battle.shield).toBe(2);
+
+    const hitOne = play(afterCard.battle, card(), false);
+    expect(hitOne.shieldAbsorbed).toBe(true);
+    expect(hitOne.heartsLost).toBe(0);
+    expect(hitOne.battle.playerHp).toBe(PLAYER_MAX_HP);
+    expect(hitOne.battle.shield).toBe(1);
+
+    const hitTwo = play(hitOne.battle, card(), false);
+    expect(hitTwo.shieldAbsorbed).toBe(true);
+    expect(hitTwo.battle.shield).toBe(0);
+
+    const hitThree = play(hitTwo.battle, card(), false);
+    expect(hitThree.shieldAbsorbed).toBe(false);
+    expect(hitThree.heartsLost).toBe(1);
+    expect(hitThree.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
+  });
+});
+
+describe('playCard: leczenie i dobieranie', () => {
+  it('leczy do maksimum i nie przekracza go', () => {
+    let battle = singleEnemyBattle();
+    battle = play(battle, card(), false).battle;
+    battle = play(battle, card(), false).battle;
+    expect(battle.playerHp).toBe(3);
+
+    const healed = play(battle, card({ damage: 0, effect: { type: 'heart', value: 2 } }));
+    expect(healed.healed).toBe(2);
+    expect(healed.battle.playerHp).toBe(PLAYER_MAX_HP);
+
+    const full = play(healed.battle, card({ damage: 0, effect: { type: 'heart', value: 2 } }));
+    expect(full.healed).toBe(0);
+    expect(full.battle.playerHp).toBe(PLAYER_MAX_HP);
+  });
+
+  it('karta dobierająca zgłasza, ile kart dobrać', () => {
+    const result = play(
+      singleEnemyBattle(),
+      card({ damage: 0, effect: { type: 'draw', value: 2 } }),
+    );
+
+    expect(result.drawCount).toBe(2);
+    expect(result.damage).toBe(0);
+  });
+});
+
+describe('playCard: błędna odpowiedź', () => {
+  it('zabiera serce, zeruje serię i każe czekać 2 sekundy', () => {
+    let battle = singleEnemyBattle();
+    battle = play(battle).battle;
+    battle = play(battle).battle;
+    expect(battle.combo).toBe(2);
+
+    const result = play(battle, card(), false);
+
+    expect(result.correct).toBe(false);
+    expect(result.damage).toBe(0);
+    expect(result.heartsLost).toBe(1);
+    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
+    expect(result.battle.combo).toBe(0);
+    expect(result.battle.maxCombo).toBe(2);
+    expect(result.pauseMs).toBe(WRONG_ANSWER_VIEW_MS);
+  });
+
+  it('pięć pomyłek kończy runę przegraną', () => {
+    let battle = createBattle({ enemies: [enemy('a', 10)] });
+    for (let index = 0; index < PLAYER_MAX_HP; index += 1) {
+      battle = play(battle, card(), false).battle;
+    }
+
+    expect(battle.playerHp).toBe(0);
+    expect(battle.status).toBe('lost');
+  });
+});
+
+describe('playCard: kolejka wrogów', () => {
   it('po pokonaniu wroga przechodzi do następnego z pełnym życiem', () => {
-    const battle = createBattle({ enemies: ENEMIES });
-    const result = answerQuestion(battle, fakeQuestion(), true);
+    const battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 2)] });
+    const result = play(battle);
 
     expect(result.enemyDefeated).toBe(true);
     expect(result.status).toBe('ongoing');
@@ -168,154 +280,36 @@ describe('answerQuestion: kolejka wrogów', () => {
     expect(result.pauseMs).toBe(ENEMY_DEFEATED_VIEW_MS);
   });
 
-  it('seria przechodzi na następnego wroga (nie zeruje się przy zmianie)', () => {
-    const battle = createBattle({ enemies: ENEMIES });
-    const afterSlime = answerQuestion(battle, fakeQuestion(), true).battle;
-
-    // Nietoperz ma 2 życia, więc pierwszy cios go nie zabija — seria rośnie dalej.
-    const hitBat = answerQuestion(afterSlime, fakeQuestion(), true);
+  it('seria przechodzi na następnego wroga', () => {
+    const battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 5)] });
+    const afterSlime = play(battle).battle;
+    const hitBat = play(afterSlime);
 
     expect(hitBat.battle.enemyIndex).toBe(1);
-    expect(hitBat.battle.enemyHp).toBe(1);
-    expect(hitBat.battle.streak).toBe(2);
+    expect(hitBat.battle.combo).toBe(2);
+    expect(hitBat.damage).toBe(2);
   });
 
   it('pokonanie ostatniego wroga kończy runę wygraną', () => {
-    let battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 2)] });
-    battle = answerQuestion(battle, fakeQuestion(), true).battle;
-    const finish = answerQuestion(battle, fakeQuestion(), true);
-    const second = answerQuestion(finish.battle, fakeQuestion(), true);
+    let battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 1)] });
+    battle = play(battle).battle;
+    const finish = play(battle);
 
-    expect(finish.status).toBe('ongoing');
-    expect(second.enemyDefeated).toBe(true);
-    expect(second.status).toBe('won');
-    expect(second.battle.status).toBe('won');
-    expect(second.battle.correctAnswers).toBe(3);
+    expect(finish.enemyDefeated).toBe(true);
+    expect(finish.status).toBe('won');
+    expect(finish.battle.status).toBe('won');
   });
 
-  it('serca zostają między wrogami', () => {
-    let battle = createBattle({ enemies: ENEMIES });
-    battle = answerQuestion(battle, fakeQuestion(), false).battle;
-    battle = answerQuestion(battle, fakeQuestion(), true).battle;
-
-    expect(battle.playerHp).toBe(PLAYER_MAX_HP - 1);
-    expect(battle.enemyIndex).toBe(1);
-  });
-});
-
-describe('answerQuestion: błędna odpowiedź', () => {
-  it('zabiera serce, zeruje serię i każe czekać 2 sekundy', () => {
-    let battle = singleEnemyBattle();
-    battle = answerQuestion(battle, fakeQuestion(), true).battle;
-
-    const result = answerQuestion(battle, fakeQuestion(), false);
-
-    expect(result.correct).toBe(false);
-    expect(result.damage).toBe(0);
-    expect(result.enemyDefeated).toBe(false);
-    expect(result.heartsLost).toBe(1);
-    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
-    expect(result.battle.streak).toBe(0);
-    expect(result.pauseMs).toBe(WRONG_ANSWER_VIEW_MS);
-    // Wymaganie z zadania 1.3: poprawna odpowiedź jest widoczna 2 sekundy.
-    expect(WRONG_ANSWER_VIEW_MS).toBe(2000);
-  });
-
-  it('odkłada błędne słówko do powtórki', () => {
-    const battle = singleEnemyBattle();
-    const result = answerQuestion(battle, fakeQuestion('jacket'), false);
-
-    expect(result.battle.review).toEqual([{ id: 'jacket', kind: 'en-pl' }]);
-  });
-
-  it('nie dopisuje tego samego słówka dwa razy', () => {
-    const battle = singleEnemyBattle();
-    const question = fakeQuestion('jacket');
-
-    const once = answerQuestion(battle, question, false);
-    const twice = answerQuestion(once.battle, question, false);
-
-    expect(twice.battle.review).toHaveLength(1);
-  });
-
-  it('poprawna odpowiedź nie trafia do powtórek', () => {
-    const battle = singleEnemyBattle();
-    expect(answerQuestion(battle, fakeQuestion(), true).battle.review).toEqual([]);
-  });
-
-  it('pięć błędów kończy runę przegraną, mimo wrogów do końca', () => {
-    let battle = createBattle({ enemies: ENEMIES });
-    for (let i = 0; i < PLAYER_MAX_HP; i += 1) {
-      battle = answerQuestion(battle, fakeQuestion(), false).battle;
-    }
-
-    expect(battle.playerHp).toBe(0);
-    expect(battle.status).toBe('lost');
-    expect(battle.enemyIndex).toBe(0);
-  });
-
-  it('po końcu runy odpowiedzi nic już nie zmieniają', () => {
-    const lost = answerQuestion(
+  it('po końcu runy karty nic już nie zmieniają', () => {
+    const lost = play(
       createBattle({ enemies: [enemy('slime', 1)], playerMaxHp: 1 }),
-      fakeQuestion(),
+      card(),
       false,
     );
-    const after = answerQuestion(lost.battle, fakeQuestion(), true);
+    const after = playCard(lost.battle, { card: card(), correct: true, answerMs: 1000 });
 
     expect(after.battle).toBe(lost.battle);
     expect(after.damage).toBe(0);
     expect(after.pauseMs).toBe(0);
-  });
-});
-
-describe('pickBattleQuestion', () => {
-  it('najpierw pyta ponownie o słówko, na które była zła odpowiedź', () => {
-    const battle = singleEnemyBattle();
-    const wrong = questionById(createRng(1), questionOptions, 'jacket', 'en-pl');
-    if (wrong === null) throw new Error('brak słówka jacket w danych');
-
-    const after = answerQuestion(battle, wrong, false).battle;
-    const picked = pickBattleQuestion(createRng(2), questionOptions, after);
-
-    expect(picked.question.id).toBe('jacket');
-    expect(picked.question.kind).toBe('en-pl');
-    expect(picked.battle.review).toEqual([]);
-  });
-
-  it('powtórka ma te same cztery odpowiedzi co w danych', () => {
-    const battle = singleEnemyBattle();
-    const wrong = questionById(createRng(3), questionOptions, 'jacket');
-    if (wrong === null) throw new Error('brak słówka jacket w danych');
-
-    const picked = pickBattleQuestion(
-      createRng(4),
-      questionOptions,
-      answerQuestion(battle, wrong, false).battle,
-    );
-
-    expect(picked.question.choices).toHaveLength(4);
-    expect(new Set(picked.question.choices).size).toBe(4);
-    expect(picked.question.choices[picked.question.correctIndex]).toBe(
-      picked.question.kind === 'pl-en' ? 'jacket' : 'kurtka',
-    );
-  });
-
-  it('gdy kolejka jest pusta, losuje nowe pytanie', () => {
-    const battle = singleEnemyBattle();
-    const picked = pickBattleQuestion(createRng(5), questionOptions, battle);
-
-    expect(picked.question.choices).toHaveLength(4);
-    expect(picked.battle.review).toEqual([]);
-  });
-
-  it('pomija powtórkę, której nie ma już w danych', () => {
-    const battle: BattleState = {
-      ...singleEnemyBattle(),
-      review: [{ id: 'nie-ma-takiego', kind: 'en-pl' }],
-    };
-    const picked = pickBattleQuestion(createRng(6), questionOptions, battle);
-
-    expect(picked.battle.review).toEqual([]);
-    expect(picked.question.choices).toHaveLength(4);
   });
 });

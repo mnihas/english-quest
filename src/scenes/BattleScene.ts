@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
+import rawDeck from '../data/deck.json';
 import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
-import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
 import {
   HERO_TEXTURE,
@@ -10,8 +10,20 @@ import {
   voiceFileUrl,
   voiceManifestUrl,
 } from '../systems/assets';
-import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
+import { beginTurn, createBattle, currentEnemy, playCard } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
+import {
+  HAND_SIZE,
+  addCard,
+  createDeck,
+  discardFromHand,
+  discardHand,
+  drawCards,
+  pickRewardCards,
+} from '../systems/deck';
+import type { DeckState, HandCard } from '../systems/deck';
+import { recordAnswer } from '../systems/difficulty';
+import type { WordProgressMap } from '../systems/difficulty';
 import { parseEnemies } from '../systems/enemies';
 import {
   parseEffects,
@@ -19,9 +31,12 @@ import {
   pickHitEffect,
   pickSpecialEffects,
 } from '../systems/effects';
+import { questionById } from '../systems/questions';
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
+import { loadSave, updateRecords, writeSave } from '../systems/save';
+import type { SaveData } from '../systems/save';
 import {
   cancelSpeech,
   estimateSpeechMs,
@@ -32,7 +47,17 @@ import {
 import { areEnemyBubblesEnabled } from '../systems/settings';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
-import type { EnemiesData, Enemy, EffectsData, SentencesData, WordsData } from '../systems/types';
+import { text } from '../systems/texts';
+import type {
+  CardEffect,
+  DeckCard,
+  DeckData,
+  EnemiesData,
+  EffectsData,
+  Enemy,
+  Word,
+  WordsData,
+} from '../systems/types';
 import {
   buildEnemyVoiceLines,
   emptyVoiceManifest,
@@ -50,9 +75,15 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { SpeechBubble } from '../ui/speechBubble';
 
 const wordsData = rawWords as unknown as WordsData;
-const sentencesData = rawSentences as unknown as SentencesData;
 const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
 const EFFECTS = parseEffects(rawEffects as unknown as EffectsData);
+const DECK_DATA = rawDeck as unknown as DeckData;
+const CARDS = DECK_DATA.cards;
+const STARTING_DECK = DECK_DATA.startingDeck;
+
+/** Słowa do kart: rozdział 3 podręcznika; powtórki pilnuje difficulty.ts. */
+const CARD_WORDS = wordsData.words.filter((word) => word.unit === 3);
+const WORDS_BY_ID = new Map<string, Word>(CARD_WORDS.map((word) => [word.id, word]));
 
 const BACKGROUND = 0x14121f;
 const FONT = '"Courier New", "Lucida Console", monospace';
@@ -60,9 +91,14 @@ const QUESTION_COLOR = '#ffffff';
 const ENEMY_NAME_COLOR = '#ffd166';
 const FEEDBACK_GOOD = '#8ef0b0';
 const FEEDBACK_BAD = '#ffb3c0';
+const FEEDBACK_CRIT = '#ffd166';
+const STATUS_COLOR = '#c9c2ff';
 
 /** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
+
+/** Najwięcej kart, jakie mogą naraz leżeć w ręce po efektach „dobierz”. */
+const MAX_HAND_BUTTONS = 8;
 
 /** Czas trwania odgłosów trafienia (ms) — głos wroga startuje dopiero po nich. */
 const CORRECT_SFX_MS = 190;
@@ -73,7 +109,7 @@ const CRY_AFTER_SFX_MS = 30;
 /**
  * Bezpiecznik dla mowy (ms): ile czekamy na sygnał, że mowa naprawdę ruszyła.
  * Na iOS bez polskiego głosu `speak()` kończy się ciszą i nie wysyła zdarzeń,
- * więc po tym czasie pokazujemy następne pytanie, zamiast czekać bez końca.
+ * więc po tym czasie pokazujemy następną kartę, zamiast czekać bez końca.
  */
 const SPEECH_START_TIMEOUT_MS = 1200;
 
@@ -83,22 +119,32 @@ const SPEECH_START_TIMEOUT_MS = 1200;
  */
 const VOICE_LOAD_TIMEOUT_MS = 4000;
 
-/** Rozdziały dostępne w PoC i rozdział, którego słówka mają wypadać najczęściej. */
-const UNITS = [0, 1, 2, 3];
-const CURRENT_UNIT = 3;
+/** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
+type BattleMode = 'hand' | 'answer' | 'reward' | 'end';
 
 /**
  * Walka: bohater po lewej, wróg z paskiem życia po prawej, serca gracza w lewym
- * górnym rogu, pytanie u góry i cztery duże przyciski odpowiedzi na dole.
+ * górnym rogu, karty akcji na dole i cztery odpowiedzi po dotknięciu karty.
  *
- * Cała logika walki (obrażenia, serca, serie, powtórki) jest w `systems/battle.ts`.
+ * Cała logika walki (obrażenia, combo, tarcza, talia) jest w `systems/`.
  * Ta scena tylko woła tamte funkcje, rysuje wynik i odgrywa animacje.
  */
 export class BattleScene extends Phaser.Scene {
   private rng!: Rng;
   private battle!: BattleState;
+  private deck!: DeckState;
+  private save!: SaveData;
+  private progress: WordProgressMap = {};
   private question: Question | null = null;
+  private activeCard: HandCard | null = null;
   private answering = false;
+  private mode: BattleMode = 'hand';
+  private questionShownAt = 0;
+  private runStartedAt = 0;
+  private rewardCards: readonly DeckCard[] = [];
+  private rewardPicked = false;
+  /** Czy po zakończeniu pauzy pokazać wybór karty (wróg pokonany, runa trwa). */
+  private pendingReward = false;
 
   private hero!: Phaser.GameObjects.Image;
   private enemy!: Phaser.GameObjects.Image;
@@ -106,6 +152,7 @@ export class BattleScene extends Phaser.Scene {
   private healthBar!: HealthBar;
   private hearts!: Hearts;
   private questionText!: Phaser.GameObjects.Text;
+  private statusText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
   private cryBubble!: SpeechBubble;
@@ -132,7 +179,8 @@ export class BattleScene extends Phaser.Scene {
   private speaker!: PixelButton;
   private muteButton!: PixelButton;
   private restartButton!: PixelButton;
-  private buttons: PixelButton[] = [];
+  private answerButtons: PixelButton[] = [];
+  private handButtons: PixelButton[] = [];
 
   constructor() {
     super('Battle');
@@ -141,6 +189,12 @@ export class BattleScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(BACKGROUND);
     this.answering = false;
+    this.mode = 'hand';
+    this.question = null;
+    this.activeCard = null;
+    this.rewardCards = [];
+    this.rewardPicked = false;
+    this.pendingReward = false;
 
     // Filtr „nearest” = piksele zostają kwadratowe, bez wygładzania krawędzi.
     for (const key of [HERO_TEXTURE, ...ENEMIES.map((enemy) => enemyTextureKey(enemy.id))]) {
@@ -148,7 +202,11 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.rng = createRng(readSeed());
+    this.save = loadSave();
+    this.progress = this.save.words;
     this.battle = createBattle({ enemies: ENEMIES });
+    this.deck = createDeck(CARDS, STARTING_DECK, this.rng);
+    this.runStartedAt = this.time.now;
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
@@ -197,6 +255,17 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setPadding(4);
 
+    // Combo i tarcza — jedna linia pod sercami, żeby nie zabierać miejsca kartom.
+    this.statusText = this.add
+      .text(0, 0, '', {
+        fontFamily: FONT,
+        fontSize: '16px',
+        color: STATUS_COLOR,
+        align: 'center',
+      })
+      .setOrigin(0.5, 0)
+      .setPadding(2);
+
     this.feedback = this.add
       .text(0, 0, '', {
         fontFamily: FONT,
@@ -221,7 +290,7 @@ export class BattleScene extends Phaser.Scene {
       .setPadding(4)
       .setVisible(false);
 
-    this.buttons = [0, 1, 2, 3].map(
+    this.answerButtons = [0, 1, 2, 3].map(
       (index) =>
         new PixelButton(this, {
           label: '',
@@ -229,16 +298,24 @@ export class BattleScene extends Phaser.Scene {
         }),
     );
 
+    // Karty w ręce i karty do wyboru po walce korzystają z tych samych przycisków.
+    this.handButtons = Array.from({ length: MAX_HAND_BUTTONS }, (_unused, index) => {
+      return new PixelButton(this, {
+        label: '',
+        onClick: () => this.onCardButton(index),
+      });
+    });
+
     this.speaker = new PixelButton(this, {
       icon: paintPronounceIcon,
       onClick: () => {
-        const text = this.spokenText();
-        if (text !== null) speakEnglish(text);
+        const spoken = this.spokenText();
+        if (spoken !== null) speakEnglish(spoken);
       },
     });
 
     this.restartButton = new PixelButton(this, {
-      label: 'Jeszcze raz',
+      label: text('battle.restart'),
       onClick: () => this.scene.restart(),
     });
     this.restartButton.setVisible(false);
@@ -257,7 +334,7 @@ export class BattleScene extends Phaser.Scene {
       },
     });
 
-    this.nextQuestion();
+    this.startTurn();
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -272,44 +349,66 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /**
-   * Bierze kolejne pytanie: najpierw z kolejki powtórek, potem losowe.
-   * Gdy walka jest skończona, pokazuje jej wynik zamiast pytania.
-   */
-  private nextQuestion(): void {
+  /** Nowa tura: czyści frakcje z poprzedniej tury i dobiera 3 karty. */
+  private startTurn(): void {
     if (this.battle.status !== 'ongoing') {
       this.finishBattle();
       return;
     }
 
-    const picked = pickBattleQuestion(
-      this.rng,
-      {
-        words: wordsData.words,
-        sentences: sentencesData.sentences,
-        units: UNITS,
-        currentUnit: CURRENT_UNIT,
-      },
-      this.battle,
-    );
+    this.pendingReward = false;
+    this.battle = beginTurn(this.battle);
+    const result = drawCards(this.deck, HAND_SIZE, this.rng, {
+      words: CARD_WORDS,
+      progress: this.progress,
+    });
+    this.deck = result.deck;
+    this.showHand();
+  }
 
-    this.battle = picked.battle;
-    this.question = picked.question;
+  /** Pokazuje rękę kart i czeka, aż gracz dotknie jednej z nich. */
+  private showHand(): void {
+    this.mode = 'hand';
     this.answering = false;
+    this.question = null;
+    this.activeCard = null;
+    this.hideAnswerButtons();
     this.hideCry();
     this.hitEffects.clear();
     this.feedback.setVisible(false);
-    this.questionText.setText(picked.question.prompt).setVisible(true);
+    this.questionText
+      .setText(text('battle.playHint'))
+      .setColor(QUESTION_COLOR)
+      .setVisible(true);
     this.showEnemy();
+    this.renderHand();
+    this.updateStatus();
+    this.layout();
+  }
 
-    for (let index = 0; index < this.buttons.length; index += 1) {
-      const button = this.buttons[index]!;
+  /** Chowa rękę i pokazuje cztery odpowiedzi na słówko wybranej karty. */
+  private showQuestion(question: Question, handCard: HandCard): void {
+    this.mode = 'answer';
+    this.answering = false;
+    this.question = question;
+    this.activeCard = handCard;
+    this.questionShownAt = this.time.now;
+    this.hideCardButtons();
+    this.feedback.setVisible(false);
+    this.questionText
+      .setText(question.prompt)
+      .setColor(QUESTION_COLOR)
+      .setVisible(true);
+
+    for (let index = 0; index < this.answerButtons.length; index += 1) {
+      const button = this.answerButtons[index]!;
       button.setVisible(true);
-      button.setLabel(picked.question.choices[index]!);
+      button.setLabel(question.choices[index]!);
       button.setTone('normal');
       button.setEnabled(true);
     }
 
+    this.updateStatus();
     this.layout();
   }
 
@@ -322,13 +421,286 @@ export class BattleScene extends Phaser.Scene {
     this.healthBar.setValue(this.battle.enemyHp, enemy.hp);
   }
 
+  /** Rysuje karty z ręki (albo karty do wyboru po walce). */
+  private renderHand(): void {
+    this.renderCards(this.deck.hand, true);
+  }
+
+  private renderReward(): void {
+    this.renderCards(this.rewardCards, false);
+  }
+
+  private renderCards(cards: readonly (HandCard | DeckCard)[], withWord: boolean): void {
+    for (let index = 0; index < this.handButtons.length; index += 1) {
+      const button = this.handButtons[index]!;
+      const entry = cards[index];
+      if (entry === undefined) {
+        button.setVisible(false);
+        continue;
+      }
+
+      const label =
+        withWord && 'wordId' in entry ? this.handCardLabel(entry) : this.cardLabel(
+          'card' in entry ? entry.card : entry,
+        );
+      button.setVisible(true);
+      button.setLabel(label);
+      button.setTone('normal');
+      button.setEnabled(true);
+    }
+  }
+
+  private handCardLabel(handCard: HandCard): string {
+    const word = WORDS_BY_ID.get(handCard.wordId);
+    const prompt =
+      word === undefined
+        ? handCard.wordId
+        : handCard.kind === 'pl-en'
+          ? word.pl
+          : word.en;
+
+    return [
+      ...this.cardLines(handCard.card),
+      text('card.word', { word: prompt }),
+    ].join('\n');
+  }
+
+  private cardLabel(card: DeckCard): string {
+    return this.cardLines(card).join('\n');
+  }
+
+  private cardLines(card: DeckCard): string[] {
+    const lines = [
+      card.name,
+      text('card.faction', {
+        faction: text(`faction.${card.faction}`),
+        damage: card.damage,
+      }),
+    ];
+    if (card.effect !== null) lines.push(this.effectLabel(card.effect));
+    if (card.ally !== null) {
+      lines.push(text('card.ally', { effect: this.effectLabel(card.ally) }));
+    }
+    return lines;
+  }
+
+  private effectLabel(effect: CardEffect): string {
+    return text(`effect.${effect.type}`, { n: effect.value });
+  }
+
+  private hideCardButtons(): void {
+    for (const button of this.handButtons) button.setVisible(false);
+  }
+
+  private hideAnswerButtons(): void {
+    for (const button of this.answerButtons) button.setVisible(false);
+  }
+
+  /** Dotknięcie karty: w walce zagrywa kartę, po walce bierze nagrodę. */
+  private onCardButton(index: number): void {
+    if (this.mode === 'reward') {
+      this.pickReward(index);
+      return;
+    }
+    if (this.mode !== 'hand' || this.answering) return;
+
+    const handCard = this.deck.hand[index];
+    if (handCard === undefined) return;
+
+    const question = questionById(
+      this.rng,
+      { words: CARD_WORDS, sentences: [] },
+      handCard.wordId,
+      handCard.kind,
+    );
+    if (question === null) {
+      // Słowo zniknęło z danych — karta przepada, ale gra idzie dalej.
+      this.deck = discardFromHand(this.deck, handCard.uid);
+      this.afterCard();
+      return;
+    }
+
+    this.showQuestion(question, handCard);
+  }
+
+  /** Rozlicza odpowiedź: obrażenia, efekty karty, tarczę i serię. */
+  private answer(index: number): void {
+    const question = this.question;
+    const handCard = this.activeCard;
+    if (
+      question === null ||
+      handCard === null ||
+      this.answering ||
+      this.mode !== 'answer' ||
+      this.battle.status !== 'ongoing'
+    ) {
+      return;
+    }
+    this.answering = true;
+
+    const enemy = currentEnemy(this.battle);
+    const isCorrect = index === question.correctIndex;
+    const answerMs = this.time.now - this.questionShownAt;
+    const result = playCard(this.battle, {
+      card: handCard.card,
+      correct: isCorrect,
+      answerMs,
+    });
+    this.battle = result.battle;
+    this.progress = recordAnswer(this.progress, handCard.wordId, isCorrect);
+    this.deck = discardFromHand(this.deck, handCard.uid);
+
+    // Efekt „dobierz kartę”: dociągamy od razu, żeby gracz mógł nią zagrać w tej turze.
+    if (isCorrect && result.drawCount > 0) {
+      const room = Math.max(0, MAX_HAND_BUTTONS - this.deck.hand.length);
+      const drawn = drawCards(this.deck, Math.min(result.drawCount, room), this.rng, {
+        words: CARD_WORDS,
+        progress: this.progress,
+      });
+      this.deck = drawn.deck;
+    }
+
+    this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
+
+    // Nowa tura: karty wrócą dopiero, gdy minie pauza i skończy się mowa wroga.
+    const turn = this.turnId + 1;
+    this.turnId = turn;
+    this.turnPauseDone = false;
+    this.turnSpeechDone = !isCorrect || isMuted();
+    this.turnAdvanced = false;
+
+    for (const button of this.answerButtons) button.setEnabled(false);
+    this.answerButtons[index]!.setTone(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) this.answerButtons[question.correctIndex]!.setTone('correct');
+
+    // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
+    // pojawia się dopiero przy następnej ręce.
+    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
+    this.hearts.setValue(this.battle.playerHp);
+
+    this.showAnswerFeedback(result, question, enemy, isCorrect, handCard.card);
+    this.updateStatus();
+
+    this.playSfx(
+      !isCorrect ? 'wrong' : result.enemyDefeated || result.critic ? 'special' : 'correct',
+    );
+
+    const strongHit = result.critic || result.comboMultiplier >= 3;
+    if (isCorrect) {
+      this.playAttack(this.hero, this.enemy, strongHit);
+      this.playHitEffect(strongHit);
+      this.sayEnemyCry(enemy, strongHit, turn);
+    } else {
+      this.playAttack(this.enemy, this.hero, false);
+    }
+
+    this.time.delayedCall(result.pauseMs, () => {
+      if (turn !== this.turnId) return;
+      this.turnPauseDone = true;
+      this.tryAdvanceTurn();
+    });
+  }
+
+  /** Układa komunikat po odpowiedzi: trafienie, efekt karty albo poprawna odpowiedź. */
+  private showAnswerFeedback(
+    result: ReturnType<typeof playCard>,
+    question: Question,
+    enemy: Enemy,
+    isCorrect: boolean,
+    card: DeckCard,
+  ): void {
+    if (!isCorrect) {
+      const correctAnswer = question.choices[question.correctIndex]!;
+      const lines = [text('battle.wrong', { answer: correctAnswer })];
+      lines.push(
+        result.shieldAbsorbed ? text('battle.shieldAbsorb') : text('battle.enemyHit'),
+      );
+      this.feedback.setText(lines.join('\n')).setColor(FEEDBACK_BAD);
+      this.feedback.setVisible(true);
+      return;
+    }
+
+    const lines: string[] = [];
+    if (result.enemyDefeated) {
+      lines.push(text('battle.enemyDefeated', { name: enemy.name }));
+    } else if (result.critic) {
+      lines.push(
+        result.damage > 0
+          ? text('battle.critDamage', { n: result.damage })
+          : text('battle.critic'),
+      );
+    } else {
+      lines.push(
+        result.damage > 0
+          ? text('battle.correctDamage', { n: result.damage })
+          : text('battle.correct'),
+      );
+    }
+
+    if (result.allyBonus && card.ally !== null) {
+      lines.push(text('battle.ally', { effect: this.effectLabel(card.ally) }));
+    }
+    if (result.healed > 0) lines.push(text('battle.healed'));
+    if (result.shieldGained > 0) {
+      lines.push(text('battle.shieldGained', { n: result.shieldGained }));
+    }
+    if (result.drawCount > 0) lines.push(text('battle.drew'));
+
+    this.feedback
+      .setText(lines.join('\n'))
+      .setColor(result.critic ? FEEDBACK_CRIT : FEEDBACK_GOOD);
+    this.feedback.setVisible(true);
+
+    if (result.critic) {
+      this.tweens.add({
+        targets: this.feedback,
+        scale: { from: 1.2, to: 1 },
+        duration: 260,
+        ease: 'Quad.easeOut',
+      });
+    }
+  }
+
+  /** Kończy turę tylko wtedy, gdy minęła pauza i mowa wroga już się skończyła. */
+  private tryAdvanceTurn(): void {
+    if (this.turnAdvanced || !this.turnPauseDone || !this.turnSpeechDone) return;
+    if (!this.sys.isActive()) return;
+    this.turnAdvanced = true;
+    this.afterCard();
+  }
+
+  /** Po karcie: nagroda, następna karta z ręki albo nowa tura. */
+  private afterCard(): void {
+    if (this.battle.status === 'won' || this.battle.status === 'lost') {
+      this.finishBattle();
+      return;
+    }
+    if (this.pendingReward) {
+      this.pendingReward = false;
+      this.showReward();
+      return;
+    }
+    if (this.deck.hand.length === 0) {
+      this.startTurn();
+      return;
+    }
+    this.showHand();
+  }
+
+  /** Zgłasza koniec mowy w danej turze; spóźnione zdarzenia starych tur są ignorowane. */
+  private markSpeechDone(turn: number): void {
+    if (turn !== this.turnId) return;
+    this.turnSpeechDone = true;
+    this.tryAdvanceTurn();
+  }
+
   /**
    * Po trafieniu wróg mówi losową kwestię: angielski okrzyk z `cries`
    * (w dymku tekst i polskie tłumaczenie z `criesPl`) albo polską kwestię
    * z `hitLinesPl`. Kwestia sprzed chwili się nie powtarza.
    *
    * Najpierw leci nagranie z `voices.json`; gdy pliku brak, wracamy do mowy
-   * przeglądarki. Głos startuje po odgłosie trafienia, a następne pytanie
+   * przeglądarki. Głos startuje po odgłosie trafienia, a następna karta
    * czeka na jego koniec (`markSpeechDone`).
    */
   private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
@@ -508,90 +880,138 @@ export class BattleScene extends Phaser.Scene {
     this.cryBubble.hide();
   }
 
-  /** Rozlicza odpowiedź w `battle.ts` i pokazuje jej skutek na ekranie. */
-  private answer(index: number): void {
-    const question = this.question;
-    if (question === null || this.answering || this.battle.status !== 'ongoing') return;
-    this.answering = true;
+  /** Ekran nagrody: trzy karty do wyboru po pokonaniu wroga. */
+  private showReward(): void {
+    this.mode = 'reward';
+    this.answering = false;
+    this.question = null;
+    this.activeCard = null;
+    this.rewardPicked = false;
+    this.hideAnswerButtons();
+    this.hideCry();
+    this.questionText
+      .setText(text('battle.reward'))
+      .setColor(ENEMY_NAME_COLOR)
+      .setVisible(true);
+    this.feedback
+      .setText(text('battle.rewardHint'))
+      .setColor(FEEDBACK_GOOD)
+      .setVisible(true);
 
-    const enemy = currentEnemy(this.battle);
-    const isCorrect = index === question.correctIndex;
-    const result = answerQuestion(this.battle, question, isCorrect);
-    this.battle = result.battle;
+    this.rewardCards = pickRewardCards(this.rng, CARDS, STARTING_DECK);
+    this.renderReward();
+    this.updateStatus();
+    this.layout();
+  }
 
-    // Nowa tura: pytanie wróci dopiero, gdy minie pauza i skończy się mowa wroga.
-    const turn = this.turnId + 1;
-    this.turnId = turn;
-    this.turnPauseDone = false;
-    // Nagranie może zagrać nawet bez Web Speech API, więc ciszę i wyciszenie
-    // sprawdzamy tutaj, a resztę rozstrzyga `sayEnemyCry` (nagranie albo mowa).
-    this.turnSpeechDone = !isCorrect || isMuted();
-    this.turnAdvanced = false;
+  /** Gracz wybrał kartę z nagrody: dokładamy ją do talii i idziemy do następnego wroga. */
+  private pickReward(index: number): void {
+    if (this.mode !== 'reward' || this.rewardPicked) return;
+    const card = this.rewardCards[index];
+    if (card === undefined) return;
 
-    for (const button of this.buttons) button.setEnabled(false);
-    this.buttons[index]!.setTone(isCorrect ? 'correct' : 'wrong');
-    if (!isCorrect) this.buttons[question.correctIndex]!.setTone('correct');
+    this.rewardPicked = true;
+    this.deck = addCard(this.deck, card);
+    // Karty z pokonanej walki wracają do talii; następna walka zaczyna się od nowej ręki.
+    this.deck = discardHand(this.deck);
+    this.hideCardButtons();
+    this.playSfx('correct');
+    this.startTurn();
+  }
 
-    // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
-    // pojawia się dopiero przy następnym pytaniu.
-    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
-    this.hearts.setValue(this.battle.playerHp);
+  /** Koniec runy: chowamy karty, pokazujemy podsumowanie, rekordy i „Jeszcze raz”. */
+  private finishBattle(): void {
+    if (this.mode === 'end') return;
+    this.mode = 'end';
+    this.answering = false;
+    const won = this.battle.status === 'won';
 
-    if (isCorrect) {
-      if (result.enemyDefeated) {
-        this.feedback
-          .setText(`Pokonałeś: ${enemy.name}!`)
-          .setColor(FEEDBACK_GOOD);
-      } else {
-        this.feedback
-          .setText(result.special ? 'Cios specjalny! −2 życia' : 'Dobrze!')
-          .setColor(FEEDBACK_GOOD);
-      }
-    } else {
-      const correctAnswer = question.choices[question.correctIndex]!;
-      const translation = question.kind === 'gap' ? `\n${question.pl}` : '';
-      this.feedback
-        .setText(`Nie tym razem. Poprawnie: „${correctAnswer}”.${translation}`)
-        .setColor(FEEDBACK_BAD);
-    }
-    this.feedback.setVisible(true);
+    this.playSfx(won ? 'win' : 'wrong');
 
-    this.playSfx(!isCorrect ? 'wrong' : result.special || result.enemyDefeated ? 'special' : 'correct');
+    this.question = null;
+    this.activeCard = null;
+    this.questionText.setVisible(false);
+    this.feedback.setVisible(false);
+    this.statusText.setVisible(false);
+    this.hideCry();
+    this.hitEffects.clear();
+    this.speaker.setVisible(false);
+    this.hideAnswerButtons();
+    this.hideCardButtons();
 
-    if (isCorrect) {
-      this.playAttack(this.hero, this.enemy, result.special);
-      this.playHitEffect(result.special);
-      this.sayEnemyCry(enemy, result.special, turn);
-    } else {
-      this.playAttack(this.enemy, this.hero, false);
-    }
-
-    this.time.delayedCall(result.pauseMs, () => {
-      if (turn !== this.turnId) return;
-      this.turnPauseDone = true;
-      this.tryAdvanceTurn();
+    // Rekordy zapisujemy na końcu runy: najdłuższe combo i (przy wygranej) czas.
+    const runMs = won ? Math.max(0, this.time.now - this.runStartedAt) : null;
+    const update = updateRecords(this.save.records, {
+      combo: this.battle.maxCombo,
+      runMs,
     });
+    this.save = {
+      version: this.save.version,
+      records: update.records,
+      words: this.progress,
+    };
+    writeSave(this.save);
+
+    const lines = [
+      text(won ? 'battle.won' : 'battle.lost'),
+      text('battle.correctCount', { n: this.battle.correctAnswers }),
+    ];
+    if (update.newCombo || update.newFastest) lines.push(text('battle.record'));
+
+    this.endText
+      .setText(lines.join('\n'))
+      .setColor(won ? FEEDBACK_GOOD : FEEDBACK_BAD)
+      .setVisible(true);
+
+    this.restartButton.setLabel(text('battle.restart'));
+    this.restartButton.setTone('normal');
+    this.restartButton.setVisible(true);
+    this.restartButton.setEnabled(true);
+
+    this.layout();
   }
 
-  /** Kończy turę tylko wtedy, gdy minęła pauza i mowa wroga już się skończyła. */
-  private tryAdvanceTurn(): void {
-    if (this.turnAdvanced || !this.turnPauseDone || !this.turnSpeechDone) return;
-    if (!this.sys.isActive()) return;
-    this.turnAdvanced = true;
-    this.nextQuestion();
-  }
-
-  /** Zgłasza koniec mowy w danej turze; spóźnione zdarzenia starych tur są ignorowane. */
-  private markSpeechDone(turn: number): void {
-    if (turn !== this.turnId) return;
-    this.turnSpeechDone = true;
-    this.tryAdvanceTurn();
+  /** Combo i tarcza pod sercami; chowamy, gdy oba są zerowe. */
+  private updateStatus(): void {
+    const parts: string[] = [];
+    if (this.battle.combo >= 2) {
+      parts.push(text('battle.combo', { n: this.battle.combo }));
+    }
+    if (this.battle.shield > 0) {
+      parts.push(text('battle.shieldCount', { n: this.battle.shield }));
+    }
+    this.statusText.setText(parts.join('   '));
+    this.statusText.setVisible(parts.length > 0 && this.mode !== 'end');
   }
 
   /**
-   * Losuje efekt (albo dwa różne przy ciosie specjalnym), rysuje go na wrogu
-   * i gra jego dźwięk. Efekty są tylko ozdobą: nie opóźniają tury, a scena
-   * usuwa je przy następnym pytaniu (`hitEffects.clear()`).
+   * Tekst do przeczytania na głos albo `null`, gdy przycisk głośnika ma się nie pokazywać.
+   * Tylko karty EN→PL: przy PL→EN dziecko ma samo przypomnieć sobie angielskie słowo.
+   */
+  private spokenText(): string | null {
+    if (this.question === null || !isSpeechSupported()) return null;
+    return this.question.kind === 'en-pl' ? this.question.en : null;
+  }
+
+  /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */
+  private playSfx(name: SfxName, delayMs = 0): void {
+    if (isMuted()) return;
+
+    const start = (): void => {
+      if (!this.cache.audio.exists(SFX_KEYS[name])) return;
+      this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
+    };
+
+    if (delayMs > 0) {
+      this.time.delayedCall(delayMs, start);
+    } else {
+      start();
+    }
+  }
+
+  /**
+   * Losuje efekt (albo dwa różne przy mocnym ciosie), rysuje go na wrogu
+   * i gra jego dźwięk. Efekty są tylko ozdobą: nie opóźniają tury.
    */
   private playHitEffect(special: boolean): void {
     const ids = special
@@ -609,22 +1029,6 @@ export class BattleScene extends Phaser.Scene {
 
     // Dźwięki efektów grają chwilę po głównym odgłosie trafienia, żeby się nie zlewały.
     ids.forEach((id, index) => this.playSfx(id, 40 + index * 90));
-  }
-
-  /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */
-  private playSfx(name: SfxName, delayMs = 0): void {
-    if (isMuted()) return;
-
-    const start = (): void => {
-      if (!this.cache.audio.exists(SFX_KEYS[name])) return;
-      this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
-    };
-
-    if (delayMs > 0) {
-      this.time.delayedCall(delayMs, start);
-    } else {
-      start();
-    }
   }
 
   /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
@@ -669,44 +1073,6 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** Koniec runy: chowamy pytanie i przyciski, pokazujemy wynik i „Jeszcze raz”. */
-  private finishBattle(): void {
-    const won = this.battle.status === 'won';
-    const correct = this.battle.correctAnswers;
-
-    this.playSfx(won ? 'win' : 'wrong');
-
-    this.question = null;
-    this.questionText.setVisible(false);
-    this.feedback.setVisible(false);
-    this.hideCry();
-    this.hitEffects.clear();
-    this.speaker.setVisible(false);
-    for (const button of this.buttons) button.setVisible(false);
-
-    this.endText
-      .setText(`${won ? 'Wygrana!' : 'Przegrana...'}\nPoprawne odpowiedzi: ${String(correct)}`)
-      .setColor(won ? FEEDBACK_GOOD : FEEDBACK_BAD)
-      .setVisible(true);
-
-    this.restartButton.setLabel('Jeszcze raz');
-    this.restartButton.setTone('normal');
-    this.restartButton.setVisible(true);
-    this.restartButton.setEnabled(true);
-
-    this.layout();
-  }
-
-  /**
-   * Tekst do przeczytania na głos albo `null`, gdy przycisk głośnika ma się nie pokazywać.
-   * Tylko pytania EN→PL: przy zdaniu z luką wymowa zdradziłaby odpowiedź,
-   * a przy PL→EN dziecko ma samo przypomnieć sobie angielskie słowo.
-   */
-  private spokenText(): string | null {
-    if (this.question === null || !isSpeechSupported()) return null;
-    return this.question.kind === 'en-pl' ? this.question.en : null;
-  }
-
   /** Układa ekran od nowa: pion (iPhone), poziom (iPad), zmiana rozmiaru okna. */
   private layout(): void {
     const width = this.scale.width;
@@ -722,15 +1088,13 @@ export class BattleScene extends Phaser.Scene {
     const left = margin + safe.left;
     const right = width - margin - safe.right;
     const usable = Math.max(1, right - left);
+    const centerX = Math.round(left + usable / 2);
 
     // --- Górny rząd: serca po lewej, przyciski wymowy i wyciszenia po prawej ---
-    // Oba przyciski mają dokładnie ten sam rozmiar i leżą w jednej linii,
-    // wyrównanej w pionie ze sercami.
     const topInset = Math.max(16, margin) + safe.top;
     const controlSize = Phaser.Math.Clamp(Math.round(unit * 0.1), 48, 68);
     let heartsPixel = Phaser.Math.Clamp(Math.round(unit * 0.014), 3, 8);
 
-    // Na wąskim ekranie serca muszą się zmieścić obok przycisków.
     const controlsWidth = controlSize * 2 + gap;
     while (
       heartsPixel > 3 &&
@@ -745,22 +1109,29 @@ export class BattleScene extends Phaser.Scene {
 
     this.hearts.setRect(left, bandCenterY - Math.round(heartsHeight / 2), heartsPixel);
 
-    const rightEdge = right;
     this.muteButton.setRect(
-      rightEdge - Math.round(controlSize / 2),
+      right - Math.round(controlSize / 2),
       bandCenterY,
       controlSize,
       controlSize,
     );
     this.speaker.setRect(
-      rightEdge - controlSize - gap - Math.round(controlSize / 2),
+      right - controlSize - gap - Math.round(controlSize / 2),
       bandCenterY,
       controlSize,
       controlSize,
     );
 
-    // --- Pytanie (pod górnym rzędem serc i przycisków) ---
-    const spoken = this.spokenText();
+    // --- Combo i tarcza: jedna linia pod górnym rzędem ---
+    const statusFont = Phaser.Math.Clamp(Math.round(unit * 0.028), 13, 22);
+    const statusTop = topInset + topBandHeight + Math.round(gap * 0.2);
+    this.statusText
+      .setFontSize(statusFont)
+      .setPosition(centerX, statusTop)
+      .setVisible(this.statusText.text.length > 0 && this.mode !== 'end');
+    const statusBlock = Math.round(statusFont * 1.45);
+
+    // --- Napis u góry: podpowiedź, słowo karty, tytuł nagrody albo nic ---
     const questionWidth = usable;
     let questionFont = Phaser.Math.Clamp(Math.round(unit * 0.058), 22, 54);
     const minQuestionFont = Math.max(16, Math.round(questionFont * 0.6));
@@ -776,8 +1147,7 @@ export class BattleScene extends Phaser.Scene {
     };
 
     applyQuestionFont();
-    // Długie zdanie zwęża czcionkę pytania do dwóch linii, zamiast odbierać
-    // miejsce wrogowi — sprite'y mają zostać duże.
+    // Długie słowo zwęża czcionkę do dwóch linii, zamiast odbierać miejsce wrogowi.
     while (
       questionFont > minQuestionFont &&
       this.questionText.getWrappedText().length > maxQuestionLines
@@ -786,52 +1156,86 @@ export class BattleScene extends Phaser.Scene {
       applyQuestionFont();
     }
 
-    const questionTop = topInset + topBandHeight + Math.round(gap * 0.6);
-
-    this.questionText.setPosition(Math.round(left + usable / 2), questionTop);
-
+    const questionTop = statusTop + statusBlock + Math.round(gap * 0.3);
+    this.questionText.setPosition(centerX, questionTop);
     const contentBottom = Math.round(this.questionText.getBounds().bottom);
 
-    this.speaker.setVisible(spoken !== null && this.battle.status === 'ongoing');
+    this.speaker.setVisible(
+      this.mode === 'answer' &&
+        this.battle.status === 'ongoing' &&
+        this.spokenText() !== null,
+    );
 
-    // --- Cztery duże przyciski odpowiedzi (siatka 2×2) ---
-    const answerGap = Math.max(10, Math.round(unit * 0.025));
+    // --- Dolny panel: odpowiedzi 2×2 albo karty 3 w rzędzie ---
     const gridWidth = Math.min(usable, landscape ? 820 : 640);
-    const cellWidth = Math.round((gridWidth - answerGap) / 2);
-    const cellHeight = Math.max(
-      56,
-      Math.min(Math.round(height * 0.16), 120, Math.round(cellWidth * 0.42)),
-    );
     const gridLeft = Math.round(left + (usable - gridWidth) / 2);
-    const gridTop = height - safe.bottom - margin - (cellHeight * 2 + answerGap);
-    const buttonFont = Phaser.Math.Clamp(
-      Math.round(Math.min(cellHeight * 0.3, cellWidth * 0.13)),
-      15,
-      30,
-    );
-
-    for (let index = 0; index < this.buttons.length; index += 1) {
-      const column = index % 2;
-      const row = Math.floor(index / 2);
-      const x = gridLeft + column * (cellWidth + answerGap) + Math.round(cellWidth / 2);
-      const y = gridTop + row * (cellHeight + answerGap) + Math.round(cellHeight / 2);
-      this.buttons[index]!.setRect(x, y, cellWidth, cellHeight, buttonFont);
-    }
-
-    // --- Komunikat po odpowiedzi (miejsce zarezerwowane, żeby nic nie skakało) ---
     const feedbackFont = Phaser.Math.Clamp(Math.round(unit * 0.038), 16, 30);
-    this.feedback
-      .setFontSize(feedbackFont)
-      .setWordWrapWidth(usable)
-      .setPosition(Math.round(left + usable / 2), gridTop - gap);
+    this.feedback.setFontSize(feedbackFont).setWordWrapWidth(usable);
     const feedbackReserve = Math.round(feedbackFont * 2.6);
 
-    // --- Bohater i wróg między pytaniem a odpowiedziami ---
-    // Układ od góry: nazwa wroga, pasek życia, dopiero pod nimi sprite. Cały blok
-    // liczymy od dolnej krawędzi pytania, więc długie zdanie zawinięte na iPhonie
-    // nie wchodzi już na nazwę ani na pasek życia.
+    let panelTop = height - safe.bottom - margin;
+
+    if (this.mode === 'answer') {
+      const answerGap = Math.max(10, Math.round(unit * 0.025));
+      const cellWidth = Math.round((gridWidth - answerGap) / 2);
+      const cellHeight = Math.max(
+        56,
+        Math.min(Math.round(height * 0.16), 120, Math.round(cellWidth * 0.42)),
+      );
+      panelTop = height - safe.bottom - margin - (cellHeight * 2 + answerGap);
+      const buttonFont = Phaser.Math.Clamp(
+        Math.round(Math.min(cellHeight * 0.3, cellWidth * 0.13)),
+        15,
+        30,
+      );
+
+      for (let index = 0; index < this.answerButtons.length; index += 1) {
+        const column = index % 2;
+        const row = Math.floor(index / 2);
+        const x = gridLeft + column * (cellWidth + answerGap) + Math.round(cellWidth / 2);
+        const y = panelTop + row * (cellHeight + answerGap) + Math.round(cellHeight / 2);
+        this.answerButtons[index]!.setRect(x, y, cellWidth, cellHeight, buttonFont);
+      }
+    } else if (this.mode === 'hand' || this.mode === 'reward') {
+      const count =
+        this.mode === 'hand' ? this.deck.hand.length : this.rewardCards.length;
+      const rows = Math.max(1, Math.ceil(count / 3));
+      const cardGap = Math.max(8, Math.round(unit * 0.018));
+      const cellWidth = Math.round((gridWidth - cardGap * 2) / 3);
+      const maxPanelHeight = height * (rows > 1 ? 0.4 : 0.32);
+      const cellHeight = Math.max(
+        64,
+        Math.min(
+          Math.round((maxPanelHeight - (rows - 1) * cardGap) / rows),
+          Math.round(unit * 0.3),
+          220,
+        ),
+      );
+      panelTop = height - safe.bottom - margin - (cellHeight * rows + cardGap * (rows - 1));
+      const buttonFont = Phaser.Math.Clamp(
+        Math.round(Math.min(cellWidth * 0.13, cellHeight * 0.12)),
+        11,
+        20,
+      );
+
+      for (let index = 0; index < this.handButtons.length; index += 1) {
+        const column = index % 3;
+        const row = Math.floor(index / 3);
+        const x = gridLeft + column * (cellWidth + cardGap) + Math.round(cellWidth / 2);
+        const y = panelTop + row * (cellHeight + cardGap) + Math.round(cellHeight / 2);
+        this.handButtons[index]!.setRect(x, y, cellWidth, cellHeight, buttonFont);
+      }
+    } else {
+      // Ekran końca runy: karty są schowane, miejsce na podsumowanie i przycisk.
+      panelTop = Math.round(height * 0.62);
+    }
+
+    this.feedback.setPosition(centerX, panelTop - gap);
+
+    // --- Bohater i wróg między napisem a dolnym panelem ---
+    // Układ od góry: nazwa wroga, pasek życia, dopiero pod nimi sprite.
     const charTop = contentBottom + gap * 2;
-    const charBottom = gridTop - gap - feedbackReserve;
+    const charBottom = panelTop - gap - feedbackReserve;
 
     const barWidth = Math.round(Math.min(unit * 0.36, 240));
     const barHeight = Phaser.Math.Clamp(Math.round(unit * 0.03), 16, 26);
@@ -839,10 +1243,7 @@ export class BattleScene extends Phaser.Scene {
 
     const nameHeight = Math.round(nameFont * 1.25);
     const labelHeight = nameHeight + Math.round(gap * 0.3) + barHeight;
-    const spriteSpace = Math.max(
-      2 * TILE_SIZE,
-      charBottom - charTop - labelHeight - gap,
-    );
+    const spriteSpace = Math.max(2 * TILE_SIZE, charBottom - charTop - labelHeight - gap);
 
     // Tylko całkowita wielokrotność kafelka — ułamkowa skala psuje pixel-art.
     const spriteScale = Math.max(
@@ -852,7 +1253,6 @@ export class BattleScene extends Phaser.Scene {
     const spriteSize = TILE_SIZE * spriteScale;
     const halfSprite = spriteSize / 2;
 
-    // Cały blok (nazwa + pasek + sprite) wyśrodkowany w pasie między pytaniem a odpowiedziami.
     const blockHeight = labelHeight + gap + spriteSize;
     const blockTop = Math.round(
       charTop + Math.max(0, (charBottom - charTop - blockHeight) / 2),
@@ -867,7 +1267,6 @@ export class BattleScene extends Phaser.Scene {
     this.hero.setScale(spriteScale).setPosition(heroX, centerY);
     this.enemy.setScale(spriteScale).setPosition(enemyX, centerY);
 
-    // --- Pasek życia pod nazwą, nad wrogiem ---
     const barX = Phaser.Math.Clamp(
       enemyX - Math.round(barWidth / 2),
       left,
@@ -890,12 +1289,12 @@ export class BattleScene extends Phaser.Scene {
     this.endText
       .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 56))
       .setWordWrapWidth(usable)
-      .setPosition(Math.round(left + usable / 2), Math.round(height * 0.42));
+      .setPosition(centerX, Math.round(height * 0.42));
 
     const restartWidth = Math.round(Math.min(usable, 360));
     const restartHeight = Math.max(64, Math.round(unit * 0.11));
     this.restartButton.setRect(
-      Math.round(left + usable / 2),
+      centerX,
       Math.round(height * 0.62),
       restartWidth,
       restartHeight,
@@ -906,7 +1305,7 @@ export class BattleScene extends Phaser.Scene {
 
 /**
  * Ziarno losowania. Można je podać w adresie (`?seed=123`), żeby powtórzyć
- * te same pytania przy szukaniu błędów.
+ * te same karty przy szukaniu błędów.
  */
 function readSeed(): number {
   const fromUrl = new URLSearchParams(window.location.search).get('seed');

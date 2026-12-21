@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "startingDeck": [
+    "cios",
+    "cios",
+    "cios",
+    "cios",
+    "cios",
+    "zaslona",
+    "grosz",
+    "podwojny-cios"
+  ],
+  "cards": [
+    {
+      "id": "cios",
+      "name": "Cios",
+      "faction": "kowale",
+      "damage": 1,
+      "effect": null,
+      "ally": { "type": "damage", "value": 1 }
+    },
+    {
+      "id": "podwojny-cios",
+      "name": "Podwójny cios",
+      "faction": "kowale",
+      "damage": 2,
+      "effect": null,
+      "ally": { "type": "damage", "value": 1 }
+    },
+    {
+      "id": "kowadlo",
+      "name": "Kowadło",
+      "faction": "kowale",
+      "damage": 1,
+      "effect": { "type": "shield", "value": 1 },
+      "ally": { "type": "damage", "value": 1 }
+    },
+    {
+      "id": "iskry",
+      "name": "Iskry",
+      "faction": "kowale",
+      "damage": 2,
+      "effect": { "type": "damage", "value": 1 },
+      "ally": { "type": "damage", "value": 2 }
+    },
+    {
+      "id": "mlot",
+      "name": "Młot",
+      "faction": "kowale",
+      "damage": 3,
+      "effect": null,
+      "ally": { "type": "damage", "value": 1 }
+    },
+    {
+      "id": "grosz",
+      "name": "Miedziany grosz",
+      "faction": "kupcy",
+      "damage": 0,
+      "effect": { "type": "draw", "value": 1 },
+      "ally": { "type": "draw", "value": 1 }
+    },
+    {
+      "id": "sakiewka",
+      "name": "Sakiewka",
+      "faction": "kupcy",
+      "damage": 1,
+      "effect": { "type": "heart", "value": 1 },
+      "ally": { "type": "draw", "value": 1 }
+    },
+    {
+      "id": "targ",
+      "name": "Targ",
+      "faction": "kupcy",
+      "damage": 0,
+      "effect": { "type": "draw", "value": 2 },
+      "ally": { "type": "draw", "value": 1 }
+    },
+    {
+      "id": "kontrakt",
+      "name": "Kontrakt",
+      "faction": "kupcy",
+      "damage": 2,
+      "effect": { "type": "shield", "value": 1 },
+      "ally": { "type": "heart", "value": 1 }
+    },
+    {
+      "id": "zaslona",
+      "name": "Zasłona",
+      "faction": "straznicy",
+      "damage": 0,
+      "effect": { "type": "shield", "value": 2 },
+      "ally": { "type": "shield", "value": 1 }
+    },
+    {
+      "id": "wlocznia",
+      "name": "Włócznia",
+      "faction": "straznicy",
+      "damage": 2,
+      "effect": { "type": "shield", "value": 1 },
+      "ally": { "type": "damage", "value": 1 }
+    },
+    {
+      "id": "ziola",
+      "name": "Zioła",
+      "faction": "straznicy",
+      "damage": 0,
+      "effect": { "type": "heart", "value": 2 },
+      "ally": { "type": "shield", "value": 1 }
+    },
+    {
+      "id": "wielka-tarcza",
+      "name": "Wielka tarcza",
+      "faction": "straznicy",
+      "damage": 1,
+      "effect": { "type": "shield", "value": 3 },
+      "ally": { "type": "heart", "value": 1 }
+    }
+  ]
+}

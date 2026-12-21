@@ -130,3 +130,52 @@ export interface EffectsData {
   /** Napisy do dymku komiksowego, np. „BONK!”. */
   comicWords: string[];
 }
+
+/** Trzy frakcje kart — każda ma własny styl walki. */
+export type FactionId = 'kowale' | 'kupcy' | 'straznicy';
+
+/**
+ * Efekt karty, który dzieje się po poprawnej odpowiedzi.
+ * `damage` dodaje obrażenia, `heart` leczy, `shield` daje tarczę,
+ * `draw` dobiera karty.
+ */
+export type CardEffectType = 'damage' | 'heart' | 'shield' | 'draw';
+
+export interface CardEffect {
+  type: CardEffectType;
+  /** O ile punktów działa efekt (np. 1 = jedno serce). */
+  value: number;
+}
+
+/** Jedna karta z deck.json (cios, tarcza, leczenie albo dobieranie). */
+export interface DeckCard {
+  /** Unikalne id karty, np. "cios". Talia startowa podaje te id. */
+  id: string;
+  /** Nazwa po polsku widoczna na karcie, np. "Podwójny cios". */
+  name: string;
+  faction: FactionId;
+  /** Obrażenia zadawane wrogowi po poprawnej odpowiedzi. */
+  damage: number;
+  /** Efekt po poprawnej odpowiedzi albo null, gdy karta tylko bije. */
+  effect: CardEffect | null;
+  /**
+   * Bonus sojuszu: dodatkowy efekt, gdy w tej samej turze zagrano już
+   * inną kartę tej frakcji. Null = karta nie ma bonusu.
+   */
+  ally: CardEffect | null;
+}
+
+/** Zawartość pliku src/data/deck.json. */
+export interface DeckData {
+  version: number;
+  /** Id kart w talii startowej, w kolejności przed tasowaniem. */
+  startingDeck: string[];
+  cards: DeckCard[];
+}
+
+/** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */
+export interface TextsData {
+  version: number;
+  /** Klucz napisu (np. "battle.won") → tekst z miejscami {n}. */
+  texts: Record<string, string>;
+}

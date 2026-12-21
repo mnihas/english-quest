@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import rawTexts from '../src/data/texts.json';
+import { hasText, text } from '../src/systems/texts';
+import type { TextsData } from '../src/systems/types';
+
+const data = rawTexts as unknown as TextsData;
+
+describe('text', () => {
+  it('zwraca napis i podstawia miejsca', () => {
+    expect(text('battle.combo', { n: 3 })).toBe('Combo x3');
+    expect(text('battle.enemyDefeated', { name: 'Śluz' })).toBe('Pokonałeś: Śluz!');
+  });
+
+  it('nie zostawia nieznanych miejsc, gdy brakuje wartości', () => {
+    expect(text('battle.combo', {})).toBe('Combo x{n}');
+  });
+
+  it('nieznany klucz zwraca sam klucz', () => {
+    expect(text('nie.ma.takiego')).toBe('nie.ma.takiego');
+    expect(hasText('nie.ma.takiego')).toBe(false);
+  });
+
+  it('ma klucze potrzebne na ekranach', () => {
+    for (const key of [
+      'boot.tap',
+      'app.title',
+      'battle.playHint',
+      'battle.critic',
+      'battle.combo',
+      'battle.reward',
+      'battle.record',
+      'battle.restart',
+      'faction.kowale',
+      'faction.kupcy',
+      'faction.straznicy',
+    ]) {
+      expect(hasText(key)).toBe(true);
+    }
+  });
+});
+
+describe('teksty ekranów', () => {
+  it('nie zawierają zakazanych słów: pytanie, błąd, wynik', () => {
+    const forbidden = ['pytanie', 'błąd', 'wynik'];
+    const problems: string[] = [];
+
+    for (const [key, value] of Object.entries(data.texts)) {
+      const lower = value.toLowerCase();
+      for (const word of forbidden) {
+        if (lower.includes(word)) problems.push(`${key}: "${value}" zawiera "${word}"`);
+      }
+    }
+
+    expect(problems).toEqual([]);
+  });
+
+  it('każdy napis jest niepusty', () => {
+    for (const [key, value] of Object.entries(data.texts)) {
+      expect(value.trim(), key).not.toBe('');
+    }
+  });
+});

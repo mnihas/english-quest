@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import rawDeck from '../src/data/deck.json';
 import rawSentences from '../src/data/sentences.json';
+import rawTexts from '../src/data/texts.json';
 import rawWords from '../src/data/words.json';
-import type { SentencesData, WordsData } from '../src/systems/types';
+import type { DeckData, SentencesData, TextsData, Word, WordsData } from '../src/systems/types';
+import { rewardPool } from '../src/systems/deck';
 
 // Wczytujemy pliki JSON tak, jak zrobi to gra, i rzutujemy je na typy z types.ts.
 // Dzięki temu test pilnuje, że dane naprawdę pasują do typów.
 const wordsData = rawWords as unknown as WordsData;
 const sentencesData = rawSentences as unknown as SentencesData;
+const deckData = rawDeck as unknown as DeckData;
+const textsData = rawTexts as unknown as TextsData;
 
 describe('words.json', () => {
   it('ma poprawną wersję i niepustą listę słówek', () => {
@@ -46,6 +51,11 @@ describe('words.json', () => {
       if (count === 2) duplicates.push(word.id);
     }
     expect(duplicates).toEqual([]);
+  });
+
+  it('ma słówka z rozdziału 3 do nowej walki', () => {
+    const unit3 = wordsData.words.filter((word) => word.unit === 3);
+    expect(unit3.length).toBeGreaterThan(0);
   });
 });
 
@@ -109,7 +119,6 @@ describe('sentences.json', () => {
           problems.push(`${sentence.id}: pusta błędna odpowiedź`);
           continue;
         }
-        // Porównujemy też bez wielkości liter: "This" i "this" na przyciskach mylą dziecko.
         const lowerWrong = wrong.toLowerCase();
         if (lowerWrong === lowerAnswer) {
           problems.push(`${sentence.id}: błędna odpowiedź "${wrong}" jest taka sama jak poprawna`);
@@ -121,5 +130,80 @@ describe('sentences.json', () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+});
+
+describe('deck.json', () => {
+  const validFactions = ['kowale', 'kupcy', 'straznicy'];
+  const validEffects = ['damage', 'heart', 'shield', 'draw'];
+
+  it('ma wersję, karty i 8-kartową talię startową', () => {
+    expect(deckData.version).toBeGreaterThan(0);
+    expect(deckData.cards.length).toBeGreaterThan(0);
+    expect(deckData.startingDeck).toHaveLength(8);
+  });
+
+  it('każda karta ma poprawne pola i unikalne id', () => {
+    const problems: string[] = [];
+    const seen = new Set<string>();
+
+    for (const card of deckData.cards) {
+      if (typeof card.id !== 'string' || card.id.trim() === '') problems.push('puste id');
+      if (seen.has(card.id)) problems.push(`${card.id}: powtórzone id`);
+      seen.add(card.id);
+
+      if (typeof card.name !== 'string' || card.name.trim() === '') {
+        problems.push(`${card.id}: pusta nazwa`);
+      }
+      if (!validFactions.includes(card.faction)) {
+        problems.push(`${card.id}: zła frakcja "${String(card.faction)}"`);
+      }
+      if (!Number.isInteger(card.damage) || card.damage < 0) {
+        problems.push(`${card.id}: złe obrażenia ${String(card.damage)}`);
+      }
+
+      for (const [label, effect] of [
+        ['effect', card.effect],
+        ['ally', card.ally],
+      ] as const) {
+        if (effect === null) continue;
+        if (!validEffects.includes(effect.type)) {
+          problems.push(`${card.id}: zły typ ${label} "${String(effect.type)}"`);
+        }
+        if (!Number.isInteger(effect.value) || effect.value < 0) {
+          problems.push(`${card.id}: zła wartość ${label} ${String(effect.value)}`);
+        }
+      }
+    }
+
+    expect(problems).toEqual([]);
+  });
+
+  it('talia startowa wskazuje istniejące karty', () => {
+    const ids = new Set(deckData.cards.map((card) => card.id));
+    for (const id of deckData.startingDeck) {
+      expect(ids.has(id), id).toBe(true);
+    }
+  });
+
+  it('każda frakcja ma karty w puli nagród', () => {
+    const pool = rewardPool(deckData.cards, deckData.startingDeck);
+    for (const faction of validFactions) {
+      expect(pool.some((card) => card.faction === faction), faction).toBe(true);
+    }
+  });
+
+  it('wszystkie słowa z rozdziału 3 mają co najmniej 3 błędne odpowiedzi', () => {
+    // questions.ts potrzebuje 3 różnych błędnych odpowiedzi, więc pula słówek
+    // musi być wystarczająco duża, także gdy wypadnie słowo z małego tematu.
+    const unitWords: Word[] = wordsData.words.filter((word) => word.unit === 3);
+    expect(unitWords.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('texts.json', () => {
+  it('ma wersję i niepustą mapę napisów', () => {
+    expect(textsData.version).toBeGreaterThan(0);
+    expect(Object.keys(textsData.texts).length).toBeGreaterThan(0);
   });
 });
