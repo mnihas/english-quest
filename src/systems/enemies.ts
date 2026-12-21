@@ -42,6 +42,9 @@ export const MAX_CRY_TRANSLATION_LENGTH = 60;
 /** Dozwolone płcie głosu wroga. */
 const ENEMY_VOICES: readonly EnemyVoice[] = ['male', 'female'];
 
+/** Dozwolone typy akcji wroga z listy `actions`. */
+const ENEMY_ACTION_TYPES: readonly string[] = ['attack', 'block', 'strong'];
+
 /**
  * Tagi, które Seed-TTS 3.0 rozumie w tekście (oficjalna lista ByteDance:
  * emocje, sposób mówienia i odgłosy). Tag zapisujemy na początku kwestii,
@@ -299,11 +302,31 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
       }
     }
 
+    if (
+      !Array.isArray(enemy.actions) ||
+      enemy.actions.length === 0
+    ) {
+      throw new RangeError(`enemies: ${enemy.id} nie ma listy akcji (actions)`);
+    }
+    for (const action of enemy.actions) {
+      if (!ENEMY_ACTION_TYPES.includes(action.type)) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma zły typ akcji "${String(action.type)}" (ma być attack, block albo strong)`,
+        );
+      }
+      if (!Number.isInteger(action.value) || action.value <= 0) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma złą wartość akcji ${String(action.value)} (ma być dodatnia liczba całkowita)`,
+        );
+      }
+    }
+
     enemies.push({
       ...enemy,
       cries: enemy.cries.slice(),
       criesPl: enemy.criesPl.slice(),
       hitLinesPl: enemy.hitLinesPl.slice(),
+      actions: enemy.actions.map((action) => ({ ...action })),
     });
   }
 

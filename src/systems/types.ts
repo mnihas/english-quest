@@ -63,6 +63,20 @@ export interface SentencesData {
  */
 export type EnemyVoice = 'male' | 'female';
 
+/** Rodzaj akcji wroga w turze wroga. */
+export type EnemyActionType = 'attack' | 'block' | 'strong';
+
+/**
+ * Jedna akcja wroga z listy `actions` w enemies.json. Wróg wykonuje je po
+ * kolei w pętli: „attack” to zwykły cios (miecz), „block” to obrona (wróg
+ * dostaje tarczę na następną turę gracza), „strong” to mocny cios (czaszka).
+ */
+export interface EnemyAction {
+  type: EnemyActionType;
+  /** Obrażenia (attack/strong) albo punkty tarczy wroga (block). */
+  value: number;
+}
+
 /**
  * Jeden wróg z enemies.json.
  * Kolejność wpisów to kolejność walk w runie: pierwszy jest najsłabszy.
@@ -111,6 +125,11 @@ export interface Enemy {
    * emocji, np. `"[sad] Rozpływam się ze wstydu... glup..."`.
    */
   hitLinesPl: readonly string[];
+  /**
+   * Lista akcji, które wróg wykonuje po kolei w pętli, jedna na koniec każdej
+   * tury gracza. Np. Nietoperz: [atak 1, atak 1, atak 2].
+   */
+  actions: readonly EnemyAction[];
 }
 
 /** Zawartość pliku src/data/enemies.json. */

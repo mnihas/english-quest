@@ -49,6 +49,13 @@ export interface BattleState {
   readonly playerMaxHp: number;
   /** Ile ciosów wroga pochłonie tarcza (każdy punkt = jeden cios). */
   readonly shield: number;
+  /**
+   * Tarcza wroga z akcji „block” — pochłania obrażenia gracza w następnej
+   * turze gracza, a na początku tury wroga zeruje się.
+   */
+  readonly enemyShield: number;
+  /** Indeks następnej akcji wroga w jego liście `actions` (idzie w pętli). */
+  readonly enemyActionIndex: number;
   /** Ile poprawnych odpowiedzi z rzędu (pomyłka zeruje). */
   readonly combo: number;
   /** Najdłuższa seria w tej runie — kandydat na rekord. */
@@ -92,6 +99,8 @@ export function createBattle(config: BattleConfig): BattleState {
     playerHp: playerMaxHp,
     playerMaxHp,
     shield: 0,
+    enemyShield: 0,
+    enemyActionIndex: 0,
     combo: 0,
     maxCombo: 0,
     correctAnswers: 0,
@@ -156,10 +165,8 @@ export interface CardPlayResult {
   readonly shieldGained: number;
   /** Ile kart gracz ma dobrać dzięki efektowi. */
   readonly drawCount: number;
-  /** Ile serc stracił gracz (0, gdy tarcza pochłonęła cios). */
-  readonly heartsLost: number;
-  /** Czy tarcza pochłonęła cios wroga. */
-  readonly shieldAbsorbed: boolean;
+  /** Ile punktów tarczy wroga pochłonęło ten cios. */
+  readonly enemyShieldAbsorbed: number;
   /** Czy ten cios pokonał wroga (przechodzimy do następnego albo kończymy runę). */
   readonly enemyDefeated: boolean;
   /** Podsumowanie walki, której dotyczyło to zagranie. */
@@ -181,8 +188,7 @@ function unchanged(battle: BattleState, correct: boolean): CardPlayResult {
     healed: 0,
     shieldGained: 0,
     drawCount: 0,
-    heartsLost: 0,
-    shieldAbsorbed: false,
+    enemyShieldAbsorbed: 0,
     enemyDefeated: false,
     summary: battle.summary,
     status: battle.status,
@@ -206,19 +212,11 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
   const critic = play.correct && answerMs <= CRITIC_WINDOW_MS;
 
   if (!play.correct) {
-    const shieldAbsorbed = battle.shield > 0;
-    const shield = shieldAbsorbed ? battle.shield - 1 : 0;
-    const playerHp = shieldAbsorbed ? battle.playerHp : Math.max(0, battle.playerHp - 1);
-    const status: BattleStatus = playerHp === 0 ? 'lost' : 'ongoing';
-
+    // Pudło już nie zadaje graczowi obrażeń — tylko zeruje serię. Karta zostaje
+    // w ręce zablokowana do końca tury (deck.blockCard), a całe obrażenia wroga
+    // biorą się z osobnej tury wroga (combat.resolveEnemyTurn).
     return {
-      battle: {
-        ...battle,
-        shield,
-        playerHp,
-        combo: 0,
-        status,
-      },
+      battle: { ...battle, combo: 0 },
       correct: false,
       damage: 0,
       critic: false,
@@ -227,11 +225,10 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
       healed: 0,
       shieldGained: 0,
       drawCount: 0,
-      heartsLost: shieldAbsorbed ? 0 : 1,
-      shieldAbsorbed,
+      enemyShieldAbsorbed: 0,
       enemyDefeated: false,
       summary: battle.summary,
-      status,
+      status: battle.status,
       pauseMs: WRONG_ANSWER_VIEW_MS,
     };
   }
@@ -267,15 +264,21 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
   const multiplier = comboMultiplier(combo);
   const baseDamage = Math.max(0, Math.round(play.card.damage)) + bonusDamage;
   const damage = baseDamage * multiplier * (critic ? 2 : 1);
-  const hitSummary = afterHit(battle.summary, damage, combo);
+
+  // Tarcza wroga (z akcji „block”) pochłania część ciosu; nadmiar idzie w życie.
+  const enemyShieldAbsorbed = Math.min(battle.enemyShield, damage);
+  const netDamage = damage - enemyShieldAbsorbed;
+  const hitSummary = afterHit(battle.summary, netDamage, combo);
   let stateSummary = hitSummary;
 
   const playerHp = Math.min(battle.playerMaxHp, battle.playerHp + heal);
   const healed = playerHp - battle.playerHp;
   const shield = battle.shield + shieldGained;
 
-  let enemyHp = Math.max(0, battle.enemyHp - damage);
+  let enemyShield = battle.enemyShield - enemyShieldAbsorbed;
+  let enemyHp = Math.max(0, battle.enemyHp - netDamage);
   let enemyIndex = battle.enemyIndex;
+  let enemyActionIndex = battle.enemyActionIndex;
   let status: BattleStatus = 'ongoing';
   let enemyDefeated = false;
 
@@ -286,6 +289,9 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
     if (next !== undefined) {
       enemyIndex += 1;
       enemyHp = next.hp;
+      // Nowy wróg zaczyna swoją listę akcji od początku, bez tarczy.
+      enemyShield = 0;
+      enemyActionIndex = 0;
       // Nowa walka ma własne podsumowanie; ekran nagrody dostaje `hitSummary`.
       stateSummary = EMPTY_BATTLE_SUMMARY;
     } else {
@@ -304,6 +310,8 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
       enemyHp,
       playerHp,
       shield,
+      enemyShield,
+      enemyActionIndex,
       combo,
       maxCombo: Math.max(battle.maxCombo, combo),
       correctAnswers: battle.correctAnswers + 1,
@@ -319,8 +327,7 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
     healed,
     shieldGained,
     drawCount,
-    heartsLost: 0,
-    shieldAbsorbed: false,
+    enemyShieldAbsorbed,
     enemyDefeated,
     summary: hitSummary,
     status,

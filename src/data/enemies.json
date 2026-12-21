@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "enemies": [
     {
       "id": "slime",
@@ -33,7 +33,8 @@
         "[pleading] Zbierz mnie z podłogi, proszę...",
         "[hopeless] Jestem mokrą porażką, glup, glup.",
         "[frustrated] Dobra, ale następny raz będzie gęstszy!"
-      ]
+      ],
+      "actions": [{ "type": "attack", "value": 1 }]
     },
     {
       "id": "bat",
@@ -67,6 +68,11 @@
         "[puzzled] Skąd ty znasz takie słowa?!",
         "[guilty] Dobra, dobra, ale to nie było fair!",
         "[disappointed] Squeak... dobra, przyznaję, umiesz."
+      ],
+      "actions": [
+        { "type": "attack", "value": 1 },
+        { "type": "attack", "value": 1 },
+        { "type": "attack", "value": 2 }
       ]
     },
     {
@@ -101,6 +107,11 @@
         "[puzzled] Skąd ty znasz takie słowa?!",
         "[embarrassed] Przegrałem? Ja? Z ośmioma nogami?",
         "[frustrated] Dobra, ale osiem razy to nie fair!"
+      ],
+      "actions": [
+        { "type": "attack", "value": 1 },
+        { "type": "block", "value": 1 },
+        { "type": "attack", "value": 2 }
       ]
     },
     {
@@ -135,6 +146,11 @@
         "[sympathetic] Uuu, ale ty masz celne słówka!",
         "[thoughtful] Jestem duchem, ale czuję wstyd.",
         "[sad] Wrócę... może jutro, po śniadaniu."
+      ],
+      "actions": [
+        { "type": "block", "value": 1 },
+        { "type": "attack", "value": 2 },
+        { "type": "strong", "value": 3 }
       ]
     },
     {
@@ -169,6 +185,11 @@
         "[sad] Auć! Zjadłbym przekąskę na smutek.",
         "[confident] Dobra, ale następne będzie trudniejsze!",
         "[in pain] Auaaa! To bolało bardziej niż głód!"
+      ],
+      "actions": [
+        { "type": "attack", "value": 2 },
+        { "type": "block", "value": 2 },
+        { "type": "strong", "value": 4 }
       ]
     },
     {
@@ -203,6 +224,11 @@
         "[puzzled] Skąd... ty... znasz takie słowa?",
         "[thoughtful] Troll się nie denerwuje... czekaj, denerwuje.",
         "[guilty] Me... przepraszam, po polsku: jestem smutny."
+      ],
+      "actions": [
+        { "type": "attack", "value": 2 },
+        { "type": "strong", "value": 3 },
+        { "type": "block", "value": 2 }
       ]
     }
   ]

@@ -12,6 +12,7 @@ import {
 } from '../systems/assets';
 import { beginTurn, createBattle, currentEnemy, playCard } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
+import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
 import {
   HAND_LIMIT,
@@ -82,6 +83,7 @@ import { factionColor } from '../ui/factions';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
+import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
 import { SpeechBubble } from '../ui/speechBubble';
@@ -148,7 +150,7 @@ const SPEECH_START_TIMEOUT_MS = 1200;
 const VOICE_LOAD_TIMEOUT_MS = 4000;
 
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
-type BattleMode = 'hand' | 'answer' | 'reward' | 'end';
+type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
 
 /** Położenie karty w wachlarzu ręki — do animacji dobierania. */
 interface HandSlot {
@@ -213,6 +215,14 @@ export class BattleScene extends Phaser.Scene {
   private drawPileView!: PileView;
   private discardPileView!: PileView;
   private deckOverlay!: DeckOverlay;
+
+  private endTurnButton!: PixelButton;
+  private intentIcon!: Phaser.GameObjects.Graphics;
+  private intentText!: Phaser.GameObjects.Text;
+  private enemyShieldBadge!: Phaser.GameObjects.Graphics;
+  private enemyShieldText!: Phaser.GameObjects.Text;
+  private intentX = 0;
+  private intentY = 0;
 
   private pendingSummary: BattleSummary | null = null;
   private turnEnding = false;
@@ -308,6 +318,18 @@ export class BattleScene extends Phaser.Scene {
     this.activeVoice = null;
     this.voiceManifest = null;
     this.hitEffects = new HitEffectPlayer(this);
+
+    // Zapowiedź akcji wroga (ikona + liczba) i tarcza wroga z akcji „block”.
+    this.intentIcon = this.add.graphics().setDepth(200);
+    this.intentText = crispText(this, 0, 0, '', bodyStyle(20, ENEMY_NAME_COLOR, { align: 'center' }))
+      .setOrigin(0, 0.5)
+      .setPadding(1)
+      .setDepth(200);
+    this.enemyShieldBadge = this.add.graphics().setDepth(200);
+    this.enemyShieldText = crispText(this, 0, 0, '', bodyStyle(18, '#aad4ff', { align: 'left' }))
+      .setOrigin(0, 0.5)
+      .setPadding(1)
+      .setDepth(200);
 
     // Manifest nagrań pobieramy w tle, żeby start walki nie czekał na pliki
     // głosów. Same MP3 wchodzą dopiero przy pierwszym odtworzeniu.
@@ -421,6 +443,14 @@ export class BattleScene extends Phaser.Scene {
     this.restartButton.root.setDepth(1301);
     this.restartButton.setVisible(false);
 
+    // Duży przycisk końca tury — widoczny tylko podczas tury gracza.
+    this.endTurnButton = new PixelButton(this, {
+      label: text('battle.endTurn'),
+      onClick: () => this.onEndTurn(),
+    });
+    this.endTurnButton.root.setDepth(1100);
+    this.endTurnButton.setVisible(false);
+
     // Dźwięk jest wyciszony tylko wtedy, gdy gracz sam go wyciszył —
     // stan trzyma `systems/sfx.ts`, więc przetrwa restart sceny.
     this.sound.mute = isMuted();
@@ -494,6 +524,8 @@ export class BattleScene extends Phaser.Scene {
       .setVisible(true);
     this.deckButton.setVisible(true);
     this.deckButton.setEnabled(true);
+    this.endTurnButton.setVisible(true);
+    this.endTurnButton.setEnabled(true);
     this.drawPileView.setVisible(true);
     this.discardPileView.setVisible(true);
     this.showEnemy();
@@ -566,6 +598,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemyName.setVisible(true);
     this.healthBar.setValue(this.battle.enemyHp, enemy.hp);
     this.healthBar.setVisible(true);
+    this.renderEnemyIntent();
   }
 
   /** Rysuje karty z ręki; karta po pudle jest przygaszona i zablokowana. */
@@ -660,6 +693,17 @@ export class BattleScene extends Phaser.Scene {
       });
     }
 
+    if (result.enemyShieldAbsorbed > 0) {
+      spawnFloatingText(this, {
+        x: this.enemy.x,
+        y: this.enemy.y - this.spriteHalf - 16 - 26,
+        label: text('battle.blocked'),
+        color: '#aad4ff',
+        fontSize,
+        delayMs: 40,
+      });
+    }
+
     if (result.shieldGained > 0) {
       spawnFloatingText(this, {
         x: this.hero.x - 24,
@@ -712,6 +756,8 @@ export class BattleScene extends Phaser.Scene {
     this.turnEnding = true;
     this.cancelTutorial();
     this.hideCardTip();
+    this.endTurnButton.setEnabled(false);
+    this.endTurnButton.setVisible(false);
     for (const view of this.cardViews) view.setEnabled(false);
 
     let pending = 2;
@@ -722,12 +768,137 @@ export class BattleScene extends Phaser.Scene {
       this.table = resetTurn(this.table);
       this.deck = discardHand(this.deck);
       this.updatePiles(false);
-      this.startTurn();
+      this.beginEnemyTurn();
     };
 
     const point = this.discardPoint;
     this.tableArea.collapseTo(point.x, point.y, 300, done);
     this.animateHandToDiscard(300, done);
+  }
+
+  /** Dotknięcie „Koniec tury” — koniec tury gracza i przejście do tury wroga. */
+  private onEndTurn(): void {
+    if (this.mode !== 'hand' || this.turnEnding) return;
+    this.finishTurn();
+  }
+
+  /**
+   * Tura wroga: wróg wykonuje swoją zapowiedzianą akcję. Cios najpierw
+   * zdejmuje tarczę (napisy przy sercach i tarczy), a po chwili tarcza gracza
+   * spada do zera i dobierana jest nowa ręka.
+   */
+  private beginEnemyTurn(): void {
+    this.mode = 'enemy';
+    this.answering = false;
+    this.cancelTutorial();
+    this.hideCardTip();
+    this.hideCry();
+    this.hideIntent();
+    this.questionText.setVisible(false);
+    this.feedback.setVisible(false);
+
+    const result = resolveEnemyTurn(this.battle);
+    this.battle = result.battle;
+    const strong = result.action.type === 'strong';
+
+    this.updateStatus();
+
+    if (result.action.type === 'block') {
+      // Wróg się broni — dostaje tarczę na następną turę gracza.
+      spawnFloatingText(this, {
+        x: this.enemy.x,
+        y: this.enemy.y - this.spriteHalf - 16,
+        label: text('battle.enemyShieldGain', { n: result.enemyShieldGained }),
+        color: '#aad4ff',
+        fontSize: bodySize(24),
+      });
+      this.playSfx('correct');
+      this.time.delayedCall(700, () => this.finishEnemyTurn());
+      return;
+    }
+
+    // Zwykły albo mocny cios: wróg doskakuje, bohater miga, napisy o obrażeniach.
+    this.playAttack(this.enemy, this.hero, strong);
+    this.playSfx(strong ? 'special' : 'wrong');
+
+    if (result.shieldAbsorbed > 0) {
+      spawnFloatingText(this, {
+        x: this.hero.x - 24,
+        y: this.hero.y - this.spriteHalf - 6,
+        label: text('battle.blocked'),
+        color: '#aad4ff',
+        fontSize: bodySize(22),
+      });
+    }
+    if (result.heartsLost > 0) {
+      spawnFloatingText(this, {
+        x: this.hero.x + 24,
+        y: this.hero.y - this.spriteHalf - 6,
+        label: text('battle.popupDamage', { n: result.heartsLost }),
+        color: '#ff9fb0',
+        fontSize: bodySize(26),
+        delayMs: 120,
+      });
+    }
+
+    this.time.delayedCall(strong ? 950 : 750, () => this.finishEnemyTurn());
+  }
+
+  /** Po turze wroga: przegrana kończy runę, inaczej nowa ręka gracza. */
+  private finishEnemyTurn(): void {
+    if (!this.sys.isActive()) return;
+    if (this.battle.status === 'lost') {
+      this.finishBattle();
+      return;
+    }
+    this.startTurn();
+  }
+
+  /** Ikona zapowiedzi nad wrogiem: miecz/tarcza/czaszka + liczba, i tarcza wroga. */
+  private renderEnemyIntent(): void {
+    if (this.battle.status !== 'ongoing') {
+      this.hideIntent();
+      return;
+    }
+
+    const action = currentEnemyAction(this.battle);
+    const color =
+      action.type === 'block' ? 0xaad4ff : action.type === 'strong' ? 0xff6b6b : 0xffd166;
+    const painter =
+      action.type === 'block' ? paintShield : action.type === 'strong' ? paintSkull : paintSword;
+    const size = 26;
+
+    this.intentIcon.clear();
+    this.intentIcon.setPosition(this.intentX, this.intentY);
+    painter(this.intentIcon, size, color);
+
+    this.intentText.setText(String(action.value));
+    this.intentText.setPosition(this.intentX + size + 2, this.intentY);
+    this.intentText.setColor(ENEMY_NAME_COLOR);
+    this.intentText.setFontSize(bodySize(20));
+    this.intentIcon.setVisible(true);
+    this.intentText.setVisible(true);
+
+    // Tarcza wroga z akcji „block” — widoczna, dopóki coś pochłania.
+    this.enemyShieldBadge.clear();
+    if (this.battle.enemyShield > 0) {
+      this.enemyShieldBadge.setPosition(this.intentX + 2, this.intentY + 30);
+      paintShield(this.enemyShieldBadge, 14, 0xaad4ff);
+      this.enemyShieldText.setText(`+${String(this.battle.enemyShield)}`);
+      this.enemyShieldText.setPosition(this.intentX + 16, this.intentY + 30);
+      this.enemyShieldBadge.setVisible(true);
+      this.enemyShieldText.setVisible(true);
+    } else {
+      this.enemyShieldBadge.setVisible(false);
+      this.enemyShieldText.setVisible(false);
+    }
+  }
+
+  private hideIntent(): void {
+    this.intentIcon.setVisible(false);
+    this.intentText.setVisible(false);
+    this.enemyShieldBadge.setVisible(false);
+    this.enemyShieldText.setVisible(false);
   }
 
   /** Okienko „Talia” z trzema listami pogrupowanych kart. */
@@ -953,6 +1124,7 @@ export class BattleScene extends Phaser.Scene {
     this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
     this.updateStatus();
     this.updatePiles(false);
+    if (!result.enemyDefeated) this.renderEnemyIntent();
     this.showAnswerFeedback(result, question, enemy, isCorrect);
 
     this.playSfx(
@@ -984,10 +1156,7 @@ export class BattleScene extends Phaser.Scene {
   ): void {
     if (!isCorrect) {
       const correctAnswer = question.choices[question.correctIndex]!;
-      const lines = [text('battle.wrong', { answer: correctAnswer })];
-      lines.push(
-        result.shieldAbsorbed ? text('battle.shieldAbsorb') : text('battle.enemyHit'),
-      );
+      const lines = [text('battle.wrong', { answer: correctAnswer }), text('battle.cardBlocked')];
       this.feedback.setText(lines.join('\n')).setColor(FEEDBACK_BAD);
       this.feedback.setVisible(true);
       return;
@@ -1246,6 +1415,8 @@ export class BattleScene extends Phaser.Scene {
     this.hideCry();
     this.deckOverlay.hide();
     this.deckButton.setVisible(false);
+    this.endTurnButton.setVisible(false);
+    this.hideIntent();
 
     // Pokonany wróg znika razem z paskiem życia — ekran mówi, że walka jest wygrana.
     this.enemy.setVisible(false);
@@ -1316,6 +1487,7 @@ export class BattleScene extends Phaser.Scene {
     this.hideCardTip();
     this.deckOverlay.hide();
     this.deckButton.setVisible(false);
+    this.endTurnButton.setVisible(false);
     this.muteButton.setVisible(false);
     this.tableArea.hide();
     this.drawPileView.setVisible(false);
@@ -1329,6 +1501,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemyName.setVisible(false);
     this.healthBar.setVisible(false);
     this.hero.setVisible(false);
+    this.hideIntent();
     this.hideQuestionModal();
 
     // Rekordy zapisujemy na końcu runy: najdłuższe combo i (przy wygranej) czas.
@@ -1570,6 +1743,21 @@ export class BattleScene extends Phaser.Scene {
     this.drawPoint = { x: rectCenterX(l.drawPile), y: rectCenterY(l.drawPile) };
     this.discardPoint = { x: rectCenterX(l.discardPile), y: rectCenterY(l.discardPile) };
 
+    // --- Przycisk „Koniec tury” nad stosem odrzuconych (prawy dół) ---
+    const endTurnWidth = 120;
+    const endTurnHeight = 56;
+    this.endTurnButton.setRect(
+      width - 12 - endTurnWidth / 2,
+      l.discardPile.y - 8 - endTurnHeight / 2,
+      endTurnWidth,
+      endTurnHeight,
+      MIN_BODY_SIZE,
+    );
+
+    // --- Ikona zapowiedzi akcji wroga na lewo od nazwy wroga ---
+    this.intentX = l.enemyName.x - 8 - 30;
+    this.intentY = rectCenterY(l.enemyName);
+
     // --- Ręka y 260–530: karty 170×250, między stosami ---
     this.handTop = l.cards[0]?.y ?? l.hand.y + 20;
     this.handSlots = l.cards.map((card) => ({
@@ -1611,6 +1799,7 @@ export class BattleScene extends Phaser.Scene {
     this.layoutModal(centerX, width, height, width - 24, 12, 8);
     if (this.deckOverlay.isOpen()) this.deckOverlay.layout();
     if (this.tutorialActive) this.refreshTutorialHint();
+    if (this.mode === 'hand' || this.mode === 'answer') this.renderEnemyIntent();
   }
 
   /** Okno pytania: panel na środku, odpowiedzi 2×2. */

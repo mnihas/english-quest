@@ -30,6 +30,7 @@ function rawEnemy(id: string, hp: number, name = id): Enemy {
     criesPl: ['Ugh!'],
     voice: 'female' as const,
     hitLinesPl: ['[sad] Auć!'],
+    actions: [{ type: 'attack' as const, value: 1 }],
   };
 }
 
@@ -205,6 +206,26 @@ describe('enemies.json', () => {
     expect(byId('slime').voiceRate).toBeLessThanOrEqual(1.35);
     expect(byId('bat').voiceRate).toBeLessThanOrEqual(1.35);
   });
+
+  it('każdy wróg ma listę akcji z poprawnymi typami i wartościami', () => {
+    const allowed = ['attack', 'block', 'strong'];
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      if (enemy.actions.length === 0) {
+        problems.push(`${enemy.id}: pusta lista akcji`);
+        continue;
+      }
+      for (const action of enemy.actions) {
+        if (!allowed.includes(action.type)) {
+          problems.push(`${enemy.id}: zły typ akcji "${String(action.type)}"`);
+        }
+        if (!Number.isInteger(action.value) || action.value <= 0) {
+          problems.push(`${enemy.id}: zła wartość akcji ${String(action.value)}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
 });
 
 describe('parseEnemies', () => {
@@ -254,6 +275,7 @@ describe('parseEnemies', () => {
       criesPl: ['Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
       voice: 'female' as const,
+      actions: [{ type: 'attack' as const, value: 1 }],
     };
 
     expect(() =>
@@ -286,6 +308,7 @@ describe('parseEnemies', () => {
       cries: ['[happy] Ugh!'],
       criesPl: ['Ugh!'],
       voice: 'female' as const,
+      actions: [{ type: 'attack' as const, value: 1 }],
     };
 
     expect(() => parseEnemies({ version: 1, enemies: [{ ...base } as unknown as Enemy] })).toThrow(
@@ -312,6 +335,7 @@ describe('parseEnemies', () => {
       cries: ['[happy] Ugh!'],
       criesPl: ['Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
+      actions: [{ type: 'attack' as const, value: 1 }],
     };
 
     expect(() =>
@@ -334,6 +358,7 @@ describe('parseEnemies', () => {
       cries: ['[happy] Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
       voice: 'female' as const,
+      actions: [{ type: 'attack' as const, value: 1 }],
     };
 
     expect(() => parseEnemies({ version: 1, enemies: [{ ...base } as unknown as Enemy] })).toThrow(
@@ -358,6 +383,21 @@ describe('parseEnemies', () => {
       }),
     ).toThrow(/za długie tłumaczenie/);
   });
+
+  it('odrzuca wroga bez akcji albo z niepoprawną akcją', () => {
+    const badType = [{ type: 'dance', value: 1 }] as unknown as Enemy['actions'];
+    const badValue = [{ type: 'attack', value: 0 }] as unknown as Enemy['actions'];
+
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...rawEnemy('x', 1), actions: [] }] }),
+    ).toThrow(/nie ma listy akcji/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...rawEnemy('x', 1), actions: badType }] }),
+    ).toThrow(/typ akcji/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...rawEnemy('x', 1), actions: badValue }] }),
+    ).toThrow(/wartość akcji/);
+  });
 });
 
 describe('pickEnemyCry', () => {
@@ -374,6 +414,7 @@ describe('pickEnemyCry', () => {
       criesPl: ['Raz!', 'Dwa!', 'Trzy!'],
       hitLinesPl: ['Raz!'],
       voice: 'female' as const,
+      actions: [{ type: 'attack' as const, value: 1 }],
     };
     const first = pickEnemyCry(createRng(42), enemy);
     const second = pickEnemyCry(createRng(42), enemy);
@@ -396,6 +437,7 @@ describe('pickEnemyHitLine', () => {
     criesPl: ['Ugh!'],
     hitLinesPl: ['Raz!', 'Dwa!', 'Trzy!'],
     voice: 'male' as const,
+    actions: [{ type: 'attack' as const, value: 1 }],
   };
 
   it('losuje kwestię z listy wroga', () => {

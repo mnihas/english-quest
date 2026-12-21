@@ -13,6 +13,7 @@ import {
   playCard,
 } from '../src/systems/battle';
 import type { BattleState, CardPlayResult } from '../src/systems/battle';
+import { resolveEnemyTurn } from '../src/systems/combat';
 import type { DeckCard, Enemy } from '../src/systems/types';
 
 function enemy(id: string, hp: number, name = id): Enemy {
@@ -28,6 +29,7 @@ function enemy(id: string, hp: number, name = id): Enemy {
     criesPl: ['Ugh!'],
     voice: 'male',
     hitLinesPl: ['[sad] Auć!'],
+    actions: [{ type: 'attack', value: 1 }],
   };
 }
 
@@ -190,35 +192,39 @@ describe('playCard: bonus sojuszu', () => {
 });
 
 describe('playCard: tarcza', () => {
-  it('karta z tarczą dodaje punkty, a ciosy wroga je zużywają', () => {
+  it('karta z tarczą dodaje punkty tarczy graczowi', () => {
     const shieldCard = card({ damage: 1, effect: { type: 'shield', value: 2 } });
     const afterCard = play(singleEnemyBattle(), shieldCard);
     expect(afterCard.shieldGained).toBe(2);
     expect(afterCard.battle.shield).toBe(2);
+  });
+});
 
-    const hitOne = play(afterCard.battle, card(), false);
-    expect(hitOne.shieldAbsorbed).toBe(true);
-    expect(hitOne.heartsLost).toBe(0);
-    expect(hitOne.battle.playerHp).toBe(PLAYER_MAX_HP);
-    expect(hitOne.battle.shield).toBe(1);
+describe('playCard: tarcza wroga', () => {
+  it('tarcza wroga pochłania cios, a nadmiar dochodzi do życia', () => {
+    const battle = { ...createBattle({ enemies: [enemy('w', 4)] }), enemyShield: 2 };
+    const result = play(battle, card({ damage: 3 }));
 
-    const hitTwo = play(hitOne.battle, card(), false);
-    expect(hitTwo.shieldAbsorbed).toBe(true);
-    expect(hitTwo.battle.shield).toBe(0);
+    expect(result.enemyShieldAbsorbed).toBe(2);
+    expect(result.damage).toBe(3);
+    expect(result.battle.enemyHp).toBe(3);
+    expect(result.battle.enemyShield).toBe(0);
+  });
 
-    const hitThree = play(hitTwo.battle, card(), false);
-    expect(hitThree.shieldAbsorbed).toBe(false);
-    expect(hitThree.heartsLost).toBe(1);
-    expect(hitThree.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
+  it('tarcza wroga zeruje się przy przejściu do następnego wroga', () => {
+    const battle = { ...createBattle({ enemies: [enemy('slime', 1), enemy('bat', 2)] }), enemyShield: 5 };
+    const result = play(battle, card({ damage: 6 }));
+
+    expect(result.enemyDefeated).toBe(true);
+    expect(result.battle.enemyIndex).toBe(1);
+    expect(result.battle.enemyShield).toBe(0);
+    expect(result.battle.enemyActionIndex).toBe(0);
   });
 });
 
 describe('playCard: leczenie i dobieranie', () => {
   it('leczy do maksimum i nie przekracza go', () => {
-    let battle = singleEnemyBattle();
-    battle = play(battle, card(), false).battle;
-    battle = play(battle, card(), false).battle;
-    expect(battle.playerHp).toBe(3);
+    const battle = { ...singleEnemyBattle(), playerHp: 3 };
 
     const healed = play(battle, card({ damage: 0, effect: { type: 'heart', value: 2 } }));
     expect(healed.healed).toBe(2);
@@ -241,7 +247,7 @@ describe('playCard: leczenie i dobieranie', () => {
 });
 
 describe('playCard: błędna odpowiedź', () => {
-  it('zabiera serce, zeruje serię i każe czekać 2 sekundy', () => {
+  it('zeruje serię, nie zabiera serca i każe czekać 2 sekundy', () => {
     let battle = singleEnemyBattle();
     battle = play(battle).battle;
     battle = play(battle).battle;
@@ -251,21 +257,10 @@ describe('playCard: błędna odpowiedź', () => {
 
     expect(result.correct).toBe(false);
     expect(result.damage).toBe(0);
-    expect(result.heartsLost).toBe(1);
-    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
+    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP);
     expect(result.battle.combo).toBe(0);
     expect(result.battle.maxCombo).toBe(2);
     expect(result.pauseMs).toBe(WRONG_ANSWER_VIEW_MS);
-  });
-
-  it('pięć pomyłek kończy runę przegraną', () => {
-    let battle = createBattle({ enemies: [enemy('a', 10)] });
-    for (let index = 0; index < PLAYER_MAX_HP; index += 1) {
-      battle = play(battle, card(), false).battle;
-    }
-
-    expect(battle.playerHp).toBe(0);
-    expect(battle.status).toBe('lost');
   });
 });
 
@@ -331,14 +326,13 @@ describe('playCard: kolejka wrogów', () => {
   });
 
   it('po końcu runy karty nic już nie zmieniają', () => {
-    const lost = play(
-      createBattle({ enemies: [enemy('slime', 1)], playerMaxHp: 1 }),
-      card(),
-      false,
-    );
-    const after = playCard(lost.battle, { card: card(), correct: true, answerMs: 1000 });
+    const battle = createBattle({ enemies: [enemy('slime', 1)], playerMaxHp: 1 });
+    const lost = resolveEnemyTurn(battle).battle;
+    expect(lost.status).toBe('lost');
 
-    expect(after.battle).toBe(lost.battle);
+    const after = playCard(lost, { card: card(), correct: true, answerMs: 1000 });
+
+    expect(after.battle).toBe(lost);
     expect(after.damage).toBe(0);
     expect(after.pauseMs).toBe(0);
   });

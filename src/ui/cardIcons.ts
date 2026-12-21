@@ -98,11 +98,22 @@ export const paintCard: CardIconPainter = (graphics, size, color) => {
   graphics.fillRect(-s * 0.02, s * 0.02, s * 0.18, s * 0.06);
 };
 
-/** Serce — leczenie. */
+/** Serce — ozdrowienie. */
 export const paintHeart: CardIconPainter = (graphics, size, color) => {
   const s = size;
   graphics.fillStyle(color, 1);
   graphics.fillCircle(-s * 0.16, -s * 0.08, s * 0.2);
   graphics.fillCircle(s * 0.16, -s * 0.08, s * 0.2);
   graphics.fillTriangle(-s * 0.34, -s * 0.02, s * 0.34, -s * 0.02, 0, s * 0.4);
+};
+
+/** Czaszka — mocny atak wroga. */
+export const paintSkull: CardIconPainter = (graphics, size, color) => {
+  const s = size;
+  graphics.fillStyle(color, 1);
+  graphics.fillCircle(0, -s * 0.1, s * 0.34);
+  graphics.fillRect(-s * 0.2, -s * 0.14, s * 0.4, s * 0.3);
+  graphics.fillStyle(0x000000, 0.85);
+  graphics.fillCircle(-s * 0.14, -s * 0.1, s * 0.1);
+  graphics.fillCircle(s * 0.14, -s * 0.1, s * 0.1);
 };
