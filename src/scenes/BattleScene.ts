@@ -13,6 +13,7 @@ import {
 import { beginTurn, createBattle, currentEnemy, playCard } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
 import {
+  HAND_LIMIT,
   HAND_SIZE,
   addCard,
   createDeck,
@@ -21,6 +22,7 @@ import {
   discardHand,
   drawCards,
   pickRewardCards,
+  playFromHand,
 } from '../systems/deck';
 import type { DeckState, HandCard } from '../systems/deck';
 import { recordAnswer } from '../systems/difficulty';
@@ -107,8 +109,8 @@ const STATUS_COLOR = '#c9c2ff';
 /** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
 
-/** Najwięcej kart, jakie mogą naraz leżeć w ręce po efektach „dobierz”. */
-const MAX_HAND_CARDS = 8;
+/** Najwięcej kart zagranych w jednej turze (miniatury na stole). */
+const MAX_TABLE_CARDS = 8;
 
 /** Czas trwania odgłosów trafienia (ms) — głos wroga startuje dopiero po nich. */
 const CORRECT_SFX_MS = 190;
@@ -361,13 +363,14 @@ export class BattleScene extends Phaser.Scene {
     );
 
     // Karty w ręce i karty do wyboru po walce korzystają z tych samych widoków.
-    this.cardViews = Array.from({ length: MAX_HAND_CARDS }, (_unused, index) => {
+    // Tyle widoków, ile pozwala limit ręki — karta bez widoku byłaby niewidoczna.
+    this.cardViews = Array.from({ length: HAND_LIMIT }, (_unused, index) => {
       return new CardView(this, {
         onPlay: () => this.onCardButton(index),
         onLongPress: () => this.showCardHint(index),
       });
     });
-    this.miniatures = Array.from({ length: MAX_HAND_CARDS }, () => new CardMiniature(this));
+    this.miniatures = Array.from({ length: MAX_TABLE_CARDS }, () => new CardMiniature(this));
     this.tutorialHint = new HintBubble(this);
     this.cardTip = new HintBubble(this);
 
@@ -965,17 +968,17 @@ export class BattleScene extends Phaser.Scene {
     });
     this.battle = result.battle;
     this.progress = recordAnswer(this.progress, handCard.wordId, isCorrect);
-    this.deck = discardFromHand(this.deck, handCard.uid);
 
-    // Efekt „dobierz kartę”: dociągamy od razu, żeby gracz mógł nią zagrać w tej turze.
-    if (isCorrect && result.drawCount > 0) {
-      const room = Math.max(0, MAX_HAND_CARDS - this.deck.hand.length);
-      const drawn = drawCards(this.deck, Math.min(result.drawCount, room), this.rng, {
-        words: CARD_WORDS,
-        progress: this.progress,
-      });
-      this.deck = drawn.deck;
-    }
+    // Karta schodzi z ręki, a efekt „dobierz” od razu dokłada karty do ręki.
+    // Limit ręki, tasowanie odrzuconych i pilnowanie kart siedzą w systems/deck.ts.
+    const played = playFromHand(
+      this.deck,
+      handCard.uid,
+      isCorrect ? result.drawCount : 0,
+      this.rng,
+      { words: CARD_WORDS, progress: this.progress },
+    );
+    this.deck = played.deck;
 
     this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
     if (result.enemyDefeated) {
@@ -1343,6 +1346,7 @@ export class BattleScene extends Phaser.Scene {
     if (card === undefined) return;
 
     this.rewardPicked = true;
+    // Nowa karta idzie na wierzch stosu do dobrania — gracz dostanie ją w następnej ręce.
     this.deck = addCard(this.deck, card);
     // Karty z pokonanej walki wracają do talii; następna walka zaczyna się od nowej ręki.
     this.deck = discardHand(this.deck);

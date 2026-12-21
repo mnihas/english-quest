@@ -140,7 +140,7 @@ describe('deckLists', () => {
     const lists = deckLists(createDeck([card('a')], ['a'], createRng(12)));
     expect(lists.discard).toEqual([]);
     expect(lists.hand).toEqual([]);
-    expect(lists.draw).toEqual(['a']);
+    expect(lists.draw).toEqual(['a#0']);
   });
 });
 
@@ -157,12 +157,15 @@ describe('nagroda po walce', () => {
     expect(reward.some((item) => item.id === 'a')).toBe(false);
   });
 
-  it('dołożona karta trafia na stos odrzuconych i zwiększa numer', () => {
+  it('dołożona karta trafia na wierzch stosu do dobrania i zwiększa numer', () => {
     const deck = newDeck();
     const after = addCard(deck, CARDS[4]!);
 
-    expect(after.discardPile).toHaveLength(1);
-    expect(after.discardPile[0]!.card.id).toBe('e');
+    expect(after.drawPile).toHaveLength(deck.drawPile.length + 1);
+    // Wierzch stosu to koniec tablicy — z niego `drawCards` dobiera jako pierwsze.
+    expect(after.drawPile[after.drawPile.length - 1]!.card.id).toBe('e');
+    expect(after.drawPile[after.drawPile.length - 1]!.uid).toBe(deck.nextUid);
+    expect(after.discardPile).toHaveLength(0);
     expect(after.nextUid).toBe(deck.nextUid + 1);
     expect(totalCards(after)).toBe(STARTING.length + 1);
   });

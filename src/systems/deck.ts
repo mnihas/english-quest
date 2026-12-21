@@ -21,6 +21,9 @@ import type { DeckCard, Word } from './types';
 /** Ile kart gracz ma w ręce na początku tury. */
 export const HAND_SIZE = 3;
 
+/** Najwięcej kart w ręce — od tego limitu ręka się nie powiększa. */
+export const HAND_LIMIT = 6;
+
 /** Ile kart do wyboru dostaje gracz po wygranej walce. */
 export const REWARD_CHOICES = 3;
 
@@ -95,7 +98,8 @@ export function createDeck(
 /**
  * Dobiera karty do ręki i przypisuje im słówka.
  * Gdy stos do dobrania jest pusty, odrzucone wracają po przetasowaniu.
- * Gdy nie ma już żadnych kart, dobierze mniej niż proszono (albo zero).
+ * Gdy nie ma już żadnych kart albo ręka jest pełna (`HAND_LIMIT`),
+ * dobierze mniej niż proszono (albo zero).
  */
 export function drawCards(
   deck: DeckState,
@@ -111,8 +115,11 @@ export function drawCards(
   let discardPile = deck.discardPile.slice();
   const drawn: HandCard[] = [];
   const usedWords = new Set(deck.hand.map((card) => card.wordId));
+  // Limit ręki pilnuje ten moduł, nie scena — inaczej łatwo o kartę bez widoku.
+  const room = Math.max(0, HAND_LIMIT - deck.hand.length);
+  const wanted = Math.min(count, room);
 
-  for (let index = 0; index < count; index += 1) {
+  for (let index = 0; index < wanted; index += 1) {
     if (drawPile.length === 0) {
       if (discardPile.length === 0) break;
       drawPile = rng.shuffle(discardPile);
@@ -158,6 +165,25 @@ export function discardFromHand(deck: DeckState, uid: number): DeckState {
   };
 }
 
+/**
+ * Zagrywa kartę z ręki: odrzuca ją, a potem dobiera karty z efektu (np. „dobierz +1”).
+ * Jeden krok zamiast dwóch wywołań w scenie — dzięki temu efekt da się przetestować
+ * i nie zależy od kolejności działań w scenie.
+ */
+export function playFromHand(
+  deck: DeckState,
+  uid: number,
+  drawCount: number,
+  rng: Rng,
+  context: DrawContext,
+): DrawResult {
+  if (!Number.isInteger(drawCount) || drawCount < 0) {
+    throw new RangeError(`deck: zła liczba kart do dobrania ${String(drawCount)}`);
+  }
+
+  return drawCards(discardFromHand(deck, uid), drawCount, rng, context);
+}
+
 /** Odrzuca całą rękę (koniec walki albo tury). */
 export function discardHand(deck: DeckState): DeckState {
   if (deck.hand.length === 0) return deck;
@@ -172,11 +198,15 @@ export function discardHand(deck: DeckState): DeckState {
   };
 }
 
-/** Dokłada nową kartę z nagrody na stos odrzuconych. */
+/**
+ * Dokłada nową kartę z nagrody na wierzch stosu do dobrania.
+ * Dzięki temu gracz dostaje ją w następnej ręce, zamiast czekać, aż odrzucone
+ * wrócą po przetasowaniu.
+ */
 export function addCard(deck: DeckState, card: DeckCard): DeckState {
   return {
     ...deck,
-    discardPile: [...deck.discardPile, { uid: deck.nextUid, card }],
+    drawPile: [...deck.drawPile, { uid: deck.nextUid, card }],
     nextUid: deck.nextUid + 1,
   };
 }
@@ -218,11 +248,16 @@ export interface DeckLists {
 
 function sortedNames(pile: readonly CardInstance[]): string[] {
   return pile
-    .map((item) => item.card.name)
+    .map((item) => cardLabel(item))
     .sort((a, b) => a.localeCompare(b, 'pl'));
 }
 
-/** Trzy listy kart (do dobrania, odrzucone, w ręce), posortowane po nazwie. */
+/** Etykieta karty z numerem egzemplarza, np. „Uderzenie#3” — kopie są rozróżnialne. */
+export function cardLabel(instance: CardInstance): string {
+  return `${instance.card.name}#${String(instance.uid)}`;
+}
+
+/** Trzy listy kart (do dobrania, odrzucone, w ręce) z numerami egzemplarzy, posortowane po nazwie. */
 export function deckLists(deck: DeckState): DeckLists {
   return {
     draw: sortedNames(deck.drawPile),
