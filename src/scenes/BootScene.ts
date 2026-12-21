@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
+import rawDeck from '../data/deck.json';
 import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
+import { cardArtTextureKey, cardArtUrl, uniqueCardArt } from '../systems/cardArt';
 import { parseEnemies } from '../systems/enemies';
 import { unlockSpeech } from '../systems/speech';
 import { text } from '../systems/texts';
@@ -9,10 +11,11 @@ import { formatVersionLabel } from '../systems/version';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
-import type { EnemiesData } from '../systems/types';
+import type { DeckData, EnemiesData } from '../systems/types';
 
 const enemiesData = rawEnemies as unknown as EnemiesData;
 const ENEMIES = parseEnemies(enemiesData);
+const DECK_DATA = rawDeck as unknown as DeckData;
 
 const BACKGROUND = 0x14121f;
 const TITLE_COLOR = '#ffd166';
@@ -44,6 +47,11 @@ export class BootScene extends Phaser.Scene {
     // Wszyscy wrogowie z enemies.json — pliki są malutkie (16×16), więc ładujemy od razu.
     for (const enemy of ENEMIES) {
       this.load.image(enemyTextureKey(enemy.id), enemySpriteUrl(enemy.sprite));
+    }
+
+    // Grafiki kart: tylko kafelki użyte w deck.json (Tiny Dungeon i Tiny Town).
+    for (const art of uniqueCardArt(DECK_DATA.cards)) {
+      this.load.image(cardArtTextureKey(art), cardArtUrl(art));
     }
 
     // Efekty dźwiękowe (własne WAV z tools/make-sfx.mjs).

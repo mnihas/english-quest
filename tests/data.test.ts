@@ -162,6 +162,15 @@ describe('deck.json', () => {
         problems.push(`${card.id}: złe obrażenia ${String(card.damage)}`);
       }
 
+      if (card.art !== null) {
+        if (card.art.set !== 'dungeon' && card.art.set !== 'town') {
+          problems.push(`${card.id}: zła paczka grafiki "${String(card.art.set)}"`);
+        }
+        if (!Number.isInteger(card.art.tile) || card.art.tile < 0 || card.art.tile > 131) {
+          problems.push(`${card.id}: zły numer kafelka ${String(card.art.tile)}`);
+        }
+      }
+
       for (const [label, effect] of [
         ['effect', card.effect],
         ['ally', card.ally],

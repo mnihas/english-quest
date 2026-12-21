@@ -36,6 +36,7 @@ function card(overrides: Partial<DeckCard> = {}): DeckCard {
     id: 'test',
     name: 'Test',
     faction: 'kowale',
+    art: null,
     damage: 1,
     effect: null,
     ally: null,

@@ -1,77 +1,100 @@
 import Phaser from 'phaser';
-import type { DeckCard } from '../systems/types';
-import { FACTION_STYLES } from './factions';
+import { cardArtTextureKey } from '../systems/cardArt';
+import { text } from '../systems/texts';
+import type { PlayedCard } from '../systems/table';
+import type { FactionId } from '../systems/types';
+import { paintDrawnCardArt } from './cardArtGraphics';
+import { popupLabel } from './effectLabels';
+import { FACTION_STYLES, factionColor } from './factions';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const CARD_FILL = 0x161226;
 const NAME_COLOR = '#f7f3ff';
 
 /**
- * Miniatura karty zagranej w tej turze.
- *
- * Pokazuje tylko nazwę i kolor drużyny. Jeśli zadziałał bonus sojuszu,
- * mała ikonka drużyny w rogu świeci i pulsuje.
+ * Miniatura karty zagranej w tej turze (96×128).
+ * Pokazuje obrazek przedmiotu i nazwę, a nad sobą efekt karty („-2”,
+ * „+1 tarcza”). Przy premii sojuszu dopisuje na dole „Sojusz! +1”
+ * w kolorze drużyny.
  */
 export class CardMiniature {
   readonly root: Phaser.GameObjects.Container;
 
-  private readonly scene: Phaser.Scene;
   private readonly base: Phaser.GameObjects.Graphics;
-  private readonly badge: Phaser.GameObjects.Graphics;
-  private readonly allyGlow: Phaser.GameObjects.Graphics;
-  private readonly allyIcon: Phaser.GameObjects.Graphics;
+  private readonly artGraphics: Phaser.GameObjects.Graphics;
+  private readonly artImage: Phaser.GameObjects.Image;
   private readonly nameText: Phaser.GameObjects.Text;
+  private readonly effectText: Phaser.GameObjects.Text;
+  private readonly allyText: Phaser.GameObjects.Text;
 
-  private card: DeckCard | null = null;
-  private allyBonus = false;
-  private width = 90;
-  private height = 64;
-  private pulses: Phaser.Tweens.Tween[] = [];
+  private played: PlayedCard | null = null;
+  private width = 96;
+  private height = 128;
 
   constructor(scene: Phaser.Scene) {
-    this.scene = scene;
     this.base = scene.add.graphics();
-    this.badge = scene.add.graphics();
-    this.allyGlow = scene.add.graphics();
-    this.allyIcon = scene.add.graphics();
+    this.artGraphics = scene.add.graphics();
+    this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
+
     this.nameText = scene.add
       .text(0, 0, '', {
         fontFamily: FONT,
-        fontSize: '12px',
+        fontSize: '10px',
         color: NAME_COLOR,
         fontStyle: 'bold',
         align: 'center',
       })
-      .setOrigin(0.5)
-      .setPadding(2);
+      .setOrigin(0.5, 1)
+      .setPadding(1);
+
+    this.effectText = scene.add
+      .text(0, 0, '', {
+        fontFamily: FONT,
+        fontSize: '12px',
+        color: '#ffd166',
+        fontStyle: 'bold',
+        align: 'center',
+      })
+      .setOrigin(0.5, 1)
+      .setPadding(1);
+
+    this.allyText = scene.add
+      .text(0, 0, '', {
+        fontFamily: FONT,
+        fontSize: '9px',
+        color: '#ffd166',
+        fontStyle: 'bold',
+        align: 'center',
+      })
+      .setOrigin(0.5, 1)
+      .setPadding(1);
 
     this.root = scene.add.container(0, 0, [
       this.base,
-      this.badge,
-      this.allyGlow,
-      this.allyIcon,
+      this.artGraphics,
+      this.artImage,
       this.nameText,
+      this.effectText,
+      this.allyText,
     ]);
     this.root.setVisible(false);
     this.refresh();
   }
 
-  /** Ustawia kartę i informację, czy przy niej zadziałał sojusz. */
-  setCard(card: DeckCard, allyBonus: boolean): void {
-    if (this.card?.id === card.id && this.allyBonus === allyBonus) {
-      this.refresh();
-      return;
-    }
-
-    this.card = card;
-    this.nameText.setText(card.name);
-
-    if (this.allyBonus !== allyBonus) {
-      this.allyBonus = allyBonus;
-      if (allyBonus) this.startPulse();
-      else this.stopPulse();
-    }
-
+  /** Ustawia kartę zagraną w tej turze. */
+  setPlayed(played: PlayedCard): void {
+    this.played = played;
+    this.nameText.setText(played.card.name);
+    this.effectText
+      .setText(this.effectLabel(played))
+      .setColor(this.effectColor(played.card.faction, played));
+    this.allyText
+      .setText(
+        played.allyBonus && played.card.ally !== null
+          ? text('battle.allyNote', { n: played.card.ally.value })
+          : '',
+      )
+      .setColor(factionColor(played.card.faction));
     this.refresh();
   }
 
@@ -90,94 +113,78 @@ export class CardMiniature {
     return this.root.visible;
   }
 
+  private effectLabel(played: PlayedCard): string {
+    const parts: string[] = [];
+    if (played.damage > 0) parts.push(popupLabel('damage', played.damage));
+    if (played.shield > 0) parts.push(popupLabel('shield', played.shield));
+    if (played.draw > 0) parts.push(popupLabel('draw', played.draw));
+    if (played.hearts > 0) parts.push(popupLabel('heart', played.hearts));
+    return parts.join(' · ');
+  }
+
+  private effectColor(faction: FactionId, played: PlayedCard): string {
+    if (played.damage > 0) return '#ffd166';
+    if (played.shield > 0) return '#aad4ff';
+    if (played.hearts > 0) return '#ff9fb0';
+    if (played.draw > 0) return '#c9c2ff';
+    return factionColor(faction);
+  }
+
   private refresh(): void {
     const w = this.width;
     const h = this.height;
     const minDim = Math.min(w, h);
-    const pad = Math.max(3, Math.round(minDim * 0.07));
-    const badgeSize = Phaser.Math.Clamp(Math.round(minDim * 0.28), 12, 22);
-    const allySize = Phaser.Math.Clamp(Math.round(minDim * 0.2), 9, 16);
-    const card = this.card;
-    const style = card === null ? null : FACTION_STYLES[card.faction];
+    const pad = Math.max(3, Math.round(minDim * 0.05));
+    const played = this.played;
+    const style = played === null ? null : FACTION_STYLES[played.card.faction];
     const accent = style?.accent ?? 0x8b7fd0;
+
+    const footer = Math.max(30, Math.round(h * 0.26));
+    const artArea = h - footer - pad;
 
     this.base.clear();
     this.base.fillStyle(CARD_FILL, 1);
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
-    this.base.fillStyle(accent, 0.12);
+    this.base.fillStyle(accent, 0.16);
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
-    this.base.lineStyle(Math.max(2, Math.round(minDim * 0.06)), accent, 1);
+    this.base.lineStyle(Math.max(2, Math.round(minDim * 0.03)), accent, 1);
     this.base.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
 
-    // Ikona drużyny w prawym górnym rogu.
-    this.badge.setVisible(card !== null);
-    this.badge.setPosition(w / 2 - pad - badgeSize / 2, -h / 2 + pad + badgeSize / 2);
-    this.badge.clear();
-    if (style !== null) {
-      this.badge.fillStyle(accent, 1);
-      this.badge.fillCircle(0, 0, badgeSize / 2);
-      this.badge.lineStyle(1.5, 0x161226, 1);
-      this.badge.strokeCircle(0, 0, badgeSize / 2);
-      style.icon(this.badge, badgeSize * 0.6, 0xfff6e8);
+    // Pasek drużyny u góry miniatury.
+    this.base.fillStyle(accent, 1);
+    this.base.fillRoundedRect(-w / 2, -h / 2, w, Math.max(3, Math.round(h * 0.045)), 3);
+
+    const artScale = Phaser.Math.Clamp(Math.floor((w - pad * 2) / 16), 2, 4);
+    const artCenterY = -h / 2 + Math.round(artArea * 0.48);
+    this.artImage.setScale(artScale).setPosition(0, artCenterY).setVisible(false);
+    this.artGraphics.setPosition(0, artCenterY);
+    this.artGraphics.clear();
+    this.artGraphics.setVisible(false);
+
+    if (played !== null && played.card.art !== null) {
+      this.artImage.setTexture(cardArtTextureKey(played.card.art)).setVisible(true);
+    } else if (played !== null) {
+      paintDrawnCardArt(this.artGraphics, played.card.id, artScale * 16, accent);
+      this.artGraphics.setVisible(true);
     }
 
-    // Nazwa karty — jedyny tekst na miniaturze.
-    let font = Phaser.Math.Clamp(Math.round(h * 0.22), 9, 14);
-    const nameWidth = Math.max(24, w - badgeSize - pad * 3);
-    const applyFont = (): void => {
-      this.nameText
-        .setFontSize(font)
-        .setWordWrapWidth(nameWidth)
-        .setPosition(0, h * 0.06);
-    };
-    applyFont();
-    while (font > 8 && this.nameText.getWrappedText().length > 3) {
-      font -= 1;
-      applyFont();
-    }
+    const nameFont = Phaser.Math.Clamp(Math.round(h * 0.082), 8, 11);
+    this.nameText
+      .setFontSize(nameFont)
+      .setWordWrapWidth(w - pad * 2)
+      .setPosition(0, h / 2 - Math.round(footer * 0.45));
 
-    // Ikonka sojuszu w lewym dolnym rogu: przy bonusie świeci i pulsuje.
-    const allyX = -w / 2 + pad + allySize / 2;
-    const allyY = h / 2 - pad - allySize / 2;
+    // Efekt unosi się nad miniaturą, żeby nie zasłaniał obrazka.
+    const effectFont = Phaser.Math.Clamp(Math.round(h * 0.1), 10, 13);
+    this.effectText
+      .setFontSize(effectFont)
+      .setWordWrapWidth(Math.max(w, 120))
+      .setPosition(0, -h / 2 - 3);
 
-    this.allyGlow.setVisible(this.allyBonus && card !== null);
-    this.allyGlow.setPosition(allyX, allyY);
-    this.allyGlow.clear();
-    if (this.allyBonus && style !== null) {
-      this.allyGlow.fillStyle(accent, 0.65);
-      this.allyGlow.fillCircle(0, 0, allySize * 0.8);
-    }
-
-    this.allyIcon.setVisible(card !== null);
-    this.allyIcon.setPosition(allyX, allyY);
-    this.allyIcon.clear();
-    if (style !== null) {
-      this.allyIcon.fillStyle(style.badge, 1);
-      this.allyIcon.fillCircle(0, 0, allySize / 2);
-      style.icon(this.allyIcon, allySize * 0.6, 0xfff6e8);
-    }
-    this.allyIcon.setAlpha(this.allyBonus ? 1 : 0.55);
-  }
-
-  private startPulse(): void {
-    this.stopPulse();
-    this.pulses.push(
-      this.scene.tweens.add({
-        targets: [this.allyGlow, this.allyIcon],
-        alpha: { from: 0.45, to: 1 },
-        scale: { from: 0.9, to: 1.12 },
-        duration: 600,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      }),
-    );
-  }
-
-  private stopPulse(): void {
-    for (const pulse of this.pulses) pulse.stop();
-    this.pulses = [];
-    this.allyGlow.setScale(1).setAlpha(1);
-    this.allyIcon.setScale(1);
+    const allyFont = Phaser.Math.Clamp(Math.round(h * 0.075), 8, 10);
+    this.allyText
+      .setFontSize(allyFont)
+      .setWordWrapWidth(w - pad * 2)
+      .setPosition(0, h / 2 - pad);
   }
 }

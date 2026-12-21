@@ -25,6 +25,7 @@ function card(id: string, damage = 1): DeckCard {
     id,
     name: id,
     faction: 'kowale',
+    art: null,
     damage,
     effect: null,
     ally: null,
@@ -106,17 +107,17 @@ describe('drawCards', () => {
 describe('discardFromHand', () => {
   it('przenosi wybraną kartę na stos odrzuconych', () => {
     const drawn = drawCards(newDeck(), 2, createRng(8), context);
-    const uid = drawn.drawn[0]!.uid;
-    const after = discardFromHand(drawn.deck, uid);
+    const id = drawn.drawn[0]!.id;
+    const after = discardFromHand(drawn.deck, id);
 
     expect(after.hand).toHaveLength(1);
     expect(after.discardPile).toHaveLength(1);
-    expect(after.discardPile[0]!.uid).toBe(uid);
+    expect(after.discardPile[0]!.id).toBe(id);
     expect(totalCards(after)).toBe(STARTING.length);
   });
 
   it('rzuca błąd, gdy karty nie ma w ręce', () => {
-    expect(() => discardFromHand(newDeck(), 999)).toThrow(RangeError);
+    expect(() => discardFromHand(newDeck(), 'nie-ma#999')).toThrow(RangeError);
   });
 });
 
@@ -124,7 +125,7 @@ describe('deckLists', () => {
   it('zwraca nazwy kart z trzech stosów po kolei', () => {
     let deck = createDeck(CARDS, STARTING, createRng(10));
     const drawn = drawCards(deck, 2, createRng(11), context);
-    deck = discardFromHand(drawn.deck, drawn.drawn[0]!.uid);
+    deck = discardFromHand(drawn.deck, drawn.drawn[0]!.id);
 
     const lists = deckLists(deck);
 

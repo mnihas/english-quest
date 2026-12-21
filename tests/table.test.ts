@@ -7,10 +7,15 @@ function card(id: string, name = id): DeckCard {
     id,
     name,
     faction: 'kowale',
+    art: null,
     damage: 1,
     effect: null,
     ally: null,
   };
+}
+
+function effects(damage = 0, shield = 0, hearts = 0, draw = 0) {
+  return { damage, shield, hearts, draw };
 }
 
 describe('table', () => {
@@ -23,17 +28,35 @@ describe('table', () => {
 
   it('dokłada zagrane karty i sumuje obrażenia oraz tarczę', () => {
     let table = createTable();
-    table = recordPlay(table, card('a'), false, 2, 1);
-    table = recordPlay(table, card('b'), true, 3, 2);
+    table = recordPlay(table, card('a'), false, effects(2, 1));
+    table = recordPlay(table, card('b'), true, effects(3, 2));
 
     expect(table.played.map((item) => item.card.id)).toEqual(['a', 'b']);
     expect(table.played.map((item) => item.allyBonus)).toEqual([false, true]);
     expect(table.stats).toEqual({ damage: 5, shield: 3 });
   });
 
+  it('pamięta wszystkie efekty karty do napisów nad miniaturą', () => {
+    const table = recordPlay(
+      createTable(),
+      card('targ'),
+      false,
+      effects(0, 1, 2, 3),
+    );
+
+    expect(table.played[0]).toMatchObject({
+      damage: 0,
+      shield: 1,
+      hearts: 2,
+      draw: 3,
+    });
+    // Licznik tury pokazuje tylko obrażenia i tarczę.
+    expect(table.stats).toEqual({ damage: 0, shield: 1 });
+  });
+
   it('nie zmienia starego stołu', () => {
     const table = createTable();
-    const next = recordPlay(table, card('a'), false, 4, 0);
+    const next = recordPlay(table, card('a'), false, effects(4, 0));
 
     expect(table.played).toEqual([]);
     expect(table.stats).toEqual({ damage: 0, shield: 0 });
@@ -41,12 +64,13 @@ describe('table', () => {
   });
 
   it('pomija ujemne wartości w liczniku', () => {
-    const table = recordPlay(createTable(), card('a'), false, -3, -1);
+    const table = recordPlay(createTable(), card('a'), false, effects(-3, -1, -2, -4));
     expect(table.stats).toEqual({ damage: 0, shield: 0 });
+    expect(table.played[0]).toMatchObject({ damage: 0, shield: 0, hearts: 0, draw: 0 });
   });
 
   it('czyści stół na nową turę', () => {
-    const table = recordPlay(createTable(), card('a'), true, 2, 1);
+    const table = recordPlay(createTable(), card('a'), true, effects(2, 1));
     const next = resetTurn(table);
 
     expect(next.played).toEqual([]);

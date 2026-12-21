@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "startingDeck": [
     "cios",
     "cios",
@@ -15,6 +15,7 @@
       "id": "cios",
       "name": "Uderzenie",
       "faction": "kowale",
+      "art": { "set": "dungeon", "tile": 104 },
       "damage": 1,
       "effect": null,
       "ally": { "type": "damage", "value": 1 }
@@ -23,6 +24,7 @@
       "id": "podwojny-cios",
       "name": "Podwójne uderzenie",
       "faction": "kowale",
+      "art": { "set": "dungeon", "tile": 62 },
       "damage": 2,
       "effect": null,
       "ally": { "type": "damage", "value": 1 }
@@ -31,6 +33,7 @@
       "id": "kowadlo",
       "name": "Kowadło",
       "faction": "kowale",
+      "art": { "set": "dungeon", "tile": 74 },
       "damage": 1,
       "effect": { "type": "shield", "value": 1 },
       "ally": { "type": "damage", "value": 1 }
@@ -39,6 +42,7 @@
       "id": "iskry",
       "name": "Iskry",
       "faction": "kowale",
+      "art": { "set": "dungeon", "tile": 29 },
       "damage": 2,
       "effect": { "type": "damage", "value": 1 },
       "ally": { "type": "damage", "value": 2 }
@@ -47,6 +51,7 @@
       "id": "mlot",
       "name": "Młot",
       "faction": "kowale",
+      "art": { "set": "dungeon", "tile": 117 },
       "damage": 3,
       "effect": null,
       "ally": { "type": "damage", "value": 1 }
@@ -55,6 +60,7 @@
       "id": "grosz",
       "name": "Miedziany grosz",
       "faction": "kupcy",
+      "art": { "set": "town", "tile": 93 },
       "damage": 0,
       "effect": { "type": "draw", "value": 1 },
       "ally": { "type": "draw", "value": 1 }
@@ -63,6 +69,7 @@
       "id": "sakiewka",
       "name": "Sakiewka",
       "faction": "kupcy",
+      "art": { "set": "town", "tile": 94 },
       "damage": 1,
       "effect": { "type": "heart", "value": 1 },
       "ally": { "type": "draw", "value": 1 }
@@ -71,6 +78,7 @@
       "id": "targ",
       "name": "Targ",
       "faction": "kupcy",
+      "art": { "set": "town", "tile": 57 },
       "damage": 0,
       "effect": { "type": "draw", "value": 2 },
       "ally": { "type": "draw", "value": 1 }
@@ -79,6 +87,7 @@
       "id": "kontrakt",
       "name": "Kontrakt",
       "faction": "kupcy",
+      "art": null,
       "damage": 2,
       "effect": { "type": "shield", "value": 1 },
       "ally": { "type": "heart", "value": 1 }
@@ -87,6 +96,7 @@
       "id": "zaslona",
       "name": "Zasłona",
       "faction": "straznicy",
+      "art": { "set": "dungeon", "tile": 66 },
       "damage": 0,
       "effect": { "type": "shield", "value": 2 },
       "ally": { "type": "shield", "value": 1 }
@@ -95,6 +105,7 @@
       "id": "wlocznia",
       "name": "Włócznia",
       "faction": "straznicy",
+      "art": { "set": "town", "tile": 116 },
       "damage": 2,
       "effect": { "type": "shield", "value": 1 },
       "ally": { "type": "damage", "value": 1 }
@@ -103,6 +114,7 @@
       "id": "ziola",
       "name": "Zioła",
       "faction": "straznicy",
+      "art": { "set": "town", "tile": 17 },
       "damage": 0,
       "effect": { "type": "heart", "value": 2 },
       "ally": { "type": "shield", "value": 1 }
@@ -111,6 +123,7 @@
       "id": "wielka-tarcza",
       "name": "Wielka tarcza",
       "faction": "straznicy",
+      "art": null,
       "damage": 1,
       "effect": { "type": "shield", "value": 3 },
       "ally": { "type": "heart", "value": 1 }

@@ -75,6 +75,11 @@ export class Hearts {
     this.redraw();
   }
 
+  /** Pokazuje lub ukrywa cały rząd serc (np. na ekranie końca runy). */
+  setVisible(visible: boolean): void {
+    this.graphics.setVisible(visible);
+  }
+
   private redraw(): void {
     this.graphics.clear();
 

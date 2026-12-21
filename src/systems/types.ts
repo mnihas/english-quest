@@ -147,6 +147,16 @@ export interface CardEffect {
   value: number;
 }
 
+/**
+ * Kafelek grafiki karty z paczek Kenney.
+ * `set` mówi, z której paczki, `tile` to numer pliku tile_XXXX.png.
+ */
+export interface CardArt {
+  set: 'dungeon' | 'town';
+  /** Numer kafelka 16×16 z paczki (patrz public/assets). */
+  tile: number;
+}
+
 /** Jedna karta z deck.json (cios, tarcza, leczenie albo dobieranie). */
 export interface DeckCard {
   /** Unikalne id karty, np. "cios". Talia startowa podaje te id. */
@@ -154,6 +164,8 @@ export interface DeckCard {
   /** Nazwa po polsku widoczna na karcie, np. "Podwójny cios". */
   name: string;
   faction: FactionId;
+  /** Grafika karty: kafelek Kenney albo null, gdy rysujemy ją w Phaser Graphics. */
+  art: CardArt | null;
   /** Obrażenia zadawane wrogowi po poprawnej odpowiedzi. */
   damage: number;
   /** Efekt po poprawnej odpowiedzi albo null, gdy karta tylko bije. */

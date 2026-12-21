@@ -6,8 +6,11 @@
  * odrzuconych. Gdy stos do dobrania się skończy, odrzucone wracają po
  * przetasowaniu. Po wygranej walce gracz bierze jedną z trzech nowych kart.
  *
- * Każda karta w ręce dostaje własne losowe słówko (rozdział 3 + powtórki),
- * wybierane z wagami z `difficulty.ts`.
+ * Każda karta w talii ma unikalne id egzemplarza, np. "cios#3". Dzięki temu
+ * dwie kopie „Uderzenia” da się rozróżnić w ręce, na stole i w oknie talii.
+ *
+ * Pudło nie wyrzuca karty od razu: karta zostaje w ręce, ale jest zablokowana
+ * do końca tury (`blocked`). Blokada znika razem z odrzuceniem ręki.
  *
  * Czysty TypeScript bez Phasera — wszystko da się sprawdzić w Vitest.
  */
@@ -31,6 +34,8 @@ export const REWARD_CHOICES = 3;
 export interface CardInstance {
   /** Numer karty w obrębie talii (rozróżnia kopie tej samej karty). */
   readonly uid: number;
+  /** Unikalne id egzemplarza, np. "cios#3". */
+  readonly id: string;
   readonly card: DeckCard;
 }
 
@@ -47,6 +52,8 @@ export interface DeckState {
   readonly drawPile: readonly CardInstance[];
   readonly hand: readonly HandCard[];
   readonly discardPile: readonly CardInstance[];
+  /** Id egzemplarzy zablokowanych do końca tury (po błędnej odpowiedzi). */
+  readonly blocked: readonly string[];
   /** Następny numer karty — rośnie przy każdej nowej karcie z nagrody. */
   readonly nextUid: number;
 }
@@ -59,6 +66,13 @@ export interface DrawContext {
 export interface DrawResult {
   readonly deck: DeckState;
   readonly drawn: readonly HandCard[];
+  /** Czy przy dobieraniu odrzucone wróciły na stos (tasowanie). */
+  readonly shuffled: boolean;
+}
+
+/** Id egzemplarza karty, np. "cios#3". */
+export function instanceId(card: DeckCard, uid: number): string {
+  return `${card.id}#${String(uid)}`;
 }
 
 /** Buduje talię z listy id (talia startowa) i tasuje ją. */
@@ -84,13 +98,14 @@ export function createDeck(
     if (card === undefined) {
       throw new RangeError(`deck: brak karty "${id}" w deck.json`);
     }
-    return { uid: index, card };
+    return { uid: index, id: instanceId(card, index), card };
   });
 
   return {
     drawPile: rng.shuffle(pile),
     hand: [],
     discardPile: [],
+    blocked: [],
     nextUid: pile.length,
   };
 }
@@ -113,6 +128,7 @@ export function drawCards(
 
   let drawPile = deck.drawPile.slice();
   let discardPile = deck.discardPile.slice();
+  let shuffled = false;
   const drawn: HandCard[] = [];
   const usedWords = new Set(deck.hand.map((card) => card.wordId));
   // Limit ręki pilnuje ten moduł, nie scena — inaczej łatwo o kartę bez widoku.
@@ -124,6 +140,7 @@ export function drawCards(
       if (discardPile.length === 0) break;
       drawPile = rng.shuffle(discardPile);
       discardPile = [];
+      shuffled = true;
     }
 
     const instance = drawPile.pop();
@@ -148,20 +165,22 @@ export function drawCards(
       hand: [...deck.hand, ...drawn],
     },
     drawn,
+    shuffled,
   };
 }
 
 /** Przenosi kartę z ręki na stos odrzuconych (zagrana albo przepadła). */
-export function discardFromHand(deck: DeckState, uid: number): DeckState {
-  const card = deck.hand.find((item) => item.uid === uid);
+export function discardFromHand(deck: DeckState, id: string): DeckState {
+  const card = deck.hand.find((item) => item.id === id);
   if (card === undefined) {
-    throw new RangeError(`deck: brak karty ${String(uid)} w ręce`);
+    throw new RangeError(`deck: brak karty ${id} w ręce`);
   }
 
   return {
     ...deck,
-    hand: deck.hand.filter((item) => item.uid !== uid),
-    discardPile: [...deck.discardPile, { uid: card.uid, card: card.card }],
+    hand: deck.hand.filter((item) => item.id !== id),
+    discardPile: [...deck.discardPile, { uid: card.uid, id: card.id, card: card.card }],
+    blocked: deck.blocked.filter((item) => item !== id),
   };
 }
 
@@ -172,7 +191,7 @@ export function discardFromHand(deck: DeckState, uid: number): DeckState {
  */
 export function playFromHand(
   deck: DeckState,
-  uid: number,
+  id: string,
   drawCount: number,
   rng: Rng,
   context: DrawContext,
@@ -181,20 +200,40 @@ export function playFromHand(
     throw new RangeError(`deck: zła liczba kart do dobrania ${String(drawCount)}`);
   }
 
-  return drawCards(discardFromHand(deck, uid), drawCount, rng, context);
+  return drawCards(discardFromHand(deck, id), drawCount, rng, context);
 }
 
-/** Odrzuca całą rękę (koniec walki albo tury). */
+/** Blokuje kartę w ręce do końca tury (błędna odpowiedź). */
+export function blockCard(deck: DeckState, id: string): DeckState {
+  if (!deck.hand.some((item) => item.id === id)) {
+    throw new RangeError(`deck: brak karty ${id} w ręce`);
+  }
+  if (deck.blocked.includes(id)) return deck;
+  return { ...deck, blocked: [...deck.blocked, id] };
+}
+
+/** Czy karta jest zablokowana do końca tury. */
+export function isCardBlocked(deck: DeckState, id: string): boolean {
+  return deck.blocked.includes(id);
+}
+
+/** Karty w ręce, które można jeszcze zagrać w tej turze. */
+export function playableCards(deck: DeckState): readonly HandCard[] {
+  return deck.hand.filter((card) => !deck.blocked.includes(card.id));
+}
+
+/** Odrzuca całą rękę (koniec walki albo tury) i czyści blokady. */
 export function discardHand(deck: DeckState): DeckState {
-  if (deck.hand.length === 0) return deck;
+  if (deck.hand.length === 0 && deck.blocked.length === 0) return deck;
 
   return {
     ...deck,
     hand: [],
     discardPile: [
       ...deck.discardPile,
-      ...deck.hand.map((card) => ({ uid: card.uid, card: card.card })),
+      ...deck.hand.map((card) => ({ uid: card.uid, id: card.id, card: card.card })),
     ],
+    blocked: [],
   };
 }
 
@@ -206,7 +245,10 @@ export function discardHand(deck: DeckState): DeckState {
 export function addCard(deck: DeckState, card: DeckCard): DeckState {
   return {
     ...deck,
-    drawPile: [...deck.drawPile, { uid: deck.nextUid, card }],
+    drawPile: [
+      ...deck.drawPile,
+      { uid: deck.nextUid, id: instanceId(card, deck.nextUid), card },
+    ],
     nextUid: deck.nextUid + 1,
   };
 }
@@ -239,29 +281,69 @@ export function totalCards(deck: DeckState): number {
   return deck.drawPile.length + deck.hand.length + deck.discardPile.length;
 }
 
-/** Nazwy kart w trzech stosach — do okienka „Talia”. */
+/** Etykieta karty z numerem egzemplarza, np. „Uderzenie#3” — kopie są rozróżnialne. */
+export function cardLabel(instance: CardInstance): string {
+  return `${instance.card.name}#${String(instance.uid)}`;
+}
+
+/** Jedna grupa w oknie „Talia”: karta i liczba jej kopii. */
+export interface DeckGroup {
+  readonly card: DeckCard;
+  readonly count: number;
+  readonly ids: readonly string[];
+}
+
+/** Trzy pogrupowane listy — do okna „Talia” z miniaturami. */
+export interface DeckGroupLists {
+  readonly draw: readonly DeckGroup[];
+  readonly discard: readonly DeckGroup[];
+  readonly hand: readonly DeckGroup[];
+}
+
+function groupPile(pile: readonly CardInstance[]): DeckGroup[] {
+  const groups = new Map<string, { card: DeckCard; ids: string[] }>();
+  for (const item of pile) {
+    const found = groups.get(item.card.id);
+    if (found === undefined) {
+      groups.set(item.card.id, { card: item.card, ids: [item.id] });
+    } else {
+      found.ids.push(item.id);
+    }
+  }
+
+  return [...groups.values()]
+    .map((group) => ({ card: group.card, count: group.ids.length, ids: group.ids }))
+    .sort((a, b) => a.card.name.localeCompare(b.card.name, 'pl'));
+}
+
+/** Trzy listy kart (do dobrania, odrzucone, w ręce) pogrupowane po nazwie. */
+export function deckGroups(deck: DeckState): DeckGroupLists {
+  return {
+    draw: groupPile(deck.drawPile),
+    discard: groupPile(deck.discardPile),
+    hand: groupPile(deck.hand),
+  };
+}
+
+/** Nazwy kart w trzech stosach — starszy, tekstowy widok okna „Talia”. */
 export interface DeckLists {
   readonly draw: readonly string[];
   readonly discard: readonly string[];
   readonly hand: readonly string[];
 }
 
-function sortedNames(pile: readonly CardInstance[]): string[] {
-  return pile
-    .map((item) => cardLabel(item))
-    .sort((a, b) => a.localeCompare(b, 'pl'));
+function expandedLabels(groups: readonly DeckGroup[]): string[] {
+  return groups.flatMap((group) =>
+    group.ids.map((id) => id.replace(/^[^#]*#/, `${group.card.name}#`)),
+  );
 }
 
-/** Etykieta karty z numerem egzemplarza, np. „Uderzenie#3” — kopie są rozróżnialne. */
-export function cardLabel(instance: CardInstance): string {
-  return `${instance.card.name}#${String(instance.uid)}`;
-}
-
-/** Trzy listy kart (do dobrania, odrzucone, w ręce) z numerami egzemplarzy, posortowane po nazwie. */
+/** Trzy listy kart z numerami egzemplarzy, posortowane po nazwie. */
 export function deckLists(deck: DeckState): DeckLists {
+  const groups = deckGroups(deck);
   return {
-    draw: sortedNames(deck.drawPile),
-    discard: sortedNames(deck.discardPile),
-    hand: sortedNames(deck.hand),
+    draw: expandedLabels(groups.draw),
+    discard: expandedLabels(groups.discard),
+    hand: expandedLabels(groups.hand),
   };
 }

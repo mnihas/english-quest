@@ -13,11 +13,16 @@ import {
   HAND_LIMIT,
   HAND_SIZE,
   addCard,
+  blockCard,
   createDeck,
+  deckGroups,
   deckLists,
   discardHand,
   drawCards,
+  instanceId,
+  isCardBlocked,
   playFromHand,
+  playableCards,
   totalCards,
 } from '../src/systems/deck';
 import type { DeckState } from '../src/systems/deck';
@@ -31,6 +36,18 @@ const CARDS = DECK_DATA.cards;
 const STARTING = DECK_DATA.startingDeck;
 const wordsData = rawWords as unknown as WordsData;
 const context = { words: wordsData.words, progress: {} };
+
+function card() {
+  return {
+    id: 'cios',
+    name: 'Uderzenie',
+    faction: 'kowale' as const,
+    art: null,
+    damage: 1,
+    effect: null,
+    ally: null,
+  };
+}
 
 function newDeck(seed: number): DeckState {
   return createDeck(CARDS, STARTING, createRng(seed));
@@ -49,18 +66,18 @@ describe('zagranie karty z efektem „dobierz”', () => {
     expect(start.hand).toHaveLength(HAND_SIZE);
 
     const played = start.hand[0]!;
-    const left = start.hand.slice(1).map((item) => item.uid);
+    const left = start.hand.slice(1).map((item) => item.id);
 
-    const drawn = playFromHand(start, played.uid, 1, rng, context);
+    const drawn = playFromHand(start, played.id, 1, rng, context);
     const deck = drawn.deck;
 
     expect(drawn.drawn).toHaveLength(1);
     expect(deck.hand).toHaveLength(HAND_SIZE);
     // Dwie stare karty zostały, trzecia to nowo dobrana.
-    expect(deck.hand.slice(0, 2).map((item) => item.uid)).toEqual(left);
-    expect(deck.hand[2]!.uid).toBe(drawn.drawn[0]!.uid);
-    expect(deck.hand[2]!.uid).not.toBe(played.uid);
-    expect(deck.discardPile.some((item) => item.uid === played.uid)).toBe(true);
+    expect(deck.hand.slice(0, 2).map((item) => item.id)).toEqual(left);
+    expect(deck.hand[2]!.id).toBe(drawn.drawn[0]!.id);
+    expect(deck.hand[2]!.id).not.toBe(played.id);
+    expect(deck.discardPile.some((item) => item.id === played.id)).toBe(true);
     expect(totalCards(deck)).toBe(total);
     expect(deckLists(deck).hand).toHaveLength(HAND_SIZE);
   });
@@ -71,7 +88,7 @@ describe('zagranie karty z efektem „dobierz”', () => {
     const total = totalCards(start);
 
     const played = start.hand[0]!;
-    const drawn = playFromHand(start, played.uid, 2, rng, context);
+    const drawn = playFromHand(start, played.id, 2, rng, context);
 
     expect(drawn.drawn).toHaveLength(2);
     expect(drawn.deck.hand).toHaveLength(HAND_SIZE + 1);
@@ -81,7 +98,7 @@ describe('zagranie karty z efektem „dobierz”', () => {
   it('bez efektu (drawCount 0): karta znika z ręki i nic nie ma dosłaniać', () => {
     const start = firstHand(10);
     const played = start.hand[0]!;
-    const drawn = playFromHand(start, played.uid, 0, createRng(10), context);
+    const drawn = playFromHand(start, played.id, 0, createRng(10), context);
 
     expect(drawn.drawn).toEqual([]);
     expect(drawn.deck.hand).toHaveLength(HAND_SIZE - 1);
@@ -95,11 +112,11 @@ describe('zagranie karty z efektem „dobierz”', () => {
     expect(deck.drawPile).toHaveLength(0);
 
     const played = deck.hand[0]!;
-    const drawn = playFromHand(deck, played.uid, 1, rng, context);
+    const drawn = playFromHand(deck, played.id, 1, rng, context);
 
     expect(drawn.drawn).toHaveLength(1);
     // Jedyna karta w odrzuconych to właśnie zagrana karta — wraca do ręki.
-    expect(drawn.drawn[0]!.uid).toBe(played.uid);
+    expect(drawn.drawn[0]!.id).toBe(played.id);
     expect(drawn.deck.hand).toHaveLength(HAND_SIZE);
   });
 
@@ -110,7 +127,7 @@ describe('zagranie karty z efektem „dobierz”', () => {
 
     // Zagranie karty z „dobierz +2” zwalnia jedno miejsce, więc dojdzie najwyżej 1 karta.
     const played = deck.hand[0]!;
-    const drawn = playFromHand(deck, played.uid, 2, createRng(6), context);
+    const drawn = playFromHand(deck, played.id, 2, createRng(6), context);
 
     expect(drawn.drawn).toHaveLength(1);
     expect(drawn.deck.hand).toHaveLength(HAND_LIMIT);
@@ -123,12 +140,13 @@ describe('zagranie karty z efektem „dobierz”', () => {
     expect(deck.hand.length).toBeLessThanOrEqual(HAND_LIMIT);
   });
 
-  it('każda karta w talii ma unikalny numer egzemplarza (uid)', () => {
+  it('każda karta w talii ma unikalne id egzemplarza', () => {
     const deck = drawCards(newDeck(5), HAND_LIMIT, createRng(5), context).deck;
-    const all = [...deck.hand, ...deck.drawPile, ...deck.discardPile].map((item) => item.uid);
+    const all = [...deck.hand, ...deck.drawPile, ...deck.discardPile].map((item) => item.id);
 
     expect(new Set(all).size).toBe(all.length);
     expect(all).toHaveLength(STARTING.length);
+    for (const id of all) expect(id).toMatch(/^[a-z-]+#\d+$/);
   });
 
   it('okienko „Talia” pokazuje numer egzemplarza, więc kopie są rozróżnialne', () => {
@@ -153,11 +171,75 @@ describe('karta z nagrody po pokonaniu wroga', () => {
 
     // Koniec walki: wybrana nagroda, reszta ręki odrzucona, nowa tura.
     deck = addCard(deck, reward);
-    const rewardUid = deck.nextUid - 1;
+    const rewardId = deck.drawPile[deck.drawPile.length - 1]!.id;
     deck = discardHand(deck);
     deck = drawCards(deck, HAND_SIZE, rng, context).deck;
 
-    const inHand = deck.hand.find((item) => item.uid === rewardUid);
+    const inHand = deck.hand.find((item) => item.id === rewardId);
     expect(inHand?.card.id).toBe('iskry');
+  });
+});
+
+describe('pudło blokuje kartę do końca tury', () => {
+  it('zablokowana karta zostaje w ręce i nie da się jej zagrać', () => {
+    const deck = firstHand(21);
+    const blockedCard = deck.hand[0]!;
+    const next = blockCard(deck, blockedCard.id);
+
+    expect(next.hand).toHaveLength(HAND_SIZE);
+    expect(isCardBlocked(next, blockedCard.id)).toBe(true);
+    expect(playableCards(next)).toHaveLength(HAND_SIZE - 1);
+    expect(playableCards(next).some((card) => card.id === blockedCard.id)).toBe(false);
+  });
+
+  it('blokada nie zmienia starego stanu talii', () => {
+    const deck = firstHand(22);
+    const id = deck.hand[0]!.id;
+    const next = blockCard(deck, id);
+
+    expect(isCardBlocked(deck, id)).toBe(false);
+    expect(isCardBlocked(next, id)).toBe(true);
+  });
+
+  it('odrzucenie ręki zdejmuje blokady i przenosi karty na stos', () => {
+    let deck = firstHand(23);
+    deck = blockCard(deck, deck.hand[0]!.id);
+    const next = discardHand(deck);
+
+    expect(next.hand).toHaveLength(0);
+    expect(next.blocked).toEqual([]);
+    expect(next.discardPile).toHaveLength(HAND_SIZE);
+  });
+
+  it('drugie zablokowanie tej samej karty niczego nie psuje', () => {
+    const deck = firstHand(24);
+    const id = deck.hand[0]!.id;
+    const once = blockCard(deck, id);
+    expect(blockCard(once, id)).toBe(once);
+  });
+});
+
+describe('id egzemplarza i grupowanie w oknie „Talia”', () => {
+  it('instanceId składa się z id karty i numeru, np. "cios#3"', () => {
+    expect(instanceId(card(), 3)).toBe('cios#3');
+  });
+
+  it('te same karty są zgrupowane z licznikiem kopii', () => {
+    const deck = createDeck(CARDS, ['cios', 'cios', 'grosz', 'cios'], createRng(31));
+    const groups = deckGroups(deck);
+    const cios = groups.draw.find((group) => group.card.id === 'cios');
+
+    expect(cios?.count).toBe(3);
+    expect(cios?.ids).toHaveLength(3);
+    expect(new Set(cios?.ids).size).toBe(3);
+    expect(groups.draw).toHaveLength(2);
+    expect(groups.draw.find((group) => group.card.id === 'grosz')?.count).toBe(1);
+  });
+
+  it('pusta talia daje puste grupy', () => {
+    const groups = deckGroups(createDeck(CARDS, ['cios'], createRng(32)));
+    expect(groups.hand).toEqual([]);
+    expect(groups.discard).toEqual([]);
+    expect(groups.draw).toHaveLength(1);
   });
 });
