@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "sfx": "node tools/make-sfx.mjs",
+    "tts:test": "node --env-file=.env.local scripts/tts-test.mjs",
     "test": "vitest run"
   },
   "dependencies": {

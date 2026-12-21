@@ -3,5 +3,7 @@ dist/
 dev-dist/
 coverage/
 *.local
+.env.local
+tts-test/
 .DS_Store
 .vite/
