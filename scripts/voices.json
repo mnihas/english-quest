@@ -1,0 +1,59 @@
+{
+  "model": "bytedance-seed/seed-tts-3-0",
+  "note": "Propozycja głosów Seed-TTS 3.0: narrator + po jednym głosie na wroga z enemies.json. Skrypt scripts/tts-test.mjs czyta ten plik i nagrywa po dwie próbki (EN i PL) na rolę do tts-test/. Po odsłuchaniu Michał wybiera; ten sam plik posłuży w zadaniu 2.2 do generowania wszystkich nagrań.",
+  "voices": {
+    "narrator": {
+      "label": "Tom Hiddleston (narrator)",
+      "voice": "multi_male_tom_hiddleston_p1_v3_uranus_bigtts",
+      "speed": 1,
+      "instructions": "Warm, theatrical storyteller voice. Clear, friendly and a little mysterious, like reading a fairy tale to a child.",
+      "why": "Ciepły, teatralny baryton — czyta wstęp, polecenia i słówka; brzmi jak bajka, a nie jak komunikat.",
+      "samples": {
+        "en": "Welcome to English Quest! Tap the screen to begin your adventure.",
+        "pl": "Witaj w English Quest! Dotknij ekranu, żeby zacząć przygodę."
+      }
+    },
+    "slime": {
+      "label": "Peiqi (piskliwy, dziecinny)",
+      "voice": "multi_female_peiqi_v3_uranus_bigtts",
+      "speed": 1.15,
+      "instructions": "Squeaky, childish, bubbly voice, like a tiny happy blob of jelly.",
+      "why": "Śluz jest mały i głupiutki — piskliwy, dziecinny głos pasuje do gluta, który się cieszy z byle czego."
+    },
+    "bat": {
+      "label": "Skye (młody, szybki, nerwowy)",
+      "voice": "multi_female_skye_v3_uranus_bigtts",
+      "speed": 1.2,
+      "instructions": "High, quick, nervous voice, like a small excited animal that never sits still.",
+      "why": "Nietoperz mówi szybko i nerwowo; młody, wysoki głos brzmi jak pisk, ale da się zrozumieć."
+    },
+    "spider": {
+      "label": "Natasha (chłodny, przebiegły)",
+      "voice": "multi_female_natasha_v3_uranus_bigtts",
+      "speed": 1,
+      "instructions": "Sly, smooth, slightly hissing voice, like a scheming villain who thinks she is clever.",
+      "why": "Pająk jest przebiegły i pewny siebie — chłodny, przeciągły głos kontrastuje z piskliwym śluzem."
+    },
+    "ghost": {
+      "label": "Gollum (szept, upiorny)",
+      "voice": "multi_male_gollum_v3_uranus_bigtts",
+      "speed": 0.9,
+      "instructions": "Whispering, creepy, trembling voice, like a shy ghost who is sorry for scaring you.",
+      "why": "Duch ma być straszny i śmieszny naraz — szeptany, drżący głos robi to najlepiej. Uwaga: to głos męski, a w enemies.json duch ma voice: female (fallback Web Speech)."
+    },
+    "werewolf": {
+      "label": "Hades (niski, groźny)",
+      "voice": "multi_male_hades_v3_uranus_bigtts",
+      "speed": 0.95,
+      "instructions": "Deep, growling, menacing voice, like a big wolf trying to sound scary.",
+      "why": "Wilkołak jest duży i warczy — niski, dudniący głos z lekkim warkotem."
+    },
+    "troll": {
+      "label": "Godfather (bardzo niski, wolny)",
+      "voice": "multi_male_godfather_v3_uranus_bigtts",
+      "speed": 0.85,
+      "instructions": "Very deep, slow, dumb giant voice. Simple words, long pauses.",
+      "why": "Troll mówi wolno i prosto („Me angry!”) — najniższy, najwolniejszy głos w zestawie."
+    }
+  }
+}

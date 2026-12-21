@@ -1,68 +1,42 @@
 // Test głosów Seed-TTS przez OpenRouter (zadanie 2.1).
 // Uruchomienie: npm run tts:test  (klucz czytany z .env.local przez node --env-file)
-// Wynik: 6 plików MP3 w tts-test/ (folder ignorowany przez git).
+// Głosy i instrukcje: scripts/voices.json. Próbki EN/PL: prawdziwe okrzyki i teksty wrogów
+// z src/data/enemies.json + linijka narratora.
+// Wynik: po dwa pliki MP3 na rolę w tts-test/ (folder ignorowany przez git).
 // Klucz NIGDY nie jest wypisywany.
 
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API_URL = 'https://openrouter.ai/api/v1/audio/speech';
-const MODEL = 'bytedance-seed/seed-tts-3-0';
-const OUT_DIR = 'tts-test';
+const OUT_DIR = join(ROOT, 'tts-test');
 
-// Trzy różne głosy z listy Seed-TTS (multi_* = wielojęzyczne, mówią po angielsku i polsku).
-// Lista głosów: https://openrouter.ai/api/v1/audio/speech/models/bytedance-seed/seed-tts-3-0
-const VOICES = [
-  {
-    slug: 'gruby',
-    name: 'Godfather (gruby, niski męski)',
-    voice: 'multi_male_godfather_v3_uranus_bigtts',
-  },
-  {
-    slug: 'piskliwy',
-    name: 'Peiqi (piskliwy, dziecinny)',
-    voice: 'multi_female_peiqi_v3_uranus_bigtts',
-  },
-  {
-    slug: 'dramatyczny',
-    name: 'Tom Hiddleston (dramatyczny aktor)',
-    voice: 'multi_male_tom_hiddleston_p1_v3_uranus_bigtts',
-  },
-];
+const config = JSON.parse(await readFile(join(ROOT, 'scripts/voices.json'), 'utf8'));
+const enemiesData = JSON.parse(await readFile(join(ROOT, 'src/data/enemies.json'), 'utf8'));
 
-// Próbki z tagami emocji w tekście (tagi czyta model, są obsługiwane przez Seed-TTS).
-const SAMPLES = [
-  {
-    slug: 'gruby',
-    lang: 'en',
-    input: '[grumpy] Ouch! My nose!',
-  },
-  {
-    slug: 'gruby',
-    lang: 'pl',
-    input: '[angry] Ała! Nikt mnie nie uprzedzał, że umiesz angielski!',
-  },
-  {
-    slug: 'piskliwy',
-    lang: 'en',
-    input: '(laughs) Ha! You missed!',
-  },
-  {
-    slug: 'piskliwy',
-    lang: 'pl',
-    input: '(laughs) Ha! Nie trafiłeś!',
-  },
-  {
-    slug: 'dramatyczny',
-    lang: 'en',
-    input: '[dramatic] The dragon guards the treasure... and he is very hungry.',
-  },
-  {
-    slug: 'dramatyczny',
-    lang: 'pl',
-    input: '[dramatic] Smok pilnuje skarbu... i jest bardzo głodny.',
-  },
-];
+// Role do nagrania: najpierw narrator, potem wrogowie w kolejności z enemies.json.
+function buildSamples() {
+  const samples = [];
+  const narrator = config.voices.narrator;
+  if (!narrator) throw new Error('Brak głosu "narrator" w scripts/voices.json');
+  for (const [lang, text] of Object.entries(narrator.samples)) {
+    samples.push({ slug: 'narrator', lang, input: text });
+  }
+
+  for (const enemy of enemiesData.enemies) {
+    const preset = config.voices[enemy.id];
+    if (!preset) {
+      console.warn(`POMINIĘTY ${enemy.id}: brak wpisu w scripts/voices.json`);
+      continue;
+    }
+    // Pierwszy okrzyk po angielsku i pierwsza kwestia po trafieniu (po polsku) — realne teksty z gry.
+    samples.push({ slug: enemy.id, lang: 'en', input: enemy.cries[0] });
+    samples.push({ slug: enemy.id, lang: 'pl', input: enemy.hitLinesPl[0] });
+  }
+  return samples;
+}
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 if (!apiKey) {
@@ -75,8 +49,8 @@ if (!apiKey) {
 }
 
 async function synthesize({ slug, lang, input }) {
-  const voice = VOICES.find((v) => v.slug === slug);
-  if (!voice) throw new Error(`Nieznany głos: ${slug}`);
+  const preset = config.voices[slug];
+  if (!preset) throw new Error(`Nieznany głos: ${slug}`);
 
   const res = await fetch(API_URL, {
     method: 'POST',
@@ -86,11 +60,12 @@ async function synthesize({ slug, lang, input }) {
       'X-Title': 'English Quest',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model: config.model,
       input,
-      voice: voice.voice,
+      voice: preset.voice,
+      instructions: preset.instructions,
       response_format: 'mp3',
-      speed: 1,
+      speed: preset.speed ?? 1,
     }),
   });
 
@@ -111,21 +86,31 @@ async function synthesize({ slug, lang, input }) {
 
   const file = join(OUT_DIR, `${slug}-${lang}.mp3`);
   await writeFile(file, Buffer.from(bytes));
-  return { file, bytes: bytes.byteLength, input, voice: voice.name };
+  return { file, bytes: bytes.byteLength };
 }
 
+const samples = buildSamples();
 await mkdir(OUT_DIR, { recursive: true });
 
 let failures = 0;
-for (const sample of SAMPLES) {
+for (const sample of samples) {
+  const preset = config.voices[sample.slug];
   try {
-    const { file, bytes, voice } = await synthesize(sample);
-    console.log(`OK   ${file}  (${(bytes / 1024).toFixed(1)} kB)  ${voice}  "${sample.input}"`);
+    const { file, bytes } = await synthesize(sample);
+    console.log(
+      `OK   ${file.replace(ROOT + '/', '')}  (${(bytes / 1024).toFixed(1)} kB)  ` +
+        `${sample.slug} [${preset.label}]  "${sample.input}"`,
+    );
   } catch (err) {
     failures++;
     console.error(`BŁĄD ${sample.slug}-${sample.lang}: ${err.message}`);
   }
 }
 
-console.log(`\nGotowe: ${SAMPLES.length - failures}/${SAMPLES.length} plików w ${OUT_DIR}/`);
+console.log('\nGłosy w tym teście:');
+for (const [slug, preset] of Object.entries(config.voices)) {
+  console.log(`  ${slug.padEnd(10)} ${preset.label.padEnd(34)} ${preset.voice}`);
+}
+
+console.log(`\nGotowe: ${samples.length - failures}/${samples.length} plików w tts-test/`);
 if (failures > 0) process.exit(1);
