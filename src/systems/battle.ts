@@ -16,6 +16,8 @@
  * Cały moduł to czysty TypeScript bez Phasera, więc da się go testować.
  */
 
+import { EMPTY_BATTLE_SUMMARY, afterHit } from './summary';
+import type { BattleSummary } from './summary';
 import type { CardEffect, Enemy, FactionId } from './types';
 
 /** Ile serc ma gracz na początku runy. */
@@ -55,6 +57,8 @@ export interface BattleState {
   readonly correctAnswers: number;
   /** Frakcje kart zagranych w tej turze (dla bonusu sojuszu). */
   readonly playedFactions: readonly FactionId[];
+  /** Podsumowanie bieżącej walki — zeruje się przy zmianie wroga. */
+  readonly summary: BattleSummary;
   readonly status: BattleStatus;
 }
 
@@ -92,6 +96,7 @@ export function createBattle(config: BattleConfig): BattleState {
     maxCombo: 0,
     correctAnswers: 0,
     playedFactions: [],
+    summary: EMPTY_BATTLE_SUMMARY,
     status: 'ongoing',
   };
 }
@@ -157,6 +162,8 @@ export interface CardPlayResult {
   readonly shieldAbsorbed: boolean;
   /** Czy ten cios pokonał wroga (przechodzimy do następnego albo kończymy runę). */
   readonly enemyDefeated: boolean;
+  /** Podsumowanie walki, której dotyczyło to zagranie. */
+  readonly summary: BattleSummary;
   readonly status: BattleStatus;
   /** Ile milisekund scena ma czekać przed następną kartą. */
   readonly pauseMs: number;
@@ -177,6 +184,7 @@ function unchanged(battle: BattleState, correct: boolean): CardPlayResult {
     heartsLost: 0,
     shieldAbsorbed: false,
     enemyDefeated: false,
+    summary: battle.summary,
     status: battle.status,
     pauseMs: 0,
   };
@@ -222,6 +230,7 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
       heartsLost: shieldAbsorbed ? 0 : 1,
       shieldAbsorbed,
       enemyDefeated: false,
+      summary: battle.summary,
       status,
       pauseMs: WRONG_ANSWER_VIEW_MS,
     };
@@ -258,6 +267,8 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
   const multiplier = comboMultiplier(combo);
   const baseDamage = Math.max(0, Math.round(play.card.damage)) + bonusDamage;
   const damage = baseDamage * multiplier * (critic ? 2 : 1);
+  const hitSummary = afterHit(battle.summary, damage, combo);
+  let stateSummary = hitSummary;
 
   const playerHp = Math.min(battle.playerMaxHp, battle.playerHp + heal);
   const healed = playerHp - battle.playerHp;
@@ -275,6 +286,8 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
     if (next !== undefined) {
       enemyIndex += 1;
       enemyHp = next.hp;
+      // Nowa walka ma własne podsumowanie; ekran nagrody dostaje `hitSummary`.
+      stateSummary = EMPTY_BATTLE_SUMMARY;
     } else {
       status = 'won';
     }
@@ -295,6 +308,7 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
       maxCombo: Math.max(battle.maxCombo, combo),
       correctAnswers: battle.correctAnswers + 1,
       playedFactions,
+      summary: stateSummary,
       status,
     },
     correct: true,
@@ -308,6 +322,7 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
     heartsLost: 0,
     shieldAbsorbed: false,
     enemyDefeated,
+    summary: hitSummary,
     status,
     pauseMs: enemyDefeated
       ? ENEMY_DEFEATED_VIEW_MS

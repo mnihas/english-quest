@@ -70,6 +70,7 @@ describe('createBattle', () => {
     expect(battle.maxCombo).toBe(0);
     expect(battle.correctAnswers).toBe(0);
     expect(battle.playedFactions).toEqual([]);
+    expect(battle.summary).toEqual({ damageDealt: 0, bestCombo: 0 });
     expect(battle.status).toBe('ongoing');
   });
 
@@ -264,6 +265,34 @@ describe('playCard: błędna odpowiedź', () => {
 
     expect(battle.playerHp).toBe(0);
     expect(battle.status).toBe('lost');
+  });
+});
+
+describe('playCard: podsumowanie walki', () => {
+  it('sumuje obrażenia i najlepsze combo w bieżącej walce', () => {
+    let battle = singleEnemyBattle();
+    battle = play(battle).battle;
+    const second = play(battle);
+
+    expect(second.summary).toEqual({ damageDealt: 3, bestCombo: 2 });
+    expect(second.battle.summary).toEqual({ damageDealt: 3, bestCombo: 2 });
+  });
+
+  it('podsumowanie zeruje się po przejściu do następnego wroga', () => {
+    const battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 5)] });
+    const hit = play(battle);
+
+    expect(hit.enemyDefeated).toBe(true);
+    expect(hit.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
+    expect(hit.battle.summary).toEqual({ damageDealt: 0, bestCombo: 0 });
+  });
+
+  it('pomyłka nie zmienia podsumowania', () => {
+    const battle = play(singleEnemyBattle()).battle;
+    const wrong = play(battle, card(), false);
+
+    expect(wrong.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
+    expect(wrong.battle.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
   });
 });
 

@@ -50,6 +50,12 @@ export class HealthBar {
     this.redraw();
   }
 
+  /** Pokazuje albo ukrywa pasek razem z liczbą (np. na ekranie nagrody). */
+  setVisible(visible: boolean): void {
+    this.graphics.setVisible(visible);
+    this.label.setVisible(visible);
+  }
+
   private redraw(): void {
     const width = this.width;
     const height = this.height;

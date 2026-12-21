@@ -4,6 +4,7 @@ import {
   REWARD_CHOICES,
   addCard,
   createDeck,
+  deckLists,
   discardFromHand,
   discardHand,
   drawCards,
@@ -116,6 +117,30 @@ describe('discardFromHand', () => {
 
   it('rzuca błąd, gdy karty nie ma w ręce', () => {
     expect(() => discardFromHand(newDeck(), 999)).toThrow(RangeError);
+  });
+});
+
+describe('deckLists', () => {
+  it('zwraca nazwy kart z trzech stosów po kolei', () => {
+    let deck = createDeck(CARDS, STARTING, createRng(10));
+    const drawn = drawCards(deck, 2, createRng(11), context);
+    deck = discardFromHand(drawn.deck, drawn.drawn[0]!.uid);
+
+    const lists = deckLists(deck);
+
+    expect(lists.hand).toHaveLength(1);
+    expect(lists.discard).toHaveLength(1);
+    expect(lists.draw).toHaveLength(STARTING.length - 2);
+    expect([...lists.draw].sort()).toEqual(lists.draw);
+    expect([...lists.discard].sort()).toEqual(lists.discard);
+    expect([...lists.hand].sort()).toEqual(lists.hand);
+  });
+
+  it('pusta talia daje puste listy', () => {
+    const lists = deckLists(createDeck([card('a')], ['a'], createRng(12)));
+    expect(lists.discard).toEqual([]);
+    expect(lists.hand).toEqual([]);
+    expect(lists.draw).toEqual(['a']);
   });
 });
 

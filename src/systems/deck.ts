@@ -208,3 +208,25 @@ export function pickRewardCards(
 export function totalCards(deck: DeckState): number {
   return deck.drawPile.length + deck.hand.length + deck.discardPile.length;
 }
+
+/** Nazwy kart w trzech stosach — do okienka „Talia”. */
+export interface DeckLists {
+  readonly draw: readonly string[];
+  readonly discard: readonly string[];
+  readonly hand: readonly string[];
+}
+
+function sortedNames(pile: readonly CardInstance[]): string[] {
+  return pile
+    .map((item) => item.card.name)
+    .sort((a, b) => a.localeCompare(b, 'pl'));
+}
+
+/** Trzy listy kart (do dobrania, odrzucone, w ręce), posortowane po nazwie. */
+export function deckLists(deck: DeckState): DeckLists {
+  return {
+    draw: sortedNames(deck.drawPile),
+    discard: sortedNames(deck.discardPile),
+    hand: sortedNames(deck.hand),
+  };
+}

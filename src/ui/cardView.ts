@@ -1,14 +1,12 @@
 import Phaser from 'phaser';
-import type { CardEffect, DeckCard, FactionId } from '../systems/types';
+import type { CardEffect, DeckCard } from '../systems/types';
 import {
   paintCard,
-  paintCoin,
-  paintHammer,
   paintHeart,
   paintShield,
   paintSword,
 } from './cardIcons';
-import type { CardIconPainter } from './cardIcons';
+import { FACTION_STYLES } from './factions';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const CARD_FILL = 0x1b1730;
@@ -17,22 +15,7 @@ const CAPTION_COLOR = '#c9c2ff';
 const ICON_LIGHT = 0xfff6e8;
 const SWORD_COLOR = 0xfff1c9;
 
-interface FactionStyle {
-  /** Kolor ramki, poświaty i akcentów. */
-  accent: number;
-  /** Ciemniejszy kolor tarczy z ikoną drużyny. */
-  badge: number;
-  icon: CardIconPainter;
-}
 
-const FACTIONS: Record<FactionId, FactionStyle> = {
-  // Kowale: czerwień i pomarańcz, młotek.
-  kowale: { accent: 0xe4572e, badge: 0x7f2b18, icon: paintHammer },
-  // Kupcy: złoto, moneta.
-  kupcy: { accent: 0xf2c14e, badge: 0x7a5a12, icon: paintCoin },
-  // Strażnicy: stalowy błękit, tarcza. Kolor dobrany, bo w zadaniu był tylko przykład.
-  straznicy: { accent: 0x5aa9e6, badge: 0x24557f, icon: paintShield },
-};
 
 /** Co pokazać na karcie: dane karty, duży napis i mała nazwa u góry. */
 export interface CardFace {
@@ -282,7 +265,7 @@ export class CardView {
     this.allySize = Phaser.Math.Clamp(Math.round(minDim * 0.1), 10, 18);
 
     const card = this.face?.card ?? null;
-    const style = card === null ? null : FACTIONS[card.faction];
+    const style = card === null ? null : FACTION_STYLES[card.faction];
     const accent = style?.accent ?? 0x8b7fd0;
     const badge = style?.badge ?? 0x2a2545;
     const pad = this.pad;
