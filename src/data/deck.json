@@ -22,7 +22,7 @@
     },
     {
       "id": "podwojny-cios",
-      "name": "Podwójne uderzenie",
+      "name": "Podwójny atak",
       "faction": "kowale",
       "art": { "set": "dungeon", "tile": 62 },
       "damage": 2,

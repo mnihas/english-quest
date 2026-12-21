@@ -6,14 +6,24 @@ import { paintCard, paintHeart, paintShield, paintSword } from './cardIcons';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { effectLabel } from './effectLabels';
 import { FACTION_STYLES } from './factions';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const CARD_FILL = 0x1b1730;
 const CARD_DEEP = 0x120f20;
-const NAME_COLOR = '#ffffff';
-const FACTION_COLOR = '#f4ecff';
-const HINT_COLOR = '#8f88b0';
+const NAME_COLOR = '#1a1426';
+const FACTION_COLOR = '#1a1426';
+const ALLY_TEXT_COLOR = '#e8e4ff';
+const ALLY_ACTIVE_TEXT_COLOR = '#14121f';
+const HINT_COLOR = '#b9b3d6';
 const SWORD_COLOR = 0xfff1c9;
+
+/** Minimalne wielkości czcionek na karcie — nie zmniejszamy ich nigdy. */
+const NAME_FONT = 18;
+const FACTION_FONT = 14;
+const EFFECT_FONT = 22;
+const ALLY_FONT = 16;
+const HINT_FONT = 14;
 
 export interface CardFace {
   card: DeckCard;
@@ -81,65 +91,59 @@ export class CardView {
     this.effectIcon = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
 
-    this.nameText = scene.add
-      .text(0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '17px',
-        color: NAME_COLOR,
-        fontStyle: 'bold',
-        align: 'center',
-      })
+    this.nameText = crispText(scene, 0, 0, '', {
+      fontFamily: FONT,
+      fontSize: `${NAME_FONT}px`,
+      color: NAME_COLOR,
+      fontStyle: 'bold',
+      align: 'center',
+    })
+      .setOrigin(0.5)
+      .setPadding(2);
+
+    this.factionText = crispText(scene, 0, 0, '', {
+      fontFamily: FONT,
+      fontSize: `${FACTION_FONT}px`,
+      color: FACTION_COLOR,
+      align: 'center',
+    })
       .setOrigin(0.5)
       .setPadding(1);
 
-    this.factionText = scene.add
-      .text(0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '10px',
-        color: FACTION_COLOR,
-        align: 'center',
-      })
-      .setOrigin(0.5)
-      .setPadding(1);
-
-    this.damageText = scene.add
-      .text(0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '18px',
-        color: '#fff1c9',
-        fontStyle: 'bold',
-      })
+    this.damageText = crispText(scene, 0, 0, '', {
+      fontFamily: FONT,
+      fontSize: `${EFFECT_FONT}px`,
+      color: '#fff1c9',
+      fontStyle: 'bold',
+    })
       .setOrigin(0, 0.5)
-      .setPadding(1);
+      .setPadding(2);
 
-    this.effectText = scene.add
-      .text(0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '14px',
-        color: '#aad4ff',
-        fontStyle: 'bold',
-      })
+    this.effectText = crispText(scene, 0, 0, '', {
+      fontFamily: FONT,
+      fontSize: `${EFFECT_FONT}px`,
+      color: '#aad4ff',
+      fontStyle: 'bold',
+    })
       .setOrigin(0, 0.5)
-      .setPadding(1);
+      .setPadding(2);
 
-    this.allyText = scene.add
-      .text(0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '11px',
-        color: '#ffd166',
-        fontStyle: 'bold',
-        align: 'center',
-      })
+    this.allyText = crispText(scene, 0, 0, '', {
+      fontFamily: FONT,
+      fontSize: `${ALLY_FONT}px`,
+      color: ALLY_TEXT_COLOR,
+      fontStyle: 'bold',
+      align: 'center',
+    })
       .setOrigin(0.5)
       .setPadding(1);
 
-    this.hintText = scene.add
-      .text(0, 0, text('battle.cardPlayHint'), {
-        fontFamily: FONT,
-        fontSize: '10px',
-        color: HINT_COLOR,
-        align: 'center',
-      })
+    this.hintText = crispText(scene, 0, 0, text('battle.cardPlayHint'), {
+      fontFamily: FONT,
+      fontSize: `${HINT_FONT}px`,
+      color: HINT_COLOR,
+      align: 'center',
+    })
       .setOrigin(0.5, 1)
       .setPadding(1);
 
@@ -257,17 +261,17 @@ export class CardView {
 
     if (kind === 'damage') {
       return {
-        x: centerX - this.width * 0.2,
-        y: centerY + h * 0.2,
+        x: Math.round(centerX - this.width * 0.2),
+        y: Math.round(centerY + h * 0.2),
       };
     }
     if (kind === 'ally') {
       return {
-        x: centerX,
-        y: centerY + h * 0.3,
+        x: Math.round(centerX),
+        y: Math.round(centerY + h * 0.3),
       };
     }
-    return { x: centerX, y: centerY - this.height * 0.08 };
+    return { x: Math.round(centerX), y: Math.round(centerY - this.height * 0.08) };
   }
 
   private applyAlpha(): void {
@@ -280,13 +284,14 @@ export class CardView {
     const w = this.width;
     const h = this.height;
     const minDim = Math.min(w, h);
-    this.pad = Math.max(4, Math.round(minDim * 0.03));
-    this.iconSize = Phaser.Math.Clamp(Math.round(minDim * 0.09), 12, 22);
+    this.pad = Math.max(4, Math.round(minDim * 0.025));
+    this.iconSize = Phaser.Math.Clamp(Math.round(minDim * 0.09), 14, 22);
 
     const card = this.card;
     const style = card === null ? null : FACTION_STYLES[card.faction];
     const accent = style?.accent ?? 0x8b7fd0;
     const pad = this.pad;
+    const innerW = w - pad * 2;
 
     // --- Tło, pasek drużyny i ramka ---
     this.glow.clear();
@@ -298,130 +303,91 @@ export class CardView {
     }
     this.glow.setVisible(this.allyActive);
 
-    const barHeight = Phaser.Math.Clamp(Math.round(h * 0.16), 32, 48);
+    // --- Nazwa karty i drużyny na pasku ---
+    const nameLineH = Math.round(NAME_FONT * 1.18);
+    const factionLineH = Math.round(FACTION_FONT * 1.18);
+    this.nameText
+      .setFontSize(NAME_FONT)
+      .setColor(NAME_COLOR)
+      .setWordWrapWidth(innerW - 4);
+    const nameLines = Math.max(1, this.nameText.getWrappedText().length);
+    const barPad = Math.max(2, Math.round(pad * 0.5));
+    const barHeight = barPad * 2 + nameLines * nameLineH + factionLineH;
+    const barTop = -h / 2;
+    const barBottom = barTop + barHeight;
+
     this.base.clear();
     this.base.fillStyle(CARD_FILL, 1);
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 8);
     this.base.fillStyle(accent, 1);
-    this.base.fillRect(-w / 2, -h / 2, w, barHeight);
+    this.base.fillRect(-w / 2, barTop, w, barHeight);
     this.base.fillStyle(0x000000, 0.35);
-    this.base.fillRect(-w / 2, -h / 2 + barHeight, w, Math.max(2, Math.round(h * 0.01)));
+    this.base.fillRect(-w / 2, barBottom, w, Math.max(2, Math.round(h * 0.01)));
     this.base.lineStyle(Math.max(3, Math.round(minDim * 0.018)), accent, 1);
     this.base.strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
 
-    // --- Nazwa karty i drużyny na pasku ---
-    let nameFont = Phaser.Math.Clamp(Math.round(barHeight * 0.36), 11, 18);
-    const applyName = (): void => {
-      this.nameText
-        .setFontSize(nameFont)
-        .setWordWrapWidth(w - pad * 2)
-        .setPosition(0, -h / 2 + barHeight * 0.34);
-    };
-    applyName();
-    while (nameFont > 9 && this.nameText.getWrappedText().length > 2) {
-      nameFont -= 1;
-      applyName();
-    }
-
-    const factionFont = Phaser.Math.Clamp(Math.round(barHeight * 0.22), 8, 12);
+    this.nameText
+      .setPosition(0, Math.round(barTop + barPad + (nameLines * nameLineH) / 2))
+      .setPadding(Math.max(1, Math.round(NAME_FONT * 0.08)));
     this.factionText
-      .setFontSize(factionFont)
-      .setWordWrapWidth(w - pad * 2)
-      .setPosition(0, -h / 2 + barHeight * 0.75);
+      .setFontSize(FACTION_FONT)
+      .setColor(FACTION_COLOR)
+      .setWordWrapWidth(innerW - 4)
+      .setPosition(
+        0,
+        Math.round(barTop + barPad + nameLines * nameLineH + factionLineH / 2),
+      )
+      .setPadding(Math.max(1, Math.round(FACTION_FONT * 0.08)));
 
-    // --- Duży obrazek przedmiotu ---
-    const artArea = Math.round(h * 0.38);
-    const artCenterY = -h / 2 + barHeight + Math.round(artArea / 2) + pad;
-    const artScale = Phaser.Math.Clamp(Math.floor((artArea - pad * 2) / 16), 3, 6);
-    this.artImage.setScale(artScale).setPosition(0, artCenterY);
-    this.artGraphics.setPosition(0, artCenterY);
-    this.artGraphics.clear();
-    this.artImage.setVisible(false);
-    this.artGraphics.setVisible(false);
-
-    if (card !== null && card.art !== null) {
-      this.artImage.setTexture(cardArtTextureKey(card.art)).setVisible(true);
-    } else if (card !== null) {
-      paintDrawnCardArt(this.artGraphics, card.id, artScale * 16, accent);
-      this.artGraphics.setVisible(true);
+    // --- Strefy od dołu: podpis, premia sojuszu, efekty ---
+    const hintH = Math.round(HINT_FONT * 1.3);
+    const hintBottom = h / 2 - pad;
+    const hintTop = hintBottom - hintH;
+    const hintLabel = this.blocked ? text('battle.blockedCard') : text('battle.cardPlayHint');
+    this.hintText
+      .setVisible(true)
+      .setFontSize(HINT_FONT)
+      .setWordWrapWidth(innerW)
+      .setPadding(Math.max(1, Math.round(HINT_FONT * 0.08)));
+    // Jeśli podpis się nie mieści w jednej linii, wybieramy krótszy wariant.
+    this.hintText.setText(hintLabel);
+    if (this.hintText.getWrappedText().length > 1 && this.blocked) {
+      this.hintText.setText(text('battle.blockedCardShort'));
     }
-
-    // Delikatna wnęka pod obrazkiem, żeby kafelek nie wisiał w pustce.
-    this.base.fillStyle(CARD_DEEP, 1);
-    this.base.fillRoundedRect(
-      -w / 2 + pad * 2,
-      artCenterY - artArea / 2,
-      w - pad * 4,
-      artArea,
-      5,
-    );
-    // Rysunek/tekstura muszą być nad wnęką — kontener ustawia kolejność warstw.
-
-    // --- Duże efekty: miecz z liczbą i efekt karty ---
-    const effect = card?.effect ?? null;
-    const damage =
-      card === null ? 0 : card.damage + (effect?.type === 'damage' ? effect.value : 0);
-    const showEffect = effect !== null && effect.type !== 'damage';
-    const effectsY = artCenterY + Math.round(artArea / 2) + Math.round(h * 0.055);
-    const numberFont = Phaser.Math.Clamp(Math.round(h * 0.075), 13, 23);
-
-    const both = damage > 0 && showEffect;
-
-    // Najpierw ustawiamy teksty, żeby znać ich szerokość i wyśrodkować całe grupy.
-    this.damageText
-      .setVisible(damage > 0)
-      .setText(damage > 0 ? String(damage) : '')
-      .setFontSize(numberFont);
-    if (effect !== null && showEffect) {
-      this.effectText
-        .setVisible(true)
-        .setText(effectLabel(effect.type, effect.value))
-        .setColor(this.effectColor(effect))
-        .setFontSize(numberFont - 4);
-    } else {
-      this.effectText.setVisible(false);
-    }
-
-    const damageWidth =
-      damage > 0 ? this.iconSize + 6 + Math.round(this.damageText.width) : 0;
-    const effectWidth = showEffect
-      ? this.iconSize + 6 + Math.round(this.effectText.width)
-      : 0;
-    const damageCenter = both ? -w * 0.22 : 0;
-    const effectCenter = both ? w * 0.22 : 0;
-
-    this.damageIcon.setVisible(damage > 0);
-    this.damageIcon.clear();
-    if (damage > 0) {
-      const left = damageCenter - damageWidth / 2;
-      this.damageIcon.setPosition(left + this.iconSize / 2, effectsY);
-      paintSword(this.damageIcon, this.iconSize, SWORD_COLOR);
-      this.damageText.setPosition(left + this.iconSize + 6, effectsY);
-    }
-
-    this.effectIcon.setVisible(showEffect);
-    this.effectIcon.clear();
-    if (effect !== null && showEffect) {
-      const left = effectCenter - effectWidth / 2;
-      this.effectIcon.setPosition(left + this.iconSize / 2, effectsY);
-      this.paintEffect(effect);
-      this.effectText.setPosition(left + this.iconSize + 6, effectsY);
-    }
+    this.hintText.setPosition(0, Math.round(hintBottom));
 
     // --- Ramka premii sojuszu ---
     const ally = card?.ally ?? null;
-    const allyBoxH = Math.round(h * 0.1);
-    const allyTop = h / 2 - pad - Math.round(h * 0.07) - allyBoxH;
     this.allyBox.setVisible(ally !== null);
     this.allyBox.clear();
     this.allyGlow.setVisible(false);
     this.allyGlow.clear();
     this.allyText.setVisible(ally !== null);
 
+    let allyTop = hintTop;
     if (ally !== null && card !== null) {
-      this.allyBox.fillStyle(accent, this.allyActive ? 0.22 : 0.12);
+      const fullLabel = text('battle.allyCard', {
+        faction: text(`faction.${card.faction}.inst`),
+        effect: effectLabel(ally.type, ally.value),
+      });
+      const shortLabel = `${text(`faction.${card.faction}`)}: ${effectLabel(ally.type, ally.value)}`;
+      this.allyText
+        .setFontSize(ALLY_FONT)
+        .setWordWrapWidth(innerW - 8)
+        .setPadding(Math.max(1, Math.round(ALLY_FONT * 0.08)))
+        .setColor(this.allyActive ? ALLY_ACTIVE_TEXT_COLOR : ALLY_TEXT_COLOR);
+      this.allyText.setText(fullLabel);
+      if (this.allyText.getWrappedText().length > 1) {
+        this.allyText.setText(shortLabel);
+      }
+      const allyLines = Math.max(1, this.allyText.getWrappedText().length);
+      const allyLineH = Math.round(ALLY_FONT * 1.18);
+      const allyBoxH = allyLines * allyLineH + 6;
+      allyTop = hintTop - 3 - allyBoxH;
+
+      this.allyBox.fillStyle(this.allyActive ? accent : CARD_DEEP, this.allyActive ? 1 : 0.95);
       this.allyBox.fillRoundedRect(-w / 2 + pad, allyTop, w - pad * 2, allyBoxH, 5);
-      this.allyBox.lineStyle(2, accent, this.allyActive ? 1 : 0.65);
+      this.allyBox.lineStyle(2, accent, 1);
       this.allyBox.strokeRoundedRect(-w / 2 + pad, allyTop, w - pad * 2, allyBoxH, 5);
 
       if (this.allyActive) {
@@ -432,23 +398,97 @@ export class CardView {
         this.allyGlow.strokeRoundedRect(-w / 2 + pad - 3, allyTop - 3, w - pad * 2 + 6, allyBoxH + 6, 6);
       }
 
-      const allyText = text('battle.allyCard', {
-        faction: text(`faction.${card.faction}.inst`),
-        effect: effectLabel(ally.type, ally.value),
-      });
-      this.allyText
-        .setText(allyText)
-        .setFontSize(Phaser.Math.Clamp(Math.round(h * 0.04), 9, 13))
-        .setColor(`#${accent.toString(16).padStart(6, '0')}`)
-        .setPosition(0, allyTop + allyBoxH / 2);
+      this.allyText.setPosition(0, Math.round(allyTop + allyBoxH / 2));
     }
 
-    // --- Podpis na dole ---
-    this.hintText
-      .setVisible(true)
-      .setFontSize(Phaser.Math.Clamp(Math.round(h * 0.036), 8, 11))
-      .setPosition(0, h / 2 - pad)
-      .setText(this.blocked ? text('battle.blockedCard') : text('battle.cardPlayHint'));
+    // --- Duże efekty: miecz z liczbą i efekt karty ---
+    const effect = card?.effect ?? null;
+    const damage =
+      card === null ? 0 : card.damage + (effect?.type === 'damage' ? effect.value : 0);
+    const showEffect = effect !== null && effect.type !== 'damage';
+    const effectLineH = Math.round(EFFECT_FONT * 1.25);
+    const effectsBottom = ally !== null ? allyTop - 3 : hintTop - 4;
+    const effectsCenterY = Math.round(effectsBottom - effectLineH / 2);
+
+    const both = damage > 0 && showEffect;
+
+    this.damageText
+      .setVisible(damage > 0)
+      .setText(damage > 0 ? String(damage) : '')
+      .setFontSize(EFFECT_FONT)
+      .setPadding(Math.max(1, Math.round(EFFECT_FONT * 0.08)));
+    if (effect !== null && showEffect) {
+      this.effectText
+        .setVisible(true)
+        .setText(effectLabel(effect.type, effect.value))
+        .setColor(this.effectColor(effect))
+        .setFontSize(EFFECT_FONT)
+        .setPadding(Math.max(1, Math.round(EFFECT_FONT * 0.08)));
+    } else {
+      this.effectText.setVisible(false);
+    }
+
+    const iconGap = both ? 2 : 5;
+    const damageWidth =
+      damage > 0 ? this.iconSize + iconGap + Math.round(this.damageText.width) : 0;
+    const effectWidth = showEffect
+      ? this.iconSize + iconGap + Math.round(this.effectText.width)
+      : 0;
+
+    let damageLeft = 0;
+    let effectLeft = 0;
+    if (both) {
+      const totalW = damageWidth + 4 + effectWidth;
+      if (totalW <= innerW) {
+        damageLeft = Math.round(-totalW / 2);
+        effectLeft = Math.round(damageLeft + damageWidth + 4);
+      } else {
+        damageLeft = Math.round(-w / 2 + pad);
+        effectLeft = Math.round(w / 2 - pad - effectWidth);
+      }
+    } else if (damage > 0) {
+      damageLeft = Math.round(-damageWidth / 2);
+    } else if (showEffect) {
+      effectLeft = Math.round(-effectWidth / 2);
+    }
+
+    this.damageIcon.setVisible(damage > 0);
+    this.damageIcon.clear();
+    if (damage > 0) {
+      this.damageIcon.setPosition(Math.round(damageLeft + this.iconSize / 2), effectsCenterY);
+      paintSword(this.damageIcon, this.iconSize, SWORD_COLOR);
+      this.damageText.setPosition(Math.round(damageLeft + this.iconSize + iconGap), effectsCenterY);
+    }
+
+    this.effectIcon.setVisible(showEffect);
+    this.effectIcon.clear();
+    if (effect !== null && showEffect) {
+      this.effectIcon.setPosition(Math.round(effectLeft + this.iconSize / 2), effectsCenterY);
+      this.paintEffect(effect);
+      this.effectText.setPosition(Math.round(effectLeft + this.iconSize + iconGap), effectsCenterY);
+    }
+
+    // --- Duży obrazek przedmiotu między paskiem a efektami ---
+    const artTop = barBottom + 2;
+    const artBottom = effectsBottom - effectLineH - 2;
+    const artArea = Math.max(16, artBottom - artTop);
+    const artCenterY = Math.round(artTop + artArea / 2);
+    const artScale = Phaser.Math.Clamp(Math.floor((artArea - pad) / 16), 2, 6);
+    this.artImage.setScale(artScale).setPosition(0, artCenterY);
+    this.artGraphics.setPosition(0, artCenterY);
+    this.artGraphics.clear();
+    this.artImage.setVisible(false);
+    this.artGraphics.setVisible(false);
+
+    this.base.fillStyle(CARD_DEEP, 1);
+    this.base.fillRoundedRect(-w / 2 + pad * 2, artCenterY - artArea / 2, w - pad * 4, artArea, 5);
+
+    if (card !== null && card.art !== null) {
+      this.artImage.setTexture(cardArtTextureKey(card.art)).setVisible(true);
+    } else if (card !== null) {
+      paintDrawnCardArt(this.artGraphics, card.id, artScale * 16, accent);
+      this.artGraphics.setVisible(true);
+    }
   }
 
   private effectColor(effect: CardEffect): string {

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { text } from '../systems/texts';
 import type { PlayedCard } from '../systems/table';
 import { CardMiniature } from './cardMiniature';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const FRAME_COLOR = 0x6f63a8;
@@ -35,8 +36,7 @@ export class TableArea {
   constructor(scene: Phaser.Scene, maxMiniatures = MAX_MINIATURES) {
     this.scene = scene;
     this.frame = scene.add.graphics();
-    this.title = scene.add
-      .text(0, 0, text('battle.tableTitle'), {
+    this.title = crispText(scene, 0, 0, text('battle.tableTitle'), {
         fontFamily: FONT,
         fontSize: '12px',
         color: TITLE_COLOR,
@@ -44,8 +44,7 @@ export class TableArea {
       })
       .setOrigin(0.5, 0)
       .setPadding(1);
-    this.stats = scene.add
-      .text(0, 0, '', {
+    this.stats = crispText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '12px',
         color: STATS_COLOR,

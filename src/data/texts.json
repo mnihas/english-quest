@@ -10,6 +10,7 @@
     "battle.tableTitle": "Zagrane w tej turze",
     "battle.cardPlayHint": "dotknij, aby zagrać",
     "battle.blockedCard": "zablokowana w tej turze",
+    "battle.blockedCardShort": "zablokowana",
     "battle.shuffle": "Tasowanie!",
     "battle.drawPile": "Do dobrania",
     "battle.discardPile": "Odrzucone",

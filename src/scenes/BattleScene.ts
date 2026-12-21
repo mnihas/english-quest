@@ -87,6 +87,7 @@ import { PileView } from '../ui/pileView';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SpeechBubble } from '../ui/speechBubble';
 import { TableArea } from '../ui/tableArea';
+import { crispText } from '../ui/textResolution';
 
 const wordsData = rawWords as unknown as WordsData;
 const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
@@ -135,7 +136,6 @@ type BattleMode = 'hand' | 'answer' | 'reward' | 'end';
 interface HandSlot {
   x: number;
   y: number;
-  angle: number;
 }
 
 /**
@@ -271,8 +271,7 @@ export class BattleScene extends Phaser.Scene {
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
 
-    this.enemyName = this.add
-      .text(0, 0, currentEnemy(this.battle).name, {
+    this.enemyName = crispText(this, 0, 0, currentEnemy(this.battle).name, {
         fontFamily: FONT,
         fontSize: '20px',
         color: ENEMY_NAME_COLOR,
@@ -305,8 +304,7 @@ export class BattleScene extends Phaser.Scene {
     this.turnSpeechDone = true;
     this.turnAdvanced = true;
 
-    this.questionText = this.add
-      .text(0, 0, '', {
+    this.questionText = crispText(this, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '20px',
         color: QUESTION_COLOR,
@@ -315,8 +313,7 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setPadding(3);
 
-    this.feedback = this.add
-      .text(0, 0, '', {
+    this.feedback = crispText(this, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '20px',
         color: FEEDBACK_GOOD,
@@ -328,8 +325,7 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(1200)
       .setVisible(false);
 
-    this.endText = this.add
-      .text(0, 0, '', {
+    this.endText = crispText(this, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '32px',
         color: FEEDBACK_GOOD,
@@ -355,8 +351,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.modalPanel = this.add.graphics().setDepth(1501).setVisible(false);
 
-    this.modalTitle = this.add
-      .text(0, 0, '', {
+    this.modalTitle = crispText(this, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#ffd166',
@@ -368,8 +363,7 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(1502)
       .setVisible(false);
 
-    this.modalWord = this.add
-      .text(0, 0, '', {
+    this.modalWord = crispText(this, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '42px',
         color: '#ffffff',
@@ -381,8 +375,7 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(1502)
       .setVisible(false);
 
-    this.modalHint = this.add
-      .text(0, 0, text('battle.questionWord'), {
+    this.modalHint = crispText(this, 0, 0, text('battle.questionWord'), {
         fontFamily: FONT,
         fontSize: '14px',
         color: '#c9c2ff',
@@ -1408,17 +1401,16 @@ export class BattleScene extends Phaser.Scene {
       const slot = this.handSlots[index];
       if (view === undefined || slot === undefined || !view.isVisible()) return;
 
-      view.root.setPosition(source.x, source.y);
+      view.root.setPosition(Math.round(source.x), Math.round(source.y));
       view.root.setScale(0.2, 1);
       view.root.setAngle(0);
       view.root.setAlpha(1);
       this.tweens.add({
         targets: view.root,
-        x: slot.x,
-        y: slot.y,
+        x: Math.round(slot.x),
+        y: Math.round(slot.y),
         scaleX: 1,
         scaleY: 1,
-        angle: slot.angle,
         duration: 280,
         delay: order * 40,
         ease: 'Quad.easeOut',
@@ -1449,8 +1441,7 @@ export class BattleScene extends Phaser.Scene {
       });
     }
 
-    const label = this.add
-      .text(this.handCenterX, (from.y + to.y) / 2, text('battle.shuffle'), {
+    const label = crispText(this, this.handCenterX, (from.y + to.y) / 2, text('battle.shuffle'), {
         fontFamily: FONT,
         fontSize: '20px',
         color: '#ffd166',
@@ -1515,20 +1506,20 @@ export class BattleScene extends Phaser.Scene {
       : Math.max(12, (usable - cardWidth) / Math.max(1, count - 1));
     const totalWidth = cardWidth + spacing * (count - 1);
     const startX = this.handCenterX - totalWidth / 2 + cardWidth / 2;
-    const maxAngle = Math.min(4, 10 / count);
+    // Karty stoją prosto: wachlarz tworzy tylko lekkie uniesienie środkowych.
+    const liftStep = Math.max(2, Math.round(cardHeight * 0.018));
 
     for (let index = 0; index < count; index += 1) {
       const offset = index - (count - 1) / 2;
       const slot: HandSlot = {
         x: Math.round(startX + index * spacing),
-        y: Math.round(handY + Math.abs(offset) * 2),
-        angle: offset * maxAngle,
+        y: Math.round(handY - Math.abs(offset) * liftStep),
       };
       this.handSlots[index] = slot;
       const view = this.cardViews[index];
       if (view === undefined) continue;
       view.setRect(slot.x, slot.y, cardWidth, cardHeight);
-      view.root.setAngle(slot.angle);
+      view.root.setAngle(0);
       view.root.setDepth(100 + index);
     }
   }
@@ -1587,33 +1578,28 @@ export class BattleScene extends Phaser.Scene {
       .setPosition(centerX, topInset + topBandHeight + Math.round(gap * 0.4));
     const promptBottom = Math.round(this.questionText.getBounds().bottom);
 
-    // --- Karty w ręce: pełne 220×280, lekko zwężane na małym ekranie ---
-    const cardHeight = Phaser.Math.Clamp(
-      Math.round(Math.min(280, height * 0.36)),
-      140,
-      280,
-    );
-    const cardWidth = Math.round(cardHeight * (220 / 280));
+    // --- Karty w ręce: 220×280 na dużym ekranie, na niskim telefonie niższe i szersze ---
+    const cardHeight = Phaser.Math.Clamp(Math.round(height * 0.5), 192, 280);
+    const cardAspect = cardHeight < 230 ? 0.94 : 220 / 280;
+    const cardWidth = Math.round(cardHeight * cardAspect);
     const handBottom = height - safe.bottom - margin;
     const handY = handBottom - Math.round(cardHeight / 2);
     this.handTop = handBottom - cardHeight;
 
-    // --- Stosy w dolnych rogach (nad ręką, żeby jej nie zasłaniały) ---
-    const pileHeight = Phaser.Math.Clamp(Math.round(cardHeight * 0.3), 52, 84);
-    const pileWidth = Math.round(pileHeight * 0.78);
-    const pileY = this.handTop - Math.round(pileHeight / 2) - 8;
-    this.drawPileView.setRect(left + pileWidth / 2 + 2, pileY, pileWidth, pileHeight);
-    this.discardPileView.setRect(
-      right - pileWidth / 2 - 2,
-      pileY,
-      pileWidth,
-      pileHeight,
-    );
-    this.drawPoint = { x: left + pileWidth / 2 + 2, y: pileY };
-    this.discardPoint = { x: right - pileWidth / 2 - 2, y: pileY };
+    // --- Stosy 100×140 w dolnych rogach (nie wchodzą na bohatera ani wroga) ---
+    const pileWidth = Math.round(Phaser.Math.Clamp(usable * 0.18, 56, 100));
+    const pileHeight = Math.round(pileWidth * 1.4);
+    const pileLabelH = Math.round(14 * 1.3) + 3;
+    const pileY = Math.round(handBottom - pileLabelH - pileHeight / 2);
+    const drawPileX = Math.round(left + pileWidth / 2);
+    const discardPileX = Math.round(right - pileWidth / 2);
+    this.drawPileView.setRect(drawPileX, pileY, pileWidth, pileHeight);
+    this.discardPileView.setRect(discardPileX, pileY, pileWidth, pileHeight);
+    this.drawPoint = { x: drawPileX, y: pileY };
+    this.discardPoint = { x: discardPileX, y: pileY };
 
     // --- Stół: przerywana ramka między ręką a znakami ---
-    const tableBottom = pileY - pileHeight / 2 - gap;
+    const tableBottom = this.handTop - gap;
     const contentTop = promptBottom + gap;
     const tableWidth = Phaser.Math.Clamp(Math.round(usable * 0.46), 150, 370);
     const availableTableHeight = Math.max(90, tableBottom - contentTop - gap);
@@ -1672,8 +1658,10 @@ export class BattleScene extends Phaser.Scene {
     this.cryMaxWidth = Math.round(Math.min(unit * 0.42, usable - 24));
     if (this.cryText !== null) this.showCry();
 
-    // --- Ręka: wachlarz kart ---
-    this.layoutHandCards(cardWidth, cardHeight, handY, usable);
+    // --- Ręka: prosty rząd kart z lekkim uniesieniem środkowych ---
+    const handWithPiles = usable - (pileWidth + gap) * 2;
+    const handUsable = handWithPiles >= cardWidth * 2.4 ? handWithPiles : usable;
+    this.layoutHandCards(cardWidth, cardHeight, handY, handUsable);
 
     // --- Nagroda: trzy duże karty w rzędzie ---
     if (this.mode === 'reward') {
@@ -1686,7 +1674,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.mode === 'reward') {
       this.feedback.setPosition(centerX, promptBottom + gap);
     } else {
-      this.feedback.setPosition(centerX, this.handTop - gap * 0.6);
+      this.feedback.setPosition(centerX, Math.round(this.handTop - gap * 0.6));
     }
 
     // --- Napis kończący runę i przycisk „Jeszcze raz” ---
@@ -1719,8 +1707,13 @@ export class BattleScene extends Phaser.Scene {
   ): void {
     const count = Math.max(1, Math.min(3, this.rewardCards.length));
     const availablePerCard = (usable - gap * (count - 1)) / count;
-    const cardHeight = Math.min(280, Math.round(availablePerCard * (280 / 220)), this.scale.height * 0.34);
-    const cardWidth = Math.round(cardHeight * (220 / 280));
+    const cardHeight = Phaser.Math.Clamp(
+      Math.round(Math.min(availablePerCard * (280 / 220), this.scale.height * 0.5)),
+      192,
+      280,
+    );
+    const cardAspect = cardHeight < 230 ? 0.94 : 220 / 280;
+    const cardWidth = Math.round(cardHeight * cardAspect);
     const totalWidth = count * cardWidth + (count - 1) * gap;
     const startX = centerX - totalWidth / 2 + cardWidth / 2;
     const y = handBottom - Math.round(cardHeight / 2);

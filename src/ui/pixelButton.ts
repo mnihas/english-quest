@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 
@@ -67,8 +68,7 @@ export class PixelButton {
     // `setLabel` nie musi (i nie może) zapomnieć o pokazaniu tekstu.
     // Margines wewnętrzny (`setPadding`) chroni znaki przed przycięciem przez krawędź
     // płótna tekstu — Phaser liczy jego wysokość tylko z metryk liter.
-    this.text = scene.add
-      .text(0, 0, config.label ?? '', {
+    this.text = crispText(scene, 0, 0, config.label ?? '', {
         fontFamily: FONT,
         fontSize: '20px',
         color: TONES.normal.text,

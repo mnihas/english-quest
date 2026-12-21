@@ -6,6 +6,7 @@ import type { FactionId } from '../systems/types';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { popupLabel } from './effectLabels';
 import { FACTION_STYLES, factionColor } from './factions';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const CARD_FILL = 0x161226;
@@ -36,8 +37,7 @@ export class CardMiniature {
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
 
-    this.nameText = scene.add
-      .text(0, 0, '', {
+    this.nameText = crispText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '10px',
         color: NAME_COLOR,
@@ -47,8 +47,7 @@ export class CardMiniature {
       .setOrigin(0.5, 1)
       .setPadding(1);
 
-    this.effectText = scene.add
-      .text(0, 0, '', {
+    this.effectText = crispText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '12px',
         color: '#ffd166',
@@ -58,8 +57,7 @@ export class CardMiniature {
       .setOrigin(0.5, 1)
       .setPadding(1);
 
-    this.allyText = scene.add
-      .text(0, 0, '', {
+    this.allyText = crispText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '9px',
         color: '#ffd166',

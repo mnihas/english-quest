@@ -4,13 +4,18 @@ import { text } from '../systems/texts';
 import type { DeckCard } from '../systems/types';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { FACTION_STYLES } from './factions';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const BACK_FILL = 0x241e3d;
 const BACK_EDGE = 0x8b7fd0;
 const DISCARD_FILL = 0x1b1730;
-const LABEL_COLOR = '#8f88b0';
+const LABEL_COLOR = '#c9c2ff';
 const COUNT_COLOR = '#ffd166';
+
+/** Minimalne wielkości napisów na stosie. */
+const COUNT_FONT = 20;
+const LABEL_FONT = 14;
 
 export type PileKind = 'draw' | 'discard';
 
@@ -29,8 +34,8 @@ export class PileView {
   private readonly labelText: Phaser.GameObjects.Text;
 
   private readonly kind: PileKind;
-  private width = 64;
-  private height = 84;
+  private width = 100;
+  private height = 140;
   private count = 0;
   private topCard: DeckCard | null = null;
 
@@ -41,22 +46,27 @@ export class PileView {
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
     this.countBadge = scene.add.graphics();
 
-    this.countText = scene.add
-      .text(0, 0, '0', {
-        fontFamily: FONT,
-        fontSize: '10px',
-        color: COUNT_COLOR,
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
+    this.countText = crispText(scene, 0, 0, '0', {
+      fontFamily: FONT,
+      fontSize: `${COUNT_FONT}px`,
+      color: COUNT_COLOR,
+      fontStyle: 'bold',
+    })
+      .setOrigin(0.5)
+      .setPadding(1);
 
-    this.labelText = scene.add
-      .text(0, 0, text(kind === 'draw' ? 'battle.drawPile' : 'battle.discardPile'), {
+    this.labelText = crispText(
+      scene,
+      0,
+      0,
+      text(kind === 'draw' ? 'battle.drawPile' : 'battle.discardPile'),
+      {
         fontFamily: FONT,
-        fontSize: '9px',
+        fontSize: `${LABEL_FONT}px`,
         color: LABEL_COLOR,
         align: 'center',
-      })
+      },
+    )
       .setOrigin(0.5, 0)
       .setPadding(1);
 
@@ -71,6 +81,7 @@ export class PileView {
     this.refresh();
   }
 
+  /** `width` i `height` to rozmiar samego stosu kart (bez podpisu pod nim). */
   setRect(centerX: number, centerY: number, width: number, height: number): void {
     this.width = Math.max(30, Math.round(width));
     this.height = Math.max(40, Math.round(height));
@@ -97,8 +108,8 @@ export class PileView {
     const w = this.width;
     const h = this.height;
     const cardW = w;
-    const cardH = Math.round(h * 0.82);
-    const artScale = Phaser.Math.Clamp(Math.floor((cardW - 8) / 16), 2, 4);
+    const cardH = h;
+    const artScale = Phaser.Math.Clamp(Math.floor((cardW - 8) / 16), 2, 5);
     const style =
       this.kind === 'discard' && this.topCard !== null
         ? FACTION_STYLES[this.topCard.faction]
@@ -113,8 +124,9 @@ export class PileView {
     if (this.kind === 'draw') {
       // Dwa rewersy pod spodem i jeden na wierzchu — widać, że to stos.
       const layers = this.count > 1 ? 3 : this.count === 1 ? 1 : 2;
+      const step = Math.max(3, Math.round(w * 0.045));
       for (let layer = 0; layer < layers; layer += 1) {
-        const offset = layer * 3;
+        const offset = layer * step;
         this.drawCardBack(
           this.base,
           -cardW / 2 + offset,
@@ -137,7 +149,7 @@ export class PileView {
       this.base.strokeRoundedRect(-cardW / 2, -cardH / 2, cardW, cardH, 4);
 
       if (this.topCard !== null) {
-        const artY = -cardH / 2 + cardH * 0.42;
+        const artY = Math.round(-cardH / 2 + cardH * 0.42);
         if (this.topCard.art !== null) {
           this.artImage
             .setTexture(cardArtTextureKey(this.topCard.art))
@@ -153,10 +165,10 @@ export class PileView {
       }
     }
 
-    // Liczba kart w kółku.
-    const badgeR = Phaser.Math.Clamp(Math.round(w * 0.18), 8, 12);
-    const badgeX = cardW / 2 - badgeR / 2;
-    const badgeY = -cardH / 2 + badgeR / 2;
+    // Liczba kart w kółku (min. 20 px).
+    const badgeR = Phaser.Math.Clamp(Math.round(w * 0.19), 16, 20);
+    const badgeX = Math.round(cardW / 2 - badgeR / 2);
+    const badgeY = Math.round(-cardH / 2 + badgeR / 2);
     this.countBadge.clear();
     this.countBadge.fillStyle(0x120f20, 1);
     this.countBadge.fillCircle(badgeX, badgeY, badgeR);
@@ -164,12 +176,14 @@ export class PileView {
     this.countBadge.strokeCircle(badgeX, badgeY, badgeR);
     this.countText
       .setText(String(this.count))
-      .setFontSize(Phaser.Math.Clamp(Math.round(badgeR * 1.05), 9, 13))
+      .setFontSize(Math.max(COUNT_FONT, Math.round(badgeR * 1.1)))
       .setPosition(badgeX, badgeY);
 
+    const labelWidth = Math.max(w, LABEL_FONT * 7);
     this.labelText
-      .setFontSize(Phaser.Math.Clamp(Math.round(h * 0.1), 7, 10))
-      .setPosition(0, cardH / 2 + 2);
+      .setFontSize(LABEL_FONT)
+      .setWordWrapWidth(labelWidth)
+      .setPosition(0, Math.round(cardH / 2 + 3));
   }
 
   private drawCardBack(

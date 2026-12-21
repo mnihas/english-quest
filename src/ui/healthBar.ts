@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 
@@ -21,8 +22,7 @@ export class HealthBar {
 
   constructor(scene: Phaser.Scene) {
     this.graphics = scene.add.graphics();
-    this.label = scene.add
-      .text(0, 0, '', {
+    this.label = crispText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '14px',
         color: '#ffffff',

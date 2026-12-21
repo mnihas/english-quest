@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 
@@ -22,8 +23,7 @@ export class SpeechBubble {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.box = scene.add.graphics().setVisible(false);
-    this.text = scene.add
-      .text(0, 0, '', {
+    this.text = crispText(scene, 0, 0, '', {
         fontFamily: FONT,
         fontSize: '18px',
         color: BUBBLE_TEXT,
@@ -62,7 +62,7 @@ export class SpeechBubble {
     const top = Math.round(Math.max(margin, bottomY - boxHeight));
     const shift = top + boxHeight - bottomY;
 
-    this.text.setPosition(left + pad, bottomY - pad + shift);
+    this.text.setPosition(Math.round(left + pad), Math.round(bottomY - pad + shift));
 
     this.box.clear();
     this.box.fillStyle(BUBBLE_FILL, 0.95);

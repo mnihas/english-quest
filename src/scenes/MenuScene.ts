@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { text } from '../systems/texts';
+import { crispText } from '../ui/textResolution';
 
 const BACKGROUND = 0x14121f;
 const FONT = '"Courier New", "Lucida Console", monospace';
@@ -19,8 +20,7 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
-    this.title = this.add
-      .text(0, 0, text('app.title'), {
+    this.title = crispText(this, 0, 0, text('app.title'), {
         fontFamily: FONT,
         fontSize: '40px',
         color: '#ffd166',
@@ -29,8 +29,7 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.info = this.add
-      .text(0, 0, text('menu.info'), {
+    this.info = crispText(this, 0, 0, text('menu.info'), {
         fontFamily: FONT,
         fontSize: '22px',
         color: '#e8e3ff',
@@ -59,11 +58,11 @@ export class MenuScene extends Phaser.Scene {
 
     this.title
       .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.09), 24, 80))
-      .setPosition(width * 0.5, height * 0.42);
+      .setPosition(Math.round(width * 0.5), Math.round(height * 0.42));
 
     this.info
       .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.045), 14, 34))
       .setWordWrapWidth(width * 0.9)
-      .setPosition(width * 0.5, height * 0.6);
+      .setPosition(Math.round(width * 0.5), Math.round(height * 0.6));
   }
 }

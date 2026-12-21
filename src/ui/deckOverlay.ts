@@ -4,6 +4,7 @@ import type { DeckGroup, DeckGroupLists } from '../systems/deck';
 import { text } from '../systems/texts';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { FACTION_STYLES } from './factions';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const PANEL_FILL = 0x14121f;
@@ -31,8 +32,7 @@ class OverlayEntry {
     this.base = scene.add.graphics();
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
-    this.nameText = scene.add
-      .text(0, 0, group.card.name, {
+    this.nameText = crispText(scene, 0, 0, group.card.name, {
         fontFamily: FONT,
         fontSize: '9px',
         color: NAME_COLOR,
@@ -40,8 +40,7 @@ class OverlayEntry {
       })
       .setOrigin(0.5, 1)
       .setPadding(1);
-    this.countText = scene.add
-      .text(0, 0, `x${String(group.count)}`, {
+    this.countText = crispText(scene, 0, 0, `x${String(group.count)}`, {
         fontFamily: FONT,
         fontSize: '11px',
         color: '#ffd166',
@@ -116,7 +115,7 @@ class OverlayEntry {
 
     this.countText
       .setFontSize(Phaser.Math.Clamp(Math.round(h * 0.11), 8, 12))
-      .setPosition(w / 2 - pad, -h / 2 + pad);
+      .setPosition(Math.round(w / 2 - pad), Math.round(-h / 2 + pad));
   }
 }
 
@@ -155,8 +154,7 @@ export class DeckOverlay {
     this.backdrop.on(Phaser.Input.Events.POINTER_DOWN, () => this.hide());
 
     this.panel = scene.add.graphics().setDepth(2001).setVisible(false);
-    this.title = scene.add
-      .text(0, 0, text('battle.deckTitle'), {
+    this.title = crispText(scene, 0, 0, text('battle.deckTitle'), {
         fontFamily: FONT,
         fontSize: '28px',
         color: TITLE_COLOR,
@@ -168,8 +166,7 @@ export class DeckOverlay {
       .setDepth(2002)
       .setVisible(false);
 
-    this.closeHint = scene.add
-      .text(0, 0, text('battle.deckClose'), {
+    this.closeHint = crispText(scene, 0, 0, text('battle.deckClose'), {
         fontFamily: FONT,
         fontSize: '14px',
         color: HINT_COLOR,
@@ -181,8 +178,7 @@ export class DeckOverlay {
       .setVisible(false);
 
     this.labels = [0, 1, 2].map(() =>
-      scene.add
-        .text(0, 0, '', {
+      crispText(scene, 0, 0, '', {
           fontFamily: FONT,
           fontSize: '16px',
           color: LABEL_COLOR,

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { text } from '../systems/texts';
 import { paintShield } from './cardIcons';
 import { Hearts } from './hearts';
+import { crispText } from './textResolution';
 
 const FONT = '"Courier New", "Lucida Console", monospace';
 const SHIELD_COLOR = 0xaad4ff;
@@ -23,8 +24,7 @@ export class BattleStatus {
   constructor(scene: Phaser.Scene, maxHp: number) {
     this.hearts = new Hearts(scene, maxHp);
     this.shieldIcon = scene.add.graphics();
-    this.shieldText = scene.add
-      .text(0, 0, '0', {
+    this.shieldText = crispText(scene, 0, 0, '0', {
         fontFamily: FONT,
         fontSize: '18px',
         color: SHIELD_TEXT,
@@ -32,8 +32,7 @@ export class BattleStatus {
       })
       .setOrigin(0, 0.5)
       .setPadding(1);
-    this.comboText = scene.add
-      .text(0, 0, text('battle.combo', { n: 0 }), {
+    this.comboText = crispText(scene, 0, 0, text('battle.combo', { n: 0 }), {
         fontFamily: FONT,
         fontSize: '16px',
         color: COMBO_COLOR,

@@ -12,6 +12,7 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { DeckData, EnemiesData } from '../systems/types';
+import { crispText } from '../ui/textResolution';
 
 const enemiesData = rawEnemies as unknown as EnemiesData;
 const ENEMIES = parseEnemies(enemiesData);
@@ -64,8 +65,7 @@ export class BootScene extends Phaser.Scene {
     this.starting = false;
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
-    this.title = this.add
-      .text(0, 0, text('app.title'), {
+    this.title = crispText(this, 0, 0, text('app.title'), {
         fontFamily: FONT,
         fontSize: '48px',
         color: TITLE_COLOR,
@@ -74,8 +74,7 @@ export class BootScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.hint = this.add
-      .text(0, 0, text('boot.tap'), {
+    this.hint = crispText(this, 0, 0, text('boot.tap'), {
         fontFamily: FONT,
         fontSize: '24px',
         color: HINT_COLOR,
@@ -86,8 +85,7 @@ export class BootScene extends Phaser.Scene {
 
     // Mała stopka z wersją builda — pozwala sprawdzić na telefonie,
     // czy działa już nowa wersja po aktualizacji PWA.
-    this.version = this.add
-      .text(0, 0, formatVersionLabel(APP_VERSION, BUILD_NUMBER, COMMIT_SHA, BUILD_ID), {
+    this.version = crispText(this, 0, 0, formatVersionLabel(APP_VERSION, BUILD_NUMBER, COMMIT_SHA, BUILD_ID), {
         fontFamily: FONT,
         fontSize: '14px',
         color: VERSION_COLOR,
@@ -126,17 +124,19 @@ export class BootScene extends Phaser.Scene {
     const versionSize = Phaser.Math.Clamp(Math.round(unit * 0.024), 11, 18);
     const safe = readSafeAreaInsets();
 
-    this.title.setFontSize(titleSize).setPosition(width * 0.5, height * 0.4);
+    this.title
+      .setFontSize(titleSize)
+      .setPosition(Math.round(width * 0.5), Math.round(height * 0.4));
     this.hint
       .setFontSize(hintSize)
       .setWordWrapWidth(width * 0.9)
-      .setPosition(width * 0.5, height * 0.6);
+      .setPosition(Math.round(width * 0.5), Math.round(height * 0.6));
     this.version
       .setFontSize(versionSize)
       .setPadding(Math.max(2, Math.round(versionSize * 0.15)))
       .setPosition(
-        width * 0.5,
-        height - safe.bottom - Math.max(8, Math.round(unit * 0.02)),
+        Math.round(width * 0.5),
+        Math.round(height - safe.bottom - Math.max(8, Math.round(unit * 0.02))),
       );
   }
 
