@@ -831,17 +831,30 @@ export class BattleScene extends Phaser.Scene {
       });
     }
     if (result.heartsLost > 0) {
-      spawnFloatingText(this, {
-        x: this.hero.x + 24,
-        y: this.hero.y - this.spriteHalf - 6,
-        label: text('battle.popupDamage', { n: result.heartsLost }),
-        color: '#ff9fb0',
-        fontSize: bodySize(26),
-        delayMs: 120,
-      });
+      this.showHeroHurt(result.heartsLost, 120);
     }
 
+    if (strong) this.cameras.main.shake(120, 0.005);
+
     this.time.delayedCall(strong ? 950 : 750, () => this.finishEnemyTurn());
+  }
+
+  /** Cios w bohatera: czerwony błysk sylwetki i duży napis „-N” nad głową. */
+  private showHeroHurt(heartsLost: number, delayMs = 0): void {
+    this.hero.setTint(0xff4444).setTintMode(Phaser.TintModes.FILL);
+    this.time.delayedCall(200, () => {
+      if (this.hero.active) this.hero.clearTint();
+    });
+
+    spawnFloatingText(this, {
+      x: this.hero.x + 24,
+      y: this.hero.y - this.spriteHalf - 6,
+      label: text('battle.popupDamage', { n: heartsLost }),
+      color: '#ff4444',
+      fontSize: bodySize(32),
+      scaleFrom: 1.3,
+      delayMs,
+    });
   }
 
   /** Po turze wroga: przegrana kończy runę, inaczej nowa ręka gracza. */
@@ -1101,6 +1114,7 @@ export class BattleScene extends Phaser.Scene {
       this.deck = blockCard(this.deck, handCard.id);
       this.cardViews[this.activeCardIndex]?.setBlocked(true);
       this.cardViews[this.activeCardIndex]?.setEnabled(false);
+      if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
     }
 
     this.pendingReward = result.enemyDefeated && result.status === 'ongoing';

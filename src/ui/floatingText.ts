@@ -12,6 +12,8 @@ export interface FloatingTextConfig {
   offsetX?: number;
   /** Opóźnienie startu w ms. */
   delayMs?: number;
+  /** Skala startowa napisu (np. 1.3); napis zmniejsza się do 1. */
+  scaleFrom?: number;
 }
 
 /**
@@ -32,6 +34,17 @@ export function spawnFloatingText(
 
   const delay = config.delayMs ?? 0;
   if (delay > 0) label.setAlpha(0);
+
+  if (config.scaleFrom !== undefined) {
+    label.setScale(config.scaleFrom);
+    scene.tweens.add({
+      targets: label,
+      scale: 1,
+      delay,
+      duration: 220,
+      ease: 'Quad.easeOut',
+    });
+  }
 
   scene.tweens.add({
     targets: label,

@@ -247,7 +247,7 @@ describe('playCard: leczenie i dobieranie', () => {
 });
 
 describe('playCard: błędna odpowiedź', () => {
-  it('zeruje serię, nie zabiera serca i każe czekać 2 sekundy', () => {
+  it('zeruje serię, zabiera 1 serce i każe czekać 2 sekundy', () => {
     let battle = singleEnemyBattle();
     battle = play(battle).battle;
     battle = play(battle).battle;
@@ -257,10 +257,34 @@ describe('playCard: błędna odpowiedź', () => {
 
     expect(result.correct).toBe(false);
     expect(result.damage).toBe(0);
-    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP);
+    expect(result.heartsLost).toBe(1);
+    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
     expect(result.battle.combo).toBe(0);
     expect(result.battle.maxCombo).toBe(2);
+    expect(result.status).toBe('ongoing');
     expect(result.pauseMs).toBe(WRONG_ANSWER_VIEW_MS);
+  });
+
+  it('tarcza pochłania pomyłkę i nie zabiera serca', () => {
+    const battle = { ...singleEnemyBattle(), shield: 2 };
+
+    const result = play(battle, card(), false);
+
+    expect(result.heartsLost).toBe(0);
+    expect(result.battle.playerHp).toBe(PLAYER_MAX_HP);
+    expect(result.battle.shield).toBe(1);
+    expect(result.status).toBe('ongoing');
+  });
+
+  it('pomyłka przy 1 sercu kończy runę przegraną', () => {
+    const battle = { ...singleEnemyBattle(), playerHp: 1 };
+
+    const result = play(battle, card(), false);
+
+    expect(result.heartsLost).toBe(1);
+    expect(result.battle.playerHp).toBe(0);
+    expect(result.status).toBe('lost');
+    expect(result.battle.status).toBe('lost');
   });
 });
 
@@ -289,6 +313,7 @@ describe('playCard: podsumowanie walki', () => {
 
     expect(wrong.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
     expect(wrong.battle.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
+    expect(wrong.heartsLost).toBe(1);
   });
 });
 

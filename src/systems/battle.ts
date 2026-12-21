@@ -3,11 +3,12 @@
  *
  * Gracz ma talię kart akcji (deck.json). W turze dostaje 3 karty, a każda
  * karta ma przypisane słówko. Zagranie karty = poprawna odpowiedź na jej
- * słówko. Błędna odpowiedź oznacza, że karta przepada, a wróg atakuje.
+ * słówko. Błędna odpowiedź oznacza, że karta przepada, a gracz od razu traci
+ * 1 punkt ciosu (tarcza pochłania, nadmiar idzie w serce).
  *
  * Zasady:
  * - poprawna odpowiedź zadaje obrażenia karty (plus efekty i bonus sojuszu),
- * - seria poprawnych odpowiedzi daje mnożnik x2, x3, x4; pomyłka zeruje serię,
+ * - błędna odpowiedź zabiera 1 punkt ciosu (tarcza pochłania) i zeruje serię,
  * - odpowiedź w ciągu 3 sekund to KRYTYK: podwójne obrażenia,
  * - tarcza pochłania ciosy wroga (jeden punkt = jeden cios),
  * - uzdrowienie nie przekracza maksymalnej liczby serc,
@@ -25,6 +26,9 @@ export const PLAYER_MAX_HP = 5;
 
 /** Odpowiedź w tym czasie (ms) liczy się jako KRYTYK. */
 export const CRITIC_WINDOW_MS = 3000;
+
+/** Ile punktów ciosu zabiera pomyłka (tarcza pochłania, nadmiar idzie w serce). */
+export const WRONG_ANSWER_HIT = 1;
 
 /** Maksymalny mnożnik combo (x4). */
 export const MAX_COMBO_MULTIPLIER = 4;
@@ -163,6 +167,8 @@ export interface CardPlayResult {
   readonly healed: number;
   /** Ile punktów tarczy doszło. */
   readonly shieldGained: number;
+  /** Ile serc gracz stracił (przy pomyłce, po uwzględnieniu tarczy). */
+  readonly heartsLost: number;
   /** Ile kart gracz ma dobrać dzięki efektowi. */
   readonly drawCount: number;
   /** Ile punktów tarczy wroga pochłonęło ten cios. */
@@ -187,6 +193,7 @@ function unchanged(battle: BattleState, correct: boolean): CardPlayResult {
     allyBonus: false,
     healed: 0,
     shieldGained: 0,
+    heartsLost: 0,
     drawCount: 0,
     enemyShieldAbsorbed: 0,
     enemyDefeated: false,
@@ -212,11 +219,24 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
   const critic = play.correct && answerMs <= CRITIC_WINDOW_MS;
 
   if (!play.correct) {
-    // Pudło już nie zadaje graczowi obrażeń — tylko zeruje serię. Karta zostaje
-    // w ręce zablokowana do końca tury (deck.blockCard), a całe obrażenia wroga
-    // biorą się z osobnej tury wroga (combat.resolveEnemyTurn).
+    // Pudło od razu zabiera 1 punkt ciosu: najpierw pochłania go tarcza,
+    // a nadmiar odbiera serce. Karta zostaje w ręce zablokowana do końca
+    // tury (deck.blockCard), a osobna tura wroga (combat.resolveEnemyTurn)
+    // działa tak jak wcześniej.
+    const shieldAbsorbed = Math.min(battle.shield, WRONG_ANSWER_HIT);
+    const remaining = WRONG_ANSWER_HIT - shieldAbsorbed;
+    const playerHp = Math.max(0, battle.playerHp - remaining);
+    const heartsLost = battle.playerHp - playerHp;
+    const status: BattleStatus = playerHp === 0 ? 'lost' : battle.status;
+
     return {
-      battle: { ...battle, combo: 0 },
+      battle: {
+        ...battle,
+        playerHp,
+        shield: battle.shield - shieldAbsorbed,
+        combo: 0,
+        status,
+      },
       correct: false,
       damage: 0,
       critic: false,
@@ -224,11 +244,12 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
       allyBonus: false,
       healed: 0,
       shieldGained: 0,
+      heartsLost,
       drawCount: 0,
       enemyShieldAbsorbed: 0,
       enemyDefeated: false,
       summary: battle.summary,
-      status: battle.status,
+      status,
       pauseMs: WRONG_ANSWER_VIEW_MS,
     };
   }
@@ -326,6 +347,7 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
     allyBonus,
     healed,
     shieldGained,
+    heartsLost: 0,
     drawCount,
     enemyShieldAbsorbed,
     enemyDefeated,
