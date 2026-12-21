@@ -50,3 +50,7 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 - [ ] 2.14 Migracja zapisu: zmiana wersji `SaveData` przenosi stare dane zamiast je kasować, z testem (przed 2.9). → W-42
 - [ ] 2.15 Sprawdzenie układu na iPhonie w poziomie i na iPadzie (robi Michał; agent poprawia zgłoszone usterki i dopisuje je do `docs/UI.md`). → W-51
 - [ ] 2.16 Przycisk „Koniec tury” w `layout.ts` i w teście układu (dziś liczony w scenie). → W-12
+
+## Nowe wymagania
+
+- [ ] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76
