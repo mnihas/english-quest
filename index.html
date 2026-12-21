@@ -33,6 +33,16 @@
     </style>
   </head>
   <body>
+    <div id="rotate-overlay" hidden>
+      <svg class="rotate-icon" viewBox="0 0 64 64" width="128" height="128" aria-hidden="true">
+        <rect x="18" y="4" width="28" height="56" rx="4" fill="none" stroke="#ffd166" stroke-width="4" />
+        <rect x="24" y="10" width="16" height="38" fill="#ffd166" opacity="0.25" />
+        <circle cx="32" cy="53" r="2.5" fill="#ffd166" />
+        <path d="M52 22a22 22 0 0 1 4 18" fill="none" stroke="#c9c1f0" stroke-width="4" stroke-linecap="square" />
+        <path d="M56 40l-5-1 3-5z" fill="#c9c1f0" />
+      </svg>
+      <p>Obróć telefon poziomo</p>
+    </div>
     <div id="game"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

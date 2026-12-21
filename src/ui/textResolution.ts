@@ -1,19 +1,35 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 
 /**
  * Rozdzielczość, w jakiej Phaser rysuje tekst do swojej tekstury.
- * Na telefonach z ekranem HiDPI (devicePixelRatio 3) litery są ostre,
- * a nie rozmyte; minimum 2 pokrywa też zwykłe monitory Full HD.
+ * To devicePixelRatio × współczynnik skalowania gry (canvas → ekran),
+ * aktualizowany przy każdym resize, żeby litery były ostre na HiDPI.
  */
-export const TEXT_RESOLUTION =
-  typeof window !== 'undefined' && window.devicePixelRatio > 0
-    ? Math.max(2, window.devicePixelRatio)
-    : 2;
+let currentResolution = 2;
+
+export function computeTextResolution(scene: Phaser.Scene): number {
+  const dpr =
+    typeof window !== 'undefined' && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
+  const scale = scene.scale.displayScale?.x;
+  const factor = scale !== undefined && scale > 0 ? scale : 1;
+  return Math.max(1, dpr * factor);
+}
 
 /**
- * Tworzy obiekt Text z ostrą rozdzielczością i pozycją zaokrągloną
- * do pełnych pikseli (ułamkowe współrzędne rozmywają litery).
+ * Przelicza rozdzielczość tekstów po zmianie rozmiaru okna i od razu
+ * ustawia ją wszystkim istniejącym obiektom Text w scenie.
  */
+export function updateTextResolution(scene: Phaser.Scene): number {
+  currentResolution = computeTextResolution(scene);
+  for (const child of scene.children.list) {
+    if (child instanceof Phaser.GameObjects.Text) {
+      child.setResolution(currentResolution);
+    }
+  }
+  return currentResolution;
+}
+
+/** Tworzy obiekt Text z ostrą rozdzielczością i pozycją zaokrągloną do pikseli. */
 export function crispText(
   scene: Phaser.Scene,
   x: number,
@@ -23,5 +39,5 @@ export function crispText(
 ): Phaser.GameObjects.Text {
   return scene.add
     .text(Math.round(x), Math.round(y), content, style)
-    .setResolution(TEXT_RESOLUTION);
+    .setResolution(currentResolution);
 }

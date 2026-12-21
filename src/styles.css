@@ -23,3 +23,43 @@ body {
   /* Pixel-art: bez rozmywania przy powiększaniu. */
   image-rendering: pixelated;
 }
+
+#rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: #14121f;
+  color: #e8e3ff;
+  font-family: 'VT323', monospace;
+  font-size: 32px;
+  text-align: center;
+}
+
+#rotate-overlay[hidden] {
+  display: none;
+}
+
+#rotate-overlay p {
+  margin: 0;
+}
+
+#rotate-overlay .rotate-icon {
+  image-rendering: pixelated;
+  animation: rotate-hint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotate-hint {
+  0%,
+  30% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}

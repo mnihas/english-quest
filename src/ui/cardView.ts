@@ -12,7 +12,6 @@ import { bodySize, bodyStyle, cardNameStyle, smallStyle } from './textStyles';
 const CARD_FILL = 0x1b1730;
 const CARD_DEEP = 0x120f20;
 const NAME_COLOR = '#1a1426';
-const FACTION_COLOR = '#1a1426';
 const ALLY_TEXT_COLOR = '#e8e4ff';
 const ALLY_ACTIVE_TEXT_COLOR = '#14121f';
 const HINT_COLOR = '#b9b3d6';
@@ -20,7 +19,6 @@ const SWORD_COLOR = 0xfff1c9;
 
 /** Minimalne wielkości czcionek na karcie — nie zmniejszamy ich nigdy. */
 const NAME_FONT = 16;
-const FACTION_FONT = 20;
 const EFFECT_FONT = 24;
 const ALLY_FONT = 20;
 const HINT_FONT = 20;
@@ -59,7 +57,6 @@ export class CardView {
   private readonly artImage: Phaser.GameObjects.Image;
 
   private readonly nameText: Phaser.GameObjects.Text;
-  private readonly factionText: Phaser.GameObjects.Text;
   private readonly damageText: Phaser.GameObjects.Text;
   private readonly effectText: Phaser.GameObjects.Text;
   private readonly allyText: Phaser.GameObjects.Text;
@@ -93,15 +90,10 @@ export class CardView {
 
     this.nameText = crispText(scene, 0, 0, '', cardNameStyle(NAME_FONT, NAME_COLOR, {
       align: 'center',
+      maxLines: 2,
     }))
       .setOrigin(0.5)
       .setPadding(2);
-
-    this.factionText = crispText(scene, 0, 0, '', smallStyle(FACTION_COLOR, {
-      align: 'center',
-    }))
-      .setOrigin(0.5)
-      .setPadding(1);
 
     this.damageText = crispText(scene, 0, 0, '', bodyStyle(EFFECT_FONT, '#fff1c9'))
       .setOrigin(0, 0.5)
@@ -133,7 +125,6 @@ export class CardView {
       this.allyGlow,
       this.allyBox,
       this.nameText,
-      this.factionText,
       this.damageText,
       this.effectText,
       this.allyText,
@@ -173,7 +164,6 @@ export class CardView {
   setFace(face: CardFace): void {
     this.card = face.card;
     this.nameText.setText(face.card.name);
-    this.factionText.setText(text(`faction.${face.card.faction}.full`));
     this.refresh();
   }
 
@@ -279,15 +269,14 @@ export class CardView {
     }
     this.glow.setVisible(this.allyActive);
 
-    // --- Nazwa karty i drużyny na pasku ---
+    // --- Nazwa karty na pasku (max 2 linie, bez linii z nazwą drużyny) ---
     const nameLineH = Math.round(NAME_FONT * 1.18);
-    const factionLineH = Math.round(FACTION_FONT * 1.18);
     this.nameText
       .setFontSize(NAME_FONT)
       .setWordWrapWidth(innerW - 4);
-    const nameLines = Math.max(1, this.nameText.getWrappedText().length);
+    const nameLines = Math.min(2, Math.max(1, this.nameText.getWrappedText().length));
     const barPad = Math.max(2, Math.round(pad * 0.5));
-    const barHeight = barPad * 2 + nameLines * nameLineH + factionLineH;
+    const barHeight = barPad * 2 + nameLines * nameLineH;
     const barTop = -h / 2;
     const barBottom = barTop + barHeight;
 
@@ -304,15 +293,6 @@ export class CardView {
     this.nameText
       .setPosition(0, Math.round(barTop + barPad + (nameLines * nameLineH) / 2))
       .setPadding(Math.max(1, Math.round(NAME_FONT * 0.08)));
-    this.factionText
-      .setFontSize(bodySize(FACTION_FONT))
-      .setColor(FACTION_COLOR)
-      .setWordWrapWidth(innerW - 4)
-      .setPosition(
-        0,
-        Math.round(barTop + barPad + nameLines * nameLineH + factionLineH / 2),
-      )
-      .setPadding(Math.max(1, Math.round(FACTION_FONT * 0.08)));
 
     // --- Strefy od dołu: podpis, premia sojuszu, efekty ---
     const hintH = Math.round(HINT_FONT * 1.3);

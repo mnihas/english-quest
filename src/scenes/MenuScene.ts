@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { text } from '../systems/texts';
-import { crispText } from '../ui/textResolution';
+import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
 
 const BACKGROUND = 0x14121f;
@@ -19,6 +19,7 @@ export class MenuScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(BACKGROUND);
+    updateTextResolution(this);
 
     this.title = crispText(this, 0, 0, text('app.title'), titleStyle(40, TEXT_COLORS.title, {
         align: 'center',
@@ -45,6 +46,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private layout(): void {
+    updateTextResolution(this);
     const width = this.scale.width;
     const height = this.scale.height;
     const unit = Math.min(width, height);

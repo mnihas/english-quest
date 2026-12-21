@@ -84,10 +84,19 @@ import { HintBubble } from '../ui/hintBubble';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
-import { readSafeAreaInsets } from '../ui/safeArea';
 import { SpeechBubble } from '../ui/speechBubble';
 import { TableArea } from '../ui/tableArea';
-import { crispText } from '../ui/textResolution';
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  CONTROL_SIZE,
+  SPRITE_SIZE,
+  bottom,
+  centerX as rectCenterX,
+  centerY as rectCenterY,
+  layoutBattle,
+} from '../systems/layout';
+import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   MIN_BODY_SIZE,
   TEXT_COLORS,
@@ -238,6 +247,7 @@ export class BattleScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor(BACKGROUND);
+    updateTextResolution(this);
     this.answering = false;
     this.mode = 'hand';
     this.question = null;
@@ -504,7 +514,7 @@ export class BattleScene extends Phaser.Scene {
     this.questionShownAt = this.time.now;
     const source = this.cardViews[this.activeCardIndex];
     this.activeCardSource = source === undefined
-      ? { x: this.scale.width / 2, y: this.scale.height }
+      ? { x: this.scale.width / 2, y: this.scale.height - 10 }
       : { x: source.root.x, y: source.root.y };
 
     this.cancelTutorial();
@@ -609,8 +619,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.cancelTutorial();
     this.hideCardTip();
-    const unit = Math.min(this.scale.width, this.scale.height);
-    const fontSize = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24));
+    const fontSize = bodySize(24);
     const maxWidth = Math.min(this.scale.width * 0.8, 420);
     const anchor = view.getAnchor('word');
 
@@ -639,8 +648,7 @@ export class BattleScene extends Phaser.Scene {
     card: DeckCard,
     miniIndex: number,
   ): void {
-    const unit = Math.min(this.scale.width, this.scale.height);
-    const fontSize = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.032), 20, 26));
+    const fontSize = bodySize(24);
 
     if (result.damage > 0) {
       spawnFloatingText(this, {
@@ -799,8 +807,7 @@ export class BattleScene extends Phaser.Scene {
     if (kind === undefined || key === undefined) return;
 
     const anchor = view.getAnchor(kind);
-    const unit = Math.min(this.scale.width, this.scale.height);
-    const fontSize = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24));
+    const fontSize = bodySize(24);
     const maxWidth = Math.min(this.scale.width * 0.8, 420);
     this.tutorialHint.show(
       text(key),
@@ -1469,244 +1476,141 @@ export class BattleScene extends Phaser.Scene {
     this.time.delayedCall(duration + 20, onComplete);
   }
 
-  /** Wachlarz kart na dole: do 6 kart, zwężane albo zachodzące na siebie. */
-  private layoutHandCards(
-    cardWidth: number,
-    cardHeight: number,
-    handY: number,
-    usable: number,
-  ): void {
-    const count = this.deck.hand.length;
-    this.handSlots = [];
-    if (count === 0) return;
-
-    const minGap = Math.max(6, Math.round(usable * 0.008));
-    const fullWidth = count * cardWidth + (count - 1) * minGap;
-    const spacing = fullWidth <= usable
-      ? cardWidth + minGap
-      : Math.max(12, (usable - cardWidth) / Math.max(1, count - 1));
-    const totalWidth = cardWidth + spacing * (count - 1);
-    const startX = this.handCenterX - totalWidth / 2 + cardWidth / 2;
-    // Karty stoją prosto: wachlarz tworzy tylko lekkie uniesienie środkowych.
-    const liftStep = Math.max(2, Math.round(cardHeight * 0.018));
-
-    for (let index = 0; index < count; index += 1) {
-      const offset = index - (count - 1) / 2;
-      const slot: HandSlot = {
-        x: Math.round(startX + index * spacing),
-        y: Math.round(handY - Math.abs(offset) * liftStep),
-      };
-      this.handSlots[index] = slot;
-      const view = this.cardViews[index];
-      if (view === undefined) continue;
-      view.setRect(slot.x, slot.y, cardWidth, cardHeight);
-      view.root.setAngle(0);
-      view.root.setDepth(100 + index);
-    }
-  }
-
   /**
-   * Układa ekran od nowa: pion (iPhone), poziom (iPad), zmiana rozmiaru okna.
+   * Układa ekran walki w stałej rozdzielczości logicznej 960×540.
+   * Wszystkie prostokąty liczy `systems/layout.ts` (testowane w Vitest),
+   * a scena tylko przypisuje je do obiektów.
    */
   private layout(): void {
+    updateTextResolution(this);
     const width = this.scale.width;
     const height = this.scale.height;
-    const unit = Math.min(width, height);
-    const margin = Math.max(12, Math.round(unit * 0.03));
-    const gap = Math.max(8, Math.round(unit * 0.018));
-
-    // iPhone rysuje grę pod notchem i paskiem gestów, więc wszystkie elementy
-    // muszą mieścić się w bezpiecznym obszarze (reszta urządzeń ma zera).
-    const safe = readSafeAreaInsets();
-    const left = margin + safe.left;
-    const right = width - margin - safe.right;
-    const usable = Math.max(1, right - left);
-    const centerX = Math.round(left + usable / 2);
+    const centerX = Math.round(width / 2);
     this.handCenterX = centerX;
 
-    // --- Górny pasek: serca, tarcza, combo | Talia, wyciszenie ---
-    const topInset = Math.max(10, margin) + safe.top;
-    const controlSize = Phaser.Math.Clamp(Math.round(unit * 0.1), 46, 64);
-    const topBandHeight = controlSize;
-    const bandCenterY = topInset + Math.round(topBandHeight / 2);
-    const controlsWidth = controlSize * 2 + gap;
+    const handCount = this.mode === 'reward'
+      ? Math.max(1, Math.min(3, this.rewardCards.length))
+      : this.deck.hand.length;
+    const l = layoutBattle(width, handCount);
 
+    // --- Górny pasek y 0–50: serca, tarcza, combo | Talia, dźwięk (44×44) ---
     this.muteButton.setRect(
-      right - Math.round(controlSize / 2),
-      bandCenterY,
-      controlSize,
-      controlSize,
+      rectCenterX(l.muteButton),
+      rectCenterY(l.muteButton),
+      CONTROL_SIZE,
+      CONTROL_SIZE,
     );
     this.deckButton.setRect(
-      right - controlSize - gap - Math.round(controlSize / 2),
-      bandCenterY,
-      controlSize,
-      controlSize,
+      rectCenterX(l.deckButton),
+      rectCenterY(l.deckButton),
+      CONTROL_SIZE,
+      CONTROL_SIZE,
       MIN_BODY_SIZE,
     );
     this.deckButton.setEnabled(this.mode === 'hand');
-    this.status.setRect(left, bandCenterY, usable - controlsWidth - gap, controlSize);
+    this.status.setRect(l.status.x, rectCenterY(l.status), l.status.width, CONTROL_SIZE);
 
-    // --- Napis „Twoja tura...” pod paskiem (na nagrodzie: duże „Wygrana!”) ---
-    const promptFont = bodySize(
-      this.mode === 'reward'
-        ? Phaser.Math.Clamp(Math.round(unit * 0.06), 24, 46)
-        : Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24),
-    );
+    // --- Napis „Twoja tura...” nad stołem (na nagrodzie: duże „Wygrana!”) ---
+    const promptFont = bodySize(this.mode === 'reward' ? 32 : 24);
     this.questionText
       .setFontSize(promptFont)
-      .setWordWrapWidth(usable)
+      .setWordWrapWidth(l.prompt.width)
       .setPadding(Math.max(2, Math.round(promptFont * 0.12)))
-      .setPosition(centerX, topInset + topBandHeight + Math.round(gap * 0.4));
+      .setPosition(rectCenterX(l.prompt), l.prompt.y);
     const promptBottom = Math.round(this.questionText.getBounds().bottom);
 
-    // --- Karty w ręce: 220×280 na dużym ekranie, na niskim telefonie niższe i szersze ---
-    const cardHeight = Phaser.Math.Clamp(Math.round(height * 0.5), 192, 280);
-    const cardAspect = cardHeight < 230 ? 0.94 : 220 / 280;
-    const cardWidth = Math.round(cardHeight * cardAspect);
-    const handBottom = height - safe.bottom - margin;
-    const handY = handBottom - Math.round(cardHeight / 2);
-    this.handTop = handBottom - cardHeight;
-
-    // --- Stosy 100×140 w dolnych rogach (nie wchodzą na bohatera ani wroga) ---
-    const pileWidth = Math.round(Phaser.Math.Clamp(usable * 0.18, 56, 100));
-    const pileHeight = Math.round(pileWidth * 1.4);
-    const pileLabelH = Math.round(MIN_BODY_SIZE * 1.3) + 3;
-    const pileY = Math.round(handBottom - pileLabelH - pileHeight / 2);
-    const drawPileX = Math.round(left + pileWidth / 2);
-    const discardPileX = Math.round(right - pileWidth / 2);
-    this.drawPileView.setRect(drawPileX, pileY, pileWidth, pileHeight);
-    this.discardPileView.setRect(discardPileX, pileY, pileWidth, pileHeight);
-    this.drawPoint = { x: drawPileX, y: pileY };
-    this.discardPoint = { x: discardPileX, y: pileY };
-
-    // --- Stół: przerywana ramka między ręką a znakami ---
-    const tableBottom = this.handTop - gap;
-    const contentTop = promptBottom + gap;
-    const tableWidth = Phaser.Math.Clamp(Math.round(usable * 0.5), 160, 440);
-    const availableTableHeight = Math.max(90, tableBottom - contentTop - gap);
-    const tableHeight = Math.min(
-      300,
-      Math.max(110, Math.round(cardHeight * 0.95)),
-      availableTableHeight,
+    // --- Stół na środku areny, maks. 420 px szerokości ---
+    this.tableArea.setRect(
+      rectCenterX(l.table),
+      rectCenterY(l.table),
+      l.table.width,
+      l.table.height,
     );
-    const tableCenterY = Math.round((contentTop + tableBottom) / 2);
-    this.tableArea.setRect(centerX, tableCenterY, tableWidth, tableHeight);
     this.tableArea.setVisible(this.mode === 'hand' || this.mode === 'answer');
 
-    // --- Bohater i wróg po bokach, więksi niż w starym układzie ---
-    const sideSpace = Math.max(16, (usable - tableWidth) / 2 - gap);
-    const nameFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24));
-    const barWidth = Math.round(Math.min(sideSpace * 1.15, 240));
-    const barHeight = Phaser.Math.Clamp(Math.round(unit * 0.028), 14, 24);
-    const nameHeight = Math.round(nameFont * 1.3);
-    const labelHeight = nameHeight + barHeight + gap * 0.4;
-    const verticalSpace = Math.max(
-      2 * TILE_SIZE,
-      this.handTop - contentTop - labelHeight - gap,
-    );
-    const spriteScale = Phaser.Math.Clamp(
-      Math.floor(Math.min(sideSpace, verticalSpace) / TILE_SIZE),
-      3,
-      16,
-    );
-    const spriteSize = TILE_SIZE * spriteScale;
-    const halfSprite = spriteSize / 2;
-    const spriteCenterY = Math.round(this.handTop - halfSprite - 4);
-    const heroX = Math.round(left + halfSprite + 4);
-    const enemyX = Math.round(right - halfSprite - 4);
-
-    this.hero.setScale(spriteScale).setPosition(heroX, spriteCenterY);
-    this.enemy.setScale(spriteScale).setPosition(enemyX, spriteCenterY);
-
-    const barX = Phaser.Math.Clamp(
-      enemyX - Math.round(barWidth / 2),
-      left,
-      Math.max(left, right - barWidth),
-    );
-    const spriteTop = spriteCenterY - halfSprite;
-    const barY = Math.max(contentTop, spriteTop - gap - barHeight);
-    const nameBottom = Math.max(contentTop + nameHeight, barY - 2);
+    // --- Bohater po lewej, wróg po prawej: nazwa nad paskiem, oba nad sprite'em ---
+    const spriteScale = Math.max(1, Math.round(SPRITE_SIZE / TILE_SIZE));
+    this.hero
+      .setScale(spriteScale)
+      .setPosition(rectCenterX(l.hero), rectCenterY(l.hero));
+    this.enemy
+      .setScale(spriteScale)
+      .setPosition(rectCenterX(l.enemySprite), rectCenterY(l.enemySprite));
     this.enemyName
-      .setFontSize(nameFont)
-      .setWordWrapWidth(sideSpace)
-      .setPosition(barX + Math.round(barWidth / 2), nameBottom);
-    this.healthBar.setRect(barX, barY, barWidth, barHeight);
+      .setFontSize(24)
+      .setWordWrapWidth(l.enemyName.width)
+      .setPosition(rectCenterX(l.enemyName), bottom(l.enemyName));
+    this.healthBar.setRect(
+      l.enemyHealth.x,
+      l.enemyHealth.y,
+      l.enemyHealth.width,
+      l.enemyHealth.height,
+    );
 
     // --- Dymek okrzyku: przy głowie wroga, rośnie w lewo ---
-    this.spriteHalf = halfSprite;
-    this.layoutGap = gap;
-    this.cryFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.026), 20, 24));
-    this.cryMaxWidth = Math.round(Math.min(unit * 0.42, usable - 24));
+    this.spriteHalf = SPRITE_SIZE / 2;
+    this.layoutGap = 8;
+    this.cryFont = bodySize(24);
+    this.cryMaxWidth = Math.round(Math.min(320, l.table.x - l.hero.x - 16));
     if (this.cryText !== null) this.showCry();
 
-    // --- Ręka: prosty rząd kart z lekkim uniesieniem środkowych ---
-    const handWithPiles = usable - (pileWidth + gap) * 2;
-    const handUsable = handWithPiles >= cardWidth * 2.4 ? handWithPiles : usable;
-    this.layoutHandCards(cardWidth, cardHeight, handY, handUsable);
+    // --- Stosy 90×126 w dolnych rogach, podpis pod stosem ---
+    this.drawPileView.setRect(
+      rectCenterX(l.drawPile),
+      rectCenterY(l.drawPile),
+      l.drawPile.width,
+      l.drawPile.height,
+    );
+    this.discardPileView.setRect(
+      rectCenterX(l.discardPile),
+      rectCenterY(l.discardPile),
+      l.discardPile.width,
+      l.discardPile.height,
+    );
+    this.drawPoint = { x: rectCenterX(l.drawPile), y: rectCenterY(l.drawPile) };
+    this.discardPoint = { x: rectCenterX(l.discardPile), y: rectCenterY(l.discardPile) };
 
-    // --- Nagroda: trzy duże karty w rzędzie ---
-    if (this.mode === 'reward') {
-      this.layoutRewardCards(usable, centerX, handBottom, gap);
+    // --- Ręka y 260–530: karty 170×250, między stosami ---
+    this.handTop = l.cards[0]?.y ?? l.hand.y + 20;
+    this.handSlots = l.cards.map((card) => ({
+      x: rectCenterX(card),
+      y: rectCenterY(card),
+    }));
+    for (let index = 0; index < this.cardViews.length; index += 1) {
+      const view = this.cardViews[index]!;
+      const card = l.cards[index];
+      if (card === undefined) continue;
+      view.setRect(rectCenterX(card), rectCenterY(card), CARD_WIDTH, CARD_HEIGHT);
+      view.root.setAngle(0);
+      view.root.setDepth(100 + index);
     }
 
     // --- Komunikat: nad ręką albo pod tytułem nagrody ---
-    const feedbackFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.034), 20, 26));
-    this.feedback.setFontSize(feedbackFont).setWordWrapWidth(usable);
+    this.feedback.setFontSize(24).setWordWrapWidth(width - 24);
     if (this.mode === 'reward') {
-      this.feedback.setPosition(centerX, promptBottom + gap);
+      this.feedback.setPosition(centerX, promptBottom + 8);
     } else {
-      this.feedback.setPosition(centerX, Math.round(this.handTop - gap * 0.6));
+      const cardsTop = l.cards[0]?.y ?? l.hand.y + 20;
+      this.feedback.setPosition(centerX, cardsTop - 6);
     }
 
     // --- Napis kończący runę i przycisk „Jeszcze raz” ---
     this.endText
-      .setFontSize(titleSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 52)))
-      .setWordWrapWidth(usable)
+      .setFontSize(titleSize(32))
+      .setWordWrapWidth(width - 24)
       .setPosition(centerX, Math.round(height * 0.4));
 
-    const restartWidth = Math.round(Math.min(usable, 360));
-    const restartHeight = Math.max(60, Math.round(unit * 0.1));
     this.restartButton.setRect(
       centerX,
       Math.round(height * 0.6),
-      restartWidth,
-      restartHeight,
-      bodySize(Phaser.Math.Clamp(Math.round(unit * 0.042), 20, 32)),
+      Math.min(width - 24, 360),
+      60,
+      bodySize(24),
     );
 
-    this.layoutModal(centerX, width, height, usable, margin, gap);
+    this.layoutModal(centerX, width, height, width - 24, 12, 8);
     if (this.deckOverlay.isOpen()) this.deckOverlay.layout();
     if (this.tutorialActive) this.refreshTutorialHint();
-  }
-
-  /** Karty nagrody w rzędzie na dole; na wąskim ekranie są mniejsze. */
-  private layoutRewardCards(
-    usable: number,
-    centerX: number,
-    handBottom: number,
-    gap: number,
-  ): void {
-    const count = Math.max(1, Math.min(3, this.rewardCards.length));
-    const availablePerCard = (usable - gap * (count - 1)) / count;
-    const cardHeight = Phaser.Math.Clamp(
-      Math.round(Math.min(availablePerCard * (280 / 220), this.scale.height * 0.5)),
-      192,
-      280,
-    );
-    const cardAspect = cardHeight < 230 ? 0.94 : 220 / 280;
-    const cardWidth = Math.round(cardHeight * cardAspect);
-    const totalWidth = count * cardWidth + (count - 1) * gap;
-    const startX = centerX - totalWidth / 2 + cardWidth / 2;
-    const y = handBottom - Math.round(cardHeight / 2);
-
-    for (let index = 0; index < this.cardViews.length; index += 1) {
-      const view = this.cardViews[index]!;
-      if (index >= count) continue;
-      view.setRect(startX + index * (cardWidth + gap), y, cardWidth, cardHeight);
-      view.root.setAngle(0);
-      view.root.setDepth(100 + index);
-    }
   }
 
   /** Okno pytania: panel na środku, odpowiedzi 2×2. */

@@ -159,7 +159,8 @@ export class CardMiniature {
     const footer = pad + nameHeight + allyHeight + 4;
     const artTop = -h / 2 + Math.max(4, Math.round(h * 0.03));
     const artBottom = h / 2 - footer;
-    const artArea = Math.max(16, artBottom - artTop);
+    const artArea = artBottom - artTop;
+    const showArt = artArea >= 24;
 
     this.base.clear();
     this.base.fillStyle(CARD_FILL, 1);
@@ -184,9 +185,10 @@ export class CardMiniature {
     this.artGraphics.clear();
     this.artGraphics.setVisible(false);
 
-    if (played !== null && played.card.art !== null) {
+    if (!showArt || played === null) return;
+    if (played.card.art !== null) {
       this.artImage.setTexture(cardArtTextureKey(played.card.art)).setVisible(true);
-    } else if (played !== null) {
+    } else {
       paintDrawnCardArt(this.artGraphics, played.card.id, artScale * 16, accent);
       this.artGraphics.setVisible(true);
     }

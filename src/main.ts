@@ -7,9 +7,9 @@ import './styles.css';
 import './pwa';
 
 /**
- * Rozmiar gry to zawsze pełny ekran (tryb RESIZE), więc gra działa
- * i w poziomie (iPad, komputer), i w pionie (iPhone).
- * Każda scena sama układa swoje elementy po zdarzeniu `resize`.
+ * Stała rozdzielczość logiczna 960×540. Tryb EXPAND trzyma wysokość 540,
+ * a na szerszych ekranach (iPad, komputer) poszerza obszar gry w poziomie.
+ * Każda scena sama układa elementy po zdarzeniu `resize`.
  */
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -18,19 +18,32 @@ const config: Phaser.Types.Core.GameConfig = {
   pixelArt: true,
   roundPixels: true,
   scale: {
-    mode: Phaser.Scale.RESIZE,
+    mode: Phaser.Scale.EXPAND,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: window.innerWidth,
-    height: window.innerHeight,
+    width: 960,
+    height: 540,
   },
   scene: [BootScene, BattleScene, MenuScene],
 };
+
+/** Telefon trzymany pionowo: pokazujemy ekran „Obróć telefon poziomo”. */
+function updateOrientationOverlay(): void {
+  const overlay = document.getElementById('rotate-overlay');
+  if (overlay === null) return;
+  const portrait = window.innerHeight > window.innerWidth;
+  const phoneSized = Math.min(window.innerWidth, window.innerHeight) <= 820;
+  overlay.hidden = !(portrait && phoneSized);
+}
 
 /**
  * Phaser rysuje tekst na płótnie, więc czcionki muszą być już gotowe,
  * zanim powstanie pierwsza scena — inaczej na chwilę pojawia się zastępcza.
  */
 async function startGame(): Promise<void> {
+  updateOrientationOverlay();
+  window.addEventListener('resize', updateOrientationOverlay);
+  window.addEventListener('orientationchange', updateOrientationOverlay);
+
   try {
     await Promise.all([
       document.fonts.load(`${String(MIN_TITLE_SIZE)}px ${FONT_TITLE}`),

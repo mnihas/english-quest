@@ -12,7 +12,7 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { DeckData, EnemiesData } from '../systems/types';
-import { crispText } from '../ui/textResolution';
+import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   MIN_BODY_SIZE,
   TEXT_COLORS,
@@ -69,6 +69,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     this.starting = false;
     this.cameras.main.setBackgroundColor(BACKGROUND);
+    updateTextResolution(this);
 
     this.title = crispText(this, 0, 0, text('app.title'), titleStyle(48, TEXT_COLORS.title, {
         align: 'center',
@@ -116,6 +117,7 @@ export class BootScene extends Phaser.Scene {
 
   /** Układa napisy na środku ekranu w pionie i w poziomie. */
   private layout(): void {
+    updateTextResolution(this);
     const width = this.scale.width;
     const height = this.scale.height;
     const unit = Math.min(width, height);
