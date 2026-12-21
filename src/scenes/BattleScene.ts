@@ -29,6 +29,7 @@ import {
   speakEnglish,
   speakPolish,
 } from '../systems/speech';
+import { areEnemyBubblesEnabled } from '../systems/settings';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { EnemiesData, Enemy, EffectsData, SentencesData, WordsData } from '../systems/types';
@@ -491,6 +492,11 @@ export class BattleScene extends Phaser.Scene {
 
   /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
   private showCry(): void {
+    // Dymki można wyłączyć w ustawieniach — wtedy zostaje samo nagranie głosu.
+    if (!areEnemyBubblesEnabled()) {
+      this.cryBubble.hide();
+      return;
+    }
     if (this.cryText === null) return;
     const anchorX = this.enemy.x - this.spriteHalf - this.layoutGap;
     const bottomY = this.enemy.y - Math.round(this.spriteHalf * 0.3);
