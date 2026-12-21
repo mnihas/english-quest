@@ -56,6 +56,18 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/comic.wav` | efekt „komiks” | English Quest (własne) | CC0 |
 | `public/assets/sfx/flight.wav` | efekt „odlot” | English Quest (własne) | CC0 |
 
+## Głosy wrogów (`public/assets/voices/`)
+
+Nagrania wygenerowane AI: Seed-TTS 3.0 (ByteDance) przez OpenRouter,
+https://openrouter.ai/bytedance-seed/seed-tts-3-0. Nie są to nagrania żadnej
+prawdziwej osoby — to głosy presetowe modelu, użyte na potrzeby tego projektu.
+Skrypt `scripts/generate-voices.mjs` (`npm run voices`) tworzy pliki z kwestii
+w `src/data/enemies.json` i manifest `public/assets/voices/voices.json`.
+
+| Folder | Zawartość | Autor | Źródło | Licencja |
+| --- | --- | --- | --- | --- |
+| `public/assets/voices/<wróg>/` | okrzyki (EN) i kwestie po trafieniu (PL) każdego wroga, MP3 | wygenerowane AI (Seed-TTS 3.0, głosy presetowe ByteDance) | https://openrouter.ai/bytedance-seed/seed-tts-3-0 | według warunków ByteDance/OpenRouter, nagrania na potrzeby tego projektu |
+
 ## Silnik i biblioteki
 
 - Phaser 4 — MIT, https://phaser.io

@@ -37,6 +37,143 @@ export const MAX_HIT_LINE_LENGTH = 50;
 const ENEMY_VOICES: readonly EnemyVoice[] = ['male', 'female'];
 
 /**
+ * Tagi, które Seed-TTS 3.0 rozumie w tekście (oficjalna lista ByteDance:
+ * emocje, sposób mówienia i odgłosy). Tag zapisujemy na początku kwestii,
+ * np. `"[sad] Auć!"`, i działa on aż do następnego tagu.
+ * Wartości muszą być dokładnie takie jak w dokumentacji, inaczej model
+ * może przeczytać tag na głos.
+ */
+export const AUDIO_TAGS = [
+  // emocje
+  'happy',
+  'excited',
+  'bored',
+  'sad',
+  'distressed',
+  'angry',
+  'nervous',
+  'fearful',
+  'panicked',
+  'surprised',
+  'disgusted',
+  'curious',
+  'puzzled',
+  'confident',
+  'serious',
+  'commanding',
+  'pleading',
+  'reassuring',
+  'sarcastic',
+  'laughing',
+  'crying',
+  'disappointed',
+  'hopeless',
+  'desperate',
+  'frustrated',
+  'worried',
+  'embarrassed',
+  'guilty',
+  'thoughtful',
+  'sympathetic',
+  'indifferent',
+  // sposób mówienia
+  'very low pitch',
+  'low pitch',
+  'high pitch',
+  'very high pitch',
+  'very slow',
+  'slow',
+  'fast',
+  'very fast',
+  'very quiet',
+  'quiet',
+  'loud',
+  'very loud',
+  'hurried',
+  'stammering',
+  'whispering',
+  'soft',
+  'shouting',
+  'muttering',
+  'weak',
+  'tired',
+  'in pain',
+  'panting',
+  'trembling',
+  // odgłosy
+  'laughs',
+  'chuckles',
+  'giggles',
+  'whimpers',
+  'cries',
+  'sobs',
+  'wails',
+  'screams',
+  'scoffs',
+  'inhales',
+  'inhales deeply',
+  'gasps',
+  'exhales',
+  'exhales sharply',
+  'sighs',
+  'pants',
+  'wheezing',
+  'clears throat',
+  'coughs',
+  'grunts',
+  'groans',
+  'sniffs',
+  'sneezes',
+  'smacks lips',
+  'clicks tongue',
+  'yawns',
+  'laughing hysterically',
+  'swallows',
+] as const;
+
+/** Jeden tag emocji albo odgłosu dopuszczony przez Seed-TTS 3.0. */
+export type AudioTag = (typeof AUDIO_TAGS)[number];
+
+/** Tag na początku kwestii razem z otaczającymi spacjami. */
+const LEADING_TAG = /^\[([^\]]+)\]\s*/;
+
+/**
+ * Rozdziela kwestię na tagi z początku i czysty tekst do pokazania dziecku.
+ * Np. `"[sad] [quiet] Auć!"` → tagi `["sad", "quiet"]`, tekst `"Auć!"`.
+ */
+function splitLine(line: string): { tags: string[]; text: string } {
+  const tags: string[] = [];
+  let rest = line.trim();
+  for (;;) {
+    const match = LEADING_TAG.exec(rest);
+    if (match === null) break;
+    tags.push(match[1]!.trim());
+    rest = rest.slice(match[0].length);
+  }
+  return { tags, text: rest };
+}
+
+/**
+ * Usuwa tagi emocji z początku kwestii, żeby w dymku było tylko to,
+ * co dziecko ma przeczytać. Np. `"[sad] Auć!"` → `"Auć!"`.
+ */
+export function stripAudioTags(line: string): string {
+  return splitLine(line).text;
+}
+
+/** Sprawdza tagi i zwraca gotowy tekst kwestii (bez tagów) albo powód błędu. */
+function checkLine(line: string): string | null {
+  if (typeof line !== 'string' || line.trim() === '') return 'pusty tekst';
+  const { tags, text } = splitLine(line);
+  if (tags.length === 0) return 'brak tagu emocji na początku, np. "[sad] ..."';
+  const unknown = tags.filter((tag) => !(AUDIO_TAGS as readonly string[]).includes(tag));
+  if (unknown.length > 0) return `nieznany tag "${unknown.join('", "')}"`;
+  if (text === '') return 'sam tag bez tekstu';
+  if (text.includes('\n')) return 'kwestia w kilku liniach';
+  return null;
+}
+
+/**
  * Sprawdza listę wrogów i zwraca ją jako niemodyfikowalną tablicę.
  * Rzuca `RangeError`, gdy dane są niespójne.
  */
@@ -92,10 +229,20 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
     }
     if (
       !Array.isArray(enemy.cries) ||
-      enemy.cries.length < MIN_ENEMY_CRIES ||
-      enemy.cries.some((cry) => typeof cry !== 'string' || cry.trim() === '')
+      enemy.cries.length < MIN_ENEMY_CRIES
     ) {
       throw new RangeError(`enemies: ${enemy.id} nie ma listy okrzyków (cries)`);
+    }
+    for (const cry of enemy.cries) {
+      const problem = checkLine(cry);
+      if (problem !== null) {
+        throw new RangeError(`enemies: ${enemy.id} ma zły okrzyk "${String(cry)}": ${problem}`);
+      }
+    }
+    if (typeof enemy.voiceId !== 'string' || enemy.voiceId.trim() === '') {
+      throw new RangeError(
+        `enemies: ${enemy.id} nie ma voiceId (nazwa głosu Seed-TTS, np. "multi_male_gollum_v3_uranus_bigtts")`,
+      );
     }
     if (!ENEMY_VOICES.includes(enemy.voice)) {
       throw new RangeError(
@@ -104,16 +251,22 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
     }
     if (
       !Array.isArray(enemy.hitLinesPl) ||
-      enemy.hitLinesPl.length < MIN_ENEMY_HIT_LINES ||
-      enemy.hitLinesPl.some((line) => typeof line !== 'string' || line.trim() === '')
+      enemy.hitLinesPl.length < MIN_ENEMY_HIT_LINES
     ) {
       throw new RangeError(`enemies: ${enemy.id} nie ma listy polskich kwestii (hitLinesPl)`);
     }
-    const tooLong = enemy.hitLinesPl.find((line) => line.length > MAX_HIT_LINE_LENGTH);
-    if (tooLong !== undefined) {
-      throw new RangeError(
-        `enemies: ${enemy.id} ma za długą kwestię (${String(tooLong.length)} znaków, max ${String(MAX_HIT_LINE_LENGTH)}): "${tooLong}"`,
-      );
+    for (const line of enemy.hitLinesPl) {
+      const problem = checkLine(line);
+      if (problem !== null) {
+        throw new RangeError(`enemies: ${enemy.id} ma złą kwestię "${String(line)}": ${problem}`);
+      }
+      // Długość liczymy bez tagu, bo tag nie trafia do dymku.
+      const text = stripAudioTags(line);
+      if (text.length > MAX_HIT_LINE_LENGTH) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma za długą kwestię (${String(text.length)} znaków, max ${String(MAX_HIT_LINE_LENGTH)}): "${text}"`,
+        );
+      }
     }
 
     enemies.push({

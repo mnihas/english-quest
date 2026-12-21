@@ -1,24 +1,31 @@
 {
-  "version": 4,
+  "version": 5,
   "enemies": [
     {
       "id": "slime",
       "name": "Śluz",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0108.png",
       "hp": 1,
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
       "voicePitch": 1.9,
       "voiceRate": 1.25,
       "voice": "female",
-      "cries": ["Squish!", "I am a blob!", "Glub, glub!", "Help me!", "Splat!"],
+      "cries": [
+        "[excited] Squish!",
+        "[happy] I am a blob!",
+        "[laughing] Glub, glub!",
+        "[pleading] Help me!",
+        "[surprised] Splat!"
+      ],
       "hitLinesPl": [
-        "Pękłem ze zdziwienia! Auć, mój kształt!",
-        "Rozpływam się ze wstydu... glup...",
-        "Glup! Skąd ty znasz takie słowa?!",
-        "Mamo! Ten mały zna angielski!",
-        "Nie! Dopiero co się ulepiłem!",
-        "Zbierz mnie z podłogi, proszę...",
-        "Jestem mokrą porażką, glup, glup.",
-        "Dobra, ale następny raz będzie gęstszy!"
+        "[embarrassed] Pękłem ze zdziwienia! Auć, mój kształt!",
+        "[sad] Rozpływam się ze wstydu... glup...",
+        "[surprised] Glup! Skąd ty znasz takie słowa?!",
+        "[desperate] Mamo! Ten mały zna angielski!",
+        "[panicked] Nie! Dopiero co się ulepiłem!",
+        "[pleading] Zbierz mnie z podłogi, proszę...",
+        "[hopeless] Jestem mokrą porażką, glup, glup.",
+        "[frustrated] Dobra, ale następny raz będzie gęstszy!"
       ]
     },
     {
@@ -26,19 +33,26 @@
       "name": "Nietoperz",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0120.png",
       "hp": 2,
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
       "voicePitch": 1.8,
       "voiceRate": 1.3,
       "voice": "female",
-      "cries": ["Flap, flap!", "Squeak!", "Too bright!", "Go away!", "Eek!"],
+      "cries": [
+        "[panicked] Flap, flap!",
+        "[nervous] Squeak!",
+        "[distressed] Too bright!",
+        "[angry] Go away!",
+        "[fearful] Eek!"
+      ],
       "hitLinesPl": [
-        "Eek! Za jasno mi od twojej wiedzy!",
-        "Ej, to moja jaskinia, nie szkoła!",
-        "Flap! Zgubiłem się w twoim angielskim!",
-        "Mamo! Ten mały mnie rozgryzł!",
-        "Nietoperz nie lubi przegrywać... eek!",
-        "Skąd ty znasz takie słowa?!",
-        "Dobra, dobra, ale to nie było fair!",
-        "Squeak... dobra, przyznaję, umiesz."
+        "[surprised] Eek! Za jasno mi od twojej wiedzy!",
+        "[angry] Ej, to moja jaskinia, nie szkoła!",
+        "[frustrated] Flap! Zgubiłem się w twoim angielskim!",
+        "[desperate] Mamo! Ten mały mnie rozgryzł!",
+        "[disgusted] Nietoperz nie lubi przegrywać... eek!",
+        "[puzzled] Skąd ty znasz takie słowa?!",
+        "[guilty] Dobra, dobra, ale to nie było fair!",
+        "[disappointed] Squeak... dobra, przyznaję, umiesz."
       ]
     },
     {
@@ -46,19 +60,26 @@
       "name": "Pająk",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0122.png",
       "hp": 3,
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
       "voicePitch": 1.8,
       "voiceRate": 1.1,
       "voice": "male",
-      "cries": ["Eight legs!", "No shoe, please!", "Web broke!", "Hiss!", "Run, fly!"],
+      "cries": [
+        "[confident] Eight legs!",
+        "[pleading] No shoe, please!",
+        "[frustrated] Web broke!",
+        "[angry] Hiss!",
+        "[commanding] Run, fly!"
+      ],
       "hitLinesPl": [
-        "Moje osiem nóg nic nie dało...",
-        "Ej, tylko nie butem, zgoda?",
-        "Hiss! Szybko się uczysz, jak ja!",
-        "A moja sieć była taka ładna...",
-        "Tylko nie mów mamie o pajęczynie!",
-        "Skąd ty znasz takie słowa?!",
-        "Przegrałem? Ja? Z ośmioma nogami?",
-        "Dobra, ale osiem razy to nie fair!"
+        "[sad] Moje osiem nóg nic nie dało...",
+        "[pleading] Ej, tylko nie butem, zgoda?",
+        "[surprised] Hiss! Szybko się uczysz, jak ja!",
+        "[disappointed] A moja sieć była taka ładna...",
+        "[worried] Tylko nie mów mamie o pajęczynie!",
+        "[puzzled] Skąd ty znasz takie słowa?!",
+        "[embarrassed] Przegrałem? Ja? Z ośmioma nogami?",
+        "[frustrated] Dobra, ale osiem razy to nie fair!"
       ]
     },
     {
@@ -66,19 +87,26 @@
       "name": "Duch",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0121.png",
       "hp": 3,
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
       "voicePitch": 1.35,
       "voiceRate": 0.85,
       "voice": "male",
-      "cries": ["Boo!", "I am cold!", "Whoosh!", "You saw me!", "No, no!"],
+      "cries": [
+        "[sarcastic] Boo!",
+        "[sad] I am cold!",
+        "[whispering] Whoosh!",
+        "[surprised] You saw me!",
+        "[pleading] No, no!"
+      ],
       "hitLinesPl": [
-        "Buuu... ojej, ja przegrałem?",
-        "Nie mam ciała, a ty mnie pokonałeś!",
-        "To nie było w planach na dziś...",
-        "Straszyć? Ja? Po takim strzale?",
-        "Skąd ty znasz takie słowa?!",
-        "Uuu, ale ty masz celne słówka!",
-        "Jestem duchem, ale czuję wstyd.",
-        "Wrócę... może jutro, po śniadaniu."
+        "[embarrassed] Buuu... ojej, ja przegrałem?",
+        "[surprised] Nie mam ciała, a ty mnie pokonałeś!",
+        "[disappointed] To nie było w planach na dziś...",
+        "[guilty] Straszyć? Ja? Po takim strzale?",
+        "[puzzled] Skąd ty znasz takie słowa?!",
+        "[sympathetic] Uuu, ale ty masz celne słówka!",
+        "[thoughtful] Jestem duchem, ale czuję wstyd.",
+        "[sad] Wrócę... może jutro, po śniadaniu."
       ]
     },
     {
@@ -86,19 +114,26 @@
       "name": "Wilkołak",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0111.png",
       "hp": 4,
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
       "voicePitch": 0.8,
       "voiceRate": 0.8,
       "voice": "male",
-      "cries": ["Awooo!", "Big bite!", "I am hungry!", "Rrrgh!", "Run home!"],
+      "cries": [
+        "[angry] Awooo!",
+        "[excited] Big bite!",
+        "[angry] I am hungry!",
+        "[angry] Rrrgh!",
+        "[commanding] Run home!"
+      ],
       "hitLinesPl": [
-        "Awooo! ...to miało być groźne.",
-        "Nikt mnie nie uprzedzał o twoim angielskim!",
-        "Grrr... dobra odpowiedź, nie fair!",
-        "Jestem wilkołakiem, nie słownikiem!",
-        "Skąd ty znasz takie słowa?!",
-        "Auć! Zjadłbym przekąskę na smutek.",
-        "Dobra, ale następne będzie trudniejsze!",
-        "Auaaa! To bolało bardziej niż głód!"
+        "[embarrassed] Awooo! ...to miało być groźne.",
+        "[surprised] Nikt mnie nie uprzedzał o twoim angielskim!",
+        "[frustrated] Grrr... dobra odpowiedź, nie fair!",
+        "[puzzled] Jestem wilkołakiem, nie słownikiem!",
+        "[angry] Skąd ty znasz takie słowa?!",
+        "[sad] Auć! Zjadłbym przekąskę na smutek.",
+        "[confident] Dobra, ale następne będzie trudniejsze!",
+        "[in pain] Auaaa! To bolało bardziej niż głód!"
       ]
     },
     {
@@ -106,19 +141,26 @@
       "name": "Troll",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0088.png",
       "hp": 4,
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
       "voicePitch": 0.4,
       "voiceRate": 0.6,
       "voice": "male",
-      "cries": ["Ouch, my nose!", "Not fair!", "Me angry!", "Big club!", "You little bug!"],
+      "cries": [
+        "[in pain] Ouch, my nose!",
+        "[angry] Not fair!",
+        "[angry] Me angry!",
+        "[confident] Big club!",
+        "[angry] You little bug!"
+      ],
       "hitLinesPl": [
-        "Auć! Mój nos! Mój piękny nos!",
-        "Powoli... przegrywam... jak zawsze...",
-        "Hm! Mały umie angielski. Nie fair.",
-        "Mamo! Ten mały zna słówka!",
-        "Dobra, dobra, następne będzie trudniejsze!",
-        "Skąd... ty... znasz takie słowa?",
-        "Troll się nie denerwuje... czekaj, denerwuje.",
-        "Me... przepraszam, po polsku: jestem smutny."
+        "[in pain] Auć! Mój nos! Mój piękny nos!",
+        "[tired] Powoli... przegrywam... jak zawsze...",
+        "[surprised] Hm! Mały umie angielski. Nie fair.",
+        "[desperate] Mamo! Ten mały zna słówka!",
+        "[frustrated] Dobra, dobra, następne będzie trudniejsze!",
+        "[puzzled] Skąd... ty... znasz takie słowa?",
+        "[thoughtful] Troll się nie denerwuje... czekaj, denerwuje.",
+        "[guilty] Me... przepraszam, po polsku: jestem smutny."
       ]
     }
   ]

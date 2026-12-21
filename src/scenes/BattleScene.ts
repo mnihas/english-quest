@@ -6,7 +6,7 @@ import rawWords from '../data/words.json';
 import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
 import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
-import { parseEnemies, pickEnemyHitLine } from '../systems/enemies';
+import { parseEnemies, pickEnemyHitLine, stripAudioTags } from '../systems/enemies';
 import {
   parseEffects,
   pickComicWord,
@@ -285,8 +285,10 @@ export class BattleScene extends Phaser.Scene {
    * a następne pytanie czeka na jej koniec (`markSpeechDone`).
    */
   private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
-    const line = pickEnemyHitLine(this.rng, enemy, this.lastHitLine);
-    this.lastHitLine = line;
+    const picked = pickEnemyHitLine(this.rng, enemy, this.lastHitLine);
+    this.lastHitLine = picked;
+    // Tag emocji na początku (np. "[sad]") to polecenie dla Seed-TTS, nie tekst dla dziecka.
+    const line = stripAudioTags(picked);
     this.cryText = line;
     this.showCry();
 

@@ -76,11 +76,23 @@ export interface Enemy {
   sprite: string;
   /** Życie wroga: 1–4. */
   hp: number;
+  /**
+   * Identyfikator głosu Seed-TTS 3.0 (np. "multi_male_gollum_v3_uranus_bigtts").
+   * Z tego głosu skrypt `scripts/generate-voices.mjs` nagrywa kwestie wroga
+   * do `public/assets/voices/<id>/`. `voice` i `voicePitch`/`voiceRate` zostają
+   * wyłącznie jako awaryjny głos przeglądarki (Web Speech API), gdy pliku brak.
+   */
+  voiceId: string;
   /** Wysokość głosu przy okrzyku (Web Speech API: 0 = bardzo grubo, 2 = piskliwie). */
   voicePitch: number;
   /** Tempo okrzyku (1 = normalnie, więcej = szybciej). */
   voiceRate: number;
-  /** Śmieszne okrzyki po angielsku; po trafieniu losujemy jeden z listy. */
+  /**
+   * Śmieszne okrzyki po angielsku; po trafieniu losujemy jeden z listy.
+   * Każdy zaczyna się tagiem emocji w nawiasach kwadratowych, np.
+   * `"[excited] Squish!"` — Seed-TTS czyta taki tag jako polecenie aktorskie
+   * i nie wypowiada go na głos. W dymku tag jest ukrywany (`stripAudioTags`).
+   */
   cries: readonly string[];
   /**
    * Płeć głosu, którym wróg mówi po polsku:
@@ -89,7 +101,8 @@ export interface Enemy {
   voice: EnemyVoice;
   /**
    * Śmieszne kwestie po polsku, które wróg mówi po trafieniu.
-   * Każda to jedno krótkie zdanie (max 50 znaków), żeby zmieściła się w dymku.
+   * Każda to jedno krótkie zdanie (max 50 znaków bez tagu) poprzedzone tagiem
+   * emocji, np. `"[sad] Rozpływam się ze wstydu... glup..."`.
    */
   hitLinesPl: readonly string[];
 }

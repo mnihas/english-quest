@@ -22,7 +22,7 @@ function buildSamples() {
   const narrator = config.voices.narrator;
   if (!narrator) throw new Error('Brak głosu "narrator" w scripts/voices.json');
   for (const [lang, text] of Object.entries(narrator.samples)) {
-    samples.push({ slug: 'narrator', lang, input: text });
+    samples.push({ slug: 'narrator', lang, input: text, voice: narrator.voice });
   }
 
   for (const enemy of enemiesData.enemies) {
@@ -31,9 +31,10 @@ function buildSamples() {
       console.warn(`POMINIĘTY ${enemy.id}: brak wpisu w scripts/voices.json`);
       continue;
     }
+    // Głos jest w enemies.json (voiceId), bo z niego korzysta też generator nagrań.
     // Pierwszy okrzyk po angielsku i pierwsza kwestia po trafieniu (po polsku) — realne teksty z gry.
-    samples.push({ slug: enemy.id, lang: 'en', input: enemy.cries[0] });
-    samples.push({ slug: enemy.id, lang: 'pl', input: enemy.hitLinesPl[0] });
+    samples.push({ slug: enemy.id, lang: 'en', input: enemy.cries[0], voice: enemy.voiceId });
+    samples.push({ slug: enemy.id, lang: 'pl', input: enemy.hitLinesPl[0], voice: enemy.voiceId });
   }
   return samples;
 }
@@ -48,7 +49,7 @@ if (!apiKey) {
   process.exit(1);
 }
 
-async function synthesize({ slug, lang, input }) {
+async function synthesize({ slug, lang, input, voice }) {
   const preset = config.voices[slug];
   if (!preset) throw new Error(`Nieznany głos: ${slug}`);
 
@@ -62,7 +63,7 @@ async function synthesize({ slug, lang, input }) {
     body: JSON.stringify({
       model: config.model,
       input,
-      voice: preset.voice,
+      voice: voice ?? preset.voice,
       instructions: preset.instructions,
       response_format: 'mp3',
       speed: preset.speed ?? 1,

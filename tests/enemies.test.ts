@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import rawEnemies from '../src/data/enemies.json';
 import {
+  AUDIO_TAGS,
   MAX_ENEMY_HP,
   MAX_HIT_LINE_LENGTH,
   MIN_ENEMY_HP,
   parseEnemies,
   pickEnemyCry,
   pickEnemyHitLine,
+  stripAudioTags,
 } from '../src/systems/enemies';
 import { createRng } from '../src/systems/rng';
 import type { EnemiesData, Enemy } from '../src/systems/types';
@@ -21,11 +23,12 @@ function rawEnemy(id: string, hp: number, name = id): Enemy {
     name,
     sprite: 'kenney-tiny-dungeon/Tiles/tile_0108.png',
     hp,
+    voiceId: 'multi_male_test_v3_uranus_bigtts',
     voicePitch: 1,
     voiceRate: 1,
-    cries: ['Ugh!'],
+    cries: ['[happy] Ugh!'],
     voice: 'female' as const,
-    hitLinesPl: ['Auć!'],
+    hitLinesPl: ['[sad] Auć!'],
   };
 }
 
@@ -97,8 +100,9 @@ describe('enemies.json', () => {
       const seen = new Set<string>();
       for (const line of enemy.hitLinesPl) {
         if (line.trim() === '') problems.push(`${enemy.id}: pusta kwestia`);
-        if (line.length > MAX_HIT_LINE_LENGTH) {
-          problems.push(`${enemy.id}: "${line}" ma ${String(line.length)} znaków`);
+        const text = stripAudioTags(line);
+        if (text.length > MAX_HIT_LINE_LENGTH) {
+          problems.push(`${enemy.id}: "${text}" ma ${String(text.length)} znaków`);
         }
         if (line.includes('\n')) problems.push(`${enemy.id}: kwestia w kilku liniach`);
         if (seen.has(line)) problems.push(`${enemy.id}: powtórzona kwestia "${line}"`);
@@ -106,6 +110,46 @@ describe('enemies.json', () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it('każda kwestia ma na początku tag emocji, który Seed-TTS 3.0 zna', () => {
+    const known = AUDIO_TAGS as readonly string[];
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      for (const line of [...enemy.cries, ...enemy.hitLinesPl]) {
+        const match = /^\[([^\]]+)\]\s*\S/.exec(line);
+        if (match === null) {
+          problems.push(`${enemy.id}: "${line}" bez tagu na początku`);
+          continue;
+        }
+        const tag = match[1]!;
+        if (!known.includes(tag)) problems.push(`${enemy.id}: nieznany tag "${tag}"`);
+        if (stripAudioTags(line) === '') problems.push(`${enemy.id}: "${line}" bez tekstu`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('stripAudioTags zostawia tylko tekst do pokazania dziecku', () => {
+    expect(stripAudioTags('[sad] Auć!')).toBe('Auć!');
+    expect(stripAudioTags('[sad] [quiet] Auć!')).toBe('Auć!');
+    expect(stripAudioTags('Auć!')).toBe('Auć!');
+  });
+
+  it('każdy wróg ma własny głos Seed-TTS (voiceId)', () => {
+    const problems: string[] = [];
+    const voices = new Set<string>();
+    for (const enemy of enemies) {
+      if (!enemy.voiceId.startsWith('multi_')) {
+        problems.push(`${enemy.id}: "${enemy.voiceId}" nie jest głosem wielojęzycznym (multi_*)`);
+      }
+      if (voices.has(enemy.voiceId)) {
+        problems.push(`${enemy.id}: głos "${enemy.voiceId}" już zajęty przez innego wroga`);
+      }
+      voices.add(enemy.voiceId);
+    }
+    expect(problems).toEqual([]);
+    expect(voices.size).toBe(enemies.length);
   });
 
   it('każdy wróg ma głos męski albo żeński, oba są w użyciu', () => {
@@ -184,24 +228,29 @@ describe('parseEnemies', () => {
       name: 'X',
       sprite: 'a.png',
       hp: 1,
+      voiceId: 'multi_male_test_v3_uranus_bigtts',
       voicePitch: 1,
       voiceRate: 1,
-      hitLinesPl: ['Auć!'],
+      hitLinesPl: ['[sad] Auć!'],
       voice: 'female' as const,
     };
 
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ ...base, voicePitch: 3, cries: ['Ugh!'] }] }),
+      parseEnemies({ version: 1, enemies: [{ ...base, voicePitch: 3, cries: ['[happy] Ugh!'] }] }),
     ).toThrow(/voicePitch/);
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ ...base, voiceRate: 0.1, cries: ['Ugh!'] }] }),
+      parseEnemies({ version: 1, enemies: [{ ...base, voiceRate: 0.1, cries: ['[happy] Ugh!'] }] }),
     ).toThrow(/voiceRate/);
-    expect(() =>
-      parseEnemies({ version: 1, enemies: [{ ...base, cries: [] }] }),
-    ).toThrow(/cries/);
+    expect(() => parseEnemies({ version: 1, enemies: [{ ...base, cries: [] }] })).toThrow(/cries/);
     expect(() =>
       parseEnemies({ version: 1, enemies: [{ ...base, cries: ['  '] }] }),
-    ).toThrow(/cries/);
+    ).toThrow(/zły okrzyk/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, cries: ['Ugh!'] }] }),
+    ).toThrow(/brak tagu emocji/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, cries: ['[over the moon] Ugh!'] }] }),
+    ).toThrow(/nieznany tag/);
   });
 
   it('odrzuca brak, pustą albo za długą polską kwestię', () => {
@@ -210,9 +259,10 @@ describe('parseEnemies', () => {
       name: 'X',
       sprite: 'a.png',
       hp: 1,
+      voiceId: 'multi_male_test_v3_uranus_bigtts',
       voicePitch: 1,
       voiceRate: 1,
-      cries: ['Ugh!'],
+      cries: ['[happy] Ugh!'],
       voice: 'female' as const,
     };
 
@@ -221,9 +271,10 @@ describe('parseEnemies', () => {
     );
     expect(() =>
       parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: [' '] }] }),
-    ).toThrow(/hitLinesPl/);
+    ).toThrow(/złą kwestię/);
+    // Długość liczy się bez tagu, więc sam tag nie ratuje za długiego zdania.
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: ['x'.repeat(51)] }] }),
+      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: [`[sad] ${'x'.repeat(51)}`] }] }),
     ).toThrow(/za długą kwestię/);
   });
 
@@ -233,10 +284,11 @@ describe('parseEnemies', () => {
       name: 'X',
       sprite: 'a.png',
       hp: 1,
+      voiceId: 'multi_male_test_v3_uranus_bigtts',
       voicePitch: 1,
       voiceRate: 1,
-      cries: ['Ugh!'],
-      hitLinesPl: ['Auć!'],
+      cries: ['[happy] Ugh!'],
+      hitLinesPl: ['[sad] Auć!'],
     };
 
     expect(() =>
@@ -255,6 +307,7 @@ describe('pickEnemyCry', () => {
       name: 'X',
       sprite: 'a.png',
       hp: 1,
+      voiceId: 'multi_male_test_v3_uranus_bigtts',
       voicePitch: 1,
       voiceRate: 1,
       cries: ['One!', 'Two!', 'Three!'],
@@ -275,6 +328,7 @@ describe('pickEnemyHitLine', () => {
     name: 'X',
     sprite: 'a.png',
     hp: 1,
+    voiceId: 'multi_male_test_v3_uranus_bigtts',
     voicePitch: 1,
     voiceRate: 1,
     cries: ['Ugh!'],

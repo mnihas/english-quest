@@ -37,11 +37,12 @@ function enemy(id: string, hp: number, name = id): Enemy {
     name,
     sprite: 'kenney-tiny-dungeon/Tiles/tile_0100.png',
     hp,
+    voiceId: 'multi_male_test_v3_uranus_bigtts',
     voicePitch: 1,
     voiceRate: 1,
-    cries: ['Ugh!'],
+    cries: ['[happy] Ugh!'],
     voice: 'male',
-    hitLinesPl: ['Auć!'],
+    hitLinesPl: ['[sad] Auć!'],
   };
 }
 
