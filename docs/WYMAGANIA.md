@@ -47,7 +47,7 @@ Dodane 2026-12-21 (commity `d2da1bf`, `8f058a8`). Zasady w [GDD.md](GDD.md#34-tu
 | W-21 | Postęp słówek zapisany i zachowany po zamknięciu gry | ✅ | Po odświeżeniu strony opanowane słowa wypadają rzadziej. |
 | W-22 | Bieżący rozdział (3) częściej, plus powtórka rozdziałów 0–2 | 🟡 | Dziś karty losują tylko rozdział 3. Docelowo ok. 3:1 na korzyść bieżącego rozdziału. |
 | W-23 | W walce oprócz PL→EN także EN→PL i „uzupełnij zdanie” (`sentences.json`) | 🟡 | `questions.ts` to umie, ale karty dostają tylko PL→EN. |
-| W-24 | Wymowa słowa po angielsku w okienku odpowiedzi (przycisk głośnika, normalnie i wolno) | 🔲 | Był w Etapie 1 (zadanie 1.5), nie ma go na ekranie kart. Działa offline. |
+| W-24 | Wymowa słowa po angielsku w okienku odpowiedzi (przycisk głośnika, normalnie i wolno) | ✅ | W okienku odpowiedzi są przyciski „Słuchaj” i „Słuchaj wolno”; oba czytają angielskie słówko (`question.en`). Głos lokalny ma pierwszeństwo (offline). Test: `tests/speech.test.ts`. |
 | W-25 | Na ekranach nie ma słów „pytanie”, „błąd”, „wynik” | ✅ | Przegląd `src/data/texts.json`. |
 
 ## Wrogowie, głosy, efekty

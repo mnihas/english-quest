@@ -111,7 +111,9 @@ Przegrana kończy runę, ale surowce zostają.
   opanowane (3 dobre z rzędu) 1. Postęp zapisuje się między sesjami (W-21).
 - **Dziś** karty losują tylko słowa z rozdziału 3 i tylko kierunek PL→EN.
   `questions.ts` umie też EN→PL i „uzupełnij zdanie”, ale walka ich nie używa (W-22, W-23).
-- **Luka:** w walce nie ma przycisku wymowy słowa (był w Etapie 1) (W-24).
+- W okienku odpowiedzi są przyciski wymowy „Słuchaj” i „Słuchaj wolno” (W-24). Czytają
+  angielskie słówko po brytyjsku (głos lokalny, więc działa offline; tempo 0,85 albo 0,5).
+  Wyciszenie dźwięku wycisza też wymowę.
 
 ## 5. Wrogowie, głosy i efekty
 

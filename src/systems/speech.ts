@@ -17,6 +17,15 @@ const POLISH_SPEECH_LANG = 'pl-PL';
 /** Domyślne tempo — trochę wolniej niż normalnie, żeby dziecko usłyszało słowo. */
 const DEFAULT_SPEECH_RATE = 0.85;
 
+/** Tempo zwykłej wymowy słówka w okienku odpowiedzi. */
+export const WORD_RATE_NORMAL = DEFAULT_SPEECH_RATE;
+
+/** Tempo wolnej wymowy słówka — do powtarzania słowa za głosem. */
+export const WORD_RATE_SLOW = 0.5;
+
+/** Tryb wymowy słówka: normalnie albo wolno. */
+export type WordSpeechMode = 'normal' | 'slow';
+
 /**
  * Głośność mowy. Web Speech API przyjmuje tylko 0–1 (1 = maksimum przeglądarki),
  * więc mowa zawsze idzie na maksimum, a ciszej grają efekty (`SFX_VOLUME`).
@@ -29,14 +38,22 @@ export function isSpeechSupported(): boolean {
 
 /**
  * Wybiera głos do wymowy: najpierw brytyjski (en-GB), potem dowolny angielski.
+ * Głosy lokalne mają pierwszeństwo przed sieciowymi (Google), bo tylko lokalne
+ * działają offline, a gra ma działać bez internetu (W-24).
  * Zwraca `null`, gdy w systemie nie ma żadnego angielskiego głosu.
  */
 export function pickEnglishVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const englishVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
-  const british = englishVoices.find(
+  if (englishVoices.length === 0) {
+    return null;
+  }
+
+  const localVoices = englishVoices.filter((voice) => voice.localService);
+  const pool = localVoices.length > 0 ? localVoices : englishVoices;
+  const british = pool.find(
     (voice) => voice.lang.toLowerCase() === SPEECH_LANG.toLowerCase(),
   );
-  return british ?? englishVoices[0] ?? null;
+  return british ?? pool[0] ?? null;
 }
 
 /**
@@ -169,6 +186,15 @@ function speak(
  */
 export function speakEnglish(text: string, options: SpeakOptions = {}): boolean {
   return speak(text, SPEECH_LANG, pickEnglishVoice, options);
+}
+
+/**
+ * Czyta angielskie słówko w okienku odpowiedzi: normalnie albo wolno (W-24).
+ * Gdy przeglądarka nie ma mowy, zwraca `false` i gra po prostu milczy.
+ */
+export function speakWord(text: string, mode: WordSpeechMode = 'normal'): boolean {
+  const rate = mode === 'slow' ? WORD_RATE_SLOW : WORD_RATE_NORMAL;
+  return speakEnglish(text, { rate });
 }
 
 /**

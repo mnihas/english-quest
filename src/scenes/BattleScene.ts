@@ -53,7 +53,9 @@ import {
   isSpeechSupported,
   speakEnglish,
   speakPolish,
+  speakWord,
 } from '../systems/speech';
+import type { WordSpeechMode } from '../systems/speech';
 import { areEnemyBubblesEnabled } from '../systems/settings';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
@@ -209,6 +211,8 @@ export class BattleScene extends Phaser.Scene {
   private deckButton!: PixelButton;
   private restartButton!: PixelButton;
   private answerButtons: PixelButton[] = [];
+  private pronounceButton!: PixelButton;
+  private slowPronounceButton!: PixelButton;
   private cardViews: CardView[] = [];
   private tableArea!: TableArea;
   private table!: TableState;
@@ -412,6 +416,23 @@ export class BattleScene extends Phaser.Scene {
       return button;
     });
 
+    // Wymowa słówka w okienku odpowiedzi: normalnie i wolno (W-24).
+    this.pronounceButton = new PixelButton(this, {
+      label: text('battle.listen'),
+      icon: paintSpeakerIcon,
+      onClick: () => this.pronounceWord('normal'),
+    });
+    this.pronounceButton.root.setDepth(1503);
+    this.pronounceButton.setVisible(false);
+
+    this.slowPronounceButton = new PixelButton(this, {
+      label: text('battle.listenSlow'),
+      icon: paintSpeakerIcon,
+      onClick: () => this.pronounceWord('slow'),
+    });
+    this.slowPronounceButton.root.setDepth(1503);
+    this.slowPronounceButton.setVisible(false);
+
     // Karty w ręce i karty do wyboru po walce korzystają z tych samych widoków.
     this.cardViews = Array.from({ length: HAND_LIMIT }, (_unused, index) => {
       const view = new CardView(this, {
@@ -574,17 +595,33 @@ export class BattleScene extends Phaser.Scene {
       button.setEnabled(true);
     }
 
+    const canListen = isSpeechSupported();
+    this.pronounceButton.setVisible(canListen);
+    this.pronounceButton.setEnabled(canListen);
+    this.slowPronounceButton.setVisible(canListen);
+    this.slowPronounceButton.setEnabled(canListen);
+
     this.updateStatus();
     this.layout();
   }
 
+  /** Czyta angielskie słówko z okienka odpowiedzi (normalnie albo wolno). */
+  private pronounceWord(mode: WordSpeechMode): void {
+    if (this.mode !== 'answer' || this.question === null || this.answering) return;
+    if (isMuted() || !isSpeechSupported()) return;
+    speakWord(this.question.en, mode);
+  }
+
   private hideQuestionModal(): void {
+    cancelSpeech();
     this.modalBackdrop.setVisible(false);
     if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = false;
     this.modalPanel.setVisible(false).clear();
     this.modalTitle.setVisible(false);
     this.modalWord.setVisible(false);
     this.modalHint.setVisible(false);
+    this.pronounceButton.setVisible(false);
+    this.slowPronounceButton.setVisible(false);
     this.hideAnswerButtons();
   }
 
@@ -1865,8 +1902,31 @@ export class BattleScene extends Phaser.Scene {
       .setFontSize(hintFont)
       .setPosition(centerX, wordBottom + Math.round(gap * 0.4));
 
+    const hintBottom = Math.round(this.modalHint.getBounds().bottom);
     const buttonGap = Math.max(8, Math.round(gap * 0.8));
     const buttonsTop = panelTop + panelHeight - pad - Math.round(panelHeight * 0.32);
+
+    // Wymowa: dwa przyciski (normalnie i wolno) między podpowiedzią a odpowiedziami.
+    const listenTop = hintBottom + 4;
+    const listenHeight = Math.max(44, Math.min(48, buttonsTop - listenTop - 8));
+    const listenY = Math.round(listenTop + Math.max(0, buttonsTop - listenTop - listenHeight) / 2 + listenHeight / 2);
+    const listenWidth = Math.min(210, Math.round((panelWidth - pad * 2 - buttonGap) / 2));
+    const listenTotal = listenWidth * 2 + buttonGap;
+    const listenLeft = centerX - listenTotal / 2;
+    this.pronounceButton.setRect(
+      Math.round(listenLeft + listenWidth / 2),
+      listenY,
+      listenWidth,
+      listenHeight,
+      MIN_BODY_SIZE,
+    );
+    this.slowPronounceButton.setRect(
+      Math.round(listenLeft + listenWidth + buttonGap + listenWidth / 2),
+      listenY,
+      listenWidth,
+      listenHeight,
+      MIN_BODY_SIZE,
+    );
     const cellHeight = Math.max(
       44,
       Math.round((panelTop + panelHeight - pad - buttonsTop - buttonGap) / 2),

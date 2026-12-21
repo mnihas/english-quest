@@ -180,8 +180,23 @@ export class PixelButton {
     this.text.setColor(style.text);
 
     this.iconGraphics.clear();
+    this.iconGraphics.setX(0);
+    this.text.setX(0);
     if (this.icon !== null) {
       this.icon(this.iconGraphics, this.width, this.height);
+    }
+
+    // Przycisk z ikoną i napisem (np. „Słuchaj”): głośnik po lewej, tekst po prawej.
+    // Przyciski tylko z ikoną albo tylko z napisem zostają wyśrodkowane.
+    if (this.icon !== null && this.text.text.trim() !== '') {
+      const pad = Math.max(8, Math.round(this.height * 0.22));
+      const iconSize = Math.min(this.width, this.height);
+      const iconCenterX = -this.width / 2 + pad + iconSize / 2;
+      const textLeft = iconCenterX + iconSize * 0.25;
+      this.iconGraphics.setX(iconCenterX);
+      this.text
+        .setX((textLeft + this.width / 2) / 2)
+        .setWordWrapWidth(Math.max(24, this.width / 2 - textLeft - pad));
     }
   }
 }

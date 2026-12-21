@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-21
 
+- **Wymowa słówka w okienku odpowiedzi: „Słuchaj” i „Słuchaj wolno”** (W-24). Oba przyciski
+  czytają angielskie słówko głosem lokalnym przeglądarki, więc działają offline; tempo
+  normalne 0,85 i wolne 0,5. Wyciszenie dźwięku wycisza też wymowę. *Powód:* wymowa była
+  w Etapie 1, ale zniknęła przy przeprojektowaniu kart; dziecko ma usłyszeć słowo, zanim
+  wybierze odpowiedź.
 - **Pudło znów boli: od razu 1 punkt ciosu** (tarcza, potem serce), obok tury wroga (W-19).
   Zastępuje „pudło nie zabiera serca” (W-16) z wpisu o turze wroga niżej. *Powód:* po wprowadzeniu
   tury wroga pomyłka nic nie kosztowała, walka była za łatwa (zmiana Michała, commit `8f058a8`).

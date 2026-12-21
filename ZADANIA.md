@@ -45,7 +45,7 @@ Nowe zadania dopisuj z numerami wymagań; jeśli wymagania jeszcze nie ma, najpi
 Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 
 - [x] 2.11 Tura wroga: przycisk „Koniec tury”, atak wroga przez tarczę na serca, zerowanie tarczy, zapowiedź akcji nad wrogiem, lista akcji w `enemies.json`; pudło zabiera 1 punkt ciosu. Logika w `src/systems/combat.ts` z testami. → W-12, W-13, W-14, W-15, W-19 (balans W-18 do sprawdzenia w grze)
-- [ ] 2.12 Wymowa słowa w okienku odpowiedzi: przycisk głośnika (normalnie i wolno), działa offline. → W-24
+- [x] 2.12 Wymowa słowa w okienku odpowiedzi: przycisk głośnika (normalnie i wolno), działa offline. → W-24
 - [ ] 2.13 Więcej rodzajów pytań w walce: powtórka rozdziałów 0–2 obok rozdziału 3 oraz EN→PL i „uzupełnij zdanie”. → W-22, W-23
 - [ ] 2.14 Migracja zapisu: zmiana wersji `SaveData` przenosi stare dane zamiast je kasować, z testem (przed 2.9). → W-42
 - [ ] 2.15 Sprawdzenie układu na iPhonie w poziomie i na iPadzie (robi Michał; agent poprawia zgłoszone usterki i dopisuje je do `docs/UI.md`). → W-51

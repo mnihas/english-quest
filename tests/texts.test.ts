@@ -42,6 +42,8 @@ describe('text', () => {
       'battle.deckSection',
       'battle.deckEmpty',
       'battle.deckClose',
+      'battle.listen',
+      'battle.listenSlow',
       'battle.popupDamage',
       'battle.popupShield',
       'battle.popupHeart',

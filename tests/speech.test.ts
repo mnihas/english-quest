@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  WORD_RATE_NORMAL,
+  WORD_RATE_SLOW,
   cancelSpeech,
   estimateSpeechMs,
   isSpeechSupported,
@@ -7,6 +9,7 @@ import {
   pickPolishVoice,
   speakEnglish,
   speakPolish,
+  speakWord,
 } from '../src/systems/speech';
 
 /** Atrapa głosu z przeglądarki — w testach nie ma prawdziwej listy głosów. */
@@ -31,6 +34,22 @@ describe('pickEnglishVoice', () => {
 
   it('przy pustej liście zwraca null', () => {
     expect(pickEnglishVoice([])).toBeNull();
+  });
+
+  it('preferuje głos lokalny przed sieciowym (wymowa działa offline)', () => {
+    const voices = [
+      voice('en-GB', 'Google UK English Female', false),
+      voice('en-US', 'Microsoft Zira - English (United States)', true),
+    ];
+    expect(pickEnglishVoice(voices)?.name).toContain('Microsoft Zira');
+  });
+
+  it('gdy są tylko głosy sieciowe, bierze brytyjski sieciowy', () => {
+    const voices = [
+      voice('en-US', 'Google US English', false),
+      voice('en-GB', 'Google UK English Female', false),
+    ];
+    expect(pickEnglishVoice(voices)?.name).toContain('UK');
   });
 });
 
@@ -279,6 +298,29 @@ describe('speakPolish onEnd', () => {
     } finally {
       removeFakeSpeech();
     }
+  });
+});
+
+describe('speakWord', () => {
+  it('czyta słówko normalnie (0.85) i wolno (0.5)', () => {
+    const fake = installFakeSpeech();
+
+    try {
+      expect(speakWord('jacket')).toBe(true);
+      expect(speakWord('jacket', 'slow')).toBe(true);
+      expect(fake.spoken).toHaveLength(2);
+      expect(fake.spoken[0]!.text).toBe('jacket');
+      expect(fake.spoken[0]!.lang).toBe('en-GB');
+      expect(fake.spoken[0]!.rate).toBe(WORD_RATE_NORMAL);
+      expect(fake.spoken[1]!.rate).toBe(WORD_RATE_SLOW);
+      expect(WORD_RATE_SLOW).toBeLessThan(WORD_RATE_NORMAL);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
+
+  it('pusty tekst nic nie robi', () => {
+    expect(speakWord('  ')).toBe(false);
   });
 });
 

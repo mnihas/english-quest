@@ -73,7 +73,9 @@ wyjaśnienia (`card.hint.*` w `texts.json`). Zablokowana karta jest przygaszona.
 ### 3.2 Okienko odpowiedzi
 
 Tło przyciemnione, okienko z nazwą karty, polskim słowem i 4 dużymi przyciskami
-z odpowiedziami po angielsku. [plan, W-24] przycisk głośnika.
+z odpowiedziami po angielsku. Między podpowiedzią a odpowiedziami dwa przyciski
+wymowy (głośnik + napis, oba min. 44 px wysokości): „Słuchaj” (tempo normalne)
+i „Słuchaj wolno” (W-24). Ukryte, gdy przeglądarka nie ma mowy.
 
 ### 3.3 Inne ekrany walki
 
@@ -112,3 +114,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-21 | Rozdzielczość 960×540, tylko poziomo, nowy układ stref | napisy nachodziły na siebie na iPhonie w poziomie |
 | 2026-12-21 | Przycisk „Koniec tury”, ikona zapowiedzi akcji wroga, plakietka tarczy wroga | tura wroga (W-12, W-14) |
 | 2026-12-21 | Mocniejszy napis obrażeń bohatera (start w skali 1.3) | strata serca była mało widoczna |
+| 2026-12-21 | Przyciski „Słuchaj” i „Słuchaj wolno” w okienku odpowiedzi (z ikoną głośnika) | wymowa słówka w walce (W-24) |
