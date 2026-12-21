@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "enemies": [
     {
       "id": "slime",
@@ -16,6 +16,13 @@
         "[laughing] Glub, glub!",
         "[pleading] Help me!",
         "[surprised] Splat!"
+      ],
+      "criesPl": [
+        "Plask!",
+        "Jestem glutem!",
+        "Glup, glup!",
+        "Pomóż mi!",
+        "Chlap!"
       ],
       "hitLinesPl": [
         "[embarrassed] Pękłem ze zdziwienia! Auć, mój kształt!",
@@ -44,6 +51,13 @@
         "[angry] Go away!",
         "[fearful] Eek!"
       ],
+      "criesPl": [
+        "Trzep, trzep!",
+        "Pisk!",
+        "Za jasno!",
+        "Odejdź!",
+        "Iiik!"
+      ],
       "hitLinesPl": [
         "[surprised] Eek! Za jasno mi od twojej wiedzy!",
         "[angry] Ej, to moja jaskinia, nie szkoła!",
@@ -70,6 +84,13 @@
         "[frustrated] Web broke!",
         "[angry] Hiss!",
         "[commanding] Run, fly!"
+      ],
+      "criesPl": [
+        "Osiem nóg!",
+        "Tylko nie but!",
+        "Sieć pękła!",
+        "Ssss!",
+        "Lataj, uciekaj!"
       ],
       "hitLinesPl": [
         "[sad] Moje osiem nóg nic nie dało...",
@@ -98,6 +119,13 @@
         "[surprised] You saw me!",
         "[pleading] No, no!"
       ],
+      "criesPl": [
+        "Buuu!",
+        "Zimno mi!",
+        "Szuuu!",
+        "Widzisz mnie!",
+        "Nie, nie!"
+      ],
       "hitLinesPl": [
         "[embarrassed] Buuu... ojej, ja przegrałem?",
         "[surprised] Nie mam ciała, a ty mnie pokonałeś!",
@@ -125,6 +153,13 @@
         "[angry] Rrrgh!",
         "[commanding] Run home!"
       ],
+      "criesPl": [
+        "Awooo!",
+        "Duży kęs!",
+        "Jestem głodny!",
+        "Wrrr!",
+        "Uciekaj do domu!"
+      ],
       "hitLinesPl": [
         "[embarrassed] Awooo! ...to miało być groźne.",
         "[surprised] Nikt mnie nie uprzedzał o twoim angielskim!",
@@ -151,6 +186,13 @@
         "[angry] Me angry!",
         "[confident] Big club!",
         "[angry] You little bug!"
+      ],
+      "criesPl": [
+        "Auć, mój nos!",
+        "Nie fair!",
+        "Ja zły!",
+        "Duża maczuga!",
+        "Ty mały robaku!"
       ],
       "hitLinesPl": [
         "[in pain] Auć! Mój nos! Mój piękny nos!",

@@ -3,10 +3,16 @@ import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
-import { HERO_TEXTURE, enemyTextureKey } from '../systems/assets';
+import {
+  HERO_TEXTURE,
+  enemyTextureKey,
+  voiceAudioKey,
+  voiceFileUrl,
+  voiceManifestUrl,
+} from '../systems/assets';
 import { answerQuestion, createBattle, currentEnemy, pickBattleQuestion } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
-import { parseEnemies, pickEnemyHitLine, stripAudioTags } from '../systems/enemies';
+import { parseEnemies } from '../systems/enemies';
 import {
   parseEffects,
   pickComicWord,
@@ -16,10 +22,24 @@ import {
 import type { Question } from '../systems/questions';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { estimateSpeechMs, isSpeechSupported, speakEnglish, speakPolish } from '../systems/speech';
+import {
+  cancelSpeech,
+  estimateSpeechMs,
+  isSpeechSupported,
+  speakEnglish,
+  speakPolish,
+} from '../systems/speech';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { EnemiesData, Enemy, EffectsData, SentencesData, WordsData } from '../systems/types';
+import {
+  buildEnemyVoiceLines,
+  emptyVoiceManifest,
+  getVoiceManifest,
+  pickVoiceLine,
+  voiceFileFor,
+} from '../systems/voices';
+import type { EnemyVoiceLine, VoiceManifest } from '../systems/voices';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
 import { HitEffectPlayer } from '../ui/hitEffects';
@@ -56,6 +76,12 @@ const CRY_AFTER_SFX_MS = 30;
  */
 const SPEECH_START_TIMEOUT_MS = 1200;
 
+/**
+ * Ile czekamy na pobranie i zdekodowanie nagrania głosu, zanim wrócimy
+ * do mowy przeglądarki. Bez tego wolna sieć zawiesiłaby turę.
+ */
+const VOICE_LOAD_TIMEOUT_MS = 4000;
+
 /** Rozdziały dostępne w PoC i rozdział, którego słówka mają wypadać najczęściej. */
 const UNITS = [0, 1, 2, 3];
 const CURRENT_UNIT = 3;
@@ -86,8 +112,12 @@ export class BattleScene extends Phaser.Scene {
   private hitEffects!: HitEffectPlayer;
   /** Ostatni okrzyk wroga — trzymany, żeby dymek przetrwał obrót ekranu. */
   private cryText: string | null = null;
-  /** Ostatnia polska kwestia — żeby wróg nie powtórzył jej dwa razy z rzędu. */
-  private lastHitLine: string | null = null;
+  /** Klucz ostatniej kwestii — żeby wróg nie powtórzył jej dwa razy z rzędu. */
+  private lastVoiceKey: string | null = null;
+  /** Nagranie, które właśnie gra (żeby wyciszenie mogło je uciąć). */
+  private activeVoice: Phaser.Sound.BaseSound | null = null;
+  /** Manifest nagrań po pobraniu w tle; `null`, dopóki jeszcze go nie ma. */
+  private voiceManifest: VoiceManifest | null = null;
   /** Numer bieżącej tury odpowiedzi — spóźnione timery i mowa go sprawdzają. */
   private turnId = 0;
   private turnPauseDone = true;
@@ -141,8 +171,16 @@ export class BattleScene extends Phaser.Scene {
 
     this.cryBubble = new SpeechBubble(this);
     this.cryText = null;
-    this.lastHitLine = null;
+    this.lastVoiceKey = null;
+    this.activeVoice = null;
+    this.voiceManifest = null;
     this.hitEffects = new HitEffectPlayer(this);
+
+    // Manifest nagrań pobieramy w tle, żeby start walki nie czekał na pliki
+    // głosów. Same MP3 wchodzą dopiero przy pierwszym odtworzeniu.
+    void getVoiceManifest(voiceManifestUrl()).then((manifest) => {
+      this.voiceManifest = manifest;
+    });
     this.turnId = 0;
     this.turnPauseDone = true;
     this.turnSpeechDone = true;
@@ -213,6 +251,8 @@ export class BattleScene extends Phaser.Scene {
         const muted = toggleMuted();
         this.sound.mute = muted;
         this.muteButton.setIcon(muted ? paintMutedIcon : paintSpeakerIcon);
+        // Wyciszenie dotyczy też głosów: ucina nagranie i mowę w połowie.
+        if (muted) this.hushVoices();
       },
     });
 
@@ -223,7 +263,11 @@ export class BattleScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.tweens.killAll();
       this.hitEffects.clear();
-      if (isSpeechSupported()) window.speechSynthesis.cancel();
+      if (this.activeVoice !== null) {
+        this.activeVoice.stop();
+        this.activeVoice = null;
+      }
+      cancelSpeech();
     });
   }
 
@@ -278,18 +322,20 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Po trafieniu wróg mówi polską kwestię z `hitLinesPl`: pokazuje ją w dymku
-   * nad głową i wypowiada swoim głosem (piskliwie małe potwory, grubo i wolno troll).
-   * Angielskie okrzyki z `cries` zostają w danych, ale nie są już wypowiadane —
-   * dymek i mowa niosą tylko polską kwestię. Mowa startuje po odgłosie trafienia,
-   * a następne pytanie czeka na jej koniec (`markSpeechDone`).
+   * Po trafieniu wróg mówi losową kwestię: angielski okrzyk z `cries`
+   * (w dymku tekst i polskie tłumaczenie z `criesPl`) albo polską kwestię
+   * z `hitLinesPl`. Kwestia sprzed chwili się nie powtarza.
+   *
+   * Najpierw leci nagranie z `voices.json`; gdy pliku brak, wracamy do mowy
+   * przeglądarki. Głos startuje po odgłosie trafienia, a następne pytanie
+   * czeka na jego koniec (`markSpeechDone`).
    */
   private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
-    const picked = pickEnemyHitLine(this.rng, enemy, this.lastHitLine);
-    this.lastHitLine = picked;
-    // Tag emocji na początku (np. "[sad]") to polecenie dla Seed-TTS, nie tekst dla dziecka.
-    const line = stripAudioTags(picked);
-    this.cryText = line;
+    const line = pickVoiceLine(this.rng, buildEnemyVoiceLines(enemy), this.lastVoiceKey);
+    this.lastVoiceKey = line.key;
+    // Tag emocji (np. "[sad]") to polecenie dla Seed-TTS, nie tekst dla dziecka.
+    this.cryText =
+      line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
     this.showCry();
 
     const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
@@ -299,33 +345,148 @@ export class BattleScene extends Phaser.Scene {
         this.markSpeechDone(turn);
         return;
       }
-
-      // `started` mówi, czy iOS naprawdę zaczął czytać. Bez tego zdarzenia
-      // (brak polskiego głosu, zablokowana mowa) nie ma na co czekać.
-      let started = false;
-      const startedSpeech = speakPolish(line, {
-        pitch: enemy.voicePitch,
-        rate: enemy.voiceRate,
-        voice: enemy.voice,
-        onStart: () => {
-          started = true;
-        },
-        onEnd: () => this.markSpeechDone(turn),
-      });
-      // Gdy przeglądarka nie ma mowy, nie ma na co czekać.
-      if (!startedSpeech) {
-        this.markSpeechDone(turn);
+      // Manifest prawie zawsze jest już pobrany (startuje przy wejściu do walki).
+      // Gdy go jeszcze nie ma, zostaje mowa przeglądarki — nic nie czeka.
+      const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
+      if (file === null) {
+        this.speakLineFallback(enemy, line, turn);
         return;
       }
-
-      this.time.delayedCall(SPEECH_START_TIMEOUT_MS, () => {
-        if (!started) this.markSpeechDone(turn);
-      });
-      // Bezpiecznik: jeśli mowa ruszyła, ale nie zgłosi końca, i tak idziemy dalej.
-      this.time.delayedCall(estimateSpeechMs(line, enemy.voiceRate), () =>
-        this.markSpeechDone(turn),
-      );
+      this.playVoiceFile(file, turn, () => this.speakLineFallback(enemy, line, turn));
     });
+  }
+
+  /**
+   * Leniwe ładowanie nagrania: MP3 wchodzi do pamięci Phasera dopiero, gdy
+   * naprawdę wypadnie, i zostaje tam do końca sesji. `fallback` gra, gdy
+   * plik się nie pobierze albo pobieranie trwa zbyt długo.
+   */
+  private playVoiceFile(file: string, turn: number, fallback: () => void): void {
+    // Bez dźwięku w przeglądarce (np. wyłączony Web Audio) plik nigdy się nie odegra.
+    if (this.sound instanceof Phaser.Sound.NoAudioSoundManager) {
+      fallback();
+      return;
+    }
+
+    const key = voiceAudioKey(file);
+    if (this.cache.audio.exists(key)) {
+      this.startVoiceSound(key, turn);
+      return;
+    }
+
+    let settled = false;
+    const onLoaded = (loadedKey: string): void => {
+      if (loadedKey !== key || settled) return;
+      settled = true;
+      cleanup();
+      timer.remove(false);
+      if (turn !== this.turnId || !this.sys.isActive()) return;
+      this.startVoiceSound(key, turn);
+    };
+    const onError = (failed: { key?: string }): void => {
+      if (failed.key !== key || settled) return;
+      settled = true;
+      cleanup();
+      timer.remove(false);
+      if (turn !== this.turnId || !this.sys.isActive()) return;
+      fallback();
+    };
+    const cleanup = (): void => {
+      this.load.off(Phaser.Loader.Events.FILE_KEY_COMPLETE + 'audio-' + key, onLoaded);
+      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+    };
+
+    this.load.on(Phaser.Loader.Events.FILE_KEY_COMPLETE + 'audio-' + key, onLoaded);
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+    this.load.audio(key, voiceFileUrl(file));
+
+    const timer = this.time.delayedCall(VOICE_LOAD_TIMEOUT_MS, () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (turn !== this.turnId || !this.sys.isActive()) return;
+      fallback();
+    });
+
+    this.load.start();
+  }
+
+  /** Puszcza nagranie z pamięci i kończy turę po jego zakończeniu (albo po bezpieczniku). */
+  private startVoiceSound(key: string, turn: number): void {
+    if (isMuted() || !this.cache.audio.exists(key)) {
+      this.markSpeechDone(turn);
+      return;
+    }
+
+    const sound = this.sound.add(key);
+    this.activeVoice = sound;
+
+    let finished = false;
+    const finish = (): void => {
+      if (finished) return;
+      finished = true;
+      if (this.activeVoice === sound) this.activeVoice = null;
+      sound.destroy();
+      this.markSpeechDone(turn);
+    };
+    sound.once(Phaser.Sound.Events.COMPLETE, finish);
+    sound.once(Phaser.Sound.Events.STOP, finish);
+
+    // Bezpiecznik: gdy przeglądarka nie zgłosi końca nagrania, i tak idziemy dalej.
+    const durationMs =
+      Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration * 1000 + 500 : 8000;
+    this.time.delayedCall(durationMs, finish);
+
+    sound.play();
+  }
+
+  /**
+   * Awaryjna mowa przeglądarki, gdy nagrania nie ma. Angielska kwestia idzie
+   * głosem en-GB, polska — polskim głosem wroga (płeć i tempo z enemies.json).
+   */
+  private speakLineFallback(enemy: Enemy, line: EnemyVoiceLine, turn: number): void {
+    if (!isSpeechSupported()) {
+      this.markSpeechDone(turn);
+      return;
+    }
+
+    // `started` mówi, czy iOS naprawdę zaczął czytać. Bez tego zdarzenia
+    // (brak głosu, zablokowana mowa) nie ma na co czekać.
+    let started = false;
+    const options = {
+      pitch: enemy.voicePitch,
+      rate: enemy.voiceRate,
+      onStart: () => {
+        started = true;
+      },
+      onEnd: () => this.markSpeechDone(turn),
+    };
+    const startedSpeech =
+      line.lang === 'en'
+        ? speakEnglish(line.text, options)
+        : speakPolish(line.text, { ...options, voice: enemy.voice });
+    if (!startedSpeech) {
+      this.markSpeechDone(turn);
+      return;
+    }
+
+    this.time.delayedCall(SPEECH_START_TIMEOUT_MS, () => {
+      if (!started) this.markSpeechDone(turn);
+    });
+    // Bezpiecznik: jeśli mowa ruszyła, ale nie zgłosi końca, i tak idziemy dalej.
+    this.time.delayedCall(estimateSpeechMs(line.text, enemy.voiceRate), () =>
+      this.markSpeechDone(turn),
+    );
+  }
+
+  /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
+  private hushVoices(): void {
+    if (this.activeVoice !== null) {
+      this.activeVoice.stop();
+      this.activeVoice = null;
+    }
+    cancelSpeech();
+    this.markSpeechDone(this.turnId);
   }
 
   /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
@@ -356,7 +517,9 @@ export class BattleScene extends Phaser.Scene {
     const turn = this.turnId + 1;
     this.turnId = turn;
     this.turnPauseDone = false;
-    this.turnSpeechDone = !isCorrect || isMuted() || !isSpeechSupported();
+    // Nagranie może zagrać nawet bez Web Speech API, więc ciszę i wyciszenie
+    // sprawdzamy tutaj, a resztę rozstrzyga `sayEnemyCry` (nagranie albo mowa).
+    this.turnSpeechDone = !isCorrect || isMuted();
     this.turnAdvanced = false;
 
     for (const button of this.buttons) button.setEnabled(false);

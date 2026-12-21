@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cancelSpeech,
   estimateSpeechMs,
   isSpeechSupported,
   pickEnglishVoice,
@@ -212,6 +213,23 @@ describe('estimateSpeechMs', () => {
   it('trzyma się sensownych granic', () => {
     expect(estimateSpeechMs('a', 1)).toBeGreaterThanOrEqual(1200);
     expect(estimateSpeechMs('x'.repeat(500), 0.1)).toBeLessThanOrEqual(10000);
+  });
+});
+
+describe('cancelSpeech', () => {
+  it('przerywa mowę przeglądarki (wyciszenie w połowie zdania)', () => {
+    const fake = installFakeSpeech();
+
+    try {
+      cancelSpeech();
+      expect(fake.canceled()).toBe(1);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
+
+  it('bez Web Speech API nic nie robi i nie rzuca błędu', () => {
+    expect(() => cancelSpeech()).not.toThrow();
   });
 });
 

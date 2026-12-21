@@ -95,6 +95,12 @@ export interface Enemy {
    */
   cries: readonly string[];
   /**
+   * Polskie tłumaczenia okrzyków z `cries` — ta sama długość i kolejność.
+   * Dymek pokazuje okrzyk po angielsku i pod nim tłumaczenie, żeby dziecko
+   * wiedziało, co wróg właśnie powiedział. Tłumaczenia nie mają tagów emocji.
+   */
+  criesPl: readonly string[];
+  /**
    * Płeć głosu, którym wróg mówi po polsku:
    * "female" dla małych i szybkich potworów, "male" dla dużych i ciężkich.
    */

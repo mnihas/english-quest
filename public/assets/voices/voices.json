@@ -1,0 +1,788 @@
+{
+  "version": 1,
+  "model": "bytedance-seed/seed-tts-3-0",
+  "priceUsdPerMillionChars": 20,
+  "generatedAt": "2026-12-21T01:16:50.371Z",
+  "lines": {
+    "slime/cry-1": {
+      "enemy": "slime",
+      "file": "slime/cry-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[excited] Squish!",
+      "chars": 17,
+      "hash": "daaa91e399be756ee3a23f09957b46857eefbbb80dfd2b620f9f31e4711e40e1",
+      "bytes": 8877
+    },
+    "slime/cry-2": {
+      "enemy": "slime",
+      "file": "slime/cry-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[happy] I am a blob!",
+      "chars": 20,
+      "hash": "e34a1daab8797d950e4b5847baeaebd22ed924e2f5ef258b53e6ee712b8e2695",
+      "bytes": 11565
+    },
+    "slime/cry-3": {
+      "enemy": "slime",
+      "file": "slime/cry-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[laughing] Glub, glub!",
+      "chars": 22,
+      "hash": "1a1d90e8d0b41f694a2fe3cecdf2729c2c67d4ff8707875e93df1204b2cb18f8",
+      "bytes": 20013
+    },
+    "slime/cry-4": {
+      "enemy": "slime",
+      "file": "slime/cry-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[pleading] Help me!",
+      "chars": 19,
+      "hash": "50de21b738bc2409e695caaf76068aafa3382f024c9d366d79cd65495b693145",
+      "bytes": 10221
+    },
+    "slime/cry-5": {
+      "enemy": "slime",
+      "file": "slime/cry-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[surprised] Splat!",
+      "chars": 18,
+      "hash": "536dfbbe0214a08da3af6faae4400ef909cd6090b08feee31902fdccb3f25e3f",
+      "bytes": 8877
+    },
+    "slime/hit-1": {
+      "enemy": "slime",
+      "file": "slime/hit-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[embarrassed] Pękłem ze zdziwienia! Auć, mój kształt!",
+      "chars": 53,
+      "hash": "239d57132bc5008d5af8ab8dd81f694cc231b15960579a3a8c09bc125638e7b1",
+      "bytes": 28269
+    },
+    "slime/hit-2": {
+      "enemy": "slime",
+      "file": "slime/hit-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[sad] Rozpływam się ze wstydu... glup...",
+      "chars": 40,
+      "hash": "e1fef17411fa044c7bd78a31febd5ca65a41faa96a6448302e3187142bccf697",
+      "bytes": 26925
+    },
+    "slime/hit-3": {
+      "enemy": "slime",
+      "file": "slime/hit-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[surprised] Glup! Skąd ty znasz takie słowa?!",
+      "chars": 45,
+      "hash": "5ddb1b952e7d74ffd1b3c1057be5cad16ccd581efa03995afe83bcaa57a554c6",
+      "bytes": 21357
+    },
+    "slime/hit-4": {
+      "enemy": "slime",
+      "file": "slime/hit-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[desperate] Mamo! Ten mały zna angielski!",
+      "chars": 41,
+      "hash": "b3f1527132e39d7dad512f89c4388edcfdd24c3167f6bd4691999edce7259037",
+      "bytes": 21549
+    },
+    "slime/hit-5": {
+      "enemy": "slime",
+      "file": "slime/hit-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[panicked] Nie! Dopiero co się ulepiłem!",
+      "chars": 40,
+      "hash": "8cb5f7f6929f7ee414be6f57a83cd43eeee1d96c5911680ebec2ea922c14f97e",
+      "bytes": 20013
+    },
+    "slime/hit-6": {
+      "enemy": "slime",
+      "file": "slime/hit-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[pleading] Zbierz mnie z podłogi, proszę...",
+      "chars": 43,
+      "hash": "0c62181ad878a9d1a9f0fa23fa6755feab7284a6eaec52ffe2dbd3531e7c8daf",
+      "bytes": 22893
+    },
+    "slime/hit-7": {
+      "enemy": "slime",
+      "file": "slime/hit-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[hopeless] Jestem mokrą porażką, glup, glup.",
+      "chars": 44,
+      "hash": "3660d24e434e20ebb1936f3e2c920fa8ea9bffe694d7551613331e3734aee13a",
+      "bytes": 29613
+    },
+    "slime/hit-8": {
+      "enemy": "slime",
+      "file": "slime/hit-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[frustrated] Dobra, ale następny raz będzie gęstszy!",
+      "chars": 52,
+      "hash": "d04f0f9535659a3691ffd2125a6f9d88451fd640ee3cc05204fe1fd7e3ead901",
+      "bytes": 24045
+    },
+    "bat/cry-1": {
+      "enemy": "bat",
+      "file": "bat/cry-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[panicked] Flap, flap!",
+      "chars": 22,
+      "hash": "6035badd4267422179036d2de14838e92a2d1b9db0a91c32b21163d33bc5e3c0",
+      "bytes": 8493
+    },
+    "bat/cry-2": {
+      "enemy": "bat",
+      "file": "bat/cry-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[nervous] Squeak!",
+      "chars": 17,
+      "hash": "d0de9eb0e3771ca1b3800a94e3e79b5cff5a9a8a88b1bc6bfd68154176e501e2",
+      "bytes": 8493
+    },
+    "bat/cry-3": {
+      "enemy": "bat",
+      "file": "bat/cry-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[distressed] Too bright!",
+      "chars": 24,
+      "hash": "530ecdf439560373bc8d143da5bed533098d4cb81544990bcf0f7dd567e2f85f",
+      "bytes": 9837
+    },
+    "bat/cry-4": {
+      "enemy": "bat",
+      "file": "bat/cry-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[angry] Go away!",
+      "chars": 16,
+      "hash": "098a7b1fae7fceae0208865f7543d60dc2f362cc83c665b7b0ffc0b317613078",
+      "bytes": 8685
+    },
+    "bat/cry-5": {
+      "enemy": "bat",
+      "file": "bat/cry-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[fearful] Eek!",
+      "chars": 14,
+      "hash": "f69d8dfb4ee24226748fd411669e41349ebddc54a7a6008c4c08507255e989c1",
+      "bytes": 7149
+    },
+    "bat/hit-1": {
+      "enemy": "bat",
+      "file": "bat/hit-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[surprised] Eek! Za jasno mi od twojej wiedzy!",
+      "chars": 46,
+      "hash": "cb21d2d7394a7f088ded188becd2f8a2b42ff5c0282e915a834466eacad447a4",
+      "bytes": 21741
+    },
+    "bat/hit-2": {
+      "enemy": "bat",
+      "file": "bat/hit-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[angry] Ej, to moja jaskinia, nie szkoła!",
+      "chars": 41,
+      "hash": "f78fc00cb2991689844357f7ecea38c3b9d0f786ce0580e01a908cea5805e21c",
+      "bytes": 20589
+    },
+    "bat/hit-3": {
+      "enemy": "bat",
+      "file": "bat/hit-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[frustrated] Flap! Zgubiłem się w twoim angielskim!",
+      "chars": 51,
+      "hash": "8c8e6e244333d2a8b153333a3a4c692541df815dbdd6328bcc505376e02fea3b",
+      "bytes": 21933
+    },
+    "bat/hit-4": {
+      "enemy": "bat",
+      "file": "bat/hit-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[desperate] Mamo! Ten mały mnie rozgryzł!",
+      "chars": 41,
+      "hash": "f2992aff8f32fa6569c9870ddd8b260f08db709d2fd8b1d9dcbaf09451ff3ef9",
+      "bytes": 19245
+    },
+    "bat/hit-5": {
+      "enemy": "bat",
+      "file": "bat/hit-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[disgusted] Nietoperz nie lubi przegrywać... eek!",
+      "chars": 49,
+      "hash": "9c124ddbf2dcb8c49fc8fd11965bc7cc6d3c3bc7c874ab287948e5194d79956a",
+      "bytes": 23277
+    },
+    "bat/hit-6": {
+      "enemy": "bat",
+      "file": "bat/hit-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[puzzled] Skąd ty znasz takie słowa?!",
+      "chars": 37,
+      "hash": "c4ad9d1c9b3f618f238b82a8facde1f3f0f7d7a1addb9d284de846053dc0ee22",
+      "bytes": 16557
+    },
+    "bat/hit-7": {
+      "enemy": "bat",
+      "file": "bat/hit-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[guilty] Dobra, dobra, ale to nie było fair!",
+      "chars": 44,
+      "hash": "28cbbf7693836512c4c3b7bc7a93ef5a9c08dbbdaeacf73f4aa5b7440e0fb563",
+      "bytes": 23085
+    },
+    "bat/hit-8": {
+      "enemy": "bat",
+      "file": "bat/hit-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[disappointed] Squeak... dobra, przyznaję, umiesz.",
+      "chars": 50,
+      "hash": "81a64f6a8a8ad0d4a8a332743c835ba71322d740d55a7a2ffb88ece4f7e152cf",
+      "bytes": 28653
+    },
+    "spider/cry-1": {
+      "enemy": "spider",
+      "file": "spider/cry-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[confident] Eight legs!",
+      "chars": 23,
+      "hash": "a3e6345f3c65205cb78e9b8c38510d46f7024a5d391d9234dfc303b916f353e9",
+      "bytes": 11181
+    },
+    "spider/cry-2": {
+      "enemy": "spider",
+      "file": "spider/cry-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[pleading] No shoe, please!",
+      "chars": 27,
+      "hash": "232f28aadca98595a059d1d5fe02e60d3953f831a374342700a740a97cbabaa1",
+      "bytes": 17325
+    },
+    "spider/cry-3": {
+      "enemy": "spider",
+      "file": "spider/cry-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[frustrated] Web broke!",
+      "chars": 23,
+      "hash": "306633e89a388b670c73d1d43ab95cd0e1c7ee4cc5bd9d8e0674abd9223c35e4",
+      "bytes": 12717
+    },
+    "spider/cry-4": {
+      "enemy": "spider",
+      "file": "spider/cry-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[angry] Hiss!",
+      "chars": 13,
+      "hash": "064d07896425477a0e6042829371ff5c3120cdf6b7a916b4b0841fc087c25217",
+      "bytes": 8109
+    },
+    "spider/cry-5": {
+      "enemy": "spider",
+      "file": "spider/cry-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[commanding] Run, fly!",
+      "chars": 22,
+      "hash": "eb0aff8842cf0d0524f5a278a4810d48662436a3b9a520a155afe18375c18b92",
+      "bytes": 14253
+    },
+    "spider/hit-1": {
+      "enemy": "spider",
+      "file": "spider/hit-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[sad] Moje osiem nóg nic nie dało...",
+      "chars": 36,
+      "hash": "8630db8a283989870d9b20f7d02d0a444fdbadaf472d61be1f203bcac6e62d3b",
+      "bytes": 20397
+    },
+    "spider/hit-2": {
+      "enemy": "spider",
+      "file": "spider/hit-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[pleading] Ej, tylko nie butem, zgoda?",
+      "chars": 38,
+      "hash": "a05b090b097bc69fb96b84579d5d77fb6c375dac5f2023477ca49a433bc76570",
+      "bytes": 21933
+    },
+    "spider/hit-3": {
+      "enemy": "spider",
+      "file": "spider/hit-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[surprised] Hiss! Szybko się uczysz, jak ja!",
+      "chars": 44,
+      "hash": "0231d500ae943fe56ad6c40d1054c172048df3d6225ae72b00751f6973386c19",
+      "bytes": 20205
+    },
+    "spider/hit-4": {
+      "enemy": "spider",
+      "file": "spider/hit-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[disappointed] A moja sieć była taka ładna...",
+      "chars": 45,
+      "hash": "e34550d6908891e85c3df6cc274a5b296c3b19dc68e2b35ff321a6492197ae10",
+      "bytes": 23277
+    },
+    "spider/hit-5": {
+      "enemy": "spider",
+      "file": "spider/hit-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[worried] Tylko nie mów mamie o pajęczynie!",
+      "chars": 43,
+      "hash": "b2f8e09aa86e1a526e7ef2ba1041c69b05a834583949821712c58f282e3ae7b0",
+      "bytes": 18861
+    },
+    "spider/hit-6": {
+      "enemy": "spider",
+      "file": "spider/hit-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[puzzled] Skąd ty znasz takie słowa?!",
+      "chars": 37,
+      "hash": "d4cbd04207d8bc2b3495f9821fbf97aac3325928eaa19d73662c59888da5feca",
+      "bytes": 17325
+    },
+    "spider/hit-7": {
+      "enemy": "spider",
+      "file": "spider/hit-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[embarrassed] Przegrałem? Ja? Z ośmioma nogami?",
+      "chars": 47,
+      "hash": "780252ee2626f18aa36791359cc626a4a94d7ce05c0fa2ff237dd7e87a9c22eb",
+      "bytes": 29613
+    },
+    "spider/hit-8": {
+      "enemy": "spider",
+      "file": "spider/hit-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[frustrated] Dobra, ale osiem razy to nie fair!",
+      "chars": 47,
+      "hash": "c2950c957fb654eca88dd32aeb5c0a47fed79ec9131707c04d3f213f148c8336",
+      "bytes": 23469
+    },
+    "ghost/cry-1": {
+      "enemy": "ghost",
+      "file": "ghost/cry-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[sarcastic] Boo!",
+      "chars": 16,
+      "hash": "ee5579e8185f8d83bf88950f796e1b6391c6ae010dcb2457db0b665e3572e3e4",
+      "bytes": 12909
+    },
+    "ghost/cry-2": {
+      "enemy": "ghost",
+      "file": "ghost/cry-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[sad] I am cold!",
+      "chars": 16,
+      "hash": "2cb03a765058141125f8a8dcde522eae72b61813be1317bad98dd91486b34a5a",
+      "bytes": 18285
+    },
+    "ghost/cry-3": {
+      "enemy": "ghost",
+      "file": "ghost/cry-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[whispering] Whoosh!",
+      "chars": 20,
+      "hash": "319069bb554d327689eceeece3f88c76c516c4d99913030a352eda38d952e779",
+      "bytes": 12909
+    },
+    "ghost/cry-4": {
+      "enemy": "ghost",
+      "file": "ghost/cry-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[surprised] You saw me!",
+      "chars": 23,
+      "hash": "fb0e3e4a884b42c00f8592d46e9f05442014e8cb3e42295a06fb808e796af997",
+      "bytes": 16557
+    },
+    "ghost/cry-5": {
+      "enemy": "ghost",
+      "file": "ghost/cry-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[pleading] No, no!",
+      "chars": 18,
+      "hash": "b107d8da135758446266dd054b7caa4c4de109c92046a1ed49477769a63a43a2",
+      "bytes": 18285
+    },
+    "ghost/hit-1": {
+      "enemy": "ghost",
+      "file": "ghost/hit-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[embarrassed] Buuu... ojej, ja przegrałem?",
+      "chars": 42,
+      "hash": "6c828d1d46fbbe654e4ed55f760971e695012f68c73ac8f279a41f7625d7be8a",
+      "bytes": 43053
+    },
+    "ghost/hit-2": {
+      "enemy": "ghost",
+      "file": "ghost/hit-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[surprised] Nie mam ciała, a ty mnie pokonałeś!",
+      "chars": 47,
+      "hash": "895630ef87bb00cef73bc5acdbd525bb40697237768a1f5514b081d11a68235e",
+      "bytes": 34413
+    },
+    "ghost/hit-3": {
+      "enemy": "ghost",
+      "file": "ghost/hit-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[disappointed] To nie było w planach na dziś...",
+      "chars": 47,
+      "hash": "f705bbb3bc6e2fbc5191f40a9074fc942d77d9ce50cab365b22103993ce2985e",
+      "bytes": 30765
+    },
+    "ghost/hit-4": {
+      "enemy": "ghost",
+      "file": "ghost/hit-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[guilty] Straszyć? Ja? Po takim strzale?",
+      "chars": 40,
+      "hash": "9a8924bab66c8b7bc9277007d684565c4fe8a721e9d6f1ce48ac7dcbf42491e9",
+      "bytes": 37869
+    },
+    "ghost/hit-5": {
+      "enemy": "ghost",
+      "file": "ghost/hit-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[puzzled] Skąd ty znasz takie słowa?!",
+      "chars": 37,
+      "hash": "44597d530e87dce5581b02ae1cc3293b797288f0903b044cffd89013aa490e96",
+      "bytes": 39597
+    },
+    "ghost/hit-6": {
+      "enemy": "ghost",
+      "file": "ghost/hit-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[sympathetic] Uuu, ale ty masz celne słówka!",
+      "chars": 44,
+      "hash": "d7fc1cadddcc8329e2e8877ec2ff62e7d2046c52262ea75b185e8e144fb69589",
+      "bytes": 37869
+    },
+    "ghost/hit-7": {
+      "enemy": "ghost",
+      "file": "ghost/hit-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[thoughtful] Jestem duchem, ale czuję wstyd.",
+      "chars": 44,
+      "hash": "99de0dce9a953deeb5d3e19000c0c486e2a1c222fde400e174d85805777d111e",
+      "bytes": 37869
+    },
+    "ghost/hit-8": {
+      "enemy": "ghost",
+      "file": "ghost/hit-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[sad] Wrócę... może jutro, po śniadaniu.",
+      "chars": 40,
+      "hash": "320433dc8362345e5990c64b1b8259592f3ad63a55af3176f5c35352fba9a54c",
+      "bytes": 39597
+    },
+    "werewolf/cry-1": {
+      "enemy": "werewolf",
+      "file": "werewolf/cry-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[angry] Awooo!",
+      "chars": 14,
+      "hash": "f5142452dc35ada5276458ef34ef43567ff417fdb48c618096c3f980de8cf359",
+      "bytes": 17133
+    },
+    "werewolf/cry-2": {
+      "enemy": "werewolf",
+      "file": "werewolf/cry-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[excited] Big bite!",
+      "chars": 19,
+      "hash": "f2d610aadf18575f505d06113befa9006a9f8e10cded3eca05c39fd13dd9ccf9",
+      "bytes": 13869
+    },
+    "werewolf/cry-3": {
+      "enemy": "werewolf",
+      "file": "werewolf/cry-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[angry] I am hungry!",
+      "chars": 20,
+      "hash": "6e18c9596698e82876496322d0167580778b87436e4d6fb3539e80af6cef7432",
+      "bytes": 14061
+    },
+    "werewolf/cry-4": {
+      "enemy": "werewolf",
+      "file": "werewolf/cry-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[angry] Rrrgh!",
+      "chars": 14,
+      "hash": "947eb9eef78db0a6a4fa25289f071167547bfa75e59aa5714d6d3ed840192973",
+      "bytes": 12333
+    },
+    "werewolf/cry-5": {
+      "enemy": "werewolf",
+      "file": "werewolf/cry-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[commanding] Run home!",
+      "chars": 22,
+      "hash": "7669511dd016b6d47597a865972e3da5f27e9cdb2e3a43faea72baa79c1fedcb",
+      "bytes": 10605
+    },
+    "werewolf/hit-1": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[embarrassed] Awooo! ...to miało być groźne.",
+      "chars": 44,
+      "hash": "00d79ece897069f49e47997bad2449aeaad6528073c10d118ebb01a6ad55d854",
+      "bytes": 29037
+    },
+    "werewolf/hit-2": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[surprised] Nikt mnie nie uprzedzał o twoim angielskim!",
+      "chars": 55,
+      "hash": "88b199ee5faa8137bdabaaf8254f0a53ce6deb3ffa85e85d442ff206d5c96c27",
+      "bytes": 25773
+    },
+    "werewolf/hit-3": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[frustrated] Grrr... dobra odpowiedź, nie fair!",
+      "chars": 47,
+      "hash": "e0e8b428915bfea01888b8843d01cf2e5a84083645eeb07c681e4c8f752f45bb",
+      "bytes": 30765
+    },
+    "werewolf/hit-4": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[puzzled] Jestem wilkołakiem, nie słownikiem!",
+      "chars": 45,
+      "hash": "53e076e3e0e0aa782b1015ab5bc675c99b98d3f90e840088a58f19fd9a4b4445",
+      "bytes": 27501
+    },
+    "werewolf/hit-5": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[angry] Skąd ty znasz takie słowa?!",
+      "chars": 35,
+      "hash": "cd53788ec1b1bf5577dab9514ee5a104bd629d5fdec4a39aed2a7f15229eefba",
+      "bytes": 19053
+    },
+    "werewolf/hit-6": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[sad] Auć! Zjadłbym przekąskę na smutek.",
+      "chars": 40,
+      "hash": "fb63a7799a5ff45012c4d7c030ddd3ccf4802a3e0ab243ef565919dd2ca74433",
+      "bytes": 30957
+    },
+    "werewolf/hit-7": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[confident] Dobra, ale następne będzie trudniejsze!",
+      "chars": 51,
+      "hash": "8a4adf5f3ca9107f7bde40697b1031e4857da125b2b7aa04d44e6973cad023ea",
+      "bytes": 25773
+    },
+    "werewolf/hit-8": {
+      "enemy": "werewolf",
+      "file": "werewolf/hit-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[in pain] Auaaa! To bolało bardziej niż głód!",
+      "chars": 45,
+      "hash": "fd0a178950a5907fdffed3fb8818d231f14c0d102c818e862ea032b88cf38be3",
+      "bytes": 29229
+    },
+    "troll/cry-1": {
+      "enemy": "troll",
+      "file": "troll/cry-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[in pain] Ouch, my nose!",
+      "chars": 24,
+      "hash": "aaf49569ae07a01c7c7c70271a251fb166c62715151001cb0a1f7246137bf028",
+      "bytes": 25005
+    },
+    "troll/cry-2": {
+      "enemy": "troll",
+      "file": "troll/cry-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[angry] Not fair!",
+      "chars": 17,
+      "hash": "00ee7609bc7451afa9b74178680bb58c272ff6b9c763729104ba75f986dca3f1",
+      "bytes": 19245
+    },
+    "troll/cry-3": {
+      "enemy": "troll",
+      "file": "troll/cry-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[angry] Me angry!",
+      "chars": 17,
+      "hash": "310cff6c122bbe120c5834a8cd7bd674794840507ad8222d25336a5541a5d4a7",
+      "bytes": 17517
+    },
+    "troll/cry-4": {
+      "enemy": "troll",
+      "file": "troll/cry-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[confident] Big club!",
+      "chars": 21,
+      "hash": "3dfd1791d584e710427a0189619f284b65a1e50ed234883dfe57135089d4905b",
+      "bytes": 19437
+    },
+    "troll/cry-5": {
+      "enemy": "troll",
+      "file": "troll/cry-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[angry] You little bug!",
+      "chars": 23,
+      "hash": "b503c279feb6c55bd6007e2867e59357d4c87f4b177dfacc1030943d79683ba6",
+      "bytes": 21165
+    },
+    "troll/hit-1": {
+      "enemy": "troll",
+      "file": "troll/hit-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[in pain] Auć! Mój nos! Mój piękny nos!",
+      "chars": 39,
+      "hash": "4638abf394f76c1b6b2a0df00c9a1543916279145b3d910e778e9fe1a32d5826",
+      "bytes": 45741
+    },
+    "troll/hit-2": {
+      "enemy": "troll",
+      "file": "troll/hit-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[tired] Powoli... przegrywam... jak zawsze...",
+      "chars": 45,
+      "hash": "29d489287829c183cbe9f35087a3cb813d54124f201817022c6e7c620af0f2f2",
+      "bytes": 49389
+    },
+    "troll/hit-3": {
+      "enemy": "troll",
+      "file": "troll/hit-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[surprised] Hm! Mały umie angielski. Nie fair.",
+      "chars": 46,
+      "hash": "ce9111741acbb13ec3c10f04682931a59e11cf18c712bbebc5a009ed3cae4e60",
+      "bytes": 47661
+    },
+    "troll/hit-4": {
+      "enemy": "troll",
+      "file": "troll/hit-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[desperate] Mamo! Ten mały zna słówka!",
+      "chars": 38,
+      "hash": "63a0793cfd167a0251e293e91267bc02898c75ab34d5e07133d4cfc7acbccdfa",
+      "bytes": 34413
+    },
+    "troll/hit-5": {
+      "enemy": "troll",
+      "file": "troll/hit-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[frustrated] Dobra, dobra, następne będzie trudniejsze!",
+      "chars": 55,
+      "hash": "ece1780e55c1427197bfe33c25fbbd6d9da89aed41c93d83dbf39b068dff7ad3",
+      "bytes": 41901
+    },
+    "troll/hit-6": {
+      "enemy": "troll",
+      "file": "troll/hit-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[puzzled] Skąd... ty... znasz takie słowa?",
+      "chars": 42,
+      "hash": "347f0e7a7e8857899321419e622eba3e3b4d0d4399403f0498114e98cd7096b2",
+      "bytes": 38061
+    },
+    "troll/hit-7": {
+      "enemy": "troll",
+      "file": "troll/hit-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[thoughtful] Troll się nie denerwuje... czekaj, denerwuje.",
+      "chars": 58,
+      "hash": "31f1cb4370586b50a4992aec5a4984cf5f27d0e8b88402f24dd2ebe051e2a247",
+      "bytes": 57069
+    },
+    "troll/hit-8": {
+      "enemy": "troll",
+      "file": "troll/hit-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[guilty] Me... przepraszam, po polsku: jestem smutny.",
+      "chars": 53,
+      "hash": "de3ddd3c3cac14584a82111b18d0dad4b534e0ab3b830c308413db84b98d4015",
+      "bytes": 60717
+    }
+  }
+}

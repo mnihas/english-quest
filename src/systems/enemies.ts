@@ -33,6 +33,12 @@ export const MIN_ENEMY_HIT_LINES = 1;
  */
 export const MAX_HIT_LINE_LENGTH = 50;
 
+/**
+ * Maksymalna długość polskiego tłumaczenia okrzyku (bez tagów). Dłuższy tekst
+ * nie mieści się razem z angielskim okrzykiem w dymku nad wrogiem.
+ */
+export const MAX_CRY_TRANSLATION_LENGTH = 60;
+
 /** Dozwolone płcie głosu wroga. */
 const ENEMY_VOICES: readonly EnemyVoice[] = ['male', 'female'];
 
@@ -239,6 +245,30 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
         throw new RangeError(`enemies: ${enemy.id} ma zły okrzyk "${String(cry)}": ${problem}`);
       }
     }
+    if (!Array.isArray(enemy.criesPl) || enemy.criesPl.length !== enemy.cries.length) {
+      throw new RangeError(
+        `enemies: ${enemy.id} ma złe tłumaczenia okrzyków (criesPl) — musi być tyle samo co cries (${String(enemy.cries.length)})`,
+      );
+    }
+    for (const translation of enemy.criesPl) {
+      if (typeof translation !== 'string' || translation.trim() === '') {
+        throw new RangeError(`enemies: ${enemy.id} ma puste tłumaczenie okrzyku`);
+      }
+      if (translation.includes('\n')) {
+        throw new RangeError(`enemies: ${enemy.id} ma tłumaczenie okrzyku w kilku liniach`);
+      }
+      // Tłumaczenie jest tylko dla dziecka — tag emocji należy do `cries`.
+      if (translation.trimStart().startsWith('[')) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma tag w tłumaczeniu okrzyku \"${translation}\" (tagi tylko w cries)`,
+        );
+      }
+      if (translation.trim().length > MAX_CRY_TRANSLATION_LENGTH) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma za długie tłumaczenie okrzyku (${String(translation.trim().length)} znaków, max ${String(MAX_CRY_TRANSLATION_LENGTH)}): \"${translation}\"`,
+        );
+      }
+    }
     if (typeof enemy.voiceId !== 'string' || enemy.voiceId.trim() === '') {
       throw new RangeError(
         `enemies: ${enemy.id} nie ma voiceId (nazwa głosu Seed-TTS, np. "multi_male_gollum_v3_uranus_bigtts")`,
@@ -272,6 +302,7 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
     enemies.push({
       ...enemy,
       cries: enemy.cries.slice(),
+      criesPl: enemy.criesPl.slice(),
       hitLinesPl: enemy.hitLinesPl.slice(),
     });
   }

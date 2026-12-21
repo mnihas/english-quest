@@ -192,6 +192,16 @@ export function estimateSpeechMs(text: string, rate = 1): number {
 }
 
 /**
+ * Przerywa aktualną mowę (np. gdy gracz włączy wyciszenie w połowie zdania).
+ * Nic nie robi, gdy przeglądarka nie ma mowy.
+ */
+export function cancelSpeech(): void {
+  if (isSpeechSupported()) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+/**
  * Odblokowuje mowę na iOS. Safari pozwala na pierwszą wypowiedź tylko
  * w obsłudze dotknięcia; późniejsze wypowiedzi wrogów startują z timera,
  * więc wywołujemy krótką, cichą próbę już przy „Dotknij, aby zacząć”.

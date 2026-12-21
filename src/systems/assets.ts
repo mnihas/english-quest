@@ -25,3 +25,18 @@ export function enemySpriteUrl(sprite: string): string {
 export function assetUrl(source: string): string {
   return `${import.meta.env.BASE_URL}${source}`;
 }
+
+/** Manifest nagrań głosów wrogów, tworzony przez `scripts/generate-voices.mjs`. */
+export function voiceManifestUrl(): string {
+  return assetUrl('assets/voices/voices.json');
+}
+
+/** Pełny adres nagrania z pola `file` w manifeście głosów. */
+export function voiceFileUrl(file: string): string {
+  return assetUrl(`assets/voices/${file}`);
+}
+
+/** Klucz nagrania w pamięci Phasera (z `file`, np. "slime/cry-1.mp3"). */
+export function voiceAudioKey(file: string): string {
+  return `voice-${file.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase()}`;
+}

@@ -27,6 +27,7 @@ function rawEnemy(id: string, hp: number, name = id): Enemy {
     voicePitch: 1,
     voiceRate: 1,
     cries: ['[happy] Ugh!'],
+    criesPl: ['Ugh!'],
     voice: 'female' as const,
     hitLinesPl: ['[sad] Auć!'],
   };
@@ -85,6 +86,25 @@ describe('enemies.json', () => {
         // Litery spoza ASCII zdradzają polski tekst zamiast angielskiego.
         if (!/^[\x20-\x7e]+$/.test(cry)) {
           problems.push(`${enemy.id}: okrzyk "${cry}" nie jest po angielsku`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('każdy wróg ma polskie tłumaczenie każdego okrzyku', () => {
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      if (enemy.criesPl.length !== enemy.cries.length) {
+        problems.push(
+          `${enemy.id}: ${String(enemy.criesPl.length)} tłumaczeń na ${String(enemy.cries.length)} okrzyków`,
+        );
+      }
+      for (const translation of enemy.criesPl) {
+        if (translation.trim() === '') problems.push(`${enemy.id}: puste tłumaczenie okrzyku`);
+        if (translation.includes('\n')) problems.push(`${enemy.id}: tłumaczenie w kilku liniach`);
+        if (translation.trimStart().startsWith('[')) {
+          problems.push(`${enemy.id}: tag w tłumaczeniu okrzyku "${translation}"`);
         }
       }
     }
@@ -231,6 +251,7 @@ describe('parseEnemies', () => {
       voiceId: 'multi_male_test_v3_uranus_bigtts',
       voicePitch: 1,
       voiceRate: 1,
+      criesPl: ['Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
       voice: 'female' as const,
     };
@@ -263,6 +284,7 @@ describe('parseEnemies', () => {
       voicePitch: 1,
       voiceRate: 1,
       cries: ['[happy] Ugh!'],
+      criesPl: ['Ugh!'],
       voice: 'female' as const,
     };
 
@@ -288,6 +310,7 @@ describe('parseEnemies', () => {
       voicePitch: 1,
       voiceRate: 1,
       cries: ['[happy] Ugh!'],
+      criesPl: ['Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
     };
 
@@ -297,6 +320,43 @@ describe('parseEnemies', () => {
         enemies: [{ ...base, voice: 'robot' as unknown as 'male' }],
       }),
     ).toThrow(/zły głos/);
+  });
+
+  it('odrzuca tłumaczenia okrzyków niezgodne z cries', () => {
+    const base = {
+      id: 'x',
+      name: 'X',
+      sprite: 'a.png',
+      hp: 1,
+      voiceId: 'multi_male_test_v3_uranus_bigtts',
+      voicePitch: 1,
+      voiceRate: 1,
+      cries: ['[happy] Ugh!'],
+      hitLinesPl: ['[sad] Auć!'],
+      voice: 'female' as const,
+    };
+
+    expect(() => parseEnemies({ version: 1, enemies: [{ ...base } as unknown as Enemy] })).toThrow(
+      /criesPl/,
+    );
+    expect(() =>
+      parseEnemies({
+        version: 1,
+        enemies: [{ ...base, criesPl: ['Raz!', 'Dwa!'] }],
+      }),
+    ).toThrow(/criesPl/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, criesPl: [' '] }] }),
+    ).toThrow(/puste tłumaczenie/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, criesPl: ['[sad] Ugh!'] }] }),
+    ).toThrow(/tag w tłumaczeniu/);
+    expect(() =>
+      parseEnemies({
+        version: 1,
+        enemies: [{ ...base, criesPl: ['x'.repeat(61)] }],
+      }),
+    ).toThrow(/za długie tłumaczenie/);
   });
 });
 
@@ -311,6 +371,7 @@ describe('pickEnemyCry', () => {
       voicePitch: 1,
       voiceRate: 1,
       cries: ['One!', 'Two!', 'Three!'],
+      criesPl: ['Raz!', 'Dwa!', 'Trzy!'],
       hitLinesPl: ['Raz!'],
       voice: 'female' as const,
     };
@@ -332,6 +393,7 @@ describe('pickEnemyHitLine', () => {
     voicePitch: 1,
     voiceRate: 1,
     cries: ['Ugh!'],
+    criesPl: ['Ugh!'],
     hitLinesPl: ['Raz!', 'Dwa!', 'Trzy!'],
     voice: 'male' as const,
   };
