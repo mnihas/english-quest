@@ -3,19 +3,34 @@ import { text } from '../systems/texts';
 import type { PlayedCard } from '../systems/table';
 import { CardMiniature } from './cardMiniature';
 import { crispText } from './textResolution';
-import { MIN_BODY_SIZE, bodySize, bodyStyle, smallStyle } from './textStyles';
+import { bodyStyle, smallStyle } from './textStyles';
 
 const FRAME_COLOR = 0x6f63a8;
 const TITLE_COLOR = '#c9c2ff';
 const STATS_COLOR = '#ffd166';
 const MAX_MINIATURES = 8;
 
+/** Docelowa szerokość miniatury i jej proporcje (120×160). */
+const MINI_WIDTH = 120;
+const MINI_ASPECT = 4 / 3;
+/** Minimalna szerokość miniatury, zanim karty zaczną na siebie zachodzić. */
+const MIN_MINI_WIDTH = 72;
+/** Odstęp podpisu od bloku miniatur. */
+const TITLE_GAP = 12;
+/** Minimalna wysokość wiersza na efekt nad miniaturą. */
+const EFFECT_ROW = 28;
+/** Odstęp między kartą a dolnym licznikiem. */
+const CARD_STATS_GAP = 8;
+const FRAME_PAD_Y = 6;
+
 /**
- * Stół walki: przerywana ramka z podpisem „Zagrane w tej turze”, rząd
- * miniatur z efektami i licznik „Ta tura: obrażenia X, tarcza Y”.
+ * Stół walki: przerywana ramka z podpisem „Zagrane w tej turze” przy górnej
+ * krawędzi, wierszem efektów (min. 28 px) nad każdą miniaturą i licznikiem
+ * „Ta tura: obrażenia X, tarcza Y” przy dolnej krawędzi.
  *
- * Moduł tylko rysuje to, co dostaje z `systems/table.ts`. Animację
- * „karta leci z ręki na stół” robi scena, podając punkt startowy.
+ * Wysokość ramki liczy się z zawartości: rośnie wraz z miniaturami, a przy
+ * 5 kartach miniatury zwężają się i lekko zachodzą na siebie.
+ * Moduł tylko rysuje to, co dostaje z `systems/table.ts`.
  */
 export class TableArea {
   private readonly scene: Phaser.Scene;
@@ -29,9 +44,10 @@ export class TableArea {
   private centerX = 0;
   private centerY = 0;
   private width = 340;
-  private height = 174;
+  private maxHeight = 174;
+  private frameHeight = 120;
+  private cardHeight = Math.round(MINI_WIDTH * MINI_ASPECT);
   private rowY = 0;
-  private cardHeight = 128;
 
   constructor(scene: Phaser.Scene, maxMiniatures = MAX_MINIATURES) {
     this.scene = scene;
@@ -49,15 +65,13 @@ export class TableArea {
     this.miniatures = Array.from({ length: maxMiniatures }, () => new CardMiniature(scene));
   }
 
-  /** Ustawia środek i rozmiar ramki stołu. */
+  /** Ustawia środek i maksymalny rozmiar ramki stołu. */
   setRect(centerX: number, centerY: number, width: number, height: number): void {
     this.centerX = Math.round(centerX);
     this.centerY = Math.round(centerY);
     this.width = Math.max(80, Math.round(width));
-    this.height = Math.max(80, Math.round(height));
-    this.layoutFrame();
-    if (this.visible) this.layoutMiniatures(false, null);
-    else this.hideMiniatures();
+    this.maxHeight = Math.max(80, Math.round(height));
+    this.layout(false, null);
   }
 
   setVisible(visible: boolean): void {
@@ -66,7 +80,7 @@ export class TableArea {
     this.title.setVisible(visible);
     this.stats.setVisible(visible);
     if (!visible) this.hideMiniatures();
-    else this.layoutMiniatures(false, null);
+    else this.layout(false, null);
   }
 
   /** Wstawia karty zagrane w tej turze; `from` animuje ostatnią z punktu startu. */
@@ -76,9 +90,7 @@ export class TableArea {
   ): void {
     this.items = items;
     this.setStats(items);
-    this.layoutFrame();
-    if (this.visible) this.layoutMiniatures(animateFrom !== null, animateFrom);
-    else this.hideMiniatures();
+    this.layout(animateFrom !== null, animateFrom);
   }
 
   hide(): void {
@@ -94,7 +106,7 @@ export class TableArea {
 
   /** Punkt, w który lecą miniatury na koniec tury (dolna krawędź stołu). */
   getDropPoint(): { x: number; y: number } {
-    return { x: this.centerX, y: this.centerY + this.height / 2 };
+    return { x: this.centerX, y: this.centerY + this.frameHeight / 2 };
   }
 
   /** Zbiera miniatury do jednego punktu (koniec tury → stos odrzuconych). */
@@ -132,58 +144,90 @@ export class TableArea {
     this.stats.setText(text('battle.turnStats', { damage, shield }));
   }
 
-  private layoutFrame(): void {
+  /**
+   * Jeden przebieg układu: wysokość ramki z zawartości, podpis u góry,
+   * wiersz efektów, miniatury i licznik u dołu.
+   */
+  private layout(animateLast: boolean, from: { x: number; y: number } | null): void {
     const w = this.width;
-    const h = this.height;
+    const count = this.items.length;
+    const padX = Math.max(10, Math.round(w * 0.025));
+
+    // Najpierw ustaw teksty efektów, żeby znać wysokość wiersza nad kartami.
+    let maxEffectHeight = 0;
+    for (let index = 0; index < count; index += 1) {
+      const mini = this.miniatures[index];
+      if (mini === undefined) break;
+      mini.setPlayed(this.items[index]!);
+      maxEffectHeight = Math.max(maxEffectHeight, mini.getEffectHeight());
+    }
+    const effectRow = Math.max(EFFECT_ROW, Math.round(maxEffectHeight) + 2);
+
+    const titleHeight = this.title.height;
+    const statsHeight = this.stats.height;
+    const fixedHeight =
+      FRAME_PAD_Y + titleHeight + TITLE_GAP + effectRow + CARD_STATS_GAP + statsHeight + FRAME_PAD_Y;
+    const availableCardHeight = Math.max(48, this.maxHeight - fixedHeight);
+
+    let cardWidth = 0;
+    let cardHeight = 0;
+    let spacing = 0;
+    if (count > 0) {
+      const gap = count > 1 ? Math.max(6, Math.round(w * 0.015)) : 0;
+      const innerWidth = Math.max(40, w - padX * 2);
+      const fitWidth = Math.floor((innerWidth - gap * (count - 1)) / count);
+      cardWidth = Math.min(MINI_WIDTH, fitWidth);
+      if (cardWidth < MIN_MINI_WIDTH) cardWidth = MIN_MINI_WIDTH;
+
+      cardHeight = Math.round(cardWidth * MINI_ASPECT);
+      if (cardHeight > availableCardHeight) {
+        cardHeight = availableCardHeight;
+        cardWidth = Math.max(32, Math.round(cardHeight / MINI_ASPECT));
+        cardHeight = Math.round(cardWidth * MINI_ASPECT);
+      }
+
+      if (count > 1) {
+        const naturalTotal = count * cardWidth + (count - 1) * gap;
+        spacing = naturalTotal <= innerWidth
+          ? cardWidth + gap
+          : Math.max(cardWidth * 0.45, (innerWidth - cardWidth) / (count - 1));
+      }
+    }
+
+    const neededHeight = fixedHeight + cardHeight;
+    const frameHeight = Math.max(96, Math.min(this.maxHeight, neededHeight));
+    const frameTop = this.centerY - Math.round(frameHeight / 2);
+    const frameBottom = frameTop + frameHeight;
     const left = this.centerX - w / 2;
-    const top = this.centerY - h / 2;
+
+    this.frameHeight = frameHeight;
+    this.cardHeight = cardHeight;
 
     this.frame.clear();
-    if (this.items.length > 0) {
+    if (count > 0) {
       this.frame.fillStyle(0x1b1730, 0.55);
-      this.frame.fillRoundedRect(left, top, w, h, 10);
+      this.frame.fillRoundedRect(left, frameTop, w, frameHeight, 10);
     }
-    this.drawDashedRect(this.frame, left, top, w, h, 10);
+    this.drawDashedRect(this.frame, left, frameTop, w, frameHeight, 10);
 
-    const titleFont = bodySize(Phaser.Math.Clamp(Math.round(h * 0.08), 20, 24));
-    this.title
-      .setFontSize(titleFont)
-      .setPosition(this.centerX, top + 4);
+    this.title.setPosition(this.centerX, frameTop + FRAME_PAD_Y);
+    this.stats.setPosition(this.centerX, frameBottom - FRAME_PAD_Y);
 
-    const statsFont = MIN_BODY_SIZE;
-    this.stats
-      .setFontSize(statsFont)
-      .setPosition(this.centerX, top + h - 4);
-  }
-
-  private layoutMiniatures(
-    animateLast: boolean,
-    from: { x: number; y: number } | null,
-  ): void {
     if (!this.visible) {
       this.hideMiniatures();
       return;
     }
-    const count = this.items.length;
     if (count === 0) {
       this.hideMiniatures();
       return;
     }
 
-    const padTop = Math.round(this.height * 0.18);
-    const padBottom = Math.round(this.height * 0.16);
-    const gap = Math.max(4, Math.round(this.width * 0.012));
-    const availableWidth = this.width - gap * (count + 1);
-    const maxCardWidth = Math.max(38, Math.floor(availableWidth / count));
-    const baseHeight = Math.min(128, this.height - padTop - padBottom);
-    const baseWidth = Math.round(baseHeight * 0.75);
-    const cardWidth = Math.min(baseWidth, maxCardWidth);
-    const cardHeight = Math.max(48, Math.round(cardWidth / 0.75));
+    // Podpis → 12 px → wiersz efektu → miniatura.
+    const effectRowTop = frameTop + FRAME_PAD_Y + titleHeight + TITLE_GAP;
+    const cardTop = effectRowTop + effectRow;
+    this.rowY = Math.round(cardTop + cardHeight / 2);
 
-    this.cardHeight = cardHeight;
-    this.rowY = this.centerY - Math.round((padTop - padBottom) / 2);
-
-    const totalWidth = count * cardWidth + (count - 1) * gap;
+    const totalWidth = cardWidth + spacing * (count - 1);
     const startX = this.centerX - totalWidth / 2 + cardWidth / 2;
 
     for (let index = 0; index < this.miniatures.length; index += 1) {
@@ -194,7 +238,7 @@ export class TableArea {
       }
 
       const played = this.items[index]!;
-      const slotX = startX + index * (cardWidth + gap);
+      const slotX = Math.round(startX + index * spacing);
       const isLast = index === count - 1;
       const wasVisible = mini.isVisible();
 

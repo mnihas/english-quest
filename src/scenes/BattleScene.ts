@@ -1583,11 +1583,11 @@ export class BattleScene extends Phaser.Scene {
     // --- Stół: przerywana ramka między ręką a znakami ---
     const tableBottom = this.handTop - gap;
     const contentTop = promptBottom + gap;
-    const tableWidth = Phaser.Math.Clamp(Math.round(usable * 0.46), 150, 370);
+    const tableWidth = Phaser.Math.Clamp(Math.round(usable * 0.5), 160, 440);
     const availableTableHeight = Math.max(90, tableBottom - contentTop - gap);
     const tableHeight = Math.min(
-      210,
-      Math.max(100, Math.round(cardHeight * 0.72)),
+      300,
+      Math.max(110, Math.round(cardHeight * 0.95)),
       availableTableHeight,
     );
     const tableCenterY = Math.round((contentTop + tableBottom) / 2);

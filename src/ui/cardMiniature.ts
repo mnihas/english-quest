@@ -7,16 +7,17 @@ import { paintDrawnCardArt } from './cardArtGraphics';
 import { popupLabel } from './effectLabels';
 import { FACTION_STYLES, factionColor } from './factions';
 import { crispText } from './textResolution';
-import { MIN_BODY_SIZE, cardNameStyle, smallStyle } from './textStyles';
+import { MIN_BODY_SIZE, smallStyle } from './textStyles';
 
 const CARD_FILL = 0x161226;
 const NAME_COLOR = '#f7f3ff';
+const NAME_FONT = MIN_BODY_SIZE;
 
 /**
- * Miniatura karty zagranej w tej turze (96×128).
- * Pokazuje obrazek przedmiotu i nazwę, a nad sobą efekt karty („-2”,
- * „+1 tarcza”). Przy premii sojuszu dopisuje na dole „Sojusz! +1”
- * w kolorze drużyny.
+ * Miniatura karty zagranej w tej turze (120×160 na stole).
+ * Pokazuje obrazek przedmiotu i nazwę (VT323 20 px, najwyżej 2 linie
+ * wewnątrz karty), a nad sobą efekt karty („-2”, „+1 tarcza”).
+ * Przy premii sojuszu dopisuje nad nazwą „Sojusz! +1” w kolorze drużyny.
  */
 export class CardMiniature {
   readonly root: Phaser.GameObjects.Container;
@@ -29,28 +30,31 @@ export class CardMiniature {
   private readonly allyText: Phaser.GameObjects.Text;
 
   private played: PlayedCard | null = null;
-  private width = 96;
-  private height = 128;
+  private width = 120;
+  private height = 160;
 
   constructor(scene: Phaser.Scene) {
     this.base = scene.add.graphics();
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
 
-    this.nameText = crispText(scene, 0, 0, '', cardNameStyle(16, NAME_COLOR, {
+    this.nameText = crispText(scene, 0, 0, '', smallStyle(NAME_COLOR, {
         align: 'center',
+        maxLines: 2,
       }))
       .setOrigin(0.5, 1)
       .setPadding(1);
 
     this.effectText = crispText(scene, 0, 0, '', smallStyle('#ffd166', {
         align: 'center',
+        maxLines: 1,
       }))
       .setOrigin(0.5, 1)
       .setPadding(1);
 
     this.allyText = crispText(scene, 0, 0, '', smallStyle('#ffd166', {
         align: 'center',
+        maxLines: 1,
       }))
       .setOrigin(0.5, 1)
       .setPadding(1);
@@ -99,6 +103,11 @@ export class CardMiniature {
     return this.root.visible;
   }
 
+  /** Wysokość napisu z efektem — stół rezerwuje na niego osobny wiersz. */
+  getEffectHeight(): number {
+    return this.effectText.height;
+  }
+
   private effectLabel(played: PlayedCard): string {
     const parts: string[] = [];
     if (played.damage > 0) parts.push(popupLabel('damage', played.damage));
@@ -120,28 +129,56 @@ export class CardMiniature {
     const w = this.width;
     const h = this.height;
     const minDim = Math.min(w, h);
-    const pad = Math.max(3, Math.round(minDim * 0.05));
+    const pad = Math.max(4, Math.round(minDim * 0.04));
     const played = this.played;
     const style = played === null ? null : FACTION_STYLES[played.card.faction];
     const accent = style?.accent ?? 0x8b7fd0;
 
-    const footer = Math.max(48, Math.round(h * 0.32));
-    const artArea = Math.max(24, h - footer - pad);
+    // Nazwa: VT323 20 px, maks. 2 linie wewnątrz miniatury.
+    this.nameText
+      .setFontSize(NAME_FONT)
+      .setWordWrapWidth(Math.max(20, w - pad * 2))
+      .setPosition(0, Math.round(h / 2 - pad));
+    const nameHeight = this.nameText.height;
+
+    const allyLabel = this.allyText.text;
+    const hasAlly = allyLabel.length > 0;
+    this.allyText
+      .setVisible(hasAlly)
+      .setFontSize(MIN_BODY_SIZE)
+      .setWordWrapWidth(Math.max(20, w - pad * 2))
+      .setPosition(0, Math.round(h / 2 - pad - nameHeight - 2));
+    const allyHeight = hasAlly ? this.allyText.height + 2 : 0;
+
+    // Efekt nad miniaturą — mieści się w wierszu zarezerwowanym przez stół.
+    this.effectText
+      .setFontSize(MIN_BODY_SIZE)
+      .setWordWrapWidth(Math.max(w, 120))
+      .setPosition(0, Math.round(-h / 2 - 3));
+
+    const footer = pad + nameHeight + allyHeight + 4;
+    const artTop = -h / 2 + Math.max(4, Math.round(h * 0.03));
+    const artBottom = h / 2 - footer;
+    const artArea = Math.max(16, artBottom - artTop);
 
     this.base.clear();
     this.base.fillStyle(CARD_FILL, 1);
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
     this.base.fillStyle(accent, 0.16);
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
-    this.base.lineStyle(Math.max(2, Math.round(minDim * 0.03)), accent, 1);
+    this.base.lineStyle(Math.max(2, Math.round(minDim * 0.025)), accent, 1);
     this.base.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
 
     // Pasek drużyny u góry miniatury.
     this.base.fillStyle(accent, 1);
-    this.base.fillRoundedRect(-w / 2, -h / 2, w, Math.max(3, Math.round(h * 0.045)), 3);
+    this.base.fillRoundedRect(-w / 2, -h / 2, w, Math.max(3, Math.round(h * 0.03)), 3);
 
-    const artScale = Phaser.Math.Clamp(Math.floor((w - pad * 2) / 16), 2, 4);
-    const artCenterY = -h / 2 + Math.round(artArea * 0.48);
+    const artScale = Phaser.Math.Clamp(
+      Math.min(Math.floor((w - pad * 2) / 16), Math.floor(artArea / 16)),
+      1,
+      6,
+    );
+    const artCenterY = Math.round(artTop + artArea / 2);
     this.artImage.setScale(artScale).setPosition(0, artCenterY).setVisible(false);
     this.artGraphics.setPosition(0, artCenterY);
     this.artGraphics.clear();
@@ -153,24 +190,5 @@ export class CardMiniature {
       paintDrawnCardArt(this.artGraphics, played.card.id, artScale * 16, accent);
       this.artGraphics.setVisible(true);
     }
-
-    const nameFont = 16;
-    this.nameText
-      .setFontSize(nameFont)
-      .setWordWrapWidth(w - pad * 2)
-      .setPosition(0, h / 2 - Math.round(footer * 0.45));
-
-    // Efekt unosi się nad miniaturą, żeby nie zasłaniał obrazka.
-    const effectFont = MIN_BODY_SIZE;
-    this.effectText
-      .setFontSize(effectFont)
-      .setWordWrapWidth(Math.max(w, 120))
-      .setPosition(0, -h / 2 - 3);
-
-    const allyFont = MIN_BODY_SIZE;
-    this.allyText
-      .setFontSize(allyFont)
-      .setWordWrapWidth(w - pad * 2)
-      .setPosition(0, h / 2 - pad);
   }
 }
