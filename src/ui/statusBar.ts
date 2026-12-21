@@ -3,8 +3,7 @@ import { text } from '../systems/texts';
 import { paintShield } from './cardIcons';
 import { Hearts } from './hearts';
 import { crispText } from './textResolution';
-
-const FONT = '"Courier New", "Lucida Console", monospace';
+import { MIN_BODY_SIZE, bodySize, bodyStyle } from './textStyles';
 const SHIELD_COLOR = 0xaad4ff;
 const COMBO_COLOR = '#ffd166';
 const SHIELD_TEXT = '#c9c2ff';
@@ -24,20 +23,10 @@ export class BattleStatus {
   constructor(scene: Phaser.Scene, maxHp: number) {
     this.hearts = new Hearts(scene, maxHp);
     this.shieldIcon = scene.add.graphics();
-    this.shieldText = crispText(scene, 0, 0, '0', {
-        fontFamily: FONT,
-        fontSize: '18px',
-        color: SHIELD_TEXT,
-        fontStyle: 'bold',
-      })
+    this.shieldText = crispText(scene, 0, 0, '0', bodyStyle(24, SHIELD_TEXT))
       .setOrigin(0, 0.5)
       .setPadding(1);
-    this.comboText = crispText(scene, 0, 0, text('battle.combo', { n: 0 }), {
-        fontFamily: FONT,
-        fontSize: '16px',
-        color: COMBO_COLOR,
-        fontStyle: 'bold',
-      })
+    this.comboText = crispText(scene, 0, 0, text('battle.combo', { n: 0 }), bodyStyle(20, COMBO_COLOR))
       .setOrigin(0, 0.5)
       .setPadding(1);
   }
@@ -70,12 +59,12 @@ export class BattleStatus {
     this.shieldIcon.clear();
     paintShield(this.shieldIcon, this.shieldSize, SHIELD_COLOR);
 
-    const shieldFont = Phaser.Math.Clamp(Math.round(controlSize * 0.34), 14, 24);
+    const shieldFont = bodySize(Phaser.Math.Clamp(Math.round(controlSize * 0.34), 20, 24));
     this.shieldText
       .setFontSize(shieldFont)
       .setPosition(shieldX + this.shieldSize + 4, centerY);
 
-    const comboFont = Phaser.Math.Clamp(Math.round(controlSize * 0.3), 12, 21);
+    const comboFont = MIN_BODY_SIZE;
     this.comboText
       .setFontSize(comboFont)
       .setPosition(shieldX + this.shieldSize + 4 + Math.round(controlSize * 0.55), centerY);

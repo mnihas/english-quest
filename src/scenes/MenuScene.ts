@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { text } from '../systems/texts';
 import { crispText } from '../ui/textResolution';
+import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
 
 const BACKGROUND = 0x14121f;
-const FONT = '"Courier New", "Lucida Console", monospace';
 
 /**
  * Tymczasowe menu — w kolejnych zadaniach zastąpi je mapa przygody.
@@ -20,23 +20,16 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
-    this.title = crispText(this, 0, 0, text('app.title'), {
-        fontFamily: FONT,
-        fontSize: '40px',
-        color: '#ffd166',
-        fontStyle: 'bold',
+    this.title = crispText(this, 0, 0, text('app.title'), titleStyle(40, TEXT_COLORS.title, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5);
 
-    this.info = crispText(this, 0, 0, text('menu.info'), {
-        fontFamily: FONT,
-        fontSize: '22px',
-        color: '#e8e3ff',
+    this.info = crispText(this, 0, 0, text('menu.info'), bodyStyle(24, TEXT_COLORS.body, {
         align: 'center',
         lineSpacing: 8,
         wordWrap: { width: this.scale.width * 0.9 },
-      })
+      }))
       .setOrigin(0.5);
 
     this.layout();
@@ -57,11 +50,11 @@ export class MenuScene extends Phaser.Scene {
     const unit = Math.min(width, height);
 
     this.title
-      .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.09), 24, 80))
+      .setFontSize(titleSize(Phaser.Math.Clamp(Math.round(unit * 0.09), 24, 80)))
       .setPosition(Math.round(width * 0.5), Math.round(height * 0.42));
 
     this.info
-      .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.045), 14, 34))
+      .setFontSize(bodySize(Phaser.Math.Clamp(Math.round(unit * 0.045), 20, 34)))
       .setWordWrapWidth(width * 0.9)
       .setPosition(Math.round(width * 0.5), Math.round(height * 0.6));
   }

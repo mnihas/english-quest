@@ -5,17 +5,17 @@ import type { DeckCard } from '../systems/types';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { FACTION_STYLES } from './factions';
 import { crispText } from './textResolution';
+import { MIN_BODY_SIZE, bodySize, bodyStyle, smallStyle } from './textStyles';
 
-const FONT = '"Courier New", "Lucida Console", monospace';
 const BACK_FILL = 0x241e3d;
 const BACK_EDGE = 0x8b7fd0;
 const DISCARD_FILL = 0x1b1730;
 const LABEL_COLOR = '#c9c2ff';
 const COUNT_COLOR = '#ffd166';
 
-/** Minimalne wielkości napisów na stosie. */
-const COUNT_FONT = 20;
-const LABEL_FONT = 14;
+/** Wielkości napisów na stosie — nigdy poniżej minimum. */
+const COUNT_FONT = 24;
+const LABEL_FONT = MIN_BODY_SIZE;
 
 export type PileKind = 'draw' | 'discard';
 
@@ -46,12 +46,7 @@ export class PileView {
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
     this.countBadge = scene.add.graphics();
 
-    this.countText = crispText(scene, 0, 0, '0', {
-      fontFamily: FONT,
-      fontSize: `${COUNT_FONT}px`,
-      color: COUNT_COLOR,
-      fontStyle: 'bold',
-    })
+    this.countText = crispText(scene, 0, 0, '0', bodyStyle(COUNT_FONT, COUNT_COLOR))
       .setOrigin(0.5)
       .setPadding(1);
 
@@ -60,12 +55,9 @@ export class PileView {
       0,
       0,
       text(kind === 'draw' ? 'battle.drawPile' : 'battle.discardPile'),
-      {
-        fontFamily: FONT,
-        fontSize: `${LABEL_FONT}px`,
-        color: LABEL_COLOR,
+      smallStyle(LABEL_COLOR, {
         align: 'center',
-      },
+      }),
     )
       .setOrigin(0.5, 0)
       .setPadding(1);
@@ -176,12 +168,12 @@ export class PileView {
     this.countBadge.strokeCircle(badgeX, badgeY, badgeR);
     this.countText
       .setText(String(this.count))
-      .setFontSize(Math.max(COUNT_FONT, Math.round(badgeR * 1.1)))
+      .setFontSize(bodySize(Math.max(COUNT_FONT, Math.round(badgeR * 1.1))))
       .setPosition(badgeX, badgeY);
 
     const labelWidth = Math.max(w, LABEL_FONT * 7);
     this.labelText
-      .setFontSize(LABEL_FONT)
+      .setFontSize(bodySize(LABEL_FONT))
       .setWordWrapWidth(labelWidth)
       .setPosition(0, Math.round(cardH / 2 + 3));
   }

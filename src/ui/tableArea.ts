@@ -3,8 +3,8 @@ import { text } from '../systems/texts';
 import type { PlayedCard } from '../systems/table';
 import { CardMiniature } from './cardMiniature';
 import { crispText } from './textResolution';
+import { MIN_BODY_SIZE, bodySize, bodyStyle, smallStyle } from './textStyles';
 
-const FONT = '"Courier New", "Lucida Console", monospace';
 const FRAME_COLOR = 0x6f63a8;
 const TITLE_COLOR = '#c9c2ff';
 const STATS_COLOR = '#ffd166';
@@ -36,20 +36,14 @@ export class TableArea {
   constructor(scene: Phaser.Scene, maxMiniatures = MAX_MINIATURES) {
     this.scene = scene;
     this.frame = scene.add.graphics();
-    this.title = crispText(scene, 0, 0, text('battle.tableTitle'), {
-        fontFamily: FONT,
-        fontSize: '12px',
-        color: TITLE_COLOR,
+    this.title = crispText(scene, 0, 0, text('battle.tableTitle'), bodyStyle(24, TITLE_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 0)
       .setPadding(1);
-    this.stats = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '12px',
-        color: STATS_COLOR,
+    this.stats = crispText(scene, 0, 0, '', smallStyle(STATS_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(1);
     this.miniatures = Array.from({ length: maxMiniatures }, () => new CardMiniature(scene));
@@ -151,12 +145,12 @@ export class TableArea {
     }
     this.drawDashedRect(this.frame, left, top, w, h, 10);
 
-    const titleFont = Phaser.Math.Clamp(Math.round(h * 0.08), 10, 15);
+    const titleFont = bodySize(Phaser.Math.Clamp(Math.round(h * 0.08), 20, 24));
     this.title
       .setFontSize(titleFont)
       .setPosition(this.centerX, top + 4);
 
-    const statsFont = Phaser.Math.Clamp(Math.round(h * 0.075), 9, 14);
+    const statsFont = MIN_BODY_SIZE;
     this.stats
       .setFontSize(statsFont)
       .setPosition(this.centerX, top + h - 4);

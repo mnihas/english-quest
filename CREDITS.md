@@ -68,6 +68,16 @@ w `src/data/enemies.json` i manifest `public/assets/voices/voices.json`.
 | --- | --- | --- | --- | --- |
 | `public/assets/voices/<wróg>/` | okrzyki (EN) i kwestie po trafieniu (PL) każdego wroga, MP3 | wygenerowane AI (Seed-TTS 3.0, głosy presetowe ByteDance) | https://openrouter.ai/bytedance-seed/seed-tts-3-0 | według warunków ByteDance/OpenRouter, nagrania na potrzeby tego projektu |
 
+## Czcionki (`public/fonts/`)
+
+Pliki `.woff2` lokalnie w grze (bez pobierania z Google Fonts), licencja SIL Open Font License 1.1 (OFL).
+Oba fonty mają polskie znaki: ą ć ę ł ń ó ś ź ż (sprawdzone w tablicy znaków).
+
+| Plik | Autor | Licencja | Źródło |
+| --- | --- | --- | --- |
+| `public/fonts/press-start-2p.woff2` | CodeMan38 | SIL OFL 1.1 (`public/fonts/OFL-PressStart2P.txt`) | https://fonts.google.com/specimen/Press+Start+2P |
+| `public/fonts/vt323.woff2` | Peter Hull | SIL OFL 1.1 (`public/fonts/OFL-VT323.txt`) | https://fonts.google.com/specimen/VT323 |
+
 ## Silnik i biblioteki
 
 - Phaser 4 — MIT, https://phaser.io

@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { crispText } from './textResolution';
-
-const FONT = '"Courier New", "Lucida Console", monospace';
+import { MIN_BODY_SIZE, bodySize, smallStyle } from './textStyles';
 
 const TRACK_COLOR = 0x2b2542;
 const OUTLINE_COLOR = 0x6f63a8;
@@ -22,13 +21,9 @@ export class HealthBar {
 
   constructor(scene: Phaser.Scene) {
     this.graphics = scene.add.graphics();
-    this.label = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '14px',
-        color: '#ffffff',
-        fontStyle: 'bold',
-      })
-      .setOrigin(0.5);
+    this.label = crispText(scene, 0, 0, '', smallStyle('#ffffff'))
+      .setOrigin(0.5)
+      .setPadding(1);
   }
 
   /** Pozycja lewego górnego rogu paska i jego rozmiar. */
@@ -38,7 +33,7 @@ export class HealthBar {
 
     this.graphics.setPosition(Math.round(x), Math.round(y));
     this.label
-      .setFontSize(Math.max(10, Math.round(this.height * 0.62)))
+      .setFontSize(bodySize(Math.max(MIN_BODY_SIZE, Math.round(this.height * 0.62))))
       .setPosition(Math.round(x + this.width / 2), Math.round(y + this.height / 2));
 
     this.redraw();

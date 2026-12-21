@@ -13,16 +13,21 @@ import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { DeckData, EnemiesData } from '../systems/types';
 import { crispText } from '../ui/textResolution';
+import {
+  MIN_BODY_SIZE,
+  TEXT_COLORS,
+  bodySize,
+  bodyStyle,
+  smallStyle,
+  titleSize,
+  titleStyle,
+} from '../ui/textStyles';
 
 const enemiesData = rawEnemies as unknown as EnemiesData;
 const ENEMIES = parseEnemies(enemiesData);
 const DECK_DATA = rawDeck as unknown as DeckData;
 
 const BACKGROUND = 0x14121f;
-const TITLE_COLOR = '#ffd166';
-const HINT_COLOR = '#e8e3ff';
-const VERSION_COLOR = '#7f7a99';
-const FONT = '"Courier New", "Lucida Console", monospace';
 
 /**
  * Pierwszy ekran gry. Na iPadzie/iPhone dźwięk i mowa działają dopiero
@@ -65,32 +70,28 @@ export class BootScene extends Phaser.Scene {
     this.starting = false;
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
-    this.title = crispText(this, 0, 0, text('app.title'), {
-        fontFamily: FONT,
-        fontSize: '48px',
-        color: TITLE_COLOR,
-        fontStyle: 'bold',
+    this.title = crispText(this, 0, 0, text('app.title'), titleStyle(48, TEXT_COLORS.title, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5);
 
-    this.hint = crispText(this, 0, 0, text('boot.tap'), {
-        fontFamily: FONT,
-        fontSize: '24px',
-        color: HINT_COLOR,
+    this.hint = crispText(this, 0, 0, text('boot.tap'), bodyStyle(MIN_BODY_SIZE, TEXT_COLORS.body, {
         align: 'center',
         wordWrap: { width: this.scale.width * 0.9 },
-      })
+      }))
       .setOrigin(0.5);
 
     // Mała stopka z wersją builda — pozwala sprawdzić na telefonie,
     // czy działa już nowa wersja po aktualizacji PWA.
-    this.version = crispText(this, 0, 0, formatVersionLabel(APP_VERSION, BUILD_NUMBER, COMMIT_SHA, BUILD_ID), {
-        fontFamily: FONT,
-        fontSize: '14px',
-        color: VERSION_COLOR,
+    this.version = crispText(
+      this,
+      0,
+      0,
+      formatVersionLabel(APP_VERSION, BUILD_NUMBER, COMMIT_SHA, BUILD_ID),
+      smallStyle(TEXT_COLORS.version, {
         align: 'center',
-      })
+      }),
+    )
       .setOrigin(0.5, 1);
 
     // Delikatne mruganie zachęty — widoczne bez wskazywania myszką.
@@ -119,21 +120,21 @@ export class BootScene extends Phaser.Scene {
     const height = this.scale.height;
     const unit = Math.min(width, height);
 
-    const titleSize = Phaser.Math.Clamp(Math.round(unit * 0.11), 28, 96);
-    const hintSize = Phaser.Math.Clamp(Math.round(unit * 0.05), 16, 40);
-    const versionSize = Phaser.Math.Clamp(Math.round(unit * 0.024), 11, 18);
+    const titlePx = titleSize(Phaser.Math.Clamp(Math.round(unit * 0.11), 28, 96));
+    const hintPx = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.05), 20, 40));
+    const versionPx = MIN_BODY_SIZE;
     const safe = readSafeAreaInsets();
 
     this.title
-      .setFontSize(titleSize)
+      .setFontSize(titlePx)
       .setPosition(Math.round(width * 0.5), Math.round(height * 0.4));
     this.hint
-      .setFontSize(hintSize)
+      .setFontSize(hintPx)
       .setWordWrapWidth(width * 0.9)
       .setPosition(Math.round(width * 0.5), Math.round(height * 0.6));
     this.version
-      .setFontSize(versionSize)
-      .setPadding(Math.max(2, Math.round(versionSize * 0.15)))
+      .setFontSize(versionPx)
+      .setPadding(Math.max(2, Math.round(versionPx * 0.15)))
       .setPosition(
         Math.round(width * 0.5),
         Math.round(height - safe.bottom - Math.max(8, Math.round(unit * 0.02))),

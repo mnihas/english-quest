@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { crispText } from './textResolution';
-
-const FONT = '"Courier New", "Lucida Console", monospace';
+import { bodySize, bodyStyle } from './textStyles';
 
 export type ButtonTone = 'normal' | 'correct' | 'wrong';
 
@@ -68,12 +67,9 @@ export class PixelButton {
     // `setLabel` nie musi (i nie może) zapomnieć o pokazaniu tekstu.
     // Margines wewnętrzny (`setPadding`) chroni znaki przed przycięciem przez krawędź
     // płótna tekstu — Phaser liczy jego wysokość tylko z metryk liter.
-    this.text = crispText(scene, 0, 0, config.label ?? '', {
-        fontFamily: FONT,
-        fontSize: '20px',
-        color: TONES.normal.text,
+    this.text = crispText(scene, 0, 0, config.label ?? '', bodyStyle(24, TONES.normal.text, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5)
       .setPadding(2);
 
@@ -97,13 +93,13 @@ export class PixelButton {
   }
 
   /** Ustawia pozycję (środek przycisku), rozmiar i wielkość tekstu. */
-  setRect(x: number, y: number, width: number, height: number, fontSize = 20): void {
+  setRect(x: number, y: number, width: number, height: number, fontSize = 24): void {
     this.width = Math.max(1, Math.round(width));
     this.height = Math.max(1, Math.round(height));
     this.root.setPosition(Math.round(x), Math.round(y));
     this.applyHitArea(this.width, this.height);
     this.text
-      .setFontSize(fontSize)
+      .setFontSize(bodySize(fontSize))
       .setWordWrapWidth(Math.max(24, this.width - Math.round(this.width * 0.1)));
     this.applyStyle();
   }

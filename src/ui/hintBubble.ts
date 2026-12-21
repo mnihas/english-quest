@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { crispText } from './textResolution';
-
-const FONT = '"Courier New", "Lucida Console", monospace';
+import { MIN_BODY_SIZE, bodySize, bodyStyle } from './textStyles';
 const BUBBLE_FILL = 0x1c1830;
 const BUBBLE_STROKE = 0xffd166;
 const BUBBLE_TEXT = '#f2eeff';
@@ -21,13 +20,10 @@ export class HintBubble {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.box = scene.add.graphics().setDepth(1000).setVisible(false);
-    this.text = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '16px',
-        color: BUBBLE_TEXT,
+    this.text = crispText(scene, 0, 0, '', bodyStyle(MIN_BODY_SIZE, BUBBLE_TEXT, {
         align: 'center',
         lineSpacing: 2,
-      })
+      }))
       .setOrigin(0, 0)
       .setPadding(2)
       .setDepth(1001)
@@ -54,7 +50,7 @@ export class HintBubble {
 
     this.text
       .setText(label)
-      .setFontSize(fontSize)
+      .setFontSize(bodySize(fontSize))
       .setWordWrapWidth(Math.max(80, maxWidth))
       .setPadding(2)
       .setVisible(true);

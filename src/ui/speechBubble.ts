@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { crispText } from './textResolution';
-
-const FONT = '"Courier New", "Lucida Console", monospace';
+import { MIN_BODY_SIZE, bodySize, bodyStyle } from './textStyles';
 
 /** Kolor tła i ramki dymku — ciepła żółta ramka jak nazwa wroga. */
 const BUBBLE_FILL = 0x1c1830;
@@ -23,12 +22,9 @@ export class SpeechBubble {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.box = scene.add.graphics().setVisible(false);
-    this.text = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '18px',
-        color: BUBBLE_TEXT,
+    this.text = crispText(scene, 0, 0, '', bodyStyle(MIN_BODY_SIZE, BUBBLE_TEXT, {
         align: 'center',
-      })
+      }))
       .setOrigin(0, 1)
       .setPadding(2)
       .setVisible(false);
@@ -46,7 +42,7 @@ export class SpeechBubble {
 
     this.text
       .setText(label)
-      .setFontSize(fontSize)
+      .setFontSize(bodySize(fontSize))
       .setWordWrapWidth(Math.max(80, maxWidth))
       .setPadding(2)
       .setVisible(true)

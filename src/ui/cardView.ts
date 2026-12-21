@@ -7,8 +7,8 @@ import { paintDrawnCardArt } from './cardArtGraphics';
 import { effectLabel } from './effectLabels';
 import { FACTION_STYLES } from './factions';
 import { crispText } from './textResolution';
+import { bodySize, bodyStyle, cardNameStyle, smallStyle } from './textStyles';
 
-const FONT = '"Courier New", "Lucida Console", monospace';
 const CARD_FILL = 0x1b1730;
 const CARD_DEEP = 0x120f20;
 const NAME_COLOR = '#1a1426';
@@ -19,11 +19,11 @@ const HINT_COLOR = '#b9b3d6';
 const SWORD_COLOR = 0xfff1c9;
 
 /** Minimalne wielkości czcionek na karcie — nie zmniejszamy ich nigdy. */
-const NAME_FONT = 18;
-const FACTION_FONT = 14;
-const EFFECT_FONT = 22;
-const ALLY_FONT = 16;
-const HINT_FONT = 14;
+const NAME_FONT = 16;
+const FACTION_FONT = 20;
+const EFFECT_FONT = 24;
+const ALLY_FONT = 20;
+const HINT_FONT = 20;
 
 export interface CardFace {
   card: DeckCard;
@@ -91,59 +91,35 @@ export class CardView {
     this.effectIcon = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
 
-    this.nameText = crispText(scene, 0, 0, '', {
-      fontFamily: FONT,
-      fontSize: `${NAME_FONT}px`,
-      color: NAME_COLOR,
-      fontStyle: 'bold',
+    this.nameText = crispText(scene, 0, 0, '', cardNameStyle(NAME_FONT, NAME_COLOR, {
       align: 'center',
-    })
+    }))
       .setOrigin(0.5)
       .setPadding(2);
 
-    this.factionText = crispText(scene, 0, 0, '', {
-      fontFamily: FONT,
-      fontSize: `${FACTION_FONT}px`,
-      color: FACTION_COLOR,
+    this.factionText = crispText(scene, 0, 0, '', smallStyle(FACTION_COLOR, {
       align: 'center',
-    })
+    }))
       .setOrigin(0.5)
       .setPadding(1);
 
-    this.damageText = crispText(scene, 0, 0, '', {
-      fontFamily: FONT,
-      fontSize: `${EFFECT_FONT}px`,
-      color: '#fff1c9',
-      fontStyle: 'bold',
-    })
+    this.damageText = crispText(scene, 0, 0, '', bodyStyle(EFFECT_FONT, '#fff1c9'))
       .setOrigin(0, 0.5)
       .setPadding(2);
 
-    this.effectText = crispText(scene, 0, 0, '', {
-      fontFamily: FONT,
-      fontSize: `${EFFECT_FONT}px`,
-      color: '#aad4ff',
-      fontStyle: 'bold',
-    })
+    this.effectText = crispText(scene, 0, 0, '', bodyStyle(EFFECT_FONT, '#aad4ff'))
       .setOrigin(0, 0.5)
       .setPadding(2);
 
-    this.allyText = crispText(scene, 0, 0, '', {
-      fontFamily: FONT,
-      fontSize: `${ALLY_FONT}px`,
-      color: ALLY_TEXT_COLOR,
-      fontStyle: 'bold',
+    this.allyText = crispText(scene, 0, 0, '', smallStyle(ALLY_TEXT_COLOR, {
       align: 'center',
-    })
+    }))
       .setOrigin(0.5)
       .setPadding(1);
 
-    this.hintText = crispText(scene, 0, 0, text('battle.cardPlayHint'), {
-      fontFamily: FONT,
-      fontSize: `${HINT_FONT}px`,
-      color: HINT_COLOR,
+    this.hintText = crispText(scene, 0, 0, text('battle.cardPlayHint'), smallStyle(HINT_COLOR, {
       align: 'center',
-    })
+    }))
       .setOrigin(0.5, 1)
       .setPadding(1);
 
@@ -308,7 +284,6 @@ export class CardView {
     const factionLineH = Math.round(FACTION_FONT * 1.18);
     this.nameText
       .setFontSize(NAME_FONT)
-      .setColor(NAME_COLOR)
       .setWordWrapWidth(innerW - 4);
     const nameLines = Math.max(1, this.nameText.getWrappedText().length);
     const barPad = Math.max(2, Math.round(pad * 0.5));
@@ -330,7 +305,7 @@ export class CardView {
       .setPosition(0, Math.round(barTop + barPad + (nameLines * nameLineH) / 2))
       .setPadding(Math.max(1, Math.round(NAME_FONT * 0.08)));
     this.factionText
-      .setFontSize(FACTION_FONT)
+      .setFontSize(bodySize(FACTION_FONT))
       .setColor(FACTION_COLOR)
       .setWordWrapWidth(innerW - 4)
       .setPosition(
@@ -346,7 +321,7 @@ export class CardView {
     const hintLabel = this.blocked ? text('battle.blockedCard') : text('battle.cardPlayHint');
     this.hintText
       .setVisible(true)
-      .setFontSize(HINT_FONT)
+      .setFontSize(bodySize(HINT_FONT))
       .setWordWrapWidth(innerW)
       .setPadding(Math.max(1, Math.round(HINT_FONT * 0.08)));
     // Jeśli podpis się nie mieści w jednej linii, wybieramy krótszy wariant.
@@ -372,7 +347,7 @@ export class CardView {
       });
       const shortLabel = `${text(`faction.${card.faction}`)}: ${effectLabel(ally.type, ally.value)}`;
       this.allyText
-        .setFontSize(ALLY_FONT)
+        .setFontSize(bodySize(ALLY_FONT))
         .setWordWrapWidth(innerW - 8)
         .setPadding(Math.max(1, Math.round(ALLY_FONT * 0.08)))
         .setColor(this.allyActive ? ALLY_ACTIVE_TEXT_COLOR : ALLY_TEXT_COLOR);
@@ -415,14 +390,14 @@ export class CardView {
     this.damageText
       .setVisible(damage > 0)
       .setText(damage > 0 ? String(damage) : '')
-      .setFontSize(EFFECT_FONT)
+      .setFontSize(bodySize(EFFECT_FONT))
       .setPadding(Math.max(1, Math.round(EFFECT_FONT * 0.08)));
     if (effect !== null && showEffect) {
       this.effectText
         .setVisible(true)
         .setText(effectLabel(effect.type, effect.value))
         .setColor(this.effectColor(effect))
-        .setFontSize(EFFECT_FONT)
+        .setFontSize(bodySize(EFFECT_FONT))
         .setPadding(Math.max(1, Math.round(EFFECT_FONT * 0.08)));
     } else {
       this.effectText.setVisible(false);

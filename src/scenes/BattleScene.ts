@@ -88,6 +88,16 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { SpeechBubble } from '../ui/speechBubble';
 import { TableArea } from '../ui/tableArea';
 import { crispText } from '../ui/textResolution';
+import {
+  MIN_BODY_SIZE,
+  TEXT_COLORS,
+  bodySize,
+  bodyStyle,
+  cardNameStyle,
+  smallStyle,
+  titleSize,
+  titleStyle,
+} from '../ui/textStyles';
 
 const wordsData = rawWords as unknown as WordsData;
 const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
@@ -100,12 +110,11 @@ const STARTING_DECK = DECK_DATA.startingDeck;
 const CARD_WORDS = wordsData.words.filter((word) => word.unit === 3);
 
 const BACKGROUND = 0x14121f;
-const FONT = '"Courier New", "Lucida Console", monospace';
-const QUESTION_COLOR = '#ffffff';
-const ENEMY_NAME_COLOR = '#ffd166';
-const FEEDBACK_GOOD = '#8ef0b0';
-const FEEDBACK_BAD = '#ffb3c0';
-const FEEDBACK_CRIT = '#ffd166';
+const QUESTION_COLOR = TEXT_COLORS.question;
+const ENEMY_NAME_COLOR = TEXT_COLORS.title;
+const FEEDBACK_GOOD = TEXT_COLORS.good;
+const FEEDBACK_BAD = TEXT_COLORS.bad;
+const FEEDBACK_CRIT = TEXT_COLORS.crit;
 
 /** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
@@ -182,7 +191,7 @@ export class BattleScene extends Phaser.Scene {
   private turnAdvanced = true;
   private spriteHalf = 32;
   private layoutGap = 12;
-  private cryFont = 16;
+  private cryFont = MIN_BODY_SIZE;
   private cryMaxWidth = 200;
 
   private muteButton!: PixelButton;
@@ -271,13 +280,9 @@ export class BattleScene extends Phaser.Scene {
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
 
-    this.enemyName = crispText(this, 0, 0, currentEnemy(this.battle).name, {
-        fontFamily: FONT,
-        fontSize: '20px',
-        color: ENEMY_NAME_COLOR,
-        fontStyle: 'bold',
+    this.enemyName = crispText(this, 0, 0, currentEnemy(this.battle).name, bodyStyle(24, ENEMY_NAME_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(2);
 
@@ -304,34 +309,25 @@ export class BattleScene extends Phaser.Scene {
     this.turnSpeechDone = true;
     this.turnAdvanced = true;
 
-    this.questionText = crispText(this, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '20px',
-        color: QUESTION_COLOR,
+    this.questionText = crispText(this, 0, 0, '', bodyStyle(24, QUESTION_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 0)
       .setPadding(3);
 
-    this.feedback = crispText(this, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '20px',
-        color: FEEDBACK_GOOD,
+    this.feedback = crispText(this, 0, 0, '', bodyStyle(24, FEEDBACK_GOOD, {
         align: 'center',
         lineSpacing: 4,
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(4)
       .setDepth(1200)
       .setVisible(false);
 
-    this.endText = crispText(this, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '32px',
-        color: FEEDBACK_GOOD,
+    this.endText = crispText(this, 0, 0, '', titleStyle(32, FEEDBACK_GOOD, {
         align: 'center',
         lineSpacing: 12,
-      })
+      }))
       .setOrigin(0.5)
       .setPadding(4)
       .setDepth(1300)
@@ -351,36 +347,25 @@ export class BattleScene extends Phaser.Scene {
 
     this.modalPanel = this.add.graphics().setDepth(1501).setVisible(false);
 
-    this.modalTitle = crispText(this, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '22px',
-        color: '#ffd166',
-        fontStyle: 'bold',
+    this.modalTitle = crispText(this, 0, 0, '', cardNameStyle(16, TEXT_COLORS.title, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 0)
       .setPadding(2)
       .setDepth(1502)
       .setVisible(false);
 
-    this.modalWord = crispText(this, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '42px',
-        color: '#ffffff',
-        fontStyle: 'bold',
+    this.modalWord = crispText(this, 0, 0, '', bodyStyle(40, TEXT_COLORS.question, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 0)
       .setPadding(4)
       .setDepth(1502)
       .setVisible(false);
 
-    this.modalHint = crispText(this, 0, 0, text('battle.questionWord'), {
-        fontFamily: FONT,
-        fontSize: '14px',
-        color: '#c9c2ff',
+    this.modalHint = crispText(this, 0, 0, text('battle.questionWord'), smallStyle('#c9c2ff', {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 0)
       .setPadding(2)
       .setDepth(1502)
@@ -625,7 +610,7 @@ export class BattleScene extends Phaser.Scene {
     this.cancelTutorial();
     this.hideCardTip();
     const unit = Math.min(this.scale.width, this.scale.height);
-    const fontSize = Phaser.Math.Clamp(Math.round(unit * 0.03), 13, 20);
+    const fontSize = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24));
     const maxWidth = Math.min(this.scale.width * 0.8, 420);
     const anchor = view.getAnchor('word');
 
@@ -655,7 +640,7 @@ export class BattleScene extends Phaser.Scene {
     miniIndex: number,
   ): void {
     const unit = Math.min(this.scale.width, this.scale.height);
-    const fontSize = Phaser.Math.Clamp(Math.round(unit * 0.032), 15, 26);
+    const fontSize = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.032), 20, 26));
 
     if (result.damage > 0) {
       spawnFloatingText(this, {
@@ -815,7 +800,7 @@ export class BattleScene extends Phaser.Scene {
 
     const anchor = view.getAnchor(kind);
     const unit = Math.min(this.scale.width, this.scale.height);
-    const fontSize = Phaser.Math.Clamp(Math.round(unit * 0.03), 13, 20);
+    const fontSize = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24));
     const maxWidth = Math.min(this.scale.width * 0.8, 420);
     this.tutorialHint.show(
       text(key),
@@ -1441,13 +1426,9 @@ export class BattleScene extends Phaser.Scene {
       });
     }
 
-    const label = crispText(this, this.handCenterX, (from.y + to.y) / 2, text('battle.shuffle'), {
-        fontFamily: FONT,
-        fontSize: '20px',
-        color: '#ffd166',
-        fontStyle: 'bold',
+    const label = crispText(this, this.handCenterX, (from.y + to.y) / 2, text('battle.shuffle'), bodyStyle(MIN_BODY_SIZE, '#ffd166', {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5)
       .setPadding(3)
       .setDepth(1401)
@@ -1561,16 +1542,17 @@ export class BattleScene extends Phaser.Scene {
       bandCenterY,
       controlSize,
       controlSize,
-      Phaser.Math.Clamp(Math.round(controlSize * 0.22), 10, 15),
+      MIN_BODY_SIZE,
     );
     this.deckButton.setEnabled(this.mode === 'hand');
     this.status.setRect(left, bandCenterY, usable - controlsWidth - gap, controlSize);
 
     // --- Napis „Twoja tura...” pod paskiem (na nagrodzie: duże „Wygrana!”) ---
-    const promptFont =
+    const promptFont = bodySize(
       this.mode === 'reward'
         ? Phaser.Math.Clamp(Math.round(unit * 0.06), 24, 46)
-        : Phaser.Math.Clamp(Math.round(unit * 0.03), 13, 22);
+        : Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24),
+    );
     this.questionText
       .setFontSize(promptFont)
       .setWordWrapWidth(usable)
@@ -1589,7 +1571,7 @@ export class BattleScene extends Phaser.Scene {
     // --- Stosy 100×140 w dolnych rogach (nie wchodzą na bohatera ani wroga) ---
     const pileWidth = Math.round(Phaser.Math.Clamp(usable * 0.18, 56, 100));
     const pileHeight = Math.round(pileWidth * 1.4);
-    const pileLabelH = Math.round(14 * 1.3) + 3;
+    const pileLabelH = Math.round(MIN_BODY_SIZE * 1.3) + 3;
     const pileY = Math.round(handBottom - pileLabelH - pileHeight / 2);
     const drawPileX = Math.round(left + pileWidth / 2);
     const discardPileX = Math.round(right - pileWidth / 2);
@@ -1614,7 +1596,7 @@ export class BattleScene extends Phaser.Scene {
 
     // --- Bohater i wróg po bokach, więksi niż w starym układzie ---
     const sideSpace = Math.max(16, (usable - tableWidth) / 2 - gap);
-    const nameFont = Phaser.Math.Clamp(Math.round(unit * 0.03), 13, 22);
+    const nameFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.03), 20, 24));
     const barWidth = Math.round(Math.min(sideSpace * 1.15, 240));
     const barHeight = Phaser.Math.Clamp(Math.round(unit * 0.028), 14, 24);
     const nameHeight = Math.round(nameFont * 1.3);
@@ -1654,7 +1636,7 @@ export class BattleScene extends Phaser.Scene {
     // --- Dymek okrzyku: przy głowie wroga, rośnie w lewo ---
     this.spriteHalf = halfSprite;
     this.layoutGap = gap;
-    this.cryFont = Phaser.Math.Clamp(Math.round(unit * 0.026), 13, 22);
+    this.cryFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.026), 20, 24));
     this.cryMaxWidth = Math.round(Math.min(unit * 0.42, usable - 24));
     if (this.cryText !== null) this.showCry();
 
@@ -1669,7 +1651,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     // --- Komunikat: nad ręką albo pod tytułem nagrody ---
-    const feedbackFont = Phaser.Math.Clamp(Math.round(unit * 0.034), 15, 26);
+    const feedbackFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.034), 20, 26));
     this.feedback.setFontSize(feedbackFont).setWordWrapWidth(usable);
     if (this.mode === 'reward') {
       this.feedback.setPosition(centerX, promptBottom + gap);
@@ -1679,7 +1661,7 @@ export class BattleScene extends Phaser.Scene {
 
     // --- Napis kończący runę i przycisk „Jeszcze raz” ---
     this.endText
-      .setFontSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 52))
+      .setFontSize(titleSize(Phaser.Math.Clamp(Math.round(unit * 0.07), 24, 52)))
       .setWordWrapWidth(usable)
       .setPosition(centerX, Math.round(height * 0.4));
 
@@ -1690,7 +1672,7 @@ export class BattleScene extends Phaser.Scene {
       Math.round(height * 0.6),
       restartWidth,
       restartHeight,
-      Phaser.Math.Clamp(Math.round(unit * 0.042), 16, 30),
+      bodySize(Phaser.Math.Clamp(Math.round(unit * 0.042), 20, 32)),
     );
 
     this.layoutModal(centerX, width, height, usable, margin, gap);
@@ -1755,14 +1737,14 @@ export class BattleScene extends Phaser.Scene {
     this.modalPanel.strokeRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
 
     const pad = Math.max(12, Math.round(panelWidth * 0.04));
-    const titleFont = Phaser.Math.Clamp(Math.round(panelHeight * 0.055), 16, 26);
+    const titleFont = titleSize(Phaser.Math.Clamp(Math.round(panelHeight * 0.055), 16, 24));
     this.modalTitle
       .setFontSize(titleFont)
       .setWordWrapWidth(panelWidth - pad * 2)
       .setPosition(centerX, panelTop + pad);
 
     const titleHeight = Math.round(titleFont * 1.4);
-    const wordFont = Phaser.Math.Clamp(Math.round(panelHeight * 0.12), 26, 52);
+    const wordFont = bodySize(Phaser.Math.Clamp(Math.round(panelHeight * 0.12), 28, 52));
     const wordTop = panelTop + pad + titleHeight + Math.round(gap * 0.5);
     this.modalWord
       .setFontSize(wordFont)
@@ -1771,7 +1753,7 @@ export class BattleScene extends Phaser.Scene {
       .setPosition(centerX, wordTop);
 
     const wordBottom = Math.round(this.modalWord.getBounds().bottom);
-    const hintFont = Phaser.Math.Clamp(Math.round(panelHeight * 0.032), 11, 16);
+    const hintFont = MIN_BODY_SIZE;
     this.modalHint
       .setFontSize(hintFont)
       .setPosition(centerX, wordBottom + Math.round(gap * 0.4));
@@ -1783,10 +1765,12 @@ export class BattleScene extends Phaser.Scene {
       Math.round((panelTop + panelHeight - pad - buttonsTop - buttonGap) / 2),
     );
     const cellWidth = Math.round((panelWidth - pad * 2 - buttonGap) / 2);
-    const buttonFont = Phaser.Math.Clamp(
-      Math.round(Math.min(cellHeight * 0.34, cellWidth * 0.14)),
-      13,
-      28,
+    const buttonFont = bodySize(
+      Phaser.Math.Clamp(
+        Math.round(Math.min(cellHeight * 0.34, cellWidth * 0.14)),
+        20,
+        28,
+      ),
     );
 
     for (let index = 0; index < this.answerButtons.length; index += 1) {

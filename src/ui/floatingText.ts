@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { crispText } from './textResolution';
-
-const FONT = '"Courier New", "Lucida Console", monospace';
+import { bodySize, bodyStyle } from './textStyles';
 
 export interface FloatingTextConfig {
   x: number;
@@ -23,13 +22,10 @@ export function spawnFloatingText(
   scene: Phaser.Scene,
   config: FloatingTextConfig,
 ): void {
-  const label = crispText(scene, config.x + (config.offsetX ?? 0), config.y, config.label, {
-      fontFamily: FONT,
-      fontSize: `${String(config.fontSize)}px`,
-      color: config.color,
-      fontStyle: 'bold',
+  const size = bodySize(config.fontSize);
+  const label = crispText(scene, config.x + (config.offsetX ?? 0), config.y, config.label, bodyStyle(size, config.color, {
       align: 'center',
-    })
+    }))
     .setOrigin(0.5)
     .setPadding(2)
     .setDepth(1500);

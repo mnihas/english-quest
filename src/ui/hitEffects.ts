@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { HitEffectId } from '../systems/types';
 import { crispText } from './textResolution';
+import { bodySize, bodyStyle } from './textStyles';
 
 /** Kolor gwiazdek i napisu — ten sam ciepły żółty co nazwa wroga. */
 const EFFECT_COLOR = 0xffd166;
@@ -142,16 +143,12 @@ export class HitEffectPlayer {
 
   /** 3) Komiks: dymek z napisem wyskakuje i lekko się kołysze. */
   private comic(options: HitEffectOptions): void {
-    const text = crispText(this.scene, options.headX, options.headY, options.comicWord, {
-        fontFamily: '"Courier New", "Lucida Console", monospace',
-        fontSize: `${String(options.fontSize)}px`,
-        color: EFFECT_TEXT_COLOR,
-        fontStyle: 'bold',
+    const text = crispText(this.scene, options.headX, options.headY, options.comicWord, bodyStyle(bodySize(options.fontSize), EFFECT_TEXT_COLOR, {
         stroke: EFFECT_STROKE,
         strokeThickness: 4,
         align: 'center',
         backgroundColor: '#14121f',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(Math.max(4, Math.round(options.fontSize * 0.35)))
       .setScale(0.3)

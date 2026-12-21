@@ -5,14 +5,23 @@ import { text } from '../systems/texts';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { FACTION_STYLES } from './factions';
 import { crispText } from './textResolution';
+import {
+  MIN_BODY_SIZE,
+  TEXT_COLORS,
+  bodySize,
+  bodyStyle,
+  cardNameStyle,
+  smallStyle,
+  titleSize,
+  titleStyle,
+} from './textStyles';
 
-const FONT = '"Courier New", "Lucida Console", monospace';
 const PANEL_FILL = 0x14121f;
 const STROKE = 0xffd166;
 const TITLE_COLOR = '#ffd166';
 const LABEL_COLOR = '#c9c2ff';
 const NAME_COLOR = '#f7f3ff';
-const HINT_COLOR = '#8f88b0';
+const HINT_COLOR = TEXT_COLORS.muted;
 const ENTRY_FILL = 0x1b1730;
 
 /** Jedna miniatura w oknie „Talia”: obrazek, nazwa i licznik kopii. */
@@ -32,20 +41,12 @@ class OverlayEntry {
     this.base = scene.add.graphics();
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
-    this.nameText = crispText(scene, 0, 0, group.card.name, {
-        fontFamily: FONT,
-        fontSize: '9px',
-        color: NAME_COLOR,
+    this.nameText = crispText(scene, 0, 0, group.card.name, cardNameStyle(16, NAME_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(1);
-    this.countText = crispText(scene, 0, 0, `x${String(group.count)}`, {
-        fontFamily: FONT,
-        fontSize: '11px',
-        color: '#ffd166',
-        fontStyle: 'bold',
-      })
+    this.countText = crispText(scene, 0, 0, `x${String(group.count)}`, smallStyle('#ffd166'))
       .setOrigin(1, 0)
       .setPadding(1);
 
@@ -100,7 +101,7 @@ class OverlayEntry {
       this.artGraphics.setVisible(true);
     }
 
-    let font = Phaser.Math.Clamp(Math.round(h * 0.1), 7, 10);
+    let font = 16;
     const applyName = (): void => {
       this.nameText
         .setFontSize(font)
@@ -108,13 +109,13 @@ class OverlayEntry {
         .setPosition(0, h / 2 - pad);
     };
     applyName();
-    while (font > 6 && this.nameText.getWrappedText().length > 2) {
-      font -= 1;
+    while (font > 16 && this.nameText.getWrappedText().length > 2) {
+      font -= 8;
       applyName();
     }
 
     this.countText
-      .setFontSize(Phaser.Math.Clamp(Math.round(h * 0.11), 8, 12))
+      .setFontSize(MIN_BODY_SIZE)
       .setPosition(Math.round(w / 2 - pad), Math.round(-h / 2 + pad));
   }
 }
@@ -154,36 +155,24 @@ export class DeckOverlay {
     this.backdrop.on(Phaser.Input.Events.POINTER_DOWN, () => this.hide());
 
     this.panel = scene.add.graphics().setDepth(2001).setVisible(false);
-    this.title = crispText(scene, 0, 0, text('battle.deckTitle'), {
-        fontFamily: FONT,
-        fontSize: '28px',
-        color: TITLE_COLOR,
-        fontStyle: 'bold',
+    this.title = crispText(scene, 0, 0, text('battle.deckTitle'), titleStyle(32, TITLE_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 0)
       .setPadding(3)
       .setDepth(2002)
       .setVisible(false);
 
-    this.closeHint = crispText(scene, 0, 0, text('battle.deckClose'), {
-        fontFamily: FONT,
-        fontSize: '14px',
-        color: HINT_COLOR,
+    this.closeHint = crispText(scene, 0, 0, text('battle.deckClose'), smallStyle(HINT_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(2)
       .setDepth(2002)
       .setVisible(false);
 
     this.labels = [0, 1, 2].map(() =>
-      crispText(scene, 0, 0, '', {
-          fontFamily: FONT,
-          fontSize: '16px',
-          color: LABEL_COLOR,
-          fontStyle: 'bold',
-        })
+      crispText(scene, 0, 0, '', bodyStyle(24, LABEL_COLOR))
         .setOrigin(0, 0)
         .setPadding(2)
         .setDepth(2002)
@@ -269,10 +258,10 @@ export class DeckOverlay {
     this.panel.lineStyle(3, STROKE, 1);
     this.panel.strokeRoundedRect(margin, margin, panelWidth, panelHeight, 10);
 
-    const titleFont = Phaser.Math.Clamp(Math.round(unit * 0.055), 22, 40);
+    const titleFont = titleSize(Phaser.Math.Clamp(Math.round(unit * 0.055), 24, 40));
     this.title.setFontSize(titleFont).setPosition(Math.round(width / 2), top);
 
-    const hintFont = Phaser.Math.Clamp(Math.round(unit * 0.026), 12, 18);
+    const hintFont = MIN_BODY_SIZE;
     this.closeHint.setFontSize(hintFont).setPosition(Math.round(width / 2), bottom);
     const hintHeight = Math.round(hintFont * 1.5);
     const titleHeight = Math.round(titleFont * 1.5);
@@ -280,7 +269,7 @@ export class DeckOverlay {
     const contentTop = top + titleHeight;
     const contentBottom = bottom - hintHeight;
     const contentHeight = Math.max(40, contentBottom - contentTop);
-    const labelFont = Phaser.Math.Clamp(Math.round(unit * 0.026), 13, 19);
+    const labelFont = bodySize(Phaser.Math.Clamp(Math.round(unit * 0.026), 20, 24));
     const labelHeight = Math.round(labelFont * 1.5);
     const gap = Math.max(8, Math.round(unit * 0.018));
 

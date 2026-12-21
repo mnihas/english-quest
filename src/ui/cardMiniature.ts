@@ -7,8 +7,8 @@ import { paintDrawnCardArt } from './cardArtGraphics';
 import { popupLabel } from './effectLabels';
 import { FACTION_STYLES, factionColor } from './factions';
 import { crispText } from './textResolution';
+import { MIN_BODY_SIZE, cardNameStyle, smallStyle } from './textStyles';
 
-const FONT = '"Courier New", "Lucida Console", monospace';
 const CARD_FILL = 0x161226;
 const NAME_COLOR = '#f7f3ff';
 
@@ -37,33 +37,21 @@ export class CardMiniature {
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
 
-    this.nameText = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '10px',
-        color: NAME_COLOR,
-        fontStyle: 'bold',
+    this.nameText = crispText(scene, 0, 0, '', cardNameStyle(16, NAME_COLOR, {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(1);
 
-    this.effectText = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '12px',
-        color: '#ffd166',
-        fontStyle: 'bold',
+    this.effectText = crispText(scene, 0, 0, '', smallStyle('#ffd166', {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(1);
 
-    this.allyText = crispText(scene, 0, 0, '', {
-        fontFamily: FONT,
-        fontSize: '9px',
-        color: '#ffd166',
-        fontStyle: 'bold',
+    this.allyText = crispText(scene, 0, 0, '', smallStyle('#ffd166', {
         align: 'center',
-      })
+      }))
       .setOrigin(0.5, 1)
       .setPadding(1);
 
@@ -137,8 +125,8 @@ export class CardMiniature {
     const style = played === null ? null : FACTION_STYLES[played.card.faction];
     const accent = style?.accent ?? 0x8b7fd0;
 
-    const footer = Math.max(30, Math.round(h * 0.26));
-    const artArea = h - footer - pad;
+    const footer = Math.max(48, Math.round(h * 0.32));
+    const artArea = Math.max(24, h - footer - pad);
 
     this.base.clear();
     this.base.fillStyle(CARD_FILL, 1);
@@ -166,20 +154,20 @@ export class CardMiniature {
       this.artGraphics.setVisible(true);
     }
 
-    const nameFont = Phaser.Math.Clamp(Math.round(h * 0.082), 8, 11);
+    const nameFont = 16;
     this.nameText
       .setFontSize(nameFont)
       .setWordWrapWidth(w - pad * 2)
       .setPosition(0, h / 2 - Math.round(footer * 0.45));
 
     // Efekt unosi się nad miniaturą, żeby nie zasłaniał obrazka.
-    const effectFont = Phaser.Math.Clamp(Math.round(h * 0.1), 10, 13);
+    const effectFont = MIN_BODY_SIZE;
     this.effectText
       .setFontSize(effectFont)
       .setWordWrapWidth(Math.max(w, 120))
       .setPosition(0, -h / 2 - 3);
 
-    const allyFont = Phaser.Math.Clamp(Math.round(h * 0.075), 8, 10);
+    const allyFont = MIN_BODY_SIZE;
     this.allyText
       .setFontSize(allyFont)
       .setWordWrapWidth(w - pad * 2)
