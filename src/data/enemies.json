@@ -46,9 +46,9 @@
       "name": "Pająk",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0122.png",
       "hp": 3,
-      "voicePitch": 1.7,
-      "voiceRate": 1.05,
-      "voice": "female",
+      "voicePitch": 1.8,
+      "voiceRate": 1.1,
+      "voice": "male",
       "cries": ["Eight legs!", "No shoe, please!", "Web broke!", "Hiss!", "Run, fly!"],
       "hitLinesPl": [
         "Moje osiem nóg nic nie dało...",
@@ -68,7 +68,7 @@
       "hp": 3,
       "voicePitch": 1.35,
       "voiceRate": 0.85,
-      "voice": "female",
+      "voice": "male",
       "cries": ["Boo!", "I am cold!", "Whoosh!", "You saw me!", "No, no!"],
       "hitLinesPl": [
         "Buuu... ojej, ja przegrałem?",

@@ -28,11 +28,11 @@
       "why": "Nietoperz mówi szybko i nerwowo; młody, wysoki głos brzmi jak pisk, ale da się zrozumieć."
     },
     "spider": {
-      "label": "Natasha (chłodny, przebiegły)",
-      "voice": "multi_female_natasha_v3_uranus_bigtts",
-      "speed": 1,
-      "instructions": "Sly, smooth, slightly hissing voice, like a scheming villain who thinks she is clever.",
-      "why": "Pająk jest przebiegły i pewny siebie — chłodny, przeciągły głos kontrastuje z piskliwym śluzem."
+      "label": "Nick pitch-up (męski, piskliwy)",
+      "voice": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "speed": 1.05,
+      "instructions": "High, squeaky, slightly sly male voice, like a small clever creature that is very pleased with itself.",
+      "why": "Pająk ma być męski i piskliwy — ten głos to męski lektor podniesiony o oktawę, więc piszczy, ale nie brzmi jak dziecko."
     },
     "ghost": {
       "label": "Gollum (szept, upiorny)",

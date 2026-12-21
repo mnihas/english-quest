@@ -90,10 +90,25 @@ async function synthesize({ slug, lang, input }) {
 }
 
 const samples = buildSamples();
+// Filtr: `npm run tts:test -- --only spider` nagrywa tylko wybrane role (po przecinku).
+const onlyArg = process.argv.find((arg) => arg.startsWith('--only'));
+const only = onlyArg
+  ? (onlyArg.includes('=') ? onlyArg.split('=')[1] : process.argv[process.argv.indexOf(onlyArg) + 1] ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  : [];
+const selected = only.length > 0 ? samples.filter((sample) => only.includes(sample.slug)) : samples;
+
+if (only.length > 0 && selected.length === 0) {
+  console.error(`Żadna rola nie pasuje do --only ${only.join(',')}. Dostępne: ${Object.keys(config.voices).join(', ')}`);
+  process.exit(1);
+}
+
 await mkdir(OUT_DIR, { recursive: true });
 
 let failures = 0;
-for (const sample of samples) {
+for (const sample of selected) {
   const preset = config.voices[sample.slug];
   try {
     const { file, bytes } = await synthesize(sample);
@@ -112,5 +127,5 @@ for (const [slug, preset] of Object.entries(config.voices)) {
   console.log(`  ${slug.padEnd(10)} ${preset.label.padEnd(34)} ${preset.voice}`);
 }
 
-console.log(`\nGotowe: ${samples.length - failures}/${samples.length} plików w tts-test/`);
+console.log(`\nGotowe: ${selected.length - failures}/${selected.length} plików w tts-test/`);
 if (failures > 0) process.exit(1);

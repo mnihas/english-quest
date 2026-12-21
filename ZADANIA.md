@@ -25,7 +25,7 @@ Jedno zadanie = jedna sesja. Po wykonaniu zmień `[ ]` na `[x]`.
 
 ## Etap 2: prawdziwa runda
 
-- [ ] 2.1 Test głosów Seed-TTS: osobny skrypt sprawdza kilka głosów z Seed-TTS (Volcengine) na próbce słówek z `words.json`, zapisuje próbki w `public/assets/voice/test/`; Michał odsłuchuje i wybiera głos narratora i głosy wrogów; wybór zapisany w pliku konfiguracyjnym nagrań.
+- [x] 2.1 Test głosów Seed-TTS: osobny skrypt sprawdza kilka głosów z Seed-TTS (Volcengine) na próbce słówek z `words.json`, zapisuje próbki w `public/assets/voice/test/`; Michał odsłuchuje i wybiera głos narratora i głosy wrogów; wybór zapisany w pliku konfiguracyjnym nagrań.
 - [ ] 2.2 Generator nagrań: skrypt czyta `words.json` i `sentences.json`, generuje przez Seed-TTS pliki mp3 dla każdego słówka i zdania (osobno wolno i normalnie), pomija pliki już istniejące i zapisuje listę nagrań w `src/data/voice.json` (mapowanie `id` → plik). Skrypt uruchamiany ręcznie, nie w grze.
 - [ ] 2.3 Głosy w grze: zamiast `speechSynthesis` gra odtwarza pliki mp3 z `voice.json`; przycisk głośnika ma dwa tryby (normalnie/wolno), działa też offline z cache PWA; awaryjnie dalej Web Speech API, gdy pliku brak.
 - [ ] 2.4 Talia kart i combo: gracz ma talię kart akcji (np. „Podwójny cios”, „Tarcza”, „Podpowiedź 50/50”) w `cards.json`; dobiera karty między walkami, zagrywa jedną na turę, a seria poprawnych odpowiedzi odblokowuje mocniejsze karty (combo z licznikiem widocznym na ekranie).
