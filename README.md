@@ -3,6 +3,7 @@
 Karciana gra do nauki angielskiego (pixel-art). Projekt w Phaser 4 + TypeScript + Vite.
 Zasady projektu opisuje `AGENTS.md`, listę zadań `ZADANIA.md`.
 Dokumentacja gry (opis, wymagania, wygląd, decyzje) jest w folderze [`docs/`](docs/).
+Jak zbudowany jest kod i co do czego służy: [`docs/PRZEWODNIK-PO-KODZIE.md`](docs/PRZEWODNIK-PO-KODZIE.md).
 
 ## Gra online
 
