@@ -13,7 +13,7 @@
   "cards": [
     {
       "id": "cios",
-      "name": "Cios",
+      "name": "Uderzenie",
       "faction": "kowale",
       "damage": 1,
       "effect": null,
@@ -21,7 +21,7 @@
     },
     {
       "id": "podwojny-cios",
-      "name": "Podwójny cios",
+      "name": "Podwójne uderzenie",
       "faction": "kowale",
       "damage": 2,
       "effect": null,

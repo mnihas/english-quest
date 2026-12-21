@@ -34,6 +34,7 @@ describe('loadSave', () => {
     const save = createEmptySave();
     save.records = { longestCombo: 7, fastestRunMs: 123456 };
     save.words = { jacket: { streak: 3, lastWrong: false } };
+    save.tutorialSeen = true;
     writeSave(save, storage);
 
     expect(loadSave(storage)).toEqual(save);
@@ -47,6 +48,24 @@ describe('loadSave', () => {
     const old = memoryStorage();
     old.setItem(SAVE_KEY, JSON.stringify({ version: 999, records: {} }));
     expect(loadSave(old)).toEqual(createEmptySave());
+  });
+
+  it('czyta zapis w wersji 1 i dokłada pole tutorialSeen', () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 1,
+        records: { longestCombo: 6, fastestRunMs: 42000 },
+        words: { jacket: { streak: 2, lastWrong: false } },
+      }),
+    );
+
+    const save = loadSave(storage);
+    expect(save.version).toBe(SAVE_VERSION);
+    expect(save.records).toEqual({ longestCombo: 6, fastestRunMs: 42000 });
+    expect(save.words).toEqual({ jacket: { streak: 2, lastWrong: false } });
+    expect(save.tutorialSeen).toBe(false);
   });
 
   it('pomija uszkodzone wpisy słówek i rekordów', () => {

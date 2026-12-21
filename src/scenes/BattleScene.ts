@@ -69,6 +69,9 @@ import type { EnemyVoiceLine, VoiceManifest } from '../systems/voices';
 import { HealthBar } from '../ui/healthBar';
 import { Hearts } from '../ui/hearts';
 import { HitEffectPlayer } from '../ui/hitEffects';
+import { CardView } from '../ui/cardView';
+import type { CardFace } from '../ui/cardView';
+import { HintBubble } from '../ui/hintBubble';
 import { paintMutedIcon, paintPronounceIcon, paintSpeakerIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { readSafeAreaInsets } from '../ui/safeArea';
@@ -98,7 +101,7 @@ const STATUS_COLOR = '#c9c2ff';
 const TILE_SIZE = 16;
 
 /** Najwięcej kart, jakie mogą naraz leżeć w ręce po efektach „dobierz”. */
-const MAX_HAND_BUTTONS = 8;
+const MAX_HAND_CARDS = 8;
 
 /** Czas trwania odgłosów trafienia (ms) — głos wroga startuje dopiero po nich. */
 const CORRECT_SFX_MS = 190;
@@ -180,7 +183,18 @@ export class BattleScene extends Phaser.Scene {
   private muteButton!: PixelButton;
   private restartButton!: PixelButton;
   private answerButtons: PixelButton[] = [];
-  private handButtons: PixelButton[] = [];
+  private cardViews: CardView[] = [];
+  /** Dymek pierwszej nauki (3 strzałki) i dymek po przytrzymaniu karty. */
+  private tutorialHint!: HintBubble;
+  private cardTip!: HintBubble;
+  private tutorialTimers: Phaser.Time.TimerEvent[] = [];
+  private tutorialStep = -1;
+  private tutorialActive = false;
+  /** Karta, do której wskazują pierwsze podpowiedzi (taka z mieczem i sojusznikiem). */
+  private tutorialCardIndex = 0;
+  /** Czy podpowiedzi były już pokazane w tej sesji (żeby nie wracały po każdej ręce). */
+  private tutorialShown = false;
+  private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super('Battle');
@@ -195,6 +209,12 @@ export class BattleScene extends Phaser.Scene {
     this.rewardCards = [];
     this.rewardPicked = false;
     this.pendingReward = false;
+    this.tutorialTimers = [];
+    this.tutorialStep = -1;
+    this.tutorialActive = false;
+    this.tutorialShown = false;
+    this.tutorialCardIndex = 0;
+    this.cardTipTimer = null;
 
     // Filtr „nearest” = piksele zostają kwadratowe, bez wygładzania krawędzi.
     for (const key of [HERO_TEXTURE, ...ENEMIES.map((enemy) => enemyTextureKey(enemy.id))]) {
@@ -298,13 +318,15 @@ export class BattleScene extends Phaser.Scene {
         }),
     );
 
-    // Karty w ręce i karty do wyboru po walce korzystają z tych samych przycisków.
-    this.handButtons = Array.from({ length: MAX_HAND_BUTTONS }, (_unused, index) => {
-      return new PixelButton(this, {
-        label: '',
-        onClick: () => this.onCardButton(index),
+    // Karty w ręce i karty do wyboru po walce korzystają z tych samych widoków.
+    this.cardViews = Array.from({ length: MAX_HAND_CARDS }, (_unused, index) => {
+      return new CardView(this, {
+        onPlay: () => this.onCardButton(index),
+        onLongPress: () => this.showCardHint(index),
       });
     });
+    this.tutorialHint = new HintBubble(this);
+    this.cardTip = new HintBubble(this);
 
     this.speaker = new PixelButton(this, {
       icon: paintPronounceIcon,
@@ -374,6 +396,7 @@ export class BattleScene extends Phaser.Scene {
     this.activeCard = null;
     this.hideAnswerButtons();
     this.hideCry();
+    this.hideCardTip();
     this.hitEffects.clear();
     this.feedback.setVisible(false);
     this.questionText
@@ -384,6 +407,7 @@ export class BattleScene extends Phaser.Scene {
     this.renderHand();
     this.updateStatus();
     this.layout();
+    this.maybeStartTutorial();
   }
 
   /** Chowa rękę i pokazuje cztery odpowiedzi na słówko wybranej karty. */
@@ -393,7 +417,9 @@ export class BattleScene extends Phaser.Scene {
     this.question = question;
     this.activeCard = handCard;
     this.questionShownAt = this.time.now;
-    this.hideCardButtons();
+    this.cancelTutorial();
+    this.hideCardTip();
+    this.hideCards();
     this.feedback.setVisible(false);
     this.questionText
       .setText(question.prompt)
@@ -421,75 +447,196 @@ export class BattleScene extends Phaser.Scene {
     this.healthBar.setValue(this.battle.enemyHp, enemy.hp);
   }
 
-  /** Rysuje karty z ręki (albo karty do wyboru po walce). */
+  /** Rysuje karty z ręki (polskie słowo na środku, nazwa u góry). */
   private renderHand(): void {
-    this.renderCards(this.deck.hand, true);
+    const faces: CardFace[] = this.deck.hand.map((handCard) => {
+      const word = WORDS_BY_ID.get(handCard.wordId);
+      return {
+        card: handCard.card,
+        headline: word === undefined ? handCard.wordId : word.pl,
+        caption: handCard.card.name,
+      };
+    });
+
+    this.renderCards(faces, (card) =>
+      this.battle.playedFactions.includes(card.faction),
+    );
   }
 
+  /** Karty nagrody: na środku nazwa karty, u góry nazwa drużyny. */
   private renderReward(): void {
-    this.renderCards(this.rewardCards, false);
+    const faces: CardFace[] = this.rewardCards.map((card) => ({
+      card,
+      headline: card.name,
+      caption: text(`faction.${card.faction}`),
+    }));
+
+    this.renderCards(faces, () => false);
   }
 
-  private renderCards(cards: readonly (HandCard | DeckCard)[], withWord: boolean): void {
-    for (let index = 0; index < this.handButtons.length; index += 1) {
-      const button = this.handButtons[index]!;
-      const entry = cards[index];
-      if (entry === undefined) {
-        button.setVisible(false);
+  private renderCards(
+    faces: readonly CardFace[],
+    isAllyActive: (card: DeckCard) => boolean,
+  ): void {
+    for (let index = 0; index < this.cardViews.length; index += 1) {
+      const view = this.cardViews[index]!;
+      const face = faces[index];
+      if (face === undefined) {
+        view.setVisible(false);
         continue;
       }
 
-      const label =
-        withWord && 'wordId' in entry ? this.handCardLabel(entry) : this.cardLabel(
-          'card' in entry ? entry.card : entry,
-        );
-      button.setVisible(true);
-      button.setLabel(label);
-      button.setTone('normal');
-      button.setEnabled(true);
+      view.setFace(face);
+      view.setAllyActive(isAllyActive(face.card));
+      view.setVisible(true);
+      view.setEnabled(true);
     }
   }
 
-  private handCardLabel(handCard: HandCard): string {
-    const word = WORDS_BY_ID.get(handCard.wordId);
-    const prompt =
-      word === undefined
-        ? handCard.wordId
-        : handCard.kind === 'pl-en'
-          ? word.pl
-          : word.en;
-
-    return [
-      ...this.cardLines(handCard.card),
-      text('card.word', { word: prompt }),
-    ].join('\n');
+  private hideCards(): void {
+    for (const view of this.cardViews) view.setVisible(false);
   }
 
-  private cardLabel(card: DeckCard): string {
-    return this.cardLines(card).join('\n');
+  /** Przytrzymanie karty: jeden krótki dymek z wyjaśnieniem. */
+  private showCardHint(index: number): void {
+    const card =
+      this.mode === 'reward'
+        ? this.rewardCards[index]
+        : this.deck.hand[index]?.card;
+    const view = this.cardViews[index];
+    if (card === undefined || view === undefined || !view.isVisible()) return;
+
+    this.cancelTutorial();
+    this.hideCardTip();
+    const unit = Math.min(this.scale.width, this.scale.height);
+    const fontSize = Phaser.Math.Clamp(Math.round(unit * 0.03), 13, 20);
+    const maxWidth = Math.min(this.scale.width * 0.8, 420);
+    const anchor = view.getAnchor('word');
+
+    this.cardTip.show(
+      text(`card.hint.${card.id}`),
+      anchor.x,
+      anchor.y,
+      view.getTop() - 10,
+      fontSize,
+      maxWidth,
+    );
+    this.cardTipTimer = this.time.delayedCall(3000, () => this.hideCardTip());
   }
 
-  private cardLines(card: DeckCard): string[] {
-    const lines = [
-      card.name,
-      text('card.faction', {
-        faction: text(`faction.${card.faction}`),
-        damage: card.damage,
+  private hideCardTip(): void {
+    if (this.cardTipTimer !== null) {
+      this.cardTipTimer.remove(false);
+      this.cardTipTimer = null;
+    }
+    this.cardTip.hide();
+  }
+
+  /**
+   * Pierwsze trzy podpowiedzi w pierwszej walce pierwszej runy.
+   * Pokazują się po kolei, każda ze strzałką do innego miejsca na karcie.
+   */
+  private maybeStartTutorial(): void {
+    if (this.tutorialShown || this.save.tutorialSeen || this.battle.enemyIndex !== 0) {
+      return;
+    }
+    this.tutorialShown = true;
+    this.tutorialActive = true;
+    this.tutorialCardIndex = this.pickTutorialCard();
+    this.showTutorialStep(0);
+  }
+
+  /** Wybiera kartę z mieczem i sojusznikiem, żeby strzałki wskazywały na istniejące ikony. */
+  private pickTutorialCard(): number {
+    const withDamageAndAlly = this.deck.hand.findIndex(
+      (handCard) =>
+        handCard.card.ally !== null &&
+        handCard.card.damage +
+          (handCard.card.effect?.type === 'damage' ? handCard.card.effect.value : 0) >
+          0,
+    );
+    if (withDamageAndAlly >= 0) return withDamageAndAlly;
+
+    const withDamage = this.deck.hand.findIndex(
+      (handCard) =>
+        handCard.card.damage +
+          (handCard.card.effect?.type === 'damage' ? handCard.card.effect.value : 0) >
+        0,
+    );
+    return withDamage >= 0 ? withDamage : 0;
+  }
+
+  private showTutorialStep(step: number): void {
+    if (!this.tutorialActive) return;
+    this.tutorialStep = step;
+    this.refreshTutorialHint();
+
+    this.tutorialTimers.push(
+      this.time.delayedCall(4000, () => {
+        if (!this.tutorialActive || this.tutorialStep !== step) return;
+        if (step < 2) {
+          this.showTutorialStep(step + 1);
+        } else {
+          this.tutorialHint.hide();
+          this.tutorialActive = false;
+          this.tutorialStep = -1;
+        }
       }),
-    ];
-    if (card.effect !== null) lines.push(this.effectLabel(card.effect));
-    if (card.ally !== null) {
-      lines.push(text('card.ally', { effect: this.effectLabel(card.ally) }));
+    );
+  }
+
+  private refreshTutorialHint(): void {
+    if (!this.tutorialActive || this.tutorialStep < 0) return;
+
+    const view = this.cardViews[this.tutorialCardIndex];
+    if (view === undefined || !view.isVisible()) {
+      this.cancelTutorial();
+      return;
     }
-    return lines;
+
+    const kinds = ['word', 'damage', 'ally'] as const;
+    const keys = ['tutorial.card', 'tutorial.damage', 'tutorial.ally'] as const;
+    const kind = kinds[this.tutorialStep];
+    const key = keys[this.tutorialStep];
+    if (kind === undefined || key === undefined) return;
+
+    const anchor = view.getAnchor(kind);
+    const unit = Math.min(this.scale.width, this.scale.height);
+    const fontSize = Phaser.Math.Clamp(Math.round(unit * 0.03), 13, 20);
+    const maxWidth = Math.min(this.scale.width * 0.8, 420);
+    this.tutorialHint.show(
+      text(key),
+      anchor.x,
+      anchor.y,
+      view.getTop() - 10,
+      fontSize,
+      maxWidth,
+    );
+  }
+
+  private cancelTutorial(): void {
+    for (const timer of this.tutorialTimers) timer.remove(false);
+    this.tutorialTimers = [];
+    this.tutorialActive = false;
+    this.tutorialStep = -1;
+    this.tutorialHint.hide();
+  }
+
+  /** Zapisuje, że dziecko widziało podpowiedzi (żeby nie wracały w kolejnych runach). */
+  private markTutorialSeen(): void {
+    if (this.save.tutorialSeen) return;
+    this.save = { ...this.save, tutorialSeen: true };
+    this.persistSave();
+  }
+
+  /** Zapisuje zapis z bieżącym postępem słówek. */
+  private persistSave(): void {
+    this.save = { ...this.save, words: this.progress };
+    writeSave(this.save);
   }
 
   private effectLabel(effect: CardEffect): string {
     return text(`effect.${effect.type}`, { n: effect.value });
-  }
-
-  private hideCardButtons(): void {
-    for (const button of this.handButtons) button.setVisible(false);
   }
 
   private hideAnswerButtons(): void {
@@ -552,7 +699,7 @@ export class BattleScene extends Phaser.Scene {
 
     // Efekt „dobierz kartę”: dociągamy od razu, żeby gracz mógł nią zagrać w tej turze.
     if (isCorrect && result.drawCount > 0) {
-      const room = Math.max(0, MAX_HAND_BUTTONS - this.deck.hand.length);
+      const room = Math.max(0, MAX_HAND_CARDS - this.deck.hand.length);
       const drawn = drawCards(this.deck, Math.min(result.drawCount, room), this.rng, {
         words: CARD_WORDS,
         progress: this.progress,
@@ -561,6 +708,11 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
+
+    // Pierwsza walka pierwszej runy: po pokonaniu wroga podpowiedzi nie wrócą.
+    if (result.enemyDefeated && !this.save.tutorialSeen) {
+      this.markTutorialSeen();
+    }
 
     // Nowa tura: karty wrócą dopiero, gdy minie pauza i skończy się mowa wroga.
     const turn = this.turnId + 1;
@@ -887,6 +1039,8 @@ export class BattleScene extends Phaser.Scene {
     this.question = null;
     this.activeCard = null;
     this.rewardPicked = false;
+    this.cancelTutorial();
+    this.hideCardTip();
     this.hideAnswerButtons();
     this.hideCry();
     this.questionText
@@ -914,7 +1068,8 @@ export class BattleScene extends Phaser.Scene {
     this.deck = addCard(this.deck, card);
     // Karty z pokonanej walki wracają do talii; następna walka zaczyna się od nowej ręki.
     this.deck = discardHand(this.deck);
-    this.hideCardButtons();
+    this.hideCards();
+    this.hideCardTip();
     this.playSfx('correct');
     this.startTurn();
   }
@@ -933,11 +1088,13 @@ export class BattleScene extends Phaser.Scene {
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
     this.statusText.setVisible(false);
+    this.cancelTutorial();
+    this.hideCardTip();
     this.hideCry();
     this.hitEffects.clear();
     this.speaker.setVisible(false);
     this.hideAnswerButtons();
-    this.hideCardButtons();
+    this.hideCards();
 
     // Rekordy zapisujemy na końcu runy: najdłuższe combo i (przy wygranej) czas.
     const runMs = won ? Math.max(0, this.time.now - this.runStartedAt) : null;
@@ -946,7 +1103,7 @@ export class BattleScene extends Phaser.Scene {
       runMs,
     });
     this.save = {
-      version: this.save.version,
+      ...this.save,
       records: update.records,
       words: this.progress,
     };
@@ -1212,18 +1369,13 @@ export class BattleScene extends Phaser.Scene {
         ),
       );
       panelTop = height - safe.bottom - margin - (cellHeight * rows + cardGap * (rows - 1));
-      const buttonFont = Phaser.Math.Clamp(
-        Math.round(Math.min(cellWidth * 0.13, cellHeight * 0.12)),
-        11,
-        20,
-      );
 
-      for (let index = 0; index < this.handButtons.length; index += 1) {
+      for (let index = 0; index < this.cardViews.length; index += 1) {
         const column = index % 3;
         const row = Math.floor(index / 3);
         const x = gridLeft + column * (cellWidth + cardGap) + Math.round(cellWidth / 2);
         const y = panelTop + row * (cellHeight + cardGap) + Math.round(cellHeight / 2);
-        this.handButtons[index]!.setRect(x, y, cellWidth, cellHeight, buttonFont);
+        this.cardViews[index]!.setRect(x, y, cellWidth, cellHeight);
       }
     } else {
       // Ekran końca runy: karty są schowane, miejsce na podsumowanie i przycisk.
@@ -1231,6 +1383,8 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.feedback.setPosition(centerX, panelTop - gap);
+
+    if (this.tutorialActive) this.refreshTutorialHint();
 
     // --- Bohater i wróg między napisem a dolnym panelem ---
     // Układ od góry: nazwa wroga, pasek życia, dopiero pod nimi sprite.

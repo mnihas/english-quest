@@ -128,7 +128,8 @@ export function drawCards(
     drawn.push({
       ...instance,
       wordId: word.id,
-      kind: rng.chance(0.5) ? 'pl-en' : 'en-pl',
+      // Karta zawsze pokazuje polskie słowo, więc pytanie jest zawsze PL→EN.
+      kind: 'pl-en',
     });
   }
 

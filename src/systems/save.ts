@@ -13,7 +13,7 @@
 import type { WordProgress, WordProgressMap } from './difficulty';
 
 /** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -31,6 +31,8 @@ export interface SaveData {
   records: RunRecords;
   /** Postęp słówek — rośnie z każdą odpowiedzią i przetrwa zamknięcie gry. */
   words: WordProgressMap;
+  /** Czy dziecko widziało już podpowiedzi do kart w pierwszej walce. */
+  tutorialSeen: boolean;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -45,6 +47,7 @@ export function createEmptySave(): SaveData {
     version: SAVE_VERSION,
     records: { longestCombo: 0, fastestRunMs: null },
     words: {},
+    tutorialSeen: false,
   };
 }
 
@@ -104,7 +107,8 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
   if (typeof parsed !== 'object' || parsed === null) return createEmptySave();
 
   const value = parsed as Partial<SaveData>;
-  if (value.version !== SAVE_VERSION) return createEmptySave();
+  // Wersja 1 nie miała pola tutorialSeen; czytamy ją dalej bez utraty rekordów.
+  if (value.version !== 1 && value.version !== SAVE_VERSION) return createEmptySave();
 
   const records = value.records as Partial<RunRecords> | undefined;
   const longestCombo =
@@ -126,6 +130,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     version: SAVE_VERSION,
     records: { longestCombo, fastestRunMs },
     words: sanitizeWords(value.words),
+    tutorialSeen: value.tutorialSeen === true,
   };
 }
 

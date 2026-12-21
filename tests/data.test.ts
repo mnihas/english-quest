@@ -179,6 +179,27 @@ describe('deck.json', () => {
     expect(problems).toEqual([]);
   });
 
+  it('każda karta ma podpowiedź do długiego przytrzymania', () => {
+    const problems: string[] = [];
+    for (const card of deckData.cards) {
+      const hint = textsData.texts[`card.hint.${card.id}`];
+      if (typeof hint !== 'string' || hint.trim() === '') {
+        problems.push(`${card.id}: brak card.hint.${card.id}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('nazwy kart nie zawierają zakazanych etykiet', () => {
+    const forbidden = ['sojusz', 'dobierz', 'cios'];
+    for (const card of deckData.cards) {
+      const lower = card.name.toLowerCase();
+      for (const word of forbidden) {
+        expect(lower.includes(word), `${card.id}: ${card.name}`).toBe(false);
+      }
+    }
+  });
+
   it('talia startowa wskazuje istniejące karty', () => {
     const ids = new Set(deckData.cards.map((card) => card.id));
     for (const id of deckData.startingDeck) {

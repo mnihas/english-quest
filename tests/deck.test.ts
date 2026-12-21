@@ -69,7 +69,8 @@ describe('drawCards', () => {
     expect(result.deck.drawPile).toHaveLength(STARTING.length - HAND_SIZE);
     expect(new Set(result.drawn.map((item) => item.wordId)).size).toBe(HAND_SIZE);
     for (const item of result.drawn) {
-      expect(['pl-en', 'en-pl']).toContain(item.kind);
+      // Karta zawsze pokazuje polskie słowo, więc pytanie jest zawsze PL→EN.
+      expect(item.kind).toBe('pl-en');
     }
   });
 
