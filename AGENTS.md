@@ -6,12 +6,32 @@ Jeśli polecenie użytkownika jest sprzeczne z tym plikiem, zapytaj, zanim zaczn
 ## O projekcie
 
 - Karciana gra roguelike w stylu pixel-art 16-bit do nauki angielskiego dla 10-latka (4 klasa SP, poziom A1).
-- Runa = losowy tor kart (wrogowie, skrzynie, ognisko, kupiec, boss). Walka turowa: poprawna odpowiedź
-  na pytanie z angielskiego = atak, błędna = atak wroga.
+- Runa = losowy tor kart (wrogowie, skrzynie, ognisko, kupiec, boss). Walka = budowanie talii kart:
+  kartę zagrywa się poprawną odpowiedzią na słowo po angielsku. Aktualne zasady są w `docs/GDD.md`.
 - Krainy odpowiadają rozdziałom podręcznika Stay Brainy 4. Z podręcznika bierzemy TYLKO tematy i słówka,
   nigdy tekstów, ćwiczeń ani ilustracji (prawa autorskie; gra może być kiedyś publiczna).
 - Użytkownik (Michał) nie programuje na co dzień. Ty piszesz kod, on testuje grę. Tłumacz zmiany prostym
   językiem po polsku.
+
+## Dokumentacja gry (`docs/`) — źródło prawdy
+
+- `docs/GDD.md` — jak gra działa (zasady walki, talia, wrogowie, słówka, zapis).
+- `docs/WYMAGANIA.md` — wymagania z numerami `W-xx`, statusem i kryteriami akceptacji.
+- `docs/UI.md` — układ ekranów, rozmiary, czcionki, kolory, dziennik drobnych zmian UI.
+- `docs/DECYZJE.md` — dziennik decyzji (data, decyzja, powód).
+
+Zasady:
+1. **Przed pracą przeczytaj** `docs/WYMAGANIA.md` i te części `docs/`, których dotyczy zadanie
+   (zasady gry → GDD, wygląd → UI). Polecenie typu „Zrealizuj W-13” oznacza: zrób to, co opisuje
+   wymaganie, i spełnij jego kryteria akceptacji.
+2. **Nie zmieniaj zasad gry bez wpisu w `docs/`.** Jeśli polecenie zmienia zasady (liczby, kolejność
+   tury, efekty kart, nagrody), najpierw zaktualizuj GDD i WYMAGANIA oraz dopisz wpis w DECYZJE.md,
+   dopiero potem kod. Jeśli polecenie jest sprzeczne z `docs/`, zapytaj, zanim zaczniesz.
+3. **Gdy wymaganie jest niejasne albo niepełne, zapytaj** użytkownika zamiast zgadywać.
+4. **Drobne poprawki wyglądu** (położenie, rozmiar, kolor, napis) możesz robić od razu, ale dopisz je
+   do tabeli „Dziennik drobnych zmian UI” w `docs/UI.md` i popraw opis ekranu, jeśli się zmienił.
+5. Po zrobieniu wymagania zmień jego status w `docs/WYMAGANIA.md` (🔲 → ✅) i zaznacz zadanie w `ZADANIA.md`.
+6. Gdy zauważysz, że kod działa inaczej, niż opisuje `docs/`, nie poprawiaj po cichu: napisz o tym użytkownikowi.
 
 ## Stack (nie zmieniaj bez pytania)
 
@@ -40,7 +60,9 @@ src/
   scenes/            Boot, Menu, Map (tor kart), Battle, Result, Camp (baza)
   systems/           logika bez Phaser: run.ts (losowanie toru), battle.ts, questions.ts, save.ts, rng.ts
   ui/                przyciski, paski życia, okna dialogowe
-  data/              TYLKO dane JSON: words.json, sentences.json, enemies.json, items.json, cards.json, worlds.json
+  data/              TYLKO dane JSON: words.json, sentences.json, enemies.json, deck.json, texts.json, effects.json
+                     (później items.json, events.json, recipes.json, worlds.json)
+docs/                dokumentacja gry: GDD, WYMAGANIA, UI, DECYZJE
 public/assets/       grafiki, muzyka, dźwięki (+ wpis w CREDITS.md)
 tests/               testy Vitest dla src/systems
 ```
@@ -55,9 +77,9 @@ tests/               testy Vitest dla src/systems
 3. **Losowość przez `rng.ts`** z ziarnem (seed), żeby dało się powtórzyć runę przy szukaniu błędów.
 4. **Teksty dla dziecka po polsku**, angielski tylko w pytaniach i odpowiedziach.
 5. **Dotyk przede wszystkim.** Przyciski min. 44×44 pt, brak hover jako jedynej informacji,
-   brak klawiatury jako wymogu. Układ poziomy (iPad) i pionowy (iPhone).
+   brak klawiatury jako wymogu. Gra tylko w poziomie, rozdzielczość logiczna 960×540 (szczegóły w `docs/UI.md`).
 6. **Dźwięk i mowa na iOS** startują dopiero po pierwszym dotknięciu: gra zaczyna się ekranem
-   „Dotknij, aby zacząć”. Wymowa przez Web Speech API (`speechSynthesis`, głos `en-GB` lub `en-US`).
+   „Dotknij, aby zacząć”. Głosy wrogów to nagrania MP3 z `public/assets/voices/`; awaryjnie Web Speech API.
 7. **Pixel-art:** `pixelArt: true` w konfiguracji Phaser, skalowanie całkowite, bez rozmywania.
 8. **Licencje:** tylko zasoby CC0 lub z licencją na publikację. Każdy plik w `public/assets/` ma wpis
    w `CREDITS.md` (autor, link, licencja).
@@ -88,4 +110,5 @@ tests/               testy Vitest dla src/systems
   `~/.local/bin` oraz pliki tymczasowe w `/tmp`). Jeśli brakuje pliku, zapytaj użytkownika, gdzie jest,
   zamiast go szukać.
 - Gdy utkniesz na błędzie po 2 próbach, zatrzymaj się i opisz problem zamiast próbować dalej.
-- Lista zadań jest w `ZADANIA.md`. Po zrobieniu zadania zaznacz je tam jako wykonane.
+- Lista zadań jest w `ZADANIA.md`. Każde zadanie wskazuje numery wymagań z `docs/WYMAGANIA.md`.
+  Po zrobieniu zadania zaznacz je tam jako wykonane i zaktualizuj status wymagań.

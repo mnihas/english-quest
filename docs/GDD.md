@@ -1,0 +1,140 @@
+# English Quest: opis gry (GDD)
+
+Ten dokument mówi, **jak gra działa**. Jest źródłem prawdy razem z
+[WYMAGANIA.md](WYMAGANIA.md) (co ma działać i jak to sprawdzić), [UI.md](UI.md)
+(jak to wygląda) i [DECYZJE.md](DECYZJE.md) (dlaczego tak). Numery `W-xx` odsyłają
+do wymagań.
+
+Stan opisu: 2026-12-21, kod po commicie `8f058a8` (tura wroga, trudniejsze pudło).
+Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
+
+## 1. Wizja
+
+- Karciana gra roguelike w stylu pixel-art 16-bit dla 10-latka (4 klasa SP, poziom A1).
+- Angielski jest **bronią, nie sprawdzianem**: żeby zagrać kartę, trzeba przetłumaczyć słowo.
+  Na ekranie nie ma słów „pytanie”, „błąd”, „wynik” (W-25).
+- Ma przede wszystkim bawić. Bez magii i bajkowości: bohater to wojownik.
+- Mechaniki z gier, które gracz lubi (bez ich nazw i grafik): budowanie talii i sojusze
+  frakcji (Star Realms), surowce i crafting (Minecraft), baza rosnąca między runami
+  (Stardew Valley), bicie własnych rekordów (Forza Horizon).
+- Runa trwa 5–7 minut. Lepiej skończyć z niedosytem niż ze zmęczeniem.
+- Treść: słówka z rozdziałów podręcznika Stay Brainy 4 (tylko tematy i słówka,
+  nigdy teksty ani ćwiczenia). Kraina = rozdział. PoC: rozdział 3 (Targ).
+
+## 2. Pętla gry
+
+**Dziś:** ekran „Dotknij, aby zacząć” → runa = kolejka 6 wrogów po kolei → wygrana albo
+przegrana → „Jeszcze raz”.
+
+**Docelowo [plan]:** ekran startowy (W-67) → mapa z kart z rozwidleniami (W-60):
+walki, skrzynie (W-61), ogniska i wydarzenia (W-62), boss na końcu (W-63) →
+surowce (W-64) → baza: warsztat (W-65) i stragan (W-66) → następna runa.
+Przegrana kończy runę, ale surowce zostają.
+
+## 3. Walka
+
+### 3.1 Uczestnicy
+
+- **Bohater:** 5 serc (`PLAYER_MAX_HP`), tarcza (punkty), licznik combo (W-2).
+- **Wróg:** życie 1–4, tarcza wroga, imię, sprite, głos, kwestie i lista akcji
+  z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1):
+
+| Wróg | Życie | Akcje (w pętli) |
+|---|---|---|
+| Śluz | 1 | atak 1 |
+| Nietoperz | 2 | atak 1, atak 1, atak 2 |
+| Pająk | 3 | atak 1, obrona 1, atak 2 |
+| Duch | 3 | obrona 1, atak 2, mocny 3 |
+| Wilkołak | 4 | atak 2, obrona 2, mocny 4 |
+| Troll | 4 | atak 2, mocny 3, obrona 2 |
+
+### 3.2 Talia
+
+- Karty są w `src/data/deck.json`. Talia startowa ma 8 kart: 5× Uderzenie,
+  Podwójny atak, Zasłona, Miedziany grosz (W-3).
+- Każdy egzemplarz ma unikalne id, np. `cios#3` (W-4).
+- Trzy frakcje (drużyny):
+
+| Frakcja | Kolor | Styl | Karty |
+|---|---|---|---|
+| Kowale | pomarańczowy | obrażenia | Uderzenie, Podwójny atak, Kowadło, Iskry, Młot |
+| Kupcy | złoty | dobieranie kart, leczenie | Miedziany grosz, Sakiewka, Targ, Kontrakt |
+| Strażnicy | niebieski | tarcza, leczenie | Zasłona, Włócznia, Zioła, Wielka tarcza |
+
+- Karta ma: obrażenia (`damage`), efekt (`effect`: obrażenia, serce, tarcza, dobierz)
+  i premię sojuszu (`ally`), która działa, gdy w tej turze zagrano już inną kartę
+  tej samej frakcji (W-7).
+
+### 3.3 Tura gracza
+
+1. Na początku tury gracz dobiera 3 karty (`HAND_SIZE`). Ręka mieści najwyżej 6 (W-4).
+2. Każda dobrana karta dostaje losowe słówko (W-20). Słowa **nie widać na karcie**:
+   karta pokazuje, co daje.
+3. Gracz dotyka karty → okienko z polskim słowem i 4 odpowiedziami po angielsku (W-5).
+4. **Dobra odpowiedź:** karta leci na stół i działa (W-7):
+   `obrażenia = (damage karty + premie obrażeń) × mnożnik combo × (2, gdy KRYTYK)`.
+   Jeśli wróg ma tarczę (po akcji „obrona”), najpierw ona pochłania obrażenia, reszta zdejmuje życie.
+   Combo: 2 dobre z rzędu x2, 3 → x3, 4 i więcej → x4 (W-8). KRYTYK: odpowiedź
+   w 3 s (W-9). Efekt „dobierz” od razu dokłada karty do ręki.
+5. **Pudło:** karta zostaje w ręce przygaszona i nie da się jej zagrać do końca tury,
+   combo spada do 0 (W-6). Do tego od razu 1 punkt ciosu: najpierw zdejmuje go tarcza
+   gracza, a gdy tarczy nie ma, gracz traci serce (W-19).
+6. Gracz kończy turę przyciskiem „Koniec tury”, a tura kończy się też sama, gdy w ręce
+   nie ma kart do zagrania (W-12). Potem jest tura wroga (3.4). Stół i ręka idą na stos
+   odrzuconych; gdy stos do dobrania jest pusty, odrzucone są tasowane (W-10).
+
+### 3.4 Tura wroga (W-13–W-15)
+
+- Przez całą turę gracza nad wrogiem (na lewo od imienia) widać zapowiedź jego następnej
+  akcji: miecz + liczba (atak), czaszka + liczba (mocny atak), tarcza + liczba (obrona) (W-14).
+- Po końcu tury gracza wróg wykonuje tę akcję (W-13):
+  - **atak / mocny atak:** najpierw zdejmuje tarczę gracza, nadmiar odbiera serca;
+  - **obrona:** wróg dostaje tarczę, która chroni go w następnej turze gracza.
+- Na końcu tury wroga tarcza gracza spada do 0. Tarcza wroga zeruje się na początku
+  kolejnej tury wroga. Indeks akcji przesuwa się o jeden, w pętli (W-15).
+- Nowy wróg zaczyna od pierwszej akcji na swojej liście.
+- Logika: `src/systems/combat.ts` (`resolveEnemyTurn`, `currentEnemyAction`), testy `tests/combat.test.ts`.
+
+### 3.5 Koniec walki i runy
+
+- Wróg pokonany → ekran nagrody „Wybierz jedną kartę do talii”: 3 karty do wyboru,
+  wybrana trafia na wierzch stosu do dobrania; podsumowanie walki: zadane obrażenia
+  i najlepsze combo (W-11).
+- Ostatni wróg pokonany → „Wygrana!”. 0 serc → „Przegrana...”. Oba z przyciskiem
+  „Jeszcze raz” (W-17).
+- Rekordy: najdłuższe combo i najszybsza wygrana runa, komunikat „Nowy rekord!” (W-40).
+
+## 4. Słówka i trudność
+
+- Dane: `src/data/words.json` (96 słów, rozdziały 0–3) i `sentences.json` (18 zdań z luką).
+- Losowanie słowa ma wagi (W-20): ostatnio pomylone 6, nowe 4, w trakcie nauki 3,
+  opanowane (3 dobre z rzędu) 1. Postęp zapisuje się między sesjami (W-21).
+- **Dziś** karty losują tylko słowa z rozdziału 3 i tylko kierunek PL→EN.
+  `questions.ts` umie też EN→PL i „uzupełnij zdanie”, ale walka ich nie używa (W-22, W-23).
+- **Luka:** w walce nie ma przycisku wymowy słowa (był w Etapie 1) (W-24).
+
+## 5. Wrogowie, głosy i efekty
+
+- Po trafieniu wróg mówi losową kwestię: angielski okrzyk (`cries`, z polskim
+  tłumaczeniem `criesPl`) albo polską kwestię (`hitLinesPl`). Ta sama kwestia nie
+  powtarza się dwa razy z rzędu (W-30).
+- Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez
+  OpenRouter) do `public/assets/voices/`. Gdy pliku brak, mówi syntezator przeglądarki.
+  Klucz API nigdy nie trafia do kodu gry (W-72).
+- Dymki z okrzykami są domyślnie wyłączone (`settings.ts`) (W-31).
+- Cztery śmieszne efekty trafienia: zgniecenie, gwiazdki, komiksowy napis („BUM!”), odlot (W-32).
+- [plan] Przebrania wrogów ze słówek (W-33), złoty wróg (W-34).
+
+## 6. Zapis
+
+- `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
+  (dziś 2): rekordy, postęp słówek, czy widziano podpowiedzi (W-42).
+- Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
+  zamiast błędu. [plan] Migracja zamiast kasowania przy zmianie wersji (W-42).
+
+## 7. Technika (skrót)
+
+- Phaser 4 + TypeScript strict + Vite, PWA (offline, autoaktualizacja), GitHub Pages.
+- Logika w `src/systems/` bez Phasera, testy Vitest w `tests/`.
+- Dane gry w `src/data/*.json`, napisy interfejsu w `src/data/texts.json`.
+- Szczegóły pracy agenta: [AGENTS.md](../AGENTS.md).

@@ -1,0 +1,107 @@
+# English Quest: wymagania
+
+Każde wymaganie ma numer `W-xx`, status i kryteria akceptacji (jak sprawdzić, że działa).
+Numerów nie zmieniamy i nie używamy ponownie; wymaganie wycofane dostaje status ❌.
+Zadania w [ZADANIA.md](../ZADANIA.md) wskazują numery wymagań.
+
+Statusy: ✅ działa · 🔲 do zrobienia · 🟡 działa częściowo · ❌ wycofane
+
+Stan: 2026-12-21, kod po commicie `8f058a8`.
+
+## Walka: podstawy
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-1 | Runa to kolejka wrogów z `enemies.json` w kolejności z pliku | ✅ | Po pokonaniu wroga wchodzi następny z listy; po ostatnim jest „Wygrana!”. |
+| W-2 | Bohater ma 5 serc; 0 serc = przegrana | ✅ | Pasek serc pokazuje 5 na starcie; przy 0 pojawia się „Przegrana...”. |
+| W-3 | Talia startowa 8 kart z `deck.json` (`startingDeck`) | ✅ | Okno „Talia” na starcie pokazuje 8 kart: Uderzenie x5, Podwójny atak, Zasłona, Miedziany grosz. |
+| W-4 | Ręka: 3 karty na turę, najwyżej 6; każda kopia ma własne id (`cios#3`) | ✅ | Po dobraniu ponad 6 kart ręka ma 6. Dwie kopie tej samej karty zachowują się niezależnie. Test: `tests/deck-hand.test.ts`. |
+| W-5 | Zagranie karty = dobra odpowiedź: dotknięcie karty otwiera okienko z polskim słowem i 4 odpowiedziami po angielsku | ✅ | Słowa nie widać na karcie, tylko w okienku. Dokładnie jedna odpowiedź jest poprawna. |
+| W-6 | Pudło: karta zostaje w ręce przygaszona i zablokowana do końca tury; combo = 0 | ✅ | Zablokowanej karty nie da się dotknąć do końca tury. Licznik combo znika. Kara za pudło: W-19. |
+| W-7 | Efekty kart (obrażenia, serce, tarcza, dobierz) i premia sojuszu za drugą kartę tej samej frakcji w turze | ✅ | Druga karta Kowali w turze zadaje +1; napis „Sojusz! +1”. Serca nie przekraczają maksimum. Test: `tests/battle.test.ts`. |
+| W-8 | Combo: seria dobrych odpowiedzi daje mnożnik x2, x3, x4 (maks.) | ✅ | Przy 2 dobrych z rzędu widać „COMBO x2”, a obrażenia się podwajają. |
+| W-9 | KRYTYK: odpowiedź w 3 s = podwójne obrażenia; wolniejsza nie jest karana | ✅ | Szybka odpowiedź pokazuje „KRYTYK!”. |
+| W-10 | Koniec tury: gdy nie ma kart do zagrania, stół i ręka idą na odrzucone; pusty stos do dobrania = tasowanie odrzuconych | ✅ | Widać animację na stos odrzuconych i napis „Tasowanie!”. Test: `tests/deck.test.ts`. |
+| W-11 | Nagroda po walce: wybór 1 z 3 kart, wybrana na wierzch stosu do dobrania; podsumowanie walki | ✅ | Pokonany wróg znika, widać „Wygrana!”, zadane obrażenia i najlepsze combo. Wybrana karta jest w następnej ręce. |
+| W-17 | Koniec runy: ekran „Wygrana!” albo „Przegrana...” z przyciskiem „Jeszcze raz” | ✅ | „Jeszcze raz” zaczyna nową runę od pierwszego wroga i talii startowej. |
+
+## Walka: tura wroga
+
+Dodane 2026-12-21 (commity `d2da1bf`, `8f058a8`). Zasady w [GDD.md](GDD.md#34-tura-wroga-w-13w-15).
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-12 | Przycisk „Koniec tury” (prawy dół, nad stosem odrzuconych); tura kończy się też sama, gdy nie ma kart do zagrania | 🟡 | Działa. Brakuje: pozycja przycisku liczona w scenie, a nie w `layout.ts`, więc test układu nie sprawdza, czy nie nachodzi na karty. |
+| W-13 | Tura wroga: atak zdejmuje najpierw tarczę gracza, nadmiar odbiera serca; po turze wroga tarcza gracza = 0; obrona daje wrogowi tarczę na następną turę gracza | ✅ | Tarcza 2, atak 3 → tarcza 0, serca −1. Test: `tests/combat.test.ts`. |
+| W-14 | Zapowiedź akcji wroga przez całą turę gracza (miecz/czaszka/tarcza + liczba, na lewo od imienia wroga) | ✅ | Przed końcem tury widać, za ile wróg uderzy. |
+| W-15 | Lista akcji wroga `actions` w `enemies.json`, wykonywana po kolei w pętli; nowy wróg zaczyna od pierwszej | ✅ | Nowy wróg z akcjami = tylko wpis w JSON. Testy: `tests/combat.test.ts`, `tests/enemies.test.ts`. |
+| W-16 | Pudło nie zabiera serca, tylko blokuje kartę | ❌ | Wycofane 2026-12-21, zastąpione przez W-19 (patrz DECYZJE.md). |
+| W-18 | Balans: zwykły atak 1–2, mocny 3–4; przegrana dopiero po kilku słabych turach | 🟡 | Liczby wpisane w `enemies.json`. Michał sprawdza w grze, że pierwszą runę da się wygrać przy kilku pomyłkach. |
+| W-19 | Pudło od razu zabiera 1 punkt ciosu: najpierw tarcza gracza, potem serce | ✅ | Tarcza 0, pudło → serca −1; tarcza 1, pudło → tarcza 0, serca bez zmian. Test: `tests/battle.test.ts`. |
+
+## Słówka i nauka
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-20 | Losowanie słów z wagami: pomylone 6, nowe 4, w nauce 3, opanowane (3 dobre z rzędu) 1 | ✅ | Test: `tests/difficulty.test.ts`. |
+| W-21 | Postęp słówek zapisany i zachowany po zamknięciu gry | ✅ | Po odświeżeniu strony opanowane słowa wypadają rzadziej. |
+| W-22 | Bieżący rozdział (3) częściej, plus powtórka rozdziałów 0–2 | 🟡 | Dziś karty losują tylko rozdział 3. Docelowo ok. 3:1 na korzyść bieżącego rozdziału. |
+| W-23 | W walce oprócz PL→EN także EN→PL i „uzupełnij zdanie” (`sentences.json`) | 🟡 | `questions.ts` to umie, ale karty dostają tylko PL→EN. |
+| W-24 | Wymowa słowa po angielsku w okienku odpowiedzi (przycisk głośnika, normalnie i wolno) | 🔲 | Był w Etapie 1 (zadanie 1.5), nie ma go na ekranie kart. Działa offline. |
+| W-25 | Na ekranach nie ma słów „pytanie”, „błąd”, „wynik” | ✅ | Przegląd `src/data/texts.json`. |
+
+## Wrogowie, głosy, efekty
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-30 | Po trafieniu wróg mówi nagraną kwestię (EN okrzyk albo PL kwestia), bez powtórki dwa razy z rzędu; gdy pliku brak, syntezator przeglądarki | ✅ | Wyciszenie wycisza też głosy. Nagrania z `npm run voices`, manifest `public/assets/voices/voices.json`. |
+| W-31 | Dymki z okrzykami domyślnie wyłączone, z ustawieniem do włączenia | 🟡 | Ustawienie jest w `settings.ts`, ale nie ma jeszcze ekranu ustawień (W-67). |
+| W-32 | Śmieszne efekty trafienia (4 rodzaje), mocniejsze przy KRYTYKU i combo x3+ | ✅ | |
+| W-33 | Losowe przebrania wrogów ze słówek (zadanie 1.7) | 🔲 | To samo ziarno = te same przebrania; test. |
+| W-34 | Złoty wróg: ok. 10% szans, więcej życia, dodatkowe serce po wygranej (zadanie 1.8) | 🔲 | Szansa w `enemies.json`. |
+
+## Postęp, rekordy, zapis
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-40 | Rekordy: najdłuższe combo i najszybsza wygrana runa, napis „Nowy rekord!” | ✅ | Test: `tests/save.test.ts`. |
+| W-41 | Podpowiedzi w pierwszej walce pierwszej runy (3 dymki), potem już nie | ✅ | Po pokonaniu pierwszego wroga podpowiedzi nie wracają. |
+| W-42 | Cały stan w jednym `SaveData` z polem `version`, tylko przez `save.ts`; zły zapis nie wywala gry | 🟡 | Dziś zmiana wersji kasuje zapis. Docelowo (przed 2.9) migracja starego zapisu z testem. |
+
+## Ekran i urządzenia
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-50 | Stała rozdzielczość logiczna 960×540 (`Scale.EXPAND`), gra tylko w poziomie; telefon w pionie pokazuje „Obróć telefon poziomo” | ✅ | |
+| W-51 | Żadne elementy ekranu walki nie nachodzą na siebie | 🟡 | Test `tests/layout.test.ts` dla szerokości 960, 1168, 1280 przechodzi. Michał potwierdza na iPhonie w poziomie i na iPadzie. |
+| W-52 | Ostre, czytelne napisy: czcionki Press Start 2P i VT323, minimalne rozmiary i kontrast z [UI.md](UI.md) | ✅ | |
+| W-53 | PWA: działa offline, sama się aktualizuje, numer wersji na ekranie startowym | ✅ | |
+| W-54 | Dźwięk dopiero po pierwszym dotknięciu (iOS); przycisk wyciszenia | ✅ | |
+| W-55 | Bezpieczny obszar ekranu iPhone'a (notch) | ✅ | Test: `tests/safeArea.test.ts`. |
+| W-56 | Przyciski min. 44×44, nic nie wymaga hover ani klawiatury | ✅ | |
+
+## Etap 2: runda (plan)
+
+Szczegóły w [GDD.md](GDD.md#2-pętla-gry) i przewodniku Etapu 2.
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-60 | Mapa z kart: 8–10 kart w 2 ścieżkach, schodzą się przed bossem; wybór ścieżki; stan w `SaveData` | 🔲 | Min. 1 skrzynia i 1 ognisko na ścieżce. To samo ziarno = ta sama mapa (test). |
+| W-61 | Skrzynie i przedmioty z `items.json` (Miecz, Eliksir, Lupa, Tarcza) | 🔲 | Losowanie przez `rng.ts`, logika z testami. |
+| W-62 | Ognisko (odpoczynek albo przedmiot) i wydarzenia z `events.json` (wybór z 2) | 🔲 | Teksty po polsku, krótkie. |
+| W-63 | Boss Targu: 3 fazy, własne kwestie, ekran zwycięstwa z łupem | 🔲 | Wpis w `enemies.json` z `boss: true`. |
+| W-64 | Surowce (drewno, żelazo, kryształ) za walki; zostają po przegranej | 🔲 | Zapis w `SaveData` z migracją (W-42). |
+| W-65 | Warsztat: crafting kart, skórek i drugiego bohatera z `recipes.json` | 🔲 | |
+| W-66 | Stragan na Targu: 4 poziomy rozbudowy za surowce | 🔲 | |
+| W-67 | Ekran startowy: bohater, imię, „Wyrusz!”, „Warsztat”, „Stragan”, ustawienia (głośność, dymki, reset z potwierdzeniem), wersja | 🔲 | Dziś jest tylko „Dotknij, aby zacząć” i tymczasowa scena Menu. |
+
+## Wymagania stałe (dla każdej zmiany)
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-70 | Tylko zasoby CC0 lub z licencją na publikację, każdy plik w `CREDITS.md` | ✅ | |
+| W-71 | Zero danych osobowych dziecka, żadnej analityki ani zewnętrznych skryptów | ✅ | |
+| W-72 | Klucze API nigdy w kodzie gry ani w repo (`.env.local` w `.gitignore`) | ✅ | |
+| W-73 | Logika w `src/systems/` bez Phasera, z testami Vitest; dane w `src/data/*.json`; napisy w `texts.json` | ✅ | |
+| W-74 | `npm run build` i `npm test` przechodzą po każdej zmianie | ✅ | |
+| W-75 | Z podręcznika Stay Brainy 4 tylko tematy i słówka | ✅ | |

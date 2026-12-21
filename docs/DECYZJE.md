@@ -1,0 +1,62 @@
+# English Quest: dziennik decyzji
+
+Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na górze.
+Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
+nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
+
+## 2026-12-21
+
+- **Pudło znów boli: od razu 1 punkt ciosu** (tarcza, potem serce), obok tury wroga (W-19).
+  Zastępuje „pudło nie zabiera serca” (W-16) z wpisu o turze wroga niżej. *Powód:* po wprowadzeniu
+  tury wroga pomyłka nic nie kosztowała, walka była za łatwa (zmiana Michała, commit `8f058a8`).
+- **Jedna dokumentacja w `docs/`.** GDD, wymagania, UI i ten dziennik w repo gry są
+  źródłem prawdy. Przewodniki etapów w Claude Docs zostają jako historia.
+  Zmiana zasad gry zaczyna się od wpisu w `docs/`, dopiero potem kod.
+  *Powód:* zmiany szły równolegle przez Hermesa i rozmowy z Claude, bez wspólnego zapisu.
+- **Tura wroga z zapowiedzią ataku** (W-12–W-15, wdrożone w `d2da1bf`; plan w `PLAN-tura-wroga.md`). Gracz kończy turę,
+  wróg atakuje, tarcza pochłania, nadmiar zdejmuje serca, tarcza się zeruje; nad wrogiem
+  widać następną akcję; pudło przestaje boleć. *Powód:* wrogowie nigdy nie atakowali,
+  a tarcza tylko rosła; zapowiedź ataku to najciekawszy element gier karcianych tego typu.
+  Zastępuje zasadę „pudło = atak wroga” z Etapu 1.
+- **Stała rozdzielczość 960×540, tylko poziomo** (W-50). *Powód:* przy `Scale.RESIZE`
+  i stałych pikselach elementy nachodziły na siebie na iPhonie w poziomie. Telefon w pionie
+  pokazuje „Obróć telefon poziomo”. Zastępuje zasadę „układ poziomy i pionowy”.
+- **Czcionki pixelowe Press Start 2P i VT323 (OFL), lokalnie** (W-52). *Powód:* cienka
+  czcionka systemowa przy `pixelArt: true` była nieczytelna („e” jak „c”).
+- **Karta pokazuje, co daje; słowo dopiero po dotknięciu** (W-5). *Powód:* Michał:
+  ważniejsze jest, co się kupuje do walki, niż jakie słowo będzie tłumaczone.
+- **Stół „Zagrane w tej turze”, stosy w rogach, okno „Talia”.** *Powód:* gubiło się,
+  która karta jest w ręce, która zagrana, a która w talii.
+- **Pudło blokuje kartę do końca tury** zamiast ją wyrzucać (W-6). *Powód:* czytelniej
+  dla dziecka, karta nie znika bez śladu.
+- **Ręka do 6 kart, unikalne id każdej kopii** (W-4). *Powód:* błąd, w którym dobrana karta znikała.
+- **Dymki z okrzykami wrogów domyślnie wyłączone** (W-31). *Powód:* nagranie i tak mówi
+  kwestię, a dymek zasłaniał planszę.
+- **Głosy wrogów nagrywane offline przez Seed-TTS 3.0** (W-30, W-72). *Powód:* zabawne
+  głosy zapamiętuje się najbardziej; klucz API nie może trafić do publicznej gry, więc
+  nagrania powstają skryptem, a gra tylko je odtwarza.
+- **Bez magii; bohater-wojownik; walka jako budowanie talii** (Star Realms: 3 frakcje,
+  sojusze, karta-nagroda po walce), **combo, KRYTYK, rekordy, rosnąca trudność**
+  (W-7–W-11, W-20, W-40). *Powód:* syn nie lubi angielskiego, magię uważa za dziecinną;
+  lubi Star Realms, Minecraft, Stardew Valley, Forza Horizon. Gdy już zacznie, uczy się szybko.
+- **Surowce, warsztat i stragan zamiast gwiazdek** (W-64–W-66). *Powód:* nagroda
+  za grę, nie za ocenę; mechanika z Minecrafta i Stardew Valley.
+
+## 2026-12-20
+
+- **Grafika Kenney Tiny Dungeon i Tiny Town (CC0)** (W-70). *Powód:* darmowe, z licencją
+  na publikację, spójny styl 16-bit.
+- **Zakazy dla agenta w AGENTS.md:** bez `sudo`, bez przeglądarki, bez uruchamiania
+  czegokolwiek w Windows, bez dotykania tokenów i haseł. *Powód:* Hermes próbował tych rzeczy.
+
+## 2026-12-19
+
+- **Stack: Phaser 4 + TypeScript + Vite, PWA, GitHub Pages** (publiczne repo `english-quest`).
+  *Powód:* jeden kod na iPhone/iPad i komputer, zero kosztów hostingu.
+- **Treść według Stay Brainy 4; kraina = rozdział; PoC = rozdział 3 (Targ)** z powtórką
+  Welcome–2 (W-22, W-75). Z podręcznika tylko tematy i słówka. *Powód:* syn przerabia
+  rozdział 3; gra może być kiedyś publiczna (prawa autorskie).
+- **Hermes Agent w osobnym profilu `english-quest`, tani model na co dzień, mocniejszy
+  tylko do planów** trudnych zadań. *Powód:* budżet ok. 60 zł/mies.
+- **Zapis w `localStorage`, jeden `SaveData` z wersją, tylko przez `save.ts`** (W-42).
+  *Powód:* później łatwa podmiana na serwer.
