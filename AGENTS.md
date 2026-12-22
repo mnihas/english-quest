@@ -62,8 +62,8 @@ Zasady:
 ```
 src/
   main.ts            konfiguracja Phaser
-  scenes/            Boot, Menu, Map (tor kart), Battle, Result, Camp (baza)
-  systems/           logika bez Phaser: run.ts (losowanie toru), battle.ts, questions.ts, save.ts, rng.ts
+  scenes/            Boot, Menu (planowany ekran wyboru, W-97), Battle; planowana Mine (kopalnia, W-94)
+  systems/           logika bez Phaser: battle.ts, questions.ts, save.ts, rng.ts
   ui/                przyciski, paski życia, okna dialogowe
   data/              TYLKO dane JSON: words.json, sentences.json, enemies.json, deck.json, texts.json, effects.json
                      (później items.json, events.json, recipes.json, worlds.json)

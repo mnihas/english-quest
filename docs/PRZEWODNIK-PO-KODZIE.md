@@ -331,8 +331,6 @@ Po każdej zmianie: `npm test` i `npm run build`. Test `tests/data.test.ts` piln
 
 ## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 21.12.2026)
 
-- `AGENTS.md` wymienia sceny Map, Result, Camp oraz plik `run.ts`: jeszcze nie istnieją
-  (to plany z Etapu 2).
 - `MenuScene` jest zarejestrowana, ale żadna scena jej nie uruchamia; Boot idzie od razu do Battle.
 - `BattleScene.ts` ma ~2000 linii. Działa, ale przy kolejnych funkcjach warto prosić Hermesa
   o wydzielanie części do `ui/` albo `systems/`.
