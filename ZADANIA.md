@@ -53,4 +53,4 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 
 ## Nowe wymagania
 
-- [ ] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76
+- [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76

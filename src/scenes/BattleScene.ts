@@ -69,6 +69,7 @@ import type {
   WordsData,
 } from '../systems/types';
 import {
+  buildEnemyTauntLines,
   buildEnemyVoiceLines,
   emptyVoiceManifest,
   getVoiceManifest,
@@ -151,6 +152,15 @@ const SPEECH_START_TIMEOUT_MS = 1200;
  */
 const VOICE_LOAD_TIMEOUT_MS = 4000;
 
+/**
+ * Po ilu milisekundach od ciosu wróg się przechwala (kończy się wtedy
+ * czerwony błysk i napis „-N” — W-76).
+ */
+const TAUNT_AFTER_HURT_MS = 360;
+
+/** Najdłuższy czas przechwałki (ms) — po nim tura gracza rusza mimo wszystko. */
+const TAUNT_MAX_MS = 3000;
+
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
 type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
 
@@ -197,6 +207,7 @@ export class BattleScene extends Phaser.Scene {
   private cryText: string | null = null;
   private lastVoiceKey: string | null = null;
   private activeVoice: Phaser.Sound.BaseSound | null = null;
+  private tauntFinish: (() => void) | null = null;
   private voiceManifest: VoiceManifest | null = null;
   private turnId = 0;
   private turnPauseDone = true;
@@ -320,6 +331,7 @@ export class BattleScene extends Phaser.Scene {
     this.cryText = null;
     this.lastVoiceKey = null;
     this.activeVoice = null;
+    this.tauntFinish = null;
     this.voiceManifest = null;
     this.hitEffects = new HitEffectPlayer(this);
 
@@ -869,11 +881,62 @@ export class BattleScene extends Phaser.Scene {
     }
     if (result.heartsLost > 0) {
       this.showHeroHurt(result.heartsLost, 120);
+      if (strong) this.cameras.main.shake(120, 0.005);
+
+      // Wróg przechwala się po animacji utraty serca (W-76), a tura gracza
+      // zaczyna się dopiero po skończeniu kwestii (albo po bezpieczniku 3 s).
+      const enemy = currentEnemy(this.battle);
+      this.time.delayedCall(TAUNT_AFTER_HURT_MS, () => {
+        if (!this.sys.isActive()) return;
+        this.sayEnemyTaunt(enemy, () => this.finishEnemyTurn());
+      });
+      return;
     }
 
     if (strong) this.cameras.main.shake(120, 0.005);
 
     this.time.delayedCall(strong ? 950 : 750, () => this.finishEnemyTurn());
+  }
+
+  /**
+   * Po udanym ciosie wroga (bohater stracił serce) wróg mówi losową
+   * przechwałkę z `tauntLinesPl` — tym samym głosem co resztę kwestii,
+   * bez powtórki sprzed chwili. Gdy nie ma nagrania, mówi syntezator.
+   * `onDone` wołane jest po końcu kwestii, przy wyciszeniu albo po 3 s.
+   */
+  private sayEnemyTaunt(enemy: Enemy, onDone: () => void): void {
+    const line = pickVoiceLine(this.rng, buildEnemyTauntLines(enemy), this.lastVoiceKey);
+    this.lastVoiceKey = line.key;
+    this.cryText = line.text;
+    this.showCry();
+
+    let settled = false;
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      if (this.tauntFinish === finish) this.tauntFinish = null;
+      if (this.sys.isActive()) onDone();
+    };
+    this.tauntFinish = finish;
+    const isCurrent = (): boolean => !settled && this.sys.isActive();
+
+    this.time.delayedCall(TAUNT_MAX_MS, finish);
+
+    if (isMuted()) {
+      finish();
+      return;
+    }
+    const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
+    if (file === null) {
+      this.speakLineFallback(enemy, line, isCurrent, finish);
+      return;
+    }
+    this.playVoiceFile(
+      file,
+      isCurrent,
+      () => this.speakLineFallback(enemy, line, isCurrent, finish),
+      finish,
+    );
   }
 
   /** Cios w bohatera: czerwony błysk sylwetki i duży napis „-N” nad głową. */
@@ -1284,21 +1347,29 @@ export class BattleScene extends Phaser.Scene {
       line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
     this.showCry();
 
+    const isCurrent = (): boolean => turn === this.turnId && this.sys.isActive();
+    const onDone = (): void => this.markSpeechDone(turn);
+
     const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
     this.time.delayedCall(delay, () => {
-      if (turn !== this.turnId) return;
+      if (!isCurrent()) return;
       if (isMuted()) {
-        this.markSpeechDone(turn);
+        onDone();
         return;
       }
       // Manifest prawie zawsze jest już pobrany (startuje przy wejściu do walki).
       // Gdy go jeszcze nie ma, zostaje mowa przeglądarki — nic nie czeka.
       const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
       if (file === null) {
-        this.speakLineFallback(enemy, line, turn);
+        this.speakLineFallback(enemy, line, isCurrent, onDone);
         return;
       }
-      this.playVoiceFile(file, turn, () => this.speakLineFallback(enemy, line, turn));
+      this.playVoiceFile(
+        file,
+        isCurrent,
+        () => this.speakLineFallback(enemy, line, isCurrent, onDone),
+        onDone,
+      );
     });
   }
 
@@ -1307,7 +1378,12 @@ export class BattleScene extends Phaser.Scene {
    * naprawdę wypadnie, i zostaje tam do końca sesji. `fallback` gra, gdy
    * plik się nie pobierze albo pobieranie trwa zbyt długo.
    */
-  private playVoiceFile(file: string, turn: number, fallback: () => void): void {
+  private playVoiceFile(
+    file: string,
+    isCurrent: () => boolean,
+    fallback: () => void,
+    onDone: () => void,
+  ): void {
     // Bez dźwięku w przeglądarce (np. wyłączony Web Audio) plik nigdy się nie odegra.
     if (this.sound instanceof Phaser.Sound.NoAudioSoundManager) {
       fallback();
@@ -1316,7 +1392,7 @@ export class BattleScene extends Phaser.Scene {
 
     const key = voiceAudioKey(file);
     if (this.cache.audio.exists(key)) {
-      this.startVoiceSound(key, turn);
+      this.startVoiceSound(key, onDone);
       return;
     }
 
@@ -1326,15 +1402,15 @@ export class BattleScene extends Phaser.Scene {
       settled = true;
       cleanup();
       timer.remove(false);
-      if (turn !== this.turnId || !this.sys.isActive()) return;
-      this.startVoiceSound(key, turn);
+      if (!isCurrent()) return;
+      this.startVoiceSound(key, onDone);
     };
     const onError = (failed: { key?: string }): void => {
       if (failed.key !== key || settled) return;
       settled = true;
       cleanup();
       timer.remove(false);
-      if (turn !== this.turnId || !this.sys.isActive()) return;
+      if (!isCurrent()) return;
       fallback();
     };
     const cleanup = (): void => {
@@ -1350,17 +1426,17 @@ export class BattleScene extends Phaser.Scene {
       if (settled) return;
       settled = true;
       cleanup();
-      if (turn !== this.turnId || !this.sys.isActive()) return;
+      if (!isCurrent()) return;
       fallback();
     });
 
     this.load.start();
   }
 
-  /** Puszcza nagranie z pamięci i kończy turę po jego zakończeniu (albo po bezpieczniku). */
-  private startVoiceSound(key: string, turn: number): void {
+  /** Puszcza nagranie z pamięci i woła `onDone` po jego zakończeniu (albo po bezpieczniku). */
+  private startVoiceSound(key: string, onDone: () => void): void {
     if (isMuted() || !this.cache.audio.exists(key)) {
-      this.markSpeechDone(turn);
+      onDone();
       return;
     }
 
@@ -1373,7 +1449,7 @@ export class BattleScene extends Phaser.Scene {
       finished = true;
       if (this.activeVoice === sound) this.activeVoice = null;
       sound.destroy();
-      this.markSpeechDone(turn);
+      onDone();
     };
     sound.once(Phaser.Sound.Events.COMPLETE, finish);
     sound.once(Phaser.Sound.Events.STOP, finish);
@@ -1390,9 +1466,14 @@ export class BattleScene extends Phaser.Scene {
    * Awaryjna mowa przeglądarki, gdy nagrania nie ma. Angielska kwestia idzie
    * głosem en-GB, polska — polskim głosem wroga (płeć i tempo z enemies.json).
    */
-  private speakLineFallback(enemy: Enemy, line: EnemyVoiceLine, turn: number): void {
+  private speakLineFallback(
+    enemy: Enemy,
+    line: EnemyVoiceLine,
+    isCurrent: () => boolean,
+    onDone: () => void,
+  ): void {
     if (!isSpeechSupported()) {
-      this.markSpeechDone(turn);
+      onDone();
       return;
     }
 
@@ -1405,24 +1486,24 @@ export class BattleScene extends Phaser.Scene {
       onStart: () => {
         started = true;
       },
-      onEnd: () => this.markSpeechDone(turn),
+      onEnd: () => onDone(),
     };
     const startedSpeech =
       line.lang === 'en'
         ? speakEnglish(line.text, options)
         : speakPolish(line.text, { ...options, voice: enemy.voice });
     if (!startedSpeech) {
-      this.markSpeechDone(turn);
+      onDone();
       return;
     }
 
     this.time.delayedCall(SPEECH_START_TIMEOUT_MS, () => {
-      if (!started) this.markSpeechDone(turn);
+      if (!started && isCurrent()) onDone();
     });
     // Bezpiecznik: jeśli mowa ruszyła, ale nie zgłosi końca, i tak idziemy dalej.
-    this.time.delayedCall(estimateSpeechMs(line.text, enemy.voiceRate), () =>
-      this.markSpeechDone(turn),
-    );
+    this.time.delayedCall(estimateSpeechMs(line.text, enemy.voiceRate), () => {
+      if (isCurrent()) onDone();
+    });
   }
 
   /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
@@ -1433,6 +1514,7 @@ export class BattleScene extends Phaser.Scene {
     }
     cancelSpeech();
     this.markSpeechDone(this.turnId);
+    this.tauntFinish?.();
   }
 
   /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */

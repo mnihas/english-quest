@@ -60,7 +60,7 @@ const only = (option('only') ?? '')
 
 /**
  * Buduje listę wszystkich kwestii do nagrania.
- * Identyfikator kwestii w ramach wroga to `cry-1`… albo `hit-1`… — stały, więc nazwa pliku
+ * Identyfikator kwestii w ramach wroga to `cry-1`…, `hit-1`… albo `taunt-1`… — stały, więc nazwa pliku
  * nie zależy od treści. Zmiana tekstu jest wykrywana hashem, nie nazwą pliku.
  */
 function buildJobs() {
@@ -83,6 +83,7 @@ function buildJobs() {
     const groups = [
       ['cry', 'en', enemy.cries],
       ['hit', 'pl', enemy.hitLinesPl],
+      ['taunt', 'pl', enemy.tauntLinesPl],
     ];
     for (const [prefix, lang, lines] of groups) {
       if (!Array.isArray(lines)) {

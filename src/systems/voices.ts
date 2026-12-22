@@ -2,8 +2,8 @@
  * Nagrania głosów wrogów (manifest `public/assets/voices/voices.json`).
  *
  * Manifest tworzy `scripts/generate-voices.mjs`. Klucz wpisu to
- * `<wróg>/cry-<numer>` (okrzyk EN) albo `<wróg>/hit-<numer>` (kwestia PL),
- * a wartość podaje plik MP3 i język.
+ * `<wróg>/cry-<numer>` (okrzyk EN), `<wróg>/hit-<numer>` (kwestia PL)
+ * albo `<wróg>/taunt-<numer>` (przechwałka PL), a wartość podaje plik MP3 i język.
  *
  * Moduł jest czysty (bez Phasera): sprawdza manifest, składa listę kwestii
  * wroga razem z tłumaczeniem i losuje następną. Scena walki tylko odtwarza
@@ -14,8 +14,8 @@ import { stripAudioTags } from './enemies';
 import type { Rng } from './rng';
 import type { Enemy } from './types';
 
-/** Rodzaje kwestii: okrzyk po angielsku i kwestia po trafieniu po polsku. */
-export type VoiceLineKind = 'cry' | 'hit';
+/** Rodzaje kwestii: okrzyk po angielsku, kwestia po trafieniu i przechwałka po udanym ciosie. */
+export type VoiceLineKind = 'cry' | 'hit' | 'taunt';
 
 /** Języki nagrań w manifeście. */
 export type VoiceLineLang = 'en' | 'pl';
@@ -155,6 +155,21 @@ export function buildEnemyVoiceLines(enemy: Enemy): EnemyVoiceLine[] {
   });
 
   return lines;
+}
+
+/**
+ * Spisuje przechwałki wroga (`tauntLinesPl`) — polskie kwestie, które wróg
+ * mówi po tym, jak w swojej turze odbierze bohaterowi serce.
+ * Klucze to `<wróg>/taunt-1`…`<wróg>/taunt-8` (nagrania z `npm run voices`).
+ */
+export function buildEnemyTauntLines(enemy: Enemy): EnemyVoiceLine[] {
+  return enemy.tauntLinesPl.map((line, index) => ({
+    key: `${enemy.id}/taunt-${String(index + 1)}`,
+    kind: 'taunt',
+    lang: 'pl',
+    text: stripAudioTags(line),
+    translation: null,
+  }));
 }
 
 /** Plik MP3 dla kwestii albo `null`, gdy manifest go nie zna. */

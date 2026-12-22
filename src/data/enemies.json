@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "enemies": [
     {
       "id": "slime",
@@ -33,6 +33,16 @@
         "[pleading] Zbierz mnie z podłogi, proszę...",
         "[hopeless] Jestem mokrą porażką, glup, glup.",
         "[frustrated] Dobra, ale następny raz będzie gęstszy!"
+      ],
+      "tauntLinesPl": [
+        "[excited] Chlup! Jestem największym glutem w krainie!",
+        "[laughing] Glup, glup! Trafiłem! Jestem mistrzem!",
+        "[confident] Widzisz? Gluty też umieją bić!",
+        "[happy] Plask! To był mój najlepszy skok!",
+        "[excited] Glup! Jestem super szybkim śluzem!",
+        "[laughing] Uwaga, nadchodzi glutowa potęga!",
+        "[confident] Ha! Mój glut jest nie do zdarcia!",
+        "[surprised] Ojej! Ale mi wyszło! Chlup!"
       ],
       "actions": [{ "type": "attack", "value": 1 }]
     },
@@ -68,6 +78,16 @@
         "[puzzled] Skąd ty znasz takie słowa?!",
         "[guilty] Dobra, dobra, ale to nie było fair!",
         "[disappointed] Squeak... dobra, przyznaję, umiesz."
+      ],
+      "tauntLinesPl": [
+        "[excited] Eek! Jestem najszybszym nietoperzem na świecie!",
+        "[laughing] Trzep, trzep! Nie dogonisz mnie!",
+        "[confident] Ha! Moje skrzydła są jak błyskawica!",
+        "[happy] Pisk! Udało się! Jestem genialny!",
+        "[excited] Flap! Latam szybciej niż twój cień!",
+        "[laughing] Iik! To ja tu rządzę jaskinią!",
+        "[confident] Eek! Piskliwy, ale groźny!",
+        "[happy] Trzep! Kolejny cios prosto w cel!"
       ],
       "actions": [
         { "type": "attack", "value": 1 },
@@ -108,6 +128,16 @@
         "[embarrassed] Przegrałem? Ja? Z ośmioma nogami?",
         "[frustrated] Dobra, ale osiem razy to nie fair!"
       ],
+      "tauntLinesPl": [
+        "[confident] Ha! Osiem nóg, osiem razy lepszy cios!",
+        "[laughing] Ssss! Moja sieć jest nie do zdarcia!",
+        "[excited] Hiss! Jestem najszybszym tkaczem sieci!",
+        "[confident] Uwaga! Pająk wchodzi do akcji!",
+        "[happy] Ssss! Trafiony! Jestem genialny!",
+        "[laughing] Ha! Nawet mucha by mi pozazdrościła!",
+        "[confident] Osiem nóg i ani jednej pomyłki!",
+        "[excited] Hiss! To dopiero początek pajęczej mocy!"
+      ],
       "actions": [
         { "type": "attack", "value": 1 },
         { "type": "block", "value": 1 },
@@ -146,6 +176,16 @@
         "[sympathetic] Uuu, ale ty masz celne słówka!",
         "[thoughtful] Jestem duchem, ale czuję wstyd.",
         "[sad] Wrócę... może jutro, po śniadaniu."
+      ],
+      "tauntLinesPl": [
+        "[sarcastic] Buuu! Straszę lepiej niż myślałem!",
+        "[laughing] Szuuu! Widzisz? Duch też potrafi!",
+        "[confident] Ha! Jestem najstraszniejszym duchem tutaj!",
+        "[happy] Uuu! Udało mi się! Kto by pomyślał?",
+        "[sarcastic] Buuu! Moje przejście przez ściany to sukces!",
+        "[laughing] Szuuu! Strach ma wielkie oczy, co?",
+        "[excited] Uuu! Jestem duchem z klasą!",
+        "[confident] Ha! Nawet mnie nie złapiesz!"
       ],
       "actions": [
         { "type": "block", "value": 1 },
@@ -186,6 +226,16 @@
         "[confident] Dobra, ale następne będzie trudniejsze!",
         "[in pain] Auaaa! To bolało bardziej niż głód!"
       ],
+      "tauntLinesPl": [
+        "[excited] Awooo! Jestem najgłośniejszym wilkołakiem w lesie!",
+        "[laughing] Wrrr! Czujesz moje wielkie łapy?",
+        "[confident] Awooo! To był kęs mistrza!",
+        "[happy] Ha! Wilkołak zawsze trafia w cel!",
+        "[excited] Wrrr! Sierść mi się jeży z dumy!",
+        "[laughing] Awooo! Uciekaj, bo nadchodzi wielki wilk!",
+        "[confident] Ha! Moje pazury są jak brzytwy!",
+        "[excited] Wrrr! Jestem postrachem całego lasu!"
+      ],
       "actions": [
         { "type": "attack", "value": 2 },
         { "type": "block", "value": 2 },
@@ -224,6 +274,16 @@
         "[puzzled] Skąd... ty... znasz takie słowa?",
         "[thoughtful] Troll się nie denerwuje... czekaj, denerwuje.",
         "[guilty] Me... przepraszam, po polsku: jestem smutny."
+      ],
+      "tauntLinesPl": [
+        "[confident] Ha! Troll wielki, troll silny! Duża maczuga!",
+        "[laughing] Hm! Trafiłem! Troll jest mistrzem!",
+        "[excited] Ha! Moja maczuga nigdy nie chybia!",
+        "[happy] Hehe! Troll zrobił dobre bum!",
+        "[confident] Uwaga! Nadchodzi największy troll!",
+        "[laughing] Hm! Widzisz? Troll też umie celować!",
+        "[excited] Ha! Jestem najsilniejszy w jaskini!",
+        "[confident] Hehe! Duży troll, duży cios!"
       ],
       "actions": [
         { "type": "attack", "value": 2 },

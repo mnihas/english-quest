@@ -6,6 +6,7 @@ import { createRng } from '../src/systems/rng';
 import type { EnemiesData } from '../src/systems/types';
 import type { EnemyVoiceLine } from '../src/systems/voices';
 import {
+  buildEnemyTauntLines,
   buildEnemyVoiceLines,
   emptyVoiceManifest,
   loadVoiceManifest,
@@ -157,6 +158,36 @@ describe('buildEnemyVoiceLines', () => {
       const keys = buildEnemyVoiceLines(enemy).map((line) => line.key);
       expect(new Set(keys).size).toBe(keys.length);
     }
+  });
+});
+
+describe('buildEnemyTauntLines', () => {
+  it('każdy wróg ma 8 przechwałek z kluczami taunt-1…taunt-8, bez tagów', () => {
+    for (const enemy of enemies) {
+      const lines = buildEnemyTauntLines(enemy);
+      expect(lines).toHaveLength(8);
+      expect(lines.map((line) => line.key)).toEqual(
+        Array.from({ length: 8 }, (_, index) => `${enemy.id}/taunt-${String(index + 1)}`),
+      );
+      for (const line of lines) {
+        expect(line.kind).toBe('taunt');
+        expect(line.lang).toBe('pl');
+        expect(line.translation).toBeNull();
+        expect(line.text.startsWith('[')).toBe(false);
+        expect(line.text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('losowanie przechwałki nie powtarza poprzedniej i jest powtarzalne z ziarnem', () => {
+    const slime = enemies.find((enemy) => enemy.id === 'slime')!;
+    const lines = buildEnemyTauntLines(slime);
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const picked = pickVoiceLine(createRng(seed), lines, 'slime/taunt-3');
+      expect(picked.key).not.toBe('slime/taunt-3');
+      expect(picked.kind).toBe('taunt');
+    }
+    expect(pickVoiceLine(createRng(42), lines)).toEqual(pickVoiceLine(createRng(42), lines));
   });
 });
 

@@ -126,6 +126,12 @@ export interface Enemy {
    */
   hitLinesPl: readonly string[];
   /**
+   * Śmieszne polskie przechwałki, które wróg mówi po tym, jak w swojej turze
+   * odbierze bohaterowi serce. Dokładnie 8 kwestii, każda z tagiem emocji
+   * na początku i najwyżej 60 znaków bez tagu (np. `"[confident] Ha! Jestem mistrzem!"`).
+   */
+  tauntLinesPl: readonly string[];
+  /**
    * Lista akcji, które wróg wykonuje po kolei w pętli, jedna na koniec każdej
    * tury gracza. Np. Nietoperz: [atak 1, atak 1, atak 2].
    */

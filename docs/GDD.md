@@ -120,7 +120,7 @@ Przegrana kończy runę, ale surowce zostają.
 - Po trafieniu wróg mówi losową kwestię: angielski okrzyk (`cries`, z polskim
   tłumaczeniem `criesPl`) albo polską kwestię (`hitLinesPl`). Ta sama kwestia nie
   powtarza się dwa razy z rzędu (W-30).
-- [plan] Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
+- Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
   śmiesznych polskich kwestii (`tauntLinesPl`), nagranych tym samym głosem; bez powtórki
   dwa razy z rzędu. Gdy cios zatrzymała tarcza albo przy pudle, wróg milczy (W-76).
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez

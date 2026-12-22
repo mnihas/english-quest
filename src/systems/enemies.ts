@@ -39,6 +39,12 @@ export const MAX_HIT_LINE_LENGTH = 50;
  */
 export const MAX_CRY_TRANSLATION_LENGTH = 60;
 
+/** Ile polskich przechwałek po udanym ciosie musi mieć wróg. */
+export const TAUNT_LINE_COUNT = 8;
+
+/** Maksymalna długość przechwałki bez tagu emocji. */
+export const MAX_TAUNT_LINE_LENGTH = 60;
+
 /** Dozwolone płcie głosu wroga. */
 const ENEMY_VOICES: readonly EnemyVoice[] = ['male', 'female'];
 
@@ -303,6 +309,29 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
     }
 
     if (
+      !Array.isArray(enemy.tauntLinesPl) ||
+      enemy.tauntLinesPl.length !== TAUNT_LINE_COUNT
+    ) {
+      throw new RangeError(
+        `enemies: ${enemy.id} ma złe przechwałki (tauntLinesPl) — musi być dokładnie ${String(TAUNT_LINE_COUNT)} (ma ${String(Array.isArray(enemy.tauntLinesPl) ? enemy.tauntLinesPl.length : 0)})`,
+      );
+    }
+    for (const line of enemy.tauntLinesPl) {
+      const problem = checkLine(line);
+      if (problem !== null) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma złą przechwałkę \"${String(line)}\": ${problem}`,
+        );
+      }
+      const text = stripAudioTags(line);
+      if (text.length > MAX_TAUNT_LINE_LENGTH) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma za długą przechwałkę (${String(text.length)} znaków, max ${String(MAX_TAUNT_LINE_LENGTH)}): \"${text}\"`,
+        );
+      }
+    }
+
+    if (
       !Array.isArray(enemy.actions) ||
       enemy.actions.length === 0
     ) {
@@ -326,6 +355,7 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
       cries: enemy.cries.slice(),
       criesPl: enemy.criesPl.slice(),
       hitLinesPl: enemy.hitLinesPl.slice(),
+      tauntLinesPl: enemy.tauntLinesPl.slice(),
       actions: enemy.actions.map((action) => ({ ...action })),
     });
   }
