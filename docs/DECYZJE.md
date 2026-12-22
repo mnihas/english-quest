@@ -6,6 +6,10 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Ustawienia w osobnym kluczu `localStorage`, nie w `SaveData`** (W-80); wyjątek od
+  „cały stan w jednym `SaveData`” (W-42). *Powód:* dziś zmiana wersji `SaveData` kasuje
+  zapis, więc ustawienia znikałyby przy każdej aktualizacji gry; reset postępu też nie
+  powinien zmieniać języka ani dźwięku. Okienko z ekranu głównego: prośba Michała.
 - **Język wrogów w ustawieniach, osobno okrzyki i kwestie, domyślnie po polsku** (W-79).
   Zastępuje losowanie „EN okrzyk albo PL kwestia” z W-30 w części o języku. *Powód:* Michał:
   wróg raz mówił po polsku, raz po angielsku; później wybór ma być na ekranie ustawień.

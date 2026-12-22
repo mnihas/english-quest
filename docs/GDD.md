@@ -151,6 +151,9 @@ Przegrana kończy runę, ale surowce zostają.
   (dziś 2): rekordy, postęp słówek, czy widziano podpowiedzi (W-42).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. [plan] Migracja zamiast kasowania przy zmianie wersji (W-42).
+- [plan] Ustawienia (dźwięk, dymki, język okrzyków i kwestii wrogów) osobno: klucz
+  `english-quest/settings`, tylko przez `src/systems/settings.ts`, zmieniane w okienku
+  „Ustawienia” z ekranu głównego. Zły zapis = wartości domyślne (W-80).
 
 ## 7. Technika (skrót)
 

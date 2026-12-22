@@ -101,6 +101,12 @@ i „Słuchaj wolno” (W-24). Ukryte, gdy przeglądarka nie ma mowy.
 „English Quest” (Press Start 2P), „Dotknij, aby zacząć”, na dole wersja i build
 (VT323 20 px, `#c9c1f0`). [plan, W-67] pełne menu.
 
+[plan, W-80] Prawy górny róg: przycisk z zębatką (min. 44×44 pt), otwiera okienko
+„Ustawienia”. Okienko jak okienko odpowiedzi (3.2): przyciemnione tło, tytuł, 4 wiersze
+(nazwa po lewej, duży przełącznik po prawej): Dźwięk wł./wył., Dymki wrogów wł./wył.,
+Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski; na dole „Gotowe”.
+Dotknięcie poza okienkiem nie startuje gry.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
