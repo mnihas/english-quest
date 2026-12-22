@@ -111,6 +111,27 @@ Wrogowie w kolejności walk:
   „Jeszcze raz” (W-17).
 - Rekordy: najdłuższe combo i najszybsza wygrana runa, komunikat „Nowy rekord!” (W-40).
 
+### 3.6 Uderz albo ryzykuj [plan] (W-85–W-87)
+
+Zmienia punkty 4 i 5 z 3.3. Do wdrożenia obowiązują zasady opisane wyżej.
+
+1. Gracz dotyka karty i tłumaczy pierwsze słowo.
+2. Po trafieniu wybiera: **Uderz** (karta działa od razu) albo **Ryzykuj** (kolejne słowo,
+   mocniejsza karta). Najwyżej 3 słowa na kartę.
+3. Siła karty: x1, x2, x3 za 1, 2, 3 trafione słowa. Mnoży wszystkie efekty karty z premią sojuszu.
+   Karta z obrażeniami dostaje do tego +1 za KRYTYK (szybka odpowiedź na słowo już poznane).
+4. Pudło na pierwszym słowie: karta zablokowana i 1 punkt ciosu, jak dziś.
+   Pudło przy ryzyku: 1 punkt ciosu, premia przepada, karta działa z siłą x1.
+5. Po pudle gracz widzi i słyszy poprawną parę słów, a słowo wraca w następnej turze.
+6. Seria trafień między kartami nie mnoży obrażeń. Liczy się tylko do rekordu.
+
+Przykład: Troll ma 6 życia i zapowiada mocny cios za 3. Karta za 2 obrażenia pokona go tylko
+przy trzech słowach. Gracz decyduje, czy woli ryzyko, czy Zasłonę.
+
+Życie wrogów po zmianie: Śluz 1, Nietoperz 3, Pająk 4, Duch 5, Wilkołak 6, Troll 6.
+Cel: ok. 20–28 słów na wygraną rundę (dziś 8–11). Liczby z symulacji: przy 90% trafień gracz
+wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzenia w grze (W-18).
+
 ## 4. Słówka i trudność
 
 - Dane: `src/data/words.json` (96 słów, rozdziały 0–3) i `sentences.json` (18 zdań z luką).
