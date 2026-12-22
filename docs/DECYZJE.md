@@ -4,6 +4,12 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-22
+
+- **Wróg przechwala się też przy pudle** (W-77), tymi samymi 8 kwestiami co po swoim ciosie
+  (W-76). Zmienia zasadę z W-76 „przy pudle wróg milczy”. *Powód:* prośba Michała; pudło
+  i tak zabiera punkt ciosu (W-19), więc reakcja wroga pasuje, a nie trzeba nowych nagrań.
+
 ## 2026-12-21
 
 - **Wróg przechwala się po udanym ciosie** (W-76): 8 nagranych, śmiesznych kwestii na wroga
