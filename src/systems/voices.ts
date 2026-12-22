@@ -195,3 +195,46 @@ export function pickVoiceLine(
   const fresh = lastKey === null ? lines : lines.filter((line) => line.key !== lastKey);
   return rng.pick(fresh.length > 0 ? fresh : lines);
 }
+
+/**
+ * Wspólna pamięć ostatniej kwestii wroga. Jedna dla okrzyków, trafień,
+ * przechwałek przy pudle i w turze wroga — dzięki temu ta sama kwestia
+ * nie powtarza się nawet na przełomie pudła i tury wroga (W-77).
+ */
+export interface EnemyVoiceMemory {
+  lastKey: string | null;
+}
+
+/** Nowa, pusta pamięć kwestii wroga. */
+export function createEnemyVoiceMemory(): EnemyVoiceMemory {
+  return { lastKey: null };
+}
+
+/** Losuje kwestię wroga z listy i zapamiętuje ją jako ostatnią. */
+function pickAndRemember(
+  memory: EnemyVoiceMemory,
+  rng: Rng,
+  lines: readonly EnemyVoiceLine[],
+): EnemyVoiceLine {
+  const line = pickVoiceLine(rng, lines, memory.lastKey);
+  memory.lastKey = line.key;
+  return line;
+}
+
+/** Losuje kwestię po trafieniu (okrzyk EN albo polska kwestia) i zapamiętuje ją. */
+export function pickEnemyVoiceLine(
+  memory: EnemyVoiceMemory,
+  rng: Rng,
+  enemy: Enemy,
+): EnemyVoiceLine {
+  return pickAndRemember(memory, rng, buildEnemyVoiceLines(enemy));
+}
+
+/** Losuje przechwałkę z `tauntLinesPl` i zapamiętuje ją wspólnie z resztą kwestii. */
+export function pickEnemyTauntLine(
+  memory: EnemyVoiceMemory,
+  rng: Rng,
+  enemy: Enemy,
+): EnemyVoiceLine {
+  return pickAndRemember(memory, rng, buildEnemyTauntLines(enemy));
+}

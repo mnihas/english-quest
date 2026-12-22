@@ -8,9 +8,11 @@ import type { EnemyVoiceLine } from '../src/systems/voices';
 import {
   buildEnemyTauntLines,
   buildEnemyVoiceLines,
+  createEnemyVoiceMemory,
   emptyVoiceManifest,
   loadVoiceManifest,
   parseVoiceManifest,
+  pickEnemyTauntLine,
   pickVoiceLine,
   voiceFileFor,
 } from '../src/systems/voices';
@@ -210,6 +212,26 @@ describe('voiceFileFor', () => {
       lines: { 'slime/cry-1': { enemy: 'slime', file: 'slime/cry-1.mp3', lang: 'pl' } },
     });
     expect(voiceFileFor(wrongLang, cry)).toBeNull();
+  });
+});
+
+describe('pamięć kwestii wroga (W-77)', () => {
+  it('ta sama przechwałka nie pada dwa razy z rzędu, także od pudła do tury wroga', () => {
+    for (const enemy of enemies) {
+      const taunts = buildEnemyTauntLines(enemy);
+      for (let seed = 1; seed <= 50; seed += 1) {
+        const memory = createEnemyVoiceMemory();
+        const rng = createRng(seed);
+        // Najpierw pudło przy karcie, potem tura wroga — wspólna pamięć.
+        const afterWrong = pickEnemyTauntLine(memory, rng, enemy);
+        const inEnemyTurn = pickEnemyTauntLine(memory, rng, enemy);
+        expect(taunts.map((taunt) => taunt.key)).toContain(afterWrong.key);
+        expect(taunts.map((taunt) => taunt.key)).toContain(inEnemyTurn.key);
+        expect(afterWrong.kind).toBe('taunt');
+        expect(inEnemyTurn.key).not.toBe(afterWrong.key);
+        expect(memory.lastKey).toBe(inEnemyTurn.key);
+      }
+    }
   });
 });
 

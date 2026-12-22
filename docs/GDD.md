@@ -123,8 +123,12 @@ Przegrana kończy runę, ale surowce zostają.
 - Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
   śmiesznych polskich kwestii (`tauntLinesPl`), nagranych tym samym głosem; bez powtórki
   dwa razy z rzędu. Gdy cały cios zatrzymała tarcza, wróg milczy (W-76).
-- [plan] Przy pudle wróg też się przechwala, tymi samymi kwestiami i nagraniami; gracz
-  może od razu grać dalej, nowa kwestia ucina poprzednią (W-77).
+- Przy pudle (zła odpowiedź przy zagrywaniu karty) wróg też się przechwala: losowa kwestia
+  z tych samych 8 `tauntLinesPl` i nagrań; także gdy punkt ciosu zabrała tylko tarcza.
+  Gra nie czeka na koniec kwestii: gracz od razu może zagrać następną kartę, a nowa
+  kwestia wroga ucina poprzednią. Ta sama kwestia nie pada dwa razy z rzędu, także na
+  przełomie pudła i tury wroga (wspólna pamięć). Gdy pudło kończy walkę przegraną,
+  zamiast przechwałki zostaje zwykły ekran końca (W-77).
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez
   OpenRouter) do `public/assets/voices/`. Gdy pliku brak, mówi syntezator przeglądarki.
   Klucz API nigdy nie trafia do kodu gry (W-72).

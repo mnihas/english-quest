@@ -69,14 +69,14 @@ import type {
   WordsData,
 } from '../systems/types';
 import {
-  buildEnemyTauntLines,
-  buildEnemyVoiceLines,
+  createEnemyVoiceMemory,
   emptyVoiceManifest,
   getVoiceManifest,
-  pickVoiceLine,
+  pickEnemyTauntLine,
+  pickEnemyVoiceLine,
   voiceFileFor,
 } from '../systems/voices';
-import type { EnemyVoiceLine, VoiceManifest } from '../systems/voices';
+import type { EnemyVoiceLine, EnemyVoiceMemory, VoiceManifest } from '../systems/voices';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
@@ -205,7 +205,8 @@ export class BattleScene extends Phaser.Scene {
   private cryBubble!: SpeechBubble;
   private hitEffects!: HitEffectPlayer;
   private cryText: string | null = null;
-  private lastVoiceKey: string | null = null;
+  private voiceMemory: EnemyVoiceMemory = createEnemyVoiceMemory();
+  private voiceGeneration = 0;
   private activeVoice: Phaser.Sound.BaseSound | null = null;
   private tauntFinish: (() => void) | null = null;
   private voiceManifest: VoiceManifest | null = null;
@@ -329,7 +330,8 @@ export class BattleScene extends Phaser.Scene {
 
     this.cryBubble = new SpeechBubble(this);
     this.cryText = null;
-    this.lastVoiceKey = null;
+    this.voiceMemory = createEnemyVoiceMemory();
+    this.voiceGeneration = 0;
     this.activeVoice = null;
     this.tauntFinish = null;
     this.voiceManifest = null;
@@ -905,8 +907,9 @@ export class BattleScene extends Phaser.Scene {
    * `onDone` wołane jest po końcu kwestii, przy wyciszeniu albo po 3 s.
    */
   private sayEnemyTaunt(enemy: Enemy, onDone: () => void): void {
-    const line = pickVoiceLine(this.rng, buildEnemyTauntLines(enemy), this.lastVoiceKey);
-    this.lastVoiceKey = line.key;
+    this.cutEnemyVoice();
+    const generation = this.voiceGeneration;
+    const line = pickEnemyTauntLine(this.voiceMemory, this.rng, enemy);
     this.cryText = line.text;
     this.showCry();
 
@@ -918,7 +921,8 @@ export class BattleScene extends Phaser.Scene {
       if (this.sys.isActive()) onDone();
     };
     this.tauntFinish = finish;
-    const isCurrent = (): boolean => !settled && this.sys.isActive();
+    const isCurrent = (): boolean =>
+      !settled && generation === this.voiceGeneration && this.sys.isActive();
 
     this.time.delayedCall(TAUNT_MAX_MS, finish);
 
@@ -1215,6 +1219,16 @@ export class BattleScene extends Phaser.Scene {
       this.cardViews[this.activeCardIndex]?.setBlocked(true);
       this.cardViews[this.activeCardIndex]?.setEnabled(false);
       if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
+
+      // Po efekcie utraty tarczy albo serca wróg się przechwala (W-77).
+      // Gra nie czeka na koniec kwestii — kolejna karta może wejść od razu,
+      // a nowa kwestia wroga ucina poprzednią. Przy przegranej bez przechwałki.
+      if (result.status === 'ongoing') {
+        this.time.delayedCall(TAUNT_AFTER_HURT_MS, () => {
+          if (!this.sys.isActive() || this.battle.status !== 'ongoing') return;
+          this.sayEnemyTaunt(enemy, () => undefined);
+        });
+      }
     }
 
     this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
@@ -1340,8 +1354,7 @@ export class BattleScene extends Phaser.Scene {
    * czeka na jego koniec (`markSpeechDone`).
    */
   private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
-    const line = pickVoiceLine(this.rng, buildEnemyVoiceLines(enemy), this.lastVoiceKey);
-    this.lastVoiceKey = line.key;
+    const line = pickEnemyVoiceLine(this.voiceMemory, this.rng, enemy);
     // Tag emocji (np. "[sad]") to polecenie dla Seed-TTS, nie tekst dla dziecka.
     this.cryText =
       line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
@@ -1353,6 +1366,7 @@ export class BattleScene extends Phaser.Scene {
     const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
     this.time.delayedCall(delay, () => {
       if (!isCurrent()) return;
+      this.cutEnemyVoice();
       if (isMuted()) {
         onDone();
         return;
@@ -1506,13 +1520,20 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
-  private hushVoices(): void {
+  /** Ucina poprzednią kwestię wroga — nowa kwestia nie może się nakładać (W-77). */
+  private cutEnemyVoice(): void {
+    this.voiceGeneration += 1;
     if (this.activeVoice !== null) {
-      this.activeVoice.stop();
+      const previous = this.activeVoice;
       this.activeVoice = null;
+      previous.stop();
     }
     cancelSpeech();
+  }
+
+  /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
+  private hushVoices(): void {
+    this.cutEnemyVoice();
     this.markSpeechDone(this.turnId);
     this.tauntFinish?.();
   }
