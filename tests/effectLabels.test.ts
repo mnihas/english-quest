@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resetSettings, setCardLang, setUiLang } from '../src/systems/settings';
 import { effectLabel, popupLabel } from '../src/ui/effectLabels';
 
 describe('odmiana efektów', () => {
@@ -21,5 +22,22 @@ describe('odmiana efektów', () => {
     expect(popupLabel('shield', 1)).toBe('+1 tarcza');
     expect(popupLabel('heart', 2)).toBe('+2 serca');
     expect(popupLabel('draw', 2)).toBe('+2 karty');
+  });
+
+  it('wylatujące napisy odmieniają się i idą za językiem kart, nie interfejsu (K-9)', () => {
+    resetSettings(null);
+    setUiLang('en');
+    setCardLang('pl');
+    expect(popupLabel('shield', 2)).toBe('+2 tarcze');
+    expect(popupLabel('heart', 2)).toBe('+2 serca');
+    expect(popupLabel('draw', 2)).toBe('+2 karty');
+
+    resetSettings(null);
+    setUiLang('pl');
+    setCardLang('en');
+    expect(popupLabel('shield', 2)).toBe('+2 shields');
+    expect(popupLabel('heart', 2)).toBe('+2 hearts');
+    expect(popupLabel('draw', 2)).toBe('+2 cards');
+    resetSettings(null);
   });
 });

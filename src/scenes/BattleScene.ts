@@ -24,7 +24,7 @@ import type { BattleState } from '../systems/battle';
 import { cardChoicePreview, cardDealsDamage } from '../systems/cardChoice';
 import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
-import { cardHint, cardName, cardText, enemyName } from '../systems/cardText';
+import { cardHint, cardName, cardText, enemyName, popupLabel } from '../systems/cardText';
 import {
   HAND_LIMIT,
   HAND_SIZE,
@@ -966,7 +966,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.enemy.x,
         y: this.enemy.y - this.spriteHalf - 16,
-        label: text('battle.popupDamage', { n: result.damage }),
+        label: popupLabel('damage', result.damage),
         color: '#ffd166',
         fontSize: fontSize + 4,
       });
@@ -987,7 +987,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.hero.x - 24,
         y: this.hero.y - this.spriteHalf - 6,
-        label: text('battle.popupShield', { n: result.shieldGained }),
+        label: popupLabel('shield', result.shieldGained),
         color: '#aad4ff',
         fontSize,
         delayMs: 80,
@@ -998,7 +998,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.hero.x + 24,
         y: this.hero.y - this.spriteHalf - 6,
-        label: text('battle.popupHeart', { n: result.healed }),
+        label: popupLabel('heart', result.healed),
         color: '#ff9fb0',
         fontSize,
         delayMs: 120,
@@ -1009,7 +1009,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.handCenterX,
         y: this.handTop - 12,
-        label: text('battle.popupDraw', { n: result.drawCount }),
+        label: popupLabel('draw', result.drawCount),
         color: '#c9c2ff',
         fontSize,
         delayMs: 160,
