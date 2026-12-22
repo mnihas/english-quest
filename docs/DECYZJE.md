@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Jedno ustawienie języka dla kart i nazw wrogów, domyślnie polski** (W-83). Menu i pytania
+  zostają bez zmian. *Powód:* prośba Michała; angielskie opisy kart to dodatkowy kontakt
+  z angielskim, ale wybór ma zostać po stronie rodzica i dziecka.
 - **Kwestie do podjęcia w jednym pliku `docs/KWESTIE_OTWARTE.md`**, aktualizowanym przez Hermesa
   po wdrożeniu każdego wymagania (W-82). *Powód:* prośba Michała; uwagi zauważone przy pracy
   nie mają ginąć w rozmowach. Hermes tylko je opisuje, decyduje Michał.

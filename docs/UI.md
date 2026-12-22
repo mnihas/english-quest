@@ -34,7 +34,7 @@ https://claude.ai/artifact/Ure4rnGu9GD8WXKnLL947c
 ## 3. Ekran walki (960×540)
 
 ```
-y 0–50     PASEK GÓRNY: serca, tarcza, COMBO xN   Do pokonania: N   [Talia] [dźwięk]
+y 0–50     PASEK GÓRNY: serca, tarcza, COMBO xN   Do pokonania: N   [Talia] [dźwięk] [wyjdź]
 y 55–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
                                    ┌ STÓŁ ┐       pasek życia
                                    └──────┘       wróg (prawo)
@@ -44,6 +44,8 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 - **Pasek górny** (0–50): serca, tarcza z liczbą, „COMBO xN” po lewej; na środku
   „Do pokonania: N” (VT323 22 px, `#ffd166`), po pokonaniu wroga liczba miga (250 ms);
   po prawej przyciski „Talia” i wyciszenie, oba 44×44 (W-81).
+  [plan, W-84] Za wyciszeniem przycisk wyjścia (ikona drzwi, 44×44) z okienkiem potwierdzenia
+  „Zostań” / „Wyjdź”.
 - **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
@@ -109,6 +111,8 @@ przełącznik po prawej): Dźwięk wł./wył. (zielony, gdy włączony), Dymki w
 wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski;
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
+[plan, W-83] Piąty wiersz: „Karty i wrogowie” polski/angielski (język nazw i opisów
+kart oraz nazw wrogów).
 
 ## 6. Dziennik drobnych zmian UI
 
