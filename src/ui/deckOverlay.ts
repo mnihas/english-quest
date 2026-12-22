@@ -5,6 +5,7 @@ import type { DeckGroup, DeckGroupLists } from '../systems/deck';
 import { text } from '../systems/texts';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { FACTION_STYLES } from './factions';
+import { ModalPanel } from './modalPanel';
 import { crispText } from './textResolution';
 import {
   MIN_BODY_SIZE,
@@ -17,8 +18,6 @@ import {
   titleStyle,
 } from './textStyles';
 
-const PANEL_FILL = 0x14121f;
-const STROKE = 0xffd166;
 const TITLE_COLOR = '#ffd166';
 const LABEL_COLOR = '#c9c2ff';
 const NAME_COLOR = '#f7f3ff';
@@ -128,8 +127,7 @@ class OverlayEntry {
  */
 export class DeckOverlay {
   private readonly scene: Phaser.Scene;
-  private readonly backdrop: Phaser.GameObjects.Rectangle;
-  private readonly panel: Phaser.GameObjects.Graphics;
+  private readonly modal: ModalPanel;
   private readonly title: Phaser.GameObjects.Text;
   private readonly closeHint: Phaser.GameObjects.Text;
   private readonly labels: Phaser.GameObjects.Text[];
@@ -141,21 +139,17 @@ export class DeckOverlay {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
 
-    this.backdrop = scene.add
-      .rectangle(0, 0, 100, 100, 0x0a0913, 0.88)
-      .setOrigin(0, 0)
-      .setDepth(2000)
-      .setVisible(false);
-    this.backdrop.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    if (this.backdrop.input !== null) this.backdrop.input.enabled = false;
     // Zamykamy na dotknięcie (nie na puszczenie), więc otwarcie przyciskiem
     // nie zamyka okienka tym samym gestem.
-    this.backdrop.on(Phaser.Input.Events.POINTER_DOWN, () => this.hide());
-
-    this.panel = scene.add.graphics().setDepth(2001).setVisible(false);
+    this.modal = new ModalPanel(scene, {
+      backdropAlpha: 0.88,
+      backdropDepth: 2000,
+      panelDepth: 2001,
+      panelFill: 0x14121f,
+      strokeAlpha: 1,
+      radius: 10,
+      onBackdropDown: () => this.hide(),
+    });
     this.title = crispText(scene, 0, 0, text('battle.deckTitle'), titleStyle(32, TITLE_COLOR, {
         align: 'center',
       }))
@@ -188,12 +182,10 @@ export class DeckOverlay {
   show(lists: DeckGroupLists): void {
     this.open = true;
     this.groups = lists;
-    this.backdrop.setVisible(true);
-    this.panel.setVisible(true).clear();
+    this.modal.show();
     this.title.setVisible(true);
     this.closeHint.setVisible(true);
     for (const label of this.labels) label.setVisible(true);
-    if (this.backdrop.input !== null) this.backdrop.input.enabled = true;
 
     this.destroyEntries();
     const sections = [lists.draw, lists.discard, lists.hand];
@@ -220,9 +212,7 @@ export class DeckOverlay {
   hide(): void {
     if (!this.open) return;
     this.open = false;
-    this.backdrop.setVisible(false);
-    if (this.backdrop.input !== null) this.backdrop.input.enabled = false;
-    this.panel.setVisible(false).clear();
+    this.modal.hide();
     this.title.setVisible(false);
     this.closeHint.setVisible(false);
     for (const label of this.labels) label.setVisible(false);
@@ -246,18 +236,8 @@ export class DeckOverlay {
     const top = margin + pad;
     const bottom = height - margin - pad;
 
-    this.backdrop.setSize(width, height);
-    if (this.backdrop.input !== null) {
-      const hitArea = this.backdrop.input.hitArea as Phaser.Geom.Rectangle;
-      hitArea.width = width;
-      hitArea.height = height;
-    }
-
-    this.panel.clear();
-    this.panel.fillStyle(PANEL_FILL, 0.98);
-    this.panel.fillRoundedRect(margin, margin, panelWidth, panelHeight, 10);
-    this.panel.lineStyle(3, STROKE, 1);
-    this.panel.strokeRoundedRect(margin, margin, panelWidth, panelHeight, 10);
+    this.modal.setBackdropSize(width, height);
+    this.modal.drawPanel(margin, margin, panelWidth, panelHeight);
 
     const titleFont = titleSize(Phaser.Math.Clamp(Math.round(unit * 0.055), 24, 40));
     this.title.setFontSize(titleFont).setPosition(Math.round(width / 2), top);

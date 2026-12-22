@@ -103,6 +103,7 @@ import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
+import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
 import { playSfx } from '../ui/sfxPlayer';
@@ -252,8 +253,7 @@ export class BattleScene extends Phaser.Scene {
   private muteButton!: PixelButton;
   private deckButton!: PixelButton;
   private exitButton!: PixelButton;
-  private exitBackdrop!: Phaser.GameObjects.Rectangle;
-  private exitPanel!: Phaser.GameObjects.Graphics;
+  private exitModal!: ModalPanel;
   private exitTitle!: Phaser.GameObjects.Text;
   private exitBody!: Phaser.GameObjects.Text;
   private exitStayButton!: PixelButton;
@@ -292,8 +292,7 @@ export class BattleScene extends Phaser.Scene {
   private drawPoint = { x: 0, y: 0 };
   private discardPoint = { x: 0, y: 0 };
 
-  private modalBackdrop!: Phaser.GameObjects.Rectangle;
-  private modalPanel!: Phaser.GameObjects.Graphics;
+  private questionModal!: ModalPanel;
   private modalTitle!: Phaser.GameObjects.Text;
   private modalWord!: Phaser.GameObjects.Text;
   private modalHint!: Phaser.GameObjects.Text;
@@ -441,18 +440,7 @@ export class BattleScene extends Phaser.Scene {
       .setVisible(false);
 
     // --- Okno pytania: przyciemnione tło i panel z czterema odpowiedziami ---
-    this.modalBackdrop = this.add
-      .rectangle(0, 0, 100, 100, 0x0a0913, 0.72)
-      .setOrigin(0, 0)
-      .setDepth(1500)
-      .setVisible(false);
-    this.modalBackdrop.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = false;
-
-    this.modalPanel = this.add.graphics().setDepth(1501).setVisible(false);
+    this.questionModal = new ModalPanel(this);
     this.modalDots = this.add.graphics().setDepth(1502).setVisible(false);
 
     this.modalTitle = crispText(this, 0, 0, '', cardNameStyle(16, TEXT_COLORS.title, {
@@ -572,19 +560,11 @@ export class BattleScene extends Phaser.Scene {
     });
     this.exitButton.root.setDepth(1100);
 
-    this.exitBackdrop = this.add
-      .rectangle(0, 0, 100, 100, 0x0a0913, 0.72)
-      .setOrigin(0, 0)
-      .setDepth(1600)
-      .setVisible(false);
-    this.exitBackdrop.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    if (this.exitBackdrop.input !== null) this.exitBackdrop.input.enabled = false;
-    this.exitBackdrop.on(Phaser.Input.Events.POINTER_DOWN, () => this.closeExitConfirm());
-
-    this.exitPanel = this.add.graphics().setDepth(1601).setVisible(false);
+    this.exitModal = new ModalPanel(this, {
+      backdropDepth: 1600,
+      panelDepth: 1601,
+      onBackdropDown: () => this.closeExitConfirm(),
+    });
     this.exitTitle = crispText(this, 0, 0, text('battle.exitTitle'), titleStyle(16, TEXT_COLORS.title, {
         align: 'center',
       }))
@@ -708,9 +688,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.modalTitle.setText(cardName(handCard.card));
     this.modalWord.setText(question.prompt);
-    this.modalBackdrop.setVisible(true);
-    if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = true;
-    this.modalPanel.setVisible(true);
+    this.questionModal.show();
     this.modalTitle.setVisible(true);
     this.modalWord.setVisible(true);
     this.modalDots.setVisible(true);
@@ -836,9 +814,7 @@ export class BattleScene extends Phaser.Scene {
 
   private hideQuestionModal(): void {
     cancelSpeech();
-    this.modalBackdrop.setVisible(false);
-    if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = false;
-    this.modalPanel.setVisible(false).clear();
+    this.questionModal.hide();
     this.modalTitle.setVisible(false);
     this.modalWord.setVisible(false);
     this.modalHint.setVisible(false);
@@ -1309,9 +1285,7 @@ export class BattleScene extends Phaser.Scene {
     this.cancelTutorial();
     this.hideCardTip();
     this.exitConfirmOpen = true;
-    this.exitBackdrop.setVisible(true);
-    if (this.exitBackdrop.input !== null) this.exitBackdrop.input.enabled = true;
-    this.exitPanel.setVisible(true);
+    this.exitModal.show();
     this.exitTitle.setVisible(true);
     this.exitBody.setVisible(true);
     this.exitStayButton.setEnabled(true);
@@ -1325,9 +1299,7 @@ export class BattleScene extends Phaser.Scene {
   private closeExitConfirm(): void {
     if (!this.exitConfirmOpen) return;
     this.exitConfirmOpen = false;
-    this.exitBackdrop.setVisible(false);
-    if (this.exitBackdrop.input !== null) this.exitBackdrop.input.enabled = false;
-    this.exitPanel.setVisible(false).clear();
+    this.exitModal.hide();
     this.exitTitle.setVisible(false);
     this.exitBody.setVisible(false);
     this.exitStayButton.setVisible(false);
@@ -2566,23 +2538,14 @@ export class BattleScene extends Phaser.Scene {
     margin: number,
     gap: number,
   ): void {
-    this.modalBackdrop.setSize(width, height);
-    if (this.modalBackdrop.input !== null) {
-      const hitArea = this.modalBackdrop.input.hitArea as Phaser.Geom.Rectangle;
-      hitArea.width = width;
-      hitArea.height = height;
-    }
+    this.questionModal.setBackdropSize(width, height);
 
     const panelWidth = Math.min(usable - margin, 720);
     const panelHeight = Math.min(Math.round(height * 0.76), 470);
     const panelLeft = centerX - panelWidth / 2;
     const panelTop = Math.round((height - panelHeight) / 2);
 
-    this.modalPanel.clear();
-    this.modalPanel.fillStyle(0x1b1730, 0.98);
-    this.modalPanel.fillRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
-    this.modalPanel.lineStyle(3, 0xffd166, 0.95);
-    this.modalPanel.strokeRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
+    this.questionModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
 
     const pad = Math.max(12, Math.round(panelWidth * 0.04));
     const titleFont = titleSize(Phaser.Math.Clamp(Math.round(panelHeight * 0.055), 16, 24));
@@ -2674,12 +2637,7 @@ export class BattleScene extends Phaser.Scene {
   private layoutExitConfirm(centerX: number, width: number, height: number): void {
     if (!this.exitConfirmOpen) return;
 
-    this.exitBackdrop.setSize(width, height);
-    if (this.exitBackdrop.input !== null) {
-      const hitArea = this.exitBackdrop.input.hitArea as Phaser.Geom.Rectangle;
-      hitArea.width = width;
-      hitArea.height = height;
-    }
+    this.exitModal.setBackdropSize(width, height);
 
     const panelWidth = Math.min(width - 24, 560);
     const panelHeight = Math.min(Math.round(height * 0.52), 260);
@@ -2687,11 +2645,7 @@ export class BattleScene extends Phaser.Scene {
     const panelTop = Math.round((height - panelHeight) / 2);
     const pad = Math.max(14, Math.round(panelWidth * 0.05));
 
-    this.exitPanel.clear();
-    this.exitPanel.fillStyle(0x1b1730, 0.98);
-    this.exitPanel.fillRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
-    this.exitPanel.lineStyle(3, 0xffd166, 0.95);
-    this.exitPanel.strokeRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
+    this.exitModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
 
     this.exitTitle
       .setFontSize(titleSize(16))
