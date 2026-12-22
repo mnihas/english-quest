@@ -37,8 +37,10 @@ Przegrana kończy runę, ale surowce zostają.
 
 - **Bohater:** 5 serc (`PLAYER_MAX_HP`), tarcza (punkty), licznik combo (W-2).
 - **Wróg:** życie 1–4, tarcza wroga, imię, sprite, głos, kwestie i lista akcji
+  z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1).
 - [plan] Gracz widzi, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
-  z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1):
+
+Wrogowie w kolejności walk:
 
 | Wróg | Życie | Akcje (w pętli) |
 |---|---|---|
