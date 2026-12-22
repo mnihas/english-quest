@@ -79,7 +79,7 @@ describe('manifest voices.json', () => {
     expect(problems).toEqual([]);
   });
 
-  it('nowe wersje językowe (okrzyk PL, kwestia EN, przechwałka EN) mają plik, jeśli są w manifeście (W-79)', () => {
+  it('ma wpis i plik także dla nowych wersji językowych (okrzyk PL, kwestia EN, przechwałka EN) (W-79)', () => {
     const problems: string[] = [];
     for (const enemy of enemies) {
       const newLines = [
@@ -89,7 +89,11 @@ describe('manifest voices.json', () => {
       ];
       for (const line of newLines) {
         const file = voiceFileFor(manifest, line);
-        if (file !== null && audioFiles[`../public/assets/voices/${file}`] === undefined) {
+        if (file === null) {
+          problems.push(`${line.key}: brak wpisu w manifeście`);
+          continue;
+        }
+        if (audioFiles[`../public/assets/voices/${file}`] === undefined) {
           problems.push(`${line.key}: brak pliku ${file}`);
         }
       }
