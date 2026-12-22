@@ -10,7 +10,7 @@ import {
   voiceFileUrl,
   voiceManifestUrl,
 } from '../systems/assets';
-import { beginTurn, createBattle, currentEnemy, playCard } from '../systems/battle';
+import { beginTurn, createBattle, currentEnemy, enemiesRemaining, playCard } from '../systems/battle';
 import type { BattleState } from '../systems/battle';
 import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
@@ -340,6 +340,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.status = new BattleStatus(this, this.battle.playerMaxHp);
     this.status.setValues(this.battle.playerHp, this.battle.shield, this.battle.combo);
+    this.status.setEnemiesLeft(enemiesRemaining(this.battle));
 
     this.cryBubble = new SpeechBubble(this);
     this.cryText = null;
@@ -1253,6 +1254,7 @@ export class BattleScene extends Phaser.Scene {
     this.answering = true;
 
     const enemy = currentEnemy(this.battle);
+    const enemiesBefore = enemiesRemaining(this.battle);
     const isCorrect = index === question.correctIndex;
     const answerMs = this.time.now - this.questionShownAt;
     const result = playCard(this.battle, {
@@ -1335,7 +1337,7 @@ export class BattleScene extends Phaser.Scene {
     // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
     // pojawia się dopiero przy następnej ręce.
     this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
-    this.updateStatus();
+    this.updateStatus(enemiesRemaining(this.battle) < enemiesBefore);
     this.updatePiles(false);
     if (!result.enemyDefeated) this.renderEnemyIntent();
     this.showAnswerFeedback(result, question, enemy, isCorrect);
@@ -1776,9 +1778,10 @@ export class BattleScene extends Phaser.Scene {
     this.layout();
   }
 
-  /** Serca, tarcza i combo na górnym pasku. */
-  private updateStatus(): void {
+  /** Serca, tarcza, combo i licznik wrogów na górnym pasku. */
+  private updateStatus(flashEnemiesLeft = false): void {
     this.status.setValues(this.battle.playerHp, this.battle.shield, this.battle.combo);
+    this.status.setEnemiesLeft(enemiesRemaining(this.battle), flashEnemiesLeft);
     this.status.setVisible(this.mode !== 'end');
   }
 
@@ -1922,6 +1925,7 @@ export class BattleScene extends Phaser.Scene {
     );
     this.deckButton.setEnabled(this.mode === 'hand');
     this.status.setRect(l.status.x, rectCenterY(l.status), l.status.width, CONTROL_SIZE);
+    this.status.setEnemiesLeftPlace(rectCenterX(l.enemiesLeft), rectCenterY(l.enemiesLeft));
 
     // --- Napis „Twoja tura...” nad stołem (na nagrodzie: duże „Wygrana!”) ---
     const promptFont = bodySize(this.mode === 'reward' ? 32 : 24);

@@ -34,6 +34,7 @@ export interface BattleLayout {
   height: number;
   topBar: Rect;
   status: Rect;
+  enemiesLeft: Rect;
   deckButton: Rect;
   muteButton: Rect;
   prompt: Rect;
@@ -55,6 +56,7 @@ const MARGIN = 12;
 const GAP = 8;
 const CARD_GAP = 16;
 const ENEMY_BLOCK_WIDTH = 200;
+const ENEMIES_LEFT_WIDTH = 190;
 const PROMPT_HEIGHT = 26;
 const PILE_LABEL_HEIGHT = 22;
 const PILE_STACK_BOTTOM = 506;
@@ -120,12 +122,24 @@ export function layoutBattle(width: number, handCount = 3): BattleLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = LOGICAL_HEIGHT;
 
-  // --- Górny pasek y 0–50: serca/tarcza/combo po lewej, Talia i dźwięk po prawej ---
+  // --- Górny pasek y 0–50: serca/tarcza/combo po lewej, licznik wrogów na środku,
+  //     Talia i dźwięk po prawej ---
   const topBar = rect(0, 0, w, TOP_BAR_HEIGHT);
   const controlY = Math.round((TOP_BAR_HEIGHT - CONTROL_SIZE) / 2);
   const muteButton = rect(w - MARGIN - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
   const deckButton = rect(muteButton.x - GAP - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
-  const status = rect(MARGIN, controlY, Math.max(0, deckButton.x - MARGIN - GAP), CONTROL_SIZE);
+  const enemiesLeft = rect(
+    Math.round((w - ENEMIES_LEFT_WIDTH) / 2),
+    controlY,
+    ENEMIES_LEFT_WIDTH,
+    CONTROL_SIZE,
+  );
+  const status = rect(
+    MARGIN,
+    controlY,
+    Math.max(0, enemiesLeft.x - MARGIN - GAP),
+    CONTROL_SIZE,
+  );
 
   // --- Arena y 55–240: bohater po lewej, wróg po prawej, stół pośrodku ---
   const arena = rect(0, ARENA_TOP, w, ARENA_BOTTOM - ARENA_TOP);
@@ -180,6 +194,7 @@ export function layoutBattle(width: number, handCount = 3): BattleLayout {
     height: h,
     topBar,
     status,
+    enemiesLeft,
     deckButton,
     muteButton,
     prompt,

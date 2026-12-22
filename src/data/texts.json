@@ -25,6 +25,7 @@
     "battle.critDamage": "KRYTYK! −{n} życia",
     "battle.criticFeedback": "KRYTYK! Podwójne obrażenia!",
     "battle.combo": "COMBO x{n}",
+    "battle.enemiesLeft": "Do pokonania: {n}",
     "battle.shieldCount": "Tarcza {n}",
     "battle.status": "Combo x{combo}   Tarcza {shield}",
     "battle.wrong": "Nie tym razem. Poprawnie: „{answer}”.",

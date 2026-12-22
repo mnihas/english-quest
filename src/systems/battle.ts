@@ -119,6 +119,15 @@ export function currentEnemy(battle: BattleState): Enemy {
   return battle.enemies[battle.enemyIndex]!;
 }
 
+/**
+ * Ilu wrogów zostało jeszcze do pokonania w tej runie, łącznie z obecnym (W-81).
+ * Po pokonaniu ostatniego wroga zwraca 0.
+ */
+export function enemiesRemaining(battle: BattleState): number {
+  if (battle.status === 'won') return 0;
+  return Math.max(0, battle.enemies.length - battle.enemyIndex);
+}
+
 /** Mnożnik obrażeń za serię: 1 → x1, 2 → x2, 3 → x3, 4 i więcej → x4. */
 export function comboMultiplier(combo: number): number {
   if (combo >= MAX_COMBO_MULTIPLIER) return MAX_COMBO_MULTIPLIER;

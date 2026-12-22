@@ -33,9 +33,16 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
         expect(layout.muteButton.width).toBe(44);
         expect(layout.muteButton.height).toBe(44);
         expect(right(layout.muteButton)).toBe(layout.width - 12);
+        expect(intersects(layout.status, layout.enemiesLeft)).toBe(false);
         expect(intersects(layout.status, layout.deckButton)).toBe(false);
         expect(intersects(layout.status, layout.muteButton)).toBe(false);
+        expect(intersects(layout.enemiesLeft, layout.deckButton)).toBe(false);
+        expect(intersects(layout.enemiesLeft, layout.muteButton)).toBe(false);
         expect(intersects(layout.deckButton, layout.muteButton)).toBe(false);
+        // Licznik wrogów na środku paska między paskiem statusu a „Talią”.
+        expect(layout.enemiesLeft.x + layout.enemiesLeft.width / 2).toBe(layout.width / 2);
+        expect(right(layout.status)).toBeLessThanOrEqual(layout.enemiesLeft.x);
+        expect(right(layout.enemiesLeft)).toBeLessThanOrEqual(layout.deckButton.x);
       });
 
       it('arena y 55–240: nazwa nad paskiem życia, oba nad sprite’em wroga', () => {
@@ -99,6 +106,7 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
       it('wszystkie główne prostokąty mieszczą się w ekranie i nie przecinają', () => {
         const elements: Array<[string, Rect]> = [
           ['status', layout.status],
+          ['enemiesLeft', layout.enemiesLeft],
           ['deckButton', layout.deckButton],
           ['muteButton', layout.muteButton],
           ['prompt', layout.prompt],

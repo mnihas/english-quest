@@ -10,6 +10,7 @@ import {
   comboMultiplier,
   createBattle,
   currentEnemy,
+  enemiesRemaining,
   playCard,
 } from '../src/systems/battle';
 import type { BattleState, CardPlayResult } from '../src/systems/battle';
@@ -363,5 +364,33 @@ describe('playCard: kolejka wrogów', () => {
     expect(after.battle).toBe(lost);
     expect(after.damage).toBe(0);
     expect(after.pauseMs).toBe(0);
+  });
+});
+
+describe('enemiesRemaining (W-81)', () => {
+  it('liczy wrogów do pokonania łącznie z obecnym i spada po każdym pokonanym', () => {
+    const start = createBattle({
+      enemies: [enemy('slime', 1), enemy('bat', 1), enemy('spider', 1)],
+    });
+    expect(enemiesRemaining(start)).toBe(3);
+
+    const afterSlime = play(start).battle;
+    expect(enemiesRemaining(afterSlime)).toBe(2);
+
+    const afterBat = play(afterSlime).battle;
+    expect(enemiesRemaining(afterBat)).toBe(1);
+  });
+
+  it('po pokonaniu ostatniego wroga jest 0, a nowa runa znów liczy od pełna', () => {
+    const first = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 1)] });
+    const afterFirst = play(first).battle;
+    expect(enemiesRemaining(afterFirst)).toBe(1);
+
+    const won = play(afterFirst).battle;
+    expect(won.status).toBe('won');
+    expect(enemiesRemaining(won)).toBe(0);
+
+    const nextRun = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 1)] });
+    expect(enemiesRemaining(nextRun)).toBe(2);
   });
 });

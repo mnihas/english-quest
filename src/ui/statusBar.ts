@@ -15,12 +15,15 @@ const SHIELD_TEXT = '#c9c2ff';
 export class BattleStatus {
   readonly hearts: Hearts;
 
+  private readonly scene: Phaser.Scene;
   private readonly shieldIcon: Phaser.GameObjects.Graphics;
   private readonly shieldText: Phaser.GameObjects.Text;
   private readonly comboText: Phaser.GameObjects.Text;
+  private readonly enemiesLeftText: Phaser.GameObjects.Text;
   private shieldSize = 24;
 
   constructor(scene: Phaser.Scene, maxHp: number) {
+    this.scene = scene;
     this.hearts = new Hearts(scene, maxHp);
     this.shieldIcon = scene.add.graphics();
     this.shieldText = crispText(scene, 0, 0, '0', bodyStyle(24, SHIELD_TEXT))
@@ -29,6 +32,15 @@ export class BattleStatus {
     this.comboText = crispText(scene, 0, 0, text('battle.combo', { n: 0 }), bodyStyle(20, COMBO_COLOR))
       .setOrigin(0, 0.5)
       .setPadding(1);
+    this.enemiesLeftText = crispText(
+      scene,
+      0,
+      0,
+      text('battle.enemiesLeft', { n: 0 }),
+      bodyStyle(22, COMBO_COLOR),
+    )
+      .setOrigin(0.5, 0.5)
+      .setPadding(2);
   }
 
   /** Układa pasek od lewej krawędzi; `available` to miejsce do przycisków. */
@@ -76,10 +88,32 @@ export class BattleStatus {
     this.comboText.setText(text('battle.combo', { n: combo }));
   }
 
+  /** Środek licznika wrogów do pokonania (środek paska górnego). */
+  setEnemiesLeftPlace(centerX: number, centerY: number): void {
+    this.enemiesLeftText.setPosition(Math.round(centerX), Math.round(centerY));
+  }
+
+  /** Liczba wrogów do pokonania; `flash` daje krótkie mignięcie po pokonaniu wroga (W-81). */
+  setEnemiesLeft(count: number, flash = false): void {
+    this.enemiesLeftText.setText(text('battle.enemiesLeft', { n: count }));
+    if (!flash) return;
+
+    this.scene.tweens.killTweensOf(this.enemiesLeftText);
+    this.enemiesLeftText.setAlpha(0.15).setScale(1.2);
+    this.scene.tweens.add({
+      targets: this.enemiesLeftText,
+      alpha: 1,
+      scale: 1,
+      duration: 250,
+      ease: 'Quad.easeOut',
+    });
+  }
+
   setVisible(visible: boolean): void {
     this.hearts.setVisible(visible);
     this.shieldIcon.setVisible(visible);
     this.shieldText.setVisible(visible);
     this.comboText.setVisible(visible);
+    this.enemiesLeftText.setVisible(visible);
   }
 }

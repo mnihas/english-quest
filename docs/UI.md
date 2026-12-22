@@ -41,9 +41,9 @@ y 55–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
 y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 ```
 
-- **Pasek górny** (0–50): serca, tarcza z liczbą, „COMBO xN”; po prawej przyciski
-  „Talia” i wyciszenie, oba 44×44.
-  [plan, W-81] Na środku paska „Do pokonania: N” (VT323), po pokonaniu wroga liczba miga.
+- **Pasek górny** (0–50): serca, tarcza z liczbą, „COMBO xN” po lewej; na środku
+  „Do pokonania: N” (VT323 22 px, `#ffd166`), po pokonaniu wroga liczba miga (250 ms);
+  po prawej przyciski „Talia” i wyciszenie, oba 44×44 (W-81).
 - **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
@@ -122,3 +122,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-21 | Przycisk „Koniec tury”, ikona zapowiedzi akcji wroga, plakietka tarczy wroga | tura wroga (W-12, W-14) |
 | 2026-12-21 | Mocniejszy napis obrażeń bohatera (start w skali 1.3) | strata serca była mało widoczna |
 | 2026-12-21 | Przyciski „Słuchaj” i „Słuchaj wolno” w okienku odpowiedzi (z ikoną głośnika) | wymowa słówka w walce (W-24) |
+| 2026-12-22 | Licznik „Do pokonania: N” na środku paska górnego, mignięcie po pokonaniu wroga | licznik wrogów w runie (W-81) |
