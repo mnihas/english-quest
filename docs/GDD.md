@@ -129,6 +129,8 @@ Przegrana kończy runę, ale surowce zostają.
   kwestia wroga ucina poprzednią. Ta sama kwestia nie pada dwa razy z rzędu, także na
   przełomie pudła i tury wroga (wspólna pamięć). Gdy pudło kończy walkę przegraną,
   zamiast przechwałki zostaje zwykły ekran końca (W-77).
+- [plan] Tura wroga czeka, aż wróg skończy kwestię po pudle, więc kwestię z pudła i z ataku
+  wroga słychać w całości, jedna po drugiej (W-78).
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez
   OpenRouter) do `public/assets/voices/`. Gdy pliku brak, mówi syntezator przeglądarki.
   Klucz API nigdy nie trafia do kodu gry (W-72).
