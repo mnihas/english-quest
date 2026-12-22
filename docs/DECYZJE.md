@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-21
 
+- **Wróg przechwala się po udanym ciosie** (W-76): 8 nagranych, śmiesznych kwestii na wroga
+  (`tauntLinesPl`), po polsku, ten sam proces nagrań co W-30 (`npm run voices`, Seed-TTS 3.0).
+  Tylko gdy bohater stracił serce. *Powód:* pomysł Michała; tura wroga ma mieć charakter, a
+  śmieszna reakcja łagodzi przykrość utraty serca. Po polsku, żeby żart był zrozumiały
+  (angielski ćwiczy się w kartach).
 - **Wymowa słówka w okienku odpowiedzi: „Słuchaj” i „Słuchaj wolno”** (W-24). Oba przyciski
   czytają angielskie słówko głosem lokalnym przeglądarki, więc działają offline; tempo
   normalne 0,85 i wolne 0,5. Wyciszenie dźwięku wycisza też wymowę. *Powód:* wymowa była
