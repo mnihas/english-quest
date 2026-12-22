@@ -86,6 +86,8 @@ export interface Enemy {
   id: string;
   /** Nazwa po polsku, pokazywana nad paskiem życia, np. "Śluz". */
   name: string;
+  /** Nazwa po angielsku (W-83), używana przy ustawieniu `cardLang = 'en'`. */
+  nameEn?: string;
   /** Ścieżka grafiki względem `public/assets/`, np. "kenney-tiny-dungeon/Tiles/tile_0108.png". */
   sprite: string;
   /** Życie wroga: 1–6. */
@@ -198,6 +200,8 @@ export interface DeckCard {
   id: string;
   /** Nazwa po polsku widoczna na karcie, np. "Podwójny cios". */
   name: string;
+  /** Nazwa po angielsku (W-83), używana przy ustawieniu `cardLang = 'en'`. */
+  nameEn?: string;
   faction: FactionId;
   /** Grafika karty: kafelek Kenney albo null, gdy rysujemy ją w Phaser Graphics. */
   art: CardArt | null;

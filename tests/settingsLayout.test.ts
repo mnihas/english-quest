@@ -6,6 +6,7 @@ describe('okienko ustawień (W-80)', () => {
   for (const width of [960, 1168, 1280]) {
     it(`mieści się na ekranie 960×540 (szerokość ${String(width)}), nic nie nachodzi`, () => {
       const layout = layoutSettingsWindow(width, 540);
+      expect(layout.rows).toHaveLength(5);
       const all = [
         layout.title,
         ...layout.rows.flatMap((row) => [row.label, row.toggle]),

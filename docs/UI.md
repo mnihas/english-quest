@@ -129,13 +129,12 @@ zamiast „COMBO xN”.
 
 Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 „Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
-panel z żółtą ramką, tytuł „Ustawienia”, 4 wiersze (nazwa po lewej, duży
+panel z żółtą ramką, tytuł „Ustawienia”, 5 wierszy (nazwa po lewej, duży
 przełącznik po prawej): Dźwięk wł./wył. (zielony, gdy włączony), Dymki wrogów
-wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski;
+wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
+Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83);
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
-[plan, W-83] Piąty wiersz: „Karty i wrogowie” polski/angielski (język nazw i opisów
-kart oraz nazw wrogów).
 
 ## 6. Dziennik drobnych zmian UI
 
@@ -154,3 +153,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-22 | Licznik „Do pokonania: N” na środku paska górnego, mignięcie po pokonaniu wroga | licznik wrogów w runie (W-81) |
 | 2026-12-22 | Zębatka w prawym górnym rogu ekranu startowego, okienko „Ustawienia” z 4 przełącznikami | ustawienia dźwięku i języka wrogów (W-80) |
 | 2026-12-22 | Przycisk wyjścia (drzwi 44×44) za wyciszeniem w pasku górnym walki i okienko „Zostań” / „Wyjdź” | wyjście z walki do ekranu startowego (W-84) |
+| 2026-12-22 | Piąty wiersz „Karty i wrogowie” (polski/angielski) w okienku „Ustawienia” | wybór angielskich tekstów kart i nazw wrogów (W-83) |

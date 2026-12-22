@@ -10,15 +10,17 @@ import {
 import { text } from '../systems/texts';
 import {
   areEnemyBubblesEnabled,
+  getCardLang,
   getEnemyCryLang,
   getEnemyLineLang,
   isSoundEnabled,
+  setCardLang,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
   setSoundEnabled,
 } from '../systems/settings';
-import type { EnemyLang } from '../systems/settings';
+import type { CardLang } from '../systems/settings';
 import { layoutSettingsWindow, type SettingsRowLayout } from '../systems/settingsLayout';
 import { PixelButton } from './pixelButton';
 
@@ -43,7 +45,7 @@ interface ToggleRow {
  * Okienko „Ustawienia” (W-80) otwierane zębatką na ekranie startowym.
  *
  * Wygląd jak okienko odpowiedzi (UI.md 3.2): przyciemnione tło, panel
- * z żółtą ramką, cztery wiersze i „Gotowe” na dole. Każda zmiana działa
+ * z żółtą ramką, pięć wierszy i „Gotowe” na dole. Każda zmiana działa
  * od razu i od razu zapisuje się w `localStorage` przez `settings.ts`.
  */
 export class SettingsOverlay {
@@ -108,6 +110,13 @@ export class SettingsOverlay {
         'settings.lineLang',
         () => getEnemyLineLang() === 'en',
         () => setEnemyLineLang(nextLang(getEnemyLineLang())),
+        () => text('settings.english'),
+        () => text('settings.polish'),
+      ),
+      this.makeRow(
+        'settings.cardLang',
+        () => getCardLang() === 'en',
+        () => setCardLang(nextLang(getCardLang())),
         () => text('settings.english'),
         () => text('settings.polish'),
       ),
@@ -252,6 +261,6 @@ export class SettingsOverlay {
   }
 }
 
-function nextLang(lang: EnemyLang): EnemyLang {
+function nextLang(lang: CardLang): CardLang {
   return lang === 'pl' ? 'en' : 'pl';
 }

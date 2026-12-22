@@ -4,6 +4,7 @@
     {
       "id": "slime",
       "name": "Śluz",
+      "nameEn": "Slime",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0108.png",
       "hp": 1,
       "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
@@ -69,6 +70,7 @@
     {
       "id": "bat",
       "name": "Nietoperz",
+      "nameEn": "Bat",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0120.png",
       "hp": 3,
       "voiceId": "multi_female_skye_v3_uranus_bigtts",
@@ -138,6 +140,7 @@
     {
       "id": "spider",
       "name": "Pająk",
+      "nameEn": "Spider",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0122.png",
       "hp": 4,
       "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
@@ -207,6 +210,7 @@
     {
       "id": "ghost",
       "name": "Duch",
+      "nameEn": "Ghost",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0121.png",
       "hp": 5,
       "voiceId": "multi_male_gollum_v3_uranus_bigtts",
@@ -276,6 +280,7 @@
     {
       "id": "werewolf",
       "name": "Wilkołak",
+      "nameEn": "Werewolf",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0111.png",
       "hp": 6,
       "voiceId": "multi_male_hades_v3_uranus_bigtts",
@@ -345,6 +350,7 @@
     {
       "id": "troll",
       "name": "Troll",
+      "nameEn": "Troll",
       "sprite": "kenney-tiny-dungeon/Tiles/tile_0088.png",
       "hp": 6,
       "voiceId": "multi_male_godfather_v3_uranus_bigtts",

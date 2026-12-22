@@ -12,6 +12,9 @@
 /** Język kwestii wroga: polski albo angielski. */
 export type EnemyLang = 'en' | 'pl';
 
+/** Język nazw kart, frakcji, efektów i nazw wrogów (W-83). */
+export type CardLang = 'en' | 'pl';
+
 export interface GameSettings {
   /** Czy dźwięk jest włączony (to samo co przycisk wyciszenia w walce). */
   soundEnabled: boolean;
@@ -36,6 +39,13 @@ export interface GameSettings {
    * np. zostawić śmieszne przechwałki po polsku, a okrzyki po angielsku.
    */
   enemyLineLang: EnemyLang;
+  /**
+   * Język nazw kart, frakcji, podpowiedzi i efektów oraz nazw wrogów (W-83).
+   *
+   * Domyślnie polski. Przy `'en'` po angielsku są tylko teksty kart i nazwy
+   * wrogów; pytania w walce, menu i reszta napisów zostają po polsku.
+   */
+  cardLang: CardLang;
 }
 
 /** Wersja formatu zapisu ustawień. */
@@ -49,6 +59,7 @@ export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
   showEnemyBubbles: false,
   enemyCryLang: 'pl',
   enemyLineLang: 'pl',
+  cardLang: 'pl',
 };
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -70,6 +81,10 @@ function defaultStorage(): SettingsStorage | null {
 }
 
 function isEnemyLang(value: unknown): value is EnemyLang {
+  return value === 'pl' || value === 'en';
+}
+
+function isCardLang(value: unknown): value is CardLang {
   return value === 'pl' || value === 'en';
 }
 
@@ -109,6 +124,9 @@ export function parseSettings(raw: string | null): GameSettings {
     enemyLineLang: isEnemyLang(value.enemyLineLang)
       ? value.enemyLineLang
       : DEFAULT_SETTINGS.enemyLineLang,
+    cardLang: isCardLang(value.cardLang)
+      ? value.cardLang
+      : DEFAULT_SETTINGS.cardLang,
   };
 }
 
@@ -188,6 +206,17 @@ export function getEnemyLineLang(): EnemyLang {
 /** Zmienia język kwestii wrogów po trafieniu i przechwałek (od razu zapisuje). */
 export function setEnemyLineLang(lang: EnemyLang, storage: SettingsStorage | null = defaultStorage()): void {
   settings.enemyLineLang = lang;
+  saveSettings(storage);
+}
+
+/** Język nazw kart, frakcji, efektów i nazw wrogów (W-83). */
+export function getCardLang(): CardLang {
+  return settings.cardLang;
+}
+
+/** Zmienia język nazw kart, frakcji, efektów i nazw wrogów (od razu zapisuje). */
+export function setCardLang(lang: CardLang, storage: SettingsStorage | null = defaultStorage()): void {
+  settings.cardLang = lang;
   saveSettings(storage);
 }
 

@@ -39,8 +39,9 @@ Przegrana kończy runę, ale surowce zostają.
 - **Wróg:** życie 1–6, tarcza wroga, imię, sprite, głos, kwestie i lista akcji
   z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1).
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
-- [plan] Nazwy i opisy kart oraz nazwy wrogów mogą być po angielsku (ustawienie „Karty i
-  wrogowie”, domyślnie polski). Pytania w walce się nie zmieniają (W-83).
+- Nazwy i opisy kart, frakcje, podpowiedzi i efekty oraz nazwy wrogów mogą być po angielsku
+  (ustawienie „Karty i wrogowie”, `cardLang` w `settings.ts`, domyślnie polski, W-83).
+  Pytania w walce, menu i reszta napisów gry zostają po polsku.
 - Z walki można wyjść do ekranu startowego (scena Boot) po potwierdzeniu; runa przepada,
   postęp słówek i rekordy zostają (W-84).
 
@@ -188,8 +189,8 @@ wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzen
   (dziś 2): rekordy, postęp słówek, czy widziano podpowiedzi (W-42).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. [plan] Migracja zamiast kasowania przy zmianie wersji (W-42).
-- Ustawienia (dźwięk, dymki, język okrzyków i kwestii wrogów) osobno: klucz
-  `english-quest/settings` z polem `version`, tylko przez `src/systems/settings.ts`,
+- Ustawienia (dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
+  osobno: klucz `english-quest/settings` z polem `version`, tylko przez `src/systems/settings.ts`,
   zmieniane w okienku „Ustawienia” z ekranu głównego. Zły zapis albo nieznana wartość
   daje wartości domyślne (dla tej pozycji) i nie wywala gry. Wyciszenie w walce i „Dźwięk”
   w okienku to jedno ustawienie (W-80).

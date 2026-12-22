@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { cardArtTextureKey } from '../systems/cardArt';
-import { text } from '../systems/texts';
+import { cardName, cardText } from '../systems/cardText';
 import type { PlayedCard } from '../systems/table';
 import type { FactionId } from '../systems/types';
 import { paintDrawnCardArt } from './cardArtGraphics';
@@ -74,14 +74,14 @@ export class CardMiniature {
   /** Ustawia kartę zagraną w tej turze. */
   setPlayed(played: PlayedCard): void {
     this.played = played;
-    this.nameText.setText(played.card.name);
+    this.nameText.setText(cardName(played.card));
     this.effectText
       .setText(this.effectLabel(played))
       .setColor(this.effectColor(played.card.faction, played));
     this.allyText
       .setText(
         played.allyBonus && played.card.ally !== null
-          ? text('battle.allyNote', { n: played.card.ally.value })
+          ? cardText('battle.allyNote', { n: played.card.ally.value })
           : '',
       )
       .setColor(factionColor(played.card.faction));

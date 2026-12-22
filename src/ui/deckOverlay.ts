@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { cardArtTextureKey } from '../systems/cardArt';
+import { cardName } from '../systems/cardText';
 import type { DeckGroup, DeckGroupLists } from '../systems/deck';
 import { text } from '../systems/texts';
 import { paintDrawnCardArt } from './cardArtGraphics';
@@ -41,7 +42,7 @@ class OverlayEntry {
     this.base = scene.add.graphics();
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
-    this.nameText = crispText(scene, 0, 0, group.card.name, cardNameStyle(16, NAME_COLOR, {
+    this.nameText = crispText(scene, 0, 0, cardName(group.card), cardNameStyle(16, NAME_COLOR, {
         align: 'center',
       }))
       .setOrigin(0.5, 1)

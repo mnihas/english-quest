@@ -37,6 +37,7 @@ const CONTROL_SIZE = 48;
 const PANEL_MAX_WIDTH = 620;
 const ROW_HEIGHT = 48;
 const ROW_GAP = 8;
+const ROW_COUNT = 5;
 const PAD = 16;
 
 /** Układa okienko ustawień. `insets` to marginesy bezpiecznego obszaru ekranu. */
@@ -60,7 +61,7 @@ export function layoutSettingsWindow(
 
   const titleFont = 24;
   const titleHeight = Math.round(titleFont * 1.4);
-  const rowsHeight = ROW_HEIGHT * 4 + ROW_GAP * 3;
+  const rowsHeight = ROW_HEIGHT * ROW_COUNT + ROW_GAP * (ROW_COUNT - 1);
   const doneHeight = CONTROL_SIZE;
   const contentGap = 10;
   const panelWidth = Math.min(PANEL_MAX_WIDTH, safeRight - safeLeft);
@@ -81,7 +82,7 @@ export function layoutSettingsWindow(
   const toggleWidth = Math.min(200, Math.round(innerWidth * 0.42));
   const rows: SettingsRowLayout[] = [];
   let rowTop = title.y + title.height + contentGap;
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < ROW_COUNT; index += 1) {
     const label = rect(innerLeft, rowTop, innerWidth - toggleWidth - 12, ROW_HEIGHT);
     const toggle = rect(innerLeft + innerWidth - toggleWidth, rowTop, toggleWidth, ROW_HEIGHT);
     rows.push({ label, toggle });

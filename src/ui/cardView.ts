@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { cardArtTextureKey } from '../systems/cardArt';
+import { cardName, cardText, factionInstanceName, factionName } from '../systems/cardText';
 import { text } from '../systems/texts';
 import type { CardEffect, DeckCard } from '../systems/types';
 import { paintCard, paintHeart, paintShield, paintSword } from './cardIcons';
@@ -163,7 +164,7 @@ export class CardView {
   /** Ustawia dane karty i od razu przerysowuje jej wnętrze. */
   setFace(face: CardFace): void {
     this.card = face.card;
-    this.nameText.setText(face.card.name);
+    this.nameText.setText(cardName(face.card));
     this.refresh();
   }
 
@@ -321,11 +322,11 @@ export class CardView {
 
     let allyTop = hintTop;
     if (ally !== null && card !== null) {
-      const fullLabel = text('battle.allyCard', {
-        faction: text(`faction.${card.faction}.inst`),
+      const fullLabel = cardText('battle.allyCard', {
+        faction: factionInstanceName(card.faction),
         effect: effectLabel(ally.type, ally.value),
       });
-      const shortLabel = `${text(`faction.${card.faction}`)}: ${effectLabel(ally.type, ally.value)}`;
+      const shortLabel = `${factionName(card.faction)}: ${effectLabel(ally.type, ally.value)}`;
       this.allyText
         .setFontSize(bodySize(ALLY_FONT))
         .setWordWrapWidth(innerW - 8)

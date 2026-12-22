@@ -4,6 +4,7 @@ import {
   SETTINGS_KEY,
   SETTINGS_VERSION,
   areEnemyBubblesEnabled,
+  getCardLang,
   getEnemyCryLang,
   getEnemyLineLang,
   getSettings,
@@ -12,6 +13,7 @@ import {
   parseSettings,
   resetSettings,
   saveSettings,
+  setCardLang,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
@@ -89,6 +91,28 @@ describe('ustawienia gry', () => {
     expect(getEnemyLineLang()).toBe('pl');
   });
 
+  it('domyślnie nazwy kart i wrogów są po polsku (W-83)', () => {
+    expect(DEFAULT_SETTINGS.cardLang).toBe('pl');
+    expect(getCardLang()).toBe('pl');
+    expect(getSettings().cardLang).toBe('pl');
+  });
+
+  it('język kart i wrogów zmienia się osobno i zapisuje (W-83)', () => {
+    setCardLang('en');
+    expect(getCardLang()).toBe('en');
+    expect(getEnemyCryLang()).toBe('pl');
+    expect(getEnemyLineLang()).toBe('pl');
+    expect(getSettings()).toEqual({ ...DEFAULT_SETTINGS, cardLang: 'en' });
+
+    setCardLang('pl');
+    expect(getCardLang()).toBe('pl');
+    expect(getSettings()).toEqual(DEFAULT_SETTINGS);
+
+    setCardLang('en');
+    resetSettings();
+    expect(getCardLang()).toBe('pl');
+  });
+
   it('getSettings nie pozwala zmienić ustawień z zewnątrz', () => {
     expect(Object.isFrozen(getSettings())).toBe(true);
   });
@@ -106,6 +130,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     setEnemyBubblesEnabled(true, storage);
     setEnemyCryLang('en', storage);
     setEnemyLineLang('pl', storage);
+    setCardLang('en', storage);
 
     expect(storage.getItem('english-quest/save')).toBeNull();
     const raw = storage.getItem(SETTINGS_KEY);
@@ -117,6 +142,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
+      cardLang: 'en',
     });
 
     // Po „odświeżeniu gry” (czysta pamięć) ustawienia wracają z zapisu.
@@ -128,6 +154,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
+      cardLang: 'en',
     });
     expect(getSettings().soundEnabled).toBe(false);
   });
@@ -140,6 +167,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
         showEnemyBubbles: true,
         enemyCryLang: 'en',
         enemyLineLang: 'en',
+        cardLang: 'en',
       }),
     });
 
@@ -148,11 +176,31 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(loaded.showEnemyBubbles).toBe(true);
     expect(loaded.enemyCryLang).toBe('en');
     expect(loaded.enemyLineLang).toBe('en');
+    expect(loaded.cardLang).toBe('en');
 
     setSoundEnabled(true, storage);
     const saved = JSON.parse(storage.getItem(SETTINGS_KEY)!) as Record<string, unknown>;
     expect(saved.soundEnabled).toBe(true);
     expect(saved.version).toBe(SETTINGS_VERSION);
+  });
+
+  it('stare ustawienia bez cardLang dostają polski (W-83)', () => {
+    const parsed = parseSettings(
+      JSON.stringify({
+        version: 1,
+        soundEnabled: false,
+        showEnemyBubbles: true,
+        enemyCryLang: 'en',
+        enemyLineLang: 'en',
+      }),
+    );
+    expect(parsed).toEqual({
+      soundEnabled: false,
+      showEnemyBubbles: true,
+      enemyCryLang: 'en',
+      enemyLineLang: 'en',
+      cardLang: 'pl',
+    });
   });
 
   it('uszkodzony JSON daje wartości domyślne', () => {
@@ -173,6 +221,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
         showEnemyBubbles: 'tak',
         enemyCryLang: 'klingon',
         enemyLineLang: 'en',
+        cardLang: 'klingon',
       }),
     );
     expect(parsed).toEqual({
@@ -180,6 +229,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       showEnemyBubbles: false,
       enemyCryLang: 'pl',
       enemyLineLang: 'en',
+      cardLang: 'pl',
     });
   });
 

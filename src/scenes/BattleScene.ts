@@ -24,6 +24,7 @@ import type { BattleState } from '../systems/battle';
 import { cardChoicePreview, cardDealsDamage } from '../systems/cardChoice';
 import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
+import { cardHint, cardName, cardText, enemyName } from '../systems/cardText';
 import {
   HAND_LIMIT,
   HAND_SIZE,
@@ -382,7 +383,7 @@ export class BattleScene extends Phaser.Scene {
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
 
-    this.enemyName = crispText(this, 0, 0, currentEnemy(this.battle).name, bodyStyle(24, ENEMY_NAME_COLOR, {
+    this.enemyName = crispText(this, 0, 0, enemyName(currentEnemy(this.battle)), bodyStyle(24, ENEMY_NAME_COLOR, {
         align: 'center',
       }))
       .setOrigin(0.5, 1)
@@ -720,7 +721,7 @@ export class BattleScene extends Phaser.Scene {
 
     for (const view of this.cardViews) view.setEnabled(false);
 
-    this.modalTitle.setText(handCard.card.name);
+    this.modalTitle.setText(cardName(handCard.card));
     this.modalWord.setText(question.prompt);
     this.modalBackdrop.setVisible(true);
     if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = true;
@@ -871,7 +872,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemy.setTexture(enemyTextureKey(enemy.id));
     this.enemy.setAlpha(1);
     this.enemy.setVisible(true);
-    this.enemyName.setText(enemy.name);
+    this.enemyName.setText(enemyName(enemy));
     this.enemyName.setVisible(true);
     this.healthBar.setValue(this.battle.enemyHp, enemy.hp);
     this.healthBar.setVisible(true);
@@ -934,7 +935,7 @@ export class BattleScene extends Phaser.Scene {
     const anchor = view.getAnchor('word');
 
     this.cardTip.show(
-      text(`card.hint.${card.id}`),
+      cardHint(card.id),
       anchor.x,
       anchor.y,
       view.getTop() - 10,
@@ -1019,7 +1020,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: point?.x ?? this.scale.width / 2,
         y: (point?.y ?? this.handTop) - 34,
-        label: text('battle.popupAlly', {
+        label: cardText('battle.popupAlly', {
           n: card.ally.value * Math.max(1, result.strength),
         }),
         color: factionColor(card.faction),
@@ -1878,7 +1879,7 @@ export class BattleScene extends Phaser.Scene {
     enemy: Enemy,
   ): void {
     const line = result.enemyDefeated
-      ? text('battle.enemyDefeated', { name: enemy.name })
+      ? text('battle.enemyDefeated', { name: enemyName(enemy) })
       : result.critic
         ? text('battle.critic')
         : text('battle.correct');
