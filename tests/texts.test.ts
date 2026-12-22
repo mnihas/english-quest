@@ -7,12 +7,12 @@ const data = rawTexts as unknown as TextsData;
 
 describe('text', () => {
   it('zwraca napis i podstawia miejsca', () => {
-    expect(text('battle.combo', { n: 3 })).toBe('COMBO x3');
+    expect(text('battle.combo', { n: 3 })).toBe('Seria: 3');
     expect(text('battle.enemyDefeated', { name: 'Śluz' })).toBe('Pokonałeś: Śluz!');
   });
 
   it('nie zostawia nieznanych miejsc, gdy brakuje wartości', () => {
-    expect(text('battle.combo', {})).toBe('COMBO x{n}');
+    expect(text('battle.combo', {})).toBe('Seria: {n}');
   });
 
   it('nieznany klucz zwraca sam klucz', () => {
@@ -27,6 +27,12 @@ describe('text', () => {
       'battle.playHint',
       'battle.critic',
       'battle.combo',
+      'battle.hit',
+      'battle.playCard',
+      'battle.risk',
+      'battle.riskMiss',
+      'battle.lethal',
+      'battle.missPair',
       'battle.reward',
       'battle.record',
       'battle.restart',

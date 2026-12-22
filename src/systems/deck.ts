@@ -54,6 +54,12 @@ export interface DeckState {
   readonly discardPile: readonly CardInstance[];
   /** Id egzemplarzy zablokowanych do końca tury (po błędnej odpowiedzi). */
   readonly blocked: readonly string[];
+  /**
+   * Kolejka pomylonych słów (W-86) — wracają na pewno w następnej turze.
+   * Słowo znika dopiero po odpowiedzi; gdy karta z nim nie została rozliczona,
+   * zostaje w kolejce i wróci w kolejnej turze.
+   */
+  readonly mistakeQueue: readonly string[];
   /** Następny numer karty — rośnie przy każdej nowej karcie z nagrody. */
   readonly nextUid: number;
 }
@@ -61,6 +67,12 @@ export interface DeckState {
 export interface DrawContext {
   readonly words: readonly Word[];
   readonly progress: WordProgressMap;
+  /**
+   * Czy w tym dobraniu mają pierwszeństwo pomylone słowa z kolejki (W-86).
+   * Domyślnie tak; efekt „dobierz” w środku tury przekazuje `false`, żeby
+   * pomylone słowo wróciło dopiero na początku następnej tury.
+   */
+  readonly useMistakeQueue?: boolean;
 }
 
 export interface DrawResult {
@@ -106,8 +118,27 @@ export function createDeck(
     hand: [],
     discardPile: [],
     blocked: [],
+    mistakeQueue: [],
     nextUid: pile.length,
   };
+}
+
+/**
+ * Dokłada pomylone słowo do kolejki (W-86) — wróci na pewno w następnej turze.
+ * To samo słowo nie trafia do kolejki dwa razy z rzędu.
+ */
+export function addMistakeWord(deck: DeckState, wordId: string): DeckState {
+  if (deck.mistakeQueue.includes(wordId)) return deck;
+  return { ...deck, mistakeQueue: [...deck.mistakeQueue, wordId] };
+}
+
+/**
+ * Zdejmuje słowo z kolejki pomylonych — wołane po odpowiedzi na nie (W-86).
+ * Gdy gracz nie zagrał karty, słowo zostaje w kolejce i wróci w następnej turze.
+ */
+export function resolveMistakeWord(deck: DeckState, wordId: string): DeckState {
+  if (!deck.mistakeQueue.includes(wordId)) return deck;
+  return { ...deck, mistakeQueue: deck.mistakeQueue.filter((id) => id !== wordId) };
 }
 
 /**
@@ -131,6 +162,10 @@ export function drawCards(
   let shuffled = false;
   const drawn: HandCard[] = [];
   const usedWords = new Set(deck.hand.map((card) => card.wordId));
+  // Kolejka pomylonych słów (W-86): jedno słowo na kartę, reszta czeka.
+  const queueWords = context.useMistakeQueue === false ? [] : deck.mistakeQueue;
+  const queuedWords = new Set(queueWords);
+  const wordsById = new Map(context.words.map((word) => [word.id, word]));
   // Limit ręki pilnuje ten moduł, nie scena — inaczej łatwo o kartę bez widoku.
   const room = Math.max(0, HAND_LIMIT - deck.hand.length);
   const wanted = Math.min(count, room);
@@ -146,7 +181,19 @@ export function drawCards(
     const instance = drawPile.pop();
     if (instance === undefined) break;
 
-    const word = pickWord(rng, context.words, context.progress, [...usedWords]);
+    let word: Word | undefined = undefined;
+    for (const wordId of queueWords) {
+      if (!queuedWords.has(wordId)) continue;
+      if (usedWords.has(wordId)) continue;
+      const candidate = wordsById.get(wordId);
+      if (candidate === undefined) continue;
+      queuedWords.delete(wordId);
+      word = candidate;
+      break;
+    }
+    if (word === undefined) {
+      word = pickWord(rng, context.words, context.progress, [...usedWords]);
+    }
     usedWords.add(word.id);
 
     drawn.push({

@@ -93,11 +93,13 @@ describe('enemies.json', () => {
     expect(problems).toEqual([]);
   });
 
-  it('życie rośnie od 1 do 4 i mieści się w zakresie', () => {
+  it('życie rośnie od 1 do 6, razem 25, i mieści się w zakresie', () => {
     const hp = enemies.map((enemy) => enemy.hp);
 
     expect(hp[0]).toBe(MIN_ENEMY_HP);
     expect(hp[hp.length - 1]).toBe(MAX_ENEMY_HP);
+    expect(hp).toEqual([1, 3, 4, 5, 6, 6]);
+    expect(hp.reduce((sum, value) => sum + value, 0)).toBe(25);
     for (let i = 1; i < hp.length; i += 1) {
       expect(hp[i]!).toBeGreaterThanOrEqual(hp[i - 1]!);
     }
@@ -328,11 +330,11 @@ describe('parseEnemies', () => {
     ).toThrow(/powtórzone id/);
   });
 
-  it('odrzuca życie spoza 1–4', () => {
+  it('odrzuca życie spoza 1–6', () => {
     expect(() => parseEnemies({ version: 1, enemies: [rawEnemy('x', 0)] })).toThrow(
       /złe życie/,
     );
-    expect(() => parseEnemies({ version: 1, enemies: [rawEnemy('x', 5)] })).toThrow(
+    expect(() => parseEnemies({ version: 1, enemies: [rawEnemy('x', 7)] })).toThrow(
       /złe życie/,
     );
   });

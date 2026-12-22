@@ -1,20 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CORRECT_ANSWER_VIEW_MS,
   CRITIC_ANSWER_VIEW_MS,
+  CRITIC_BONUS,
   CRITIC_WINDOW_MS,
   ENEMY_DEFEATED_VIEW_MS,
+  MAX_WORDS_PER_CARD,
   PLAYER_MAX_HP,
   WRONG_ANSWER_VIEW_MS,
   beginTurn,
-  comboMultiplier,
+  cardEffectTotals,
   createBattle,
   currentEnemy,
   enemiesRemaining,
+  isCriticAnswer,
+  isKnownWord,
   playCard,
 } from '../src/systems/battle';
 import type { BattleState, CardPlayResult } from '../src/systems/battle';
 import { resolveEnemyTurn } from '../src/systems/combat';
+import type { WordProgressMap } from '../src/systems/difficulty';
 import type { DeckCard, Enemy } from '../src/systems/types';
 
 function enemy(id: string, hp: number, name = id): Enemy {
@@ -54,18 +58,28 @@ function singleEnemyBattle(hp = 100): BattleState {
   return createBattle({ enemies: [enemy('dummy', hp, 'Manekin')] });
 }
 
-/** Odpowiedź bez KRYTYKA (domyślnie 5 s namysłu). */
+interface PlayOptions {
+  words?: number;
+  missed?: boolean;
+  critic?: boolean;
+}
+
+/** Rozlicza kartę: domyślnie 1 trafione słowo, bez pudła i bez KRYTYKA. */
 function play(
   battle: BattleState,
   played: DeckCard = card(),
-  correct = true,
-  answerMs = 5000,
+  options: PlayOptions = {},
 ): CardPlayResult {
-  return playCard(battle, { card: played, correct, answerMs });
+  return playCard(battle, {
+    card: played,
+    wordsCorrect: options.words ?? 1,
+    missed: options.missed ?? false,
+    critic: options.critic ?? false,
+  });
 }
 
 describe('createBattle', () => {
-  it('zaczyna od pierwszego wroga, 5 serc, bez tarczy i combo', () => {
+  it('zaczyna od pierwszego wroga, 5 serc, bez tarczy i serii', () => {
     const battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 2)] });
 
     expect(currentEnemy(battle).id).toBe('slime');
@@ -91,123 +105,159 @@ describe('createBattle', () => {
   });
 });
 
-describe('comboMultiplier', () => {
-  it('rośnie x1, x2, x3, x4 i dalej zostaje x4', () => {
-    expect([0, 1, 2, 3, 4, 10].map(comboMultiplier)).toEqual([1, 1, 2, 3, 4, 4]);
+describe('KRYTYK (W-85)', () => {
+  const progress: WordProgressMap = {
+    known: { streak: 1, lastWrong: false },
+    wrong: { streak: 0, lastWrong: true },
+  };
+
+  it('pada tylko na słowo, którego ostatnia odpowiedź była dobra', () => {
+    expect(isKnownWord(progress, 'known')).toBe(true);
+    expect(isKnownWord(progress, 'wrong')).toBe(false);
+    expect(isKnownWord(progress, 'new')).toBe(false);
+  });
+
+  it('liczy się w ciągu 3 sekund od pokazania słowa', () => {
+    expect(isCriticAnswer(progress, 'known', CRITIC_WINDOW_MS)).toBe(true);
+    expect(isCriticAnswer(progress, 'known', CRITIC_WINDOW_MS + 1)).toBe(false);
+    expect(isCriticAnswer(progress, 'wrong', 500)).toBe(false);
+    expect(isCriticAnswer(progress, 'new', 500)).toBe(false);
   });
 });
 
-describe('playCard: poprawne odpowiedzi', () => {
-  it('pierwsza karta bije raz i zaczyna serię', () => {
-    const result = play(singleEnemyBattle());
+describe('playCard: siła x1–x3 (W-85)', () => {
+  it('karta za 2 obrażenia przy 3 słowach zadaje 6', () => {
+    const played = card({ damage: 2 });
+    const one = play(singleEnemyBattle(), played, { words: 1 });
+    const two = play(singleEnemyBattle(), played, { words: 2 });
+    const three = play(singleEnemyBattle(), played, { words: 3 });
 
-    expect(result.correct).toBe(true);
-    expect(result.damage).toBe(1);
-    expect(result.comboMultiplier).toBe(1);
-    expect(result.battle.combo).toBe(1);
-    expect(result.battle.maxCombo).toBe(1);
-    expect(result.battle.enemyHp).toBe(99);
-    expect(result.battle.correctAnswers).toBe(1);
-    expect(result.pauseMs).toBe(CORRECT_ANSWER_VIEW_MS);
+    expect([one.strength, two.strength, three.strength]).toEqual([1, 2, 3]);
+    expect([one.damage, two.damage, three.damage]).toEqual([2, 4, 6]);
   });
 
-  it('seria daje mnożniki x2, x3, x4', () => {
+  it('mnoży tarczę, leczenie i dobieranie razem z premią sojuszu', () => {
+    const battle = singleEnemyBattle();
+    const shieldCard = card({
+      damage: 0,
+      effect: { type: 'shield', value: 2 },
+      ally: { type: 'shield', value: 1 },
+    });
+    expect(cardEffectTotals(battle, shieldCard, 3, false).shield).toBe(6);
+
+    const second = { ...battle, playedFactions: ['kowale' as const] };
+    expect(cardEffectTotals(second, shieldCard, 3, false).shield).toBe(9);
+
+    const healCard = card({
+      damage: 0,
+      effect: { type: 'heart', value: 2 },
+      ally: { type: 'draw', value: 1 },
+    });
+    const totals = cardEffectTotals(second, healCard, 3, false);
+    expect(totals.heal).toBe(6);
+    expect(totals.draw).toBe(3);
+  });
+
+  it('leczy i dwoi tarczę, ale nie przekracza limitu serc', () => {
+    const battle = { ...singleEnemyBattle(), playerHp: 2 };
+    const healed = play(
+      battle,
+      card({ damage: 0, effect: { type: 'heart', value: 2 } }),
+      { words: 3 },
+    );
+    expect(healed.healed).toBe(3);
+    expect(healed.battle.playerHp).toBe(PLAYER_MAX_HP);
+
+    const shielded = play(
+      singleEnemyBattle(),
+      card({ damage: 0, effect: { type: 'shield', value: 2 } }),
+      { words: 3 },
+    );
+    expect(shielded.shieldGained).toBe(6);
+    expect(shielded.battle.shield).toBe(6);
+
+    const drawn = play(
+      singleEnemyBattle(),
+      card({ damage: 0, effect: { type: 'draw', value: 1 } }),
+      { words: 3 },
+    );
+    expect(drawn.drawCount).toBe(3);
+  });
+
+  it('premia sojuszu też jest mnożona przez siłę', () => {
+    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
+    const allyCard = card({
+      damage: 1,
+      faction: 'kowale',
+      ally: { type: 'damage', value: 2 },
+    });
+    const second = play(first.battle, allyCard, { words: 3 });
+
+    expect(second.allyBonus).toBe(true);
+    expect(second.damage).toBe(9);
+  });
+
+  it('KRYTYK dodaje +1 po mnożniku, raz na kartę', () => {
+    const fast = play(singleEnemyBattle(), card({ damage: 2 }), { words: 2, critic: true });
+    expect(fast.critic).toBe(true);
+    expect(fast.damage).toBe(2 * 2 + CRITIC_BONUS);
+    expect(fast.pauseMs).toBe(CRITIC_ANSWER_VIEW_MS);
+
+    const slow = play(singleEnemyBattle(), card({ damage: 2 }), { words: 2, critic: false });
+    expect(slow.critic).toBe(false);
+    expect(slow.damage).toBe(4);
+  });
+
+  it('KRYTYK nie działa na kartę bez obrażeń ani przy pudle', () => {
+    const noDamage = play(
+      singleEnemyBattle(),
+      card({ damage: 0, effect: { type: 'shield', value: 2 } }),
+      { words: 1, critic: true },
+    );
+    expect(noDamage.critic).toBe(false);
+    expect(noDamage.shieldGained).toBe(2);
+
+    const missed = play(singleEnemyBattle(), card({ damage: 2 }), {
+      words: 2,
+      missed: true,
+      critic: true,
+    });
+    expect(missed.critic).toBe(false);
+    expect(missed.damage).toBe(2);
+  });
+});
+
+describe('playCard: seria bez mnożnika (W-85)', () => {
+  it('seria rośnie, ale obrażenia są zawsze takie same', () => {
     let battle = singleEnemyBattle();
     const damages: number[] = [];
 
     for (let index = 0; index < 5; index += 1) {
-      const result = play(battle);
+      const result = play(battle, card({ damage: 1 }), { words: 1 });
       damages.push(result.damage);
       battle = result.battle;
     }
 
-    expect(damages).toEqual([1, 2, 3, 4, 4]);
+    expect(damages).toEqual([1, 1, 1, 1, 1]);
     expect(battle.combo).toBe(5);
     expect(battle.maxCombo).toBe(5);
+    expect(battle.correctAnswers).toBe(5);
   });
 
-  it('KRYTYK w ciągu 3 sekund podwaja obrażenia', () => {
-    const fast = play(singleEnemyBattle(), card(), true, CRITIC_WINDOW_MS);
-    expect(fast.critic).toBe(true);
-    expect(fast.damage).toBe(2);
-    expect(fast.pauseMs).toBe(CRITIC_ANSWER_VIEW_MS);
-
-    const slow = play(singleEnemyBattle(), card(), true, CRITIC_WINDOW_MS + 1);
-    expect(slow.critic).toBe(false);
-    expect(slow.damage).toBe(1);
-  });
-
-  it('KRYTYK łączy się z combo', () => {
-    const first = play(singleEnemyBattle());
-    const second = play(first.battle, card(), true, 2999);
-
-    expect(second.critic).toBe(true);
-    expect(second.comboMultiplier).toBe(2);
-    expect(second.damage).toBe(4);
-  });
-
-  it('nie zmienia starego stanu', () => {
-    const battle = singleEnemyBattle();
-    play(battle);
-
-    expect(battle.enemyHp).toBe(100);
-    expect(battle.combo).toBe(0);
-    expect(battle.correctAnswers).toBe(0);
-  });
-});
-
-describe('playCard: bonus sojuszu', () => {
-  const allyCard = card({ damage: 1, ally: { type: 'damage', value: 2 }, faction: 'kowale' });
-
-  it('pierwsza karta frakcji nie dostaje bonusu', () => {
-    const result = play(singleEnemyBattle(), allyCard);
-
-    expect(result.allyBonus).toBe(false);
-    expect(result.damage).toBe(1);
-  });
-
-  it('druga karta tej samej frakcji w turze dostaje bonus', () => {
-    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
-    const second = play(first.battle, allyCard);
-
-    expect(second.allyBonus).toBe(true);
-    expect(second.comboMultiplier).toBe(2);
-    // (1 obrażenie karty + 2 z sojuszu) × combo x2
-    expect(second.damage).toBe(6);
-  });
-
-  it('inna frakcja nie daje bonusu', () => {
-    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
-    const other = play(
-      first.battle,
-      card({ faction: 'kupcy', id: 'kupiec' }),
-    );
-
-    expect(other.allyBonus).toBe(false);
-  });
-
-  it('nowa tura zeruje frakcje', () => {
-    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
-    const nextTurn = beginTurn(first.battle);
-
-    expect(nextTurn.playedFactions).toEqual([]);
-    expect(play(nextTurn, allyCard).allyBonus).toBe(false);
-  });
-});
-
-describe('playCard: tarcza', () => {
-  it('karta z tarczą dodaje punkty tarczy graczowi', () => {
-    const shieldCard = card({ damage: 1, effect: { type: 'shield', value: 2 } });
-    const afterCard = play(singleEnemyBattle(), shieldCard);
-    expect(afterCard.shieldGained).toBe(2);
-    expect(afterCard.battle.shield).toBe(2);
+  it('kilka słów na karcie zwiększa serię o tyle samo punktów', () => {
+    const first = play(singleEnemyBattle(), card({ damage: 1 }), { words: 2 });
+    expect(first.battle.combo).toBe(2);
+    const second = play(first.battle, card({ damage: 1 }), { words: 1 });
+    expect(second.battle.combo).toBe(3);
+    expect(second.battle.maxCombo).toBe(3);
+    expect(second.battle.correctAnswers).toBe(3);
   });
 });
 
 describe('playCard: tarcza wroga', () => {
   it('tarcza wroga pochłania cios, a nadmiar dochodzi do życia', () => {
     const battle = { ...createBattle({ enemies: [enemy('w', 4)] }), enemyShield: 2 };
-    const result = play(battle, card({ damage: 3 }));
+    const result = play(battle, card({ damage: 3 }), { words: 1 });
 
     expect(result.enemyShieldAbsorbed).toBe(2);
     expect(result.damage).toBe(3);
@@ -215,9 +265,19 @@ describe('playCard: tarcza wroga', () => {
     expect(result.battle.enemyShield).toBe(0);
   });
 
+  it('siła x2 pokonuje tarczę i życie wroga', () => {
+    const battle = { ...createBattle({ enemies: [enemy('w', 4)] }), enemyShield: 2 };
+    const result = play(battle, card({ damage: 3 }), { words: 2 });
+
+    expect(result.enemyShieldAbsorbed).toBe(2);
+    expect(result.battle.enemyHp).toBe(0);
+    expect(result.enemyDefeated).toBe(true);
+    expect(result.status).toBe('won');
+  });
+
   it('tarcza wroga zeruje się przy przejściu do następnego wroga', () => {
     const battle = { ...createBattle({ enemies: [enemy('slime', 1), enemy('bat', 2)] }), enemyShield: 5 };
-    const result = play(battle, card({ damage: 6 }));
+    const result = play(battle, card({ damage: 6 }), { words: 1 });
 
     expect(result.enemyDefeated).toBe(true);
     expect(result.battle.enemyIndex).toBe(1);
@@ -226,80 +286,107 @@ describe('playCard: tarcza wroga', () => {
   });
 });
 
-describe('playCard: leczenie i dobieranie', () => {
-  it('leczy do maksimum i nie przekracza go', () => {
-    const battle = { ...singleEnemyBattle(), playerHp: 3 };
-
-    const healed = play(battle, card({ damage: 0, effect: { type: 'heart', value: 2 } }));
-    expect(healed.healed).toBe(2);
-    expect(healed.battle.playerHp).toBe(PLAYER_MAX_HP);
-
-    const full = play(healed.battle, card({ damage: 0, effect: { type: 'heart', value: 2 } }));
-    expect(full.healed).toBe(0);
-    expect(full.battle.playerHp).toBe(PLAYER_MAX_HP);
-  });
-
-  it('karta dobierająca zgłasza, ile kart dobrać', () => {
-    const result = play(
-      singleEnemyBattle(),
-      card({ damage: 0, effect: { type: 'draw', value: 2 } }),
-    );
-
-    expect(result.drawCount).toBe(2);
-    expect(result.damage).toBe(0);
-  });
-});
-
-describe('playCard: błędna odpowiedź', () => {
-  it('zeruje serię, zabiera 1 serce i każe czekać 2 sekundy', () => {
+describe('playCard: pudło (W-85, W-19)', () => {
+  it('pudło na 1. słowie blokuje kartę: 0 obrażeń, 1 serce, seria 0', () => {
     let battle = singleEnemyBattle();
     battle = play(battle).battle;
     battle = play(battle).battle;
     expect(battle.combo).toBe(2);
 
-    const result = play(battle, card(), false);
+    const result = play(battle, card({ damage: 3 }), { words: 0, missed: true });
 
     expect(result.correct).toBe(false);
+    expect(result.cardPlayed).toBe(false);
+    expect(result.strength).toBe(0);
     expect(result.damage).toBe(0);
     expect(result.heartsLost).toBe(1);
     expect(result.battle.playerHp).toBe(PLAYER_MAX_HP - 1);
+    expect(result.battle.enemyHp).toBe(98);
     expect(result.battle.combo).toBe(0);
     expect(result.battle.maxCombo).toBe(2);
     expect(result.status).toBe('ongoing');
     expect(result.pauseMs).toBe(WRONG_ANSWER_VIEW_MS);
   });
 
-  it('tarcza pochłania pomyłkę i nie zabiera serca', () => {
+  it('tarcza pochłania punkt ciosu i nie zabiera serca', () => {
     const battle = { ...singleEnemyBattle(), shield: 2 };
-
-    const result = play(battle, card(), false);
+    const result = play(battle, card(), { words: 0, missed: true });
 
     expect(result.heartsLost).toBe(0);
     expect(result.battle.playerHp).toBe(PLAYER_MAX_HP);
     expect(result.battle.shield).toBe(1);
+  });
+
+  it('pudło na 1. słowie przy 1 sercu kończy runę przegraną', () => {
+    const battle = { ...singleEnemyBattle(), playerHp: 1 };
+    const result = play(battle, card({ damage: 5 }), { words: 0, missed: true });
+
+    expect(result.cardPlayed).toBe(false);
+    expect(result.battle.playerHp).toBe(0);
+    expect(result.battle.enemyHp).toBe(100);
+    expect(result.status).toBe('lost');
+  });
+
+  it('pudło na 2. słowie: karta działa z siłą x1, 1 punkt ciosu, seria 0', () => {
+    const result = play(singleEnemyBattle(), card({ damage: 2 }), {
+      words: 1,
+      missed: true,
+      critic: true,
+    });
+
+    expect(result.correct).toBe(false);
+    expect(result.cardPlayed).toBe(true);
+    expect(result.strength).toBe(1);
+    expect(result.damage).toBe(2);
+    expect(result.heartsLost).toBe(1);
+    expect(result.battle.combo).toBe(0);
+    expect(result.battle.maxCombo).toBe(1);
+    expect(result.battle.correctAnswers).toBe(1);
     expect(result.status).toBe('ongoing');
   });
 
-  it('pomyłka przy 1 sercu kończy runę przegraną', () => {
+  it('pudło na 3. słowie: karta działa x1 mimo dwóch trafionych słów', () => {
+    const result = play(singleEnemyBattle(), card({ damage: 2 }), {
+      words: 2,
+      missed: true,
+    });
+
+    expect(result.cardPlayed).toBe(true);
+    expect(result.damage).toBe(2);
+    expect(result.battle.combo).toBe(0);
+    expect(result.battle.maxCombo).toBe(2);
+    expect(result.battle.correctAnswers).toBe(2);
+  });
+
+  it('pudło przy ryzyku zabiera ostatnie serce: przegrana i karta nie działa', () => {
     const battle = { ...singleEnemyBattle(), playerHp: 1 };
+    const result = play(battle, card({ damage: 5 }), { words: 2, missed: true });
 
-    const result = play(battle, card(), false);
-
-    expect(result.heartsLost).toBe(1);
-    expect(result.battle.playerHp).toBe(0);
+    expect(result.cardPlayed).toBe(false);
+    expect(result.damage).toBe(0);
+    expect(result.battle.enemyHp).toBe(100);
     expect(result.status).toBe('lost');
-    expect(result.battle.status).toBe('lost');
+    expect(result.battle.playerHp).toBe(0);
+  });
+
+  it('pudło przy ryzyku może pokonać wroga kartą x1', () => {
+    const battle = createBattle({ enemies: [enemy('slime', 2)] });
+    const result = play(battle, card({ damage: 2 }), { words: 1, missed: true });
+
+    expect(result.cardPlayed).toBe(true);
+    expect(result.enemyDefeated).toBe(true);
+    expect(result.status).toBe('won');
   });
 });
 
 describe('playCard: podsumowanie walki', () => {
-  it('sumuje obrażenia i najlepsze combo w bieżącej walce', () => {
+  it('sumuje obrażenia i najlepszą serię w bieżącej walce', () => {
     let battle = singleEnemyBattle();
     battle = play(battle).battle;
-    const second = play(battle);
+    const second = play(battle, card({ damage: 2 }), { words: 2 });
 
-    expect(second.summary).toEqual({ damageDealt: 3, bestCombo: 2 });
-    expect(second.battle.summary).toEqual({ damageDealt: 3, bestCombo: 2 });
+    expect(second.summary).toEqual({ damageDealt: 1 + 4, bestCombo: 3 });
+    expect(second.battle.summary).toEqual({ damageDealt: 5, bestCombo: 3 });
   });
 
   it('podsumowanie zeruje się po przejściu do następnego wroga', () => {
@@ -311,9 +398,9 @@ describe('playCard: podsumowanie walki', () => {
     expect(hit.battle.summary).toEqual({ damageDealt: 0, bestCombo: 0 });
   });
 
-  it('pomyłka nie zmienia podsumowania', () => {
+  it('pudło na 1. słowie nie zmienia podsumowania', () => {
     const battle = play(singleEnemyBattle()).battle;
-    const wrong = play(battle, card(), false);
+    const wrong = play(battle, card(), { words: 0, missed: true });
 
     expect(wrong.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
     expect(wrong.battle.summary).toEqual({ damageDealt: 1, bestCombo: 1 });
@@ -334,14 +421,14 @@ describe('playCard: kolejka wrogów', () => {
     expect(result.pauseMs).toBe(ENEMY_DEFEATED_VIEW_MS);
   });
 
-  it('seria przechodzi na następnego wroga', () => {
+  it('seria przechodzi na następnego wroga, ale nie zwiększa obrażeń', () => {
     const battle = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 5)] });
     const afterSlime = play(battle).battle;
     const hitBat = play(afterSlime);
 
     expect(hitBat.battle.enemyIndex).toBe(1);
     expect(hitBat.battle.combo).toBe(2);
-    expect(hitBat.damage).toBe(2);
+    expect(hitBat.damage).toBe(1);
   });
 
   it('pokonanie ostatniego wroga kończy runę wygraną', () => {
@@ -359,11 +446,33 @@ describe('playCard: kolejka wrogów', () => {
     const lost = resolveEnemyTurn(battle).battle;
     expect(lost.status).toBe('lost');
 
-    const after = playCard(lost, { card: card(), correct: true, answerMs: 1000 });
+    const after = playCard(lost, { card: card(), wordsCorrect: 1, missed: false });
 
     expect(after.battle).toBe(lost);
     expect(after.damage).toBe(0);
+    expect(after.cardPlayed).toBe(false);
     expect(after.pauseMs).toBe(0);
+  });
+});
+
+describe('beginTurn', () => {
+  it('zeruje frakcje w nowej turze, a druga karta tej samej frakcji dostaje sojusz', () => {
+    const allyCard = card({ damage: 1, ally: { type: 'damage', value: 2 } });
+    const first = play(singleEnemyBattle(), card({ faction: 'kowale' }));
+    const second = play(first.battle, allyCard);
+
+    expect(second.allyBonus).toBe(true);
+    expect(second.damage).toBe(3);
+
+    const nextTurn = beginTurn(first.battle);
+    expect(nextTurn.playedFactions).toEqual([]);
+    expect(play(nextTurn, allyCard).allyBonus).toBe(false);
+  });
+
+  it('maksymalnie 3 słowa na kartę są respektowane', () => {
+    const result = play(singleEnemyBattle(), card({ damage: 2 }), { words: 10 });
+    expect(result.strength).toBe(MAX_WORDS_PER_CARD);
+    expect(result.damage).toBe(6);
   });
 });
 

@@ -11,7 +11,7 @@ import type { EnemiesData, Enemy, EnemyVoice } from './types';
 
 /** Zakres życia wroga przyjęty w danych. */
 export const MIN_ENEMY_HP = 1;
-export const MAX_ENEMY_HP = 4;
+export const MAX_ENEMY_HP = 6;
 
 /** Zakres wysokości głosu (Web Speech API: 0 = grubo, 2 = piskliwie). */
 export const MIN_VOICE_PITCH = 0.1;

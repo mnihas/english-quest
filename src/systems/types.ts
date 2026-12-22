@@ -88,7 +88,7 @@ export interface Enemy {
   name: string;
   /** Ścieżka grafiki względem `public/assets/`, np. "kenney-tiny-dungeon/Tiles/tile_0108.png". */
   sprite: string;
-  /** Życie wroga: 1–4. */
+  /** Życie wroga: 1–6. */
   hp: number;
   /**
    * Identyfikator głosu Seed-TTS 3.0 (np. "multi_male_gollum_v3_uranus_bigtts").

@@ -34,14 +34,14 @@ https://claude.ai/artifact/Ure4rnGu9GD8WXKnLL947c
 ## 3. Ekran walki (960×540)
 
 ```
-y 0–50     PASEK GÓRNY: serca, tarcza, COMBO xN   Do pokonania: N   [Talia] [dźwięk] [wyjdź]
+y 0–50     PASEK GÓRNY: serca, tarcza, Seria: N   Do pokonania: N   [Talia] [dźwięk] [wyjdź]
 y 55–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
                                    ┌ STÓŁ ┐       pasek życia
                                    └──────┘       wróg (prawo)
 y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 ```
 
-- **Pasek górny** (0–50): serca, tarcza z liczbą, „COMBO xN” po lewej; na środku
+- **Pasek górny** (0–50): serca, tarcza z liczbą, „Seria: N” po lewej; na środku
   „Do pokonania: N” (VT323 22 px, `#ffd166`), po pokonaniu wroga liczba miga (250 ms);
   po prawej przyciski „Talia” i wyciszenie, oba 44×44 (W-81).
   [plan, W-84] Za wyciszeniem przycisk wyjścia (ikona drzwi, 44×44) z okienkiem potwierdzenia
@@ -80,7 +80,7 @@ z odpowiedziami po angielsku. Między podpowiedzią a odpowiedziami dwa przycisk
 wymowy (głośnik + napis, oba min. 44 px wysokości): „Słuchaj” (tempo normalne)
 i „Słuchaj wolno” (W-24). Ukryte, gdy przeglądarka nie ma mowy.
 
-#### 3.2.1 Uderz albo ryzykuj [plan, W-85]
+#### 3.2.1 Uderz albo ryzykuj (W-85, W-87)
 
 To samo okienko, bez zamykania między słowami. Pod nazwą karty trzy kropki: trafione słowa
 zielone `#8ef0b0`, bieżące żółta `#ffd166`, reszta przygaszona.
@@ -93,15 +93,18 @@ Po trafionym 1. i 2. słowie w miejscu odpowiedzi są dwa duże przyciski obok s
   napisem „pudło: 1 punkt ciosu”.
 - Gdy podany cios pokona wroga (z jego tarczą), pod liczbą jest „pokona wroga!”.
 
-Po pudle w miejscu odpowiedzi para „kurtka = jacket” (min. 32 px), bez przycisków, min. 2 s (W-87).
-Na pasku górnym „Seria: N” zamiast „COMBO xN”.
+„Słuchaj” i „Słuchaj wolno” przy 2. i 3. słowie pokazują się dopiero po odpowiedzi.
+
+Po pudle w miejscu odpowiedzi para „kurtka = jacket” (min. 32 px), bez przycisków, min. 2 s
+(W-87); gra czyta angielskie słowo, potem odzywa się wróg. Na pasku górnym „Seria: N”
+zamiast „COMBO xN”.
 
 ### 3.3 Inne ekrany walki
 
 - **Talia** (przycisk): 3 listy (do dobrania, odrzucone, w ręce), miniatury z obrazkiem,
   takie same karty zgrupowane z licznikiem „Uderzenie x4”.
 - **Nagroda**: „Wybierz jedną kartę do talii”, 3 duże karty jak w ręce. Pokonany wróg
-  i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najlepsze combo.
+  i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najdłuższa seria.
 - **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przycisk „Jeszcze raz”.
 
 ## 4. Animacje (200–300 ms)

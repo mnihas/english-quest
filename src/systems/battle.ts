@@ -2,40 +2,46 @@
  * Zasady walki na karty.
  *
  * Gracz ma talię kart akcji (deck.json). W turze dostaje 3 karty, a każda
- * karta ma przypisane słówko. Zagranie karty = poprawna odpowiedź na jej
- * słówko. Błędna odpowiedź oznacza, że karta przepada, a gracz od razu traci
- * 1 punkt ciosu (tarcza pochłania, nadmiar idzie w serce).
+ * karta ma przypisane słówko. Zagranie karty = poprawne odpowiedzi na jej
+ * słowa (W-85):
+ * - po każdym trafionym słowie gracz wybiera: „Uderz” (karta działa od razu)
+ *   albo „Ryzykuj” (kolejne słowo, mocniejsza karta),
+ * - na jednej karcie są najwyżej 3 słowa; siła karty to x1, x2, x3,
+ * - pudło na 1. słowie blokuje kartę i zabiera 1 punkt ciosu (W-6, W-19),
+ * - pudło przy ryzyku zabiera 1 punkt ciosu, a karta działa z siłą x1;
+ *   gdy ten punkt zabrał ostatnie serce, przegrana i karta nie działa.
  *
- * Zasady:
- * - poprawna odpowiedź zadaje obrażenia karty (plus efekty i bonus sojuszu),
- * - błędna odpowiedź zabiera 1 punkt ciosu (tarcza pochłania) i zeruje serię,
- * - odpowiedź w ciągu 3 sekund to KRYTYK: podwójne obrażenia,
- * - tarcza pochłania ciosy wroga (jeden punkt = jeden cios),
- * - uzdrowienie nie przekracza maksymalnej liczby serc,
- * - pokonanie ostatniego wroga kończy runę wygraną, 0 serc = przegrana.
+ * Seria dobrych odpowiedzi nie mnoży już obrażeń — zostaje licznikiem
+ * „Seria: N” i rekordem (W-40). KRYTYK to +1 obrażeń (po mnożniku, raz na
+ * kartę), gdy odpowiedź na już poznane słowo padła w ciągu 3 sekund.
  *
  * Cały moduł to czysty TypeScript bez Phasera, więc da się go testować.
  */
 
 import { EMPTY_BATTLE_SUMMARY, afterHit } from './summary';
 import type { BattleSummary } from './summary';
+import type { WordProgressMap } from './difficulty';
 import type { CardEffect, Enemy, FactionId } from './types';
 
 /** Ile serc ma gracz na początku runy. */
 export const PLAYER_MAX_HP = 5;
 
-/** Odpowiedź w tym czasie (ms) liczy się jako KRYTYK. */
+/** Odpowiedź w tym czasie (ms) na już poznane słowo liczy się jako KRYTYK. */
 export const CRITIC_WINDOW_MS = 3000;
+
+/** Premia obrażeń za KRYTYK (dodawana po mnożniku, raz na kartę). */
+export const CRITIC_BONUS = 1;
 
 /** Ile punktów ciosu zabiera pomyłka (tarcza pochłania, nadmiar idzie w serce). */
 export const WRONG_ANSWER_HIT = 1;
 
-/** Maksymalny mnożnik combo (x4). */
-export const MAX_COMBO_MULTIPLIER = 4;
+/** Najwyżej tyle słów na jednej karcie (siła x1, x2, x3). */
+export const MAX_WORDS_PER_CARD = 3;
 
 /** Pauzy po odpowiedzi — scena czeka tyle, zanim pokaże następną kartę. */
 export const CORRECT_ANSWER_VIEW_MS = 700;
 export const CRITIC_ANSWER_VIEW_MS = 950;
+/** Po pudle para słów jest widoczna co najmniej tyle (W-87). */
 export const WRONG_ANSWER_VIEW_MS = 2000;
 export const ENEMY_DEFEATED_VIEW_MS = 1400;
 
@@ -128,12 +134,25 @@ export function enemiesRemaining(battle: BattleState): number {
   return Math.max(0, battle.enemies.length - battle.enemyIndex);
 }
 
-/** Mnożnik obrażeń za serię: 1 → x1, 2 → x2, 3 → x3, 4 i więcej → x4. */
-export function comboMultiplier(combo: number): number {
-  if (combo >= MAX_COMBO_MULTIPLIER) return MAX_COMBO_MULTIPLIER;
-  if (combo >= 3) return 3;
-  if (combo >= 2) return 2;
-  return 1;
+/**
+ * Czy słowo jest już poznane: gracz wcześniej odpowiedział na nie dobrze
+ * i ostatnia odpowiedź była dobra (W-85, warunek KRYTYKA).
+ */
+export function isKnownWord(progress: WordProgressMap, wordId: string): boolean {
+  const entry = progress[wordId];
+  return entry !== undefined && entry.lastWrong === false && entry.streak > 0;
+}
+
+/** Czy odpowiedź kwalifikuje się do KRYTYKA: szybka i na już poznane słowo. */
+export function isCriticAnswer(
+  progress: WordProgressMap,
+  wordId: string,
+  answerMs: number,
+): boolean {
+  if (!Number.isFinite(answerMs) || answerMs < 0 || answerMs > CRITIC_WINDOW_MS) {
+    return false;
+  }
+  return isKnownWord(progress, wordId);
 }
 
 /** Czy w tej turze zagrano już kartę tej frakcji (bonus sojuszu). */
@@ -147,29 +166,117 @@ export function beginTurn(battle: BattleState): BattleState {
   return { ...battle, playedFactions: [] };
 }
 
-export interface CardPlay {
-  /** Karta, którą gracz właśnie zagrał (albo która przepadła). */
-  readonly card: {
-    damage: number;
-    faction: FactionId;
-    effect: CardEffect | null;
-    ally: CardEffect | null;
+/** Karta w kształcie potrzebnym do policzenia efektów (bez pól wizualnych). */
+export interface PlayableCard {
+  damage: number;
+  faction: FactionId;
+  effect: CardEffect | null;
+  ally: CardEffect | null;
+}
+
+/** Efekty karty po mnożniku siły (x1–x3), premii sojuszu i KRYTYKU. */
+export interface CardEffectTotals {
+  /** Wszystkie obrażenia przed pochłonięciem przez tarczę wroga. */
+  readonly damage: number;
+  /** Ile serc gracz odzyska (przed ograniczeniem do maksimum). */
+  readonly heal: number;
+  /** Ile punktów tarczy gracz dostanie. */
+  readonly shield: number;
+  /** Ile kart dobrać. */
+  readonly draw: number;
+  /** Czy zadziałał bonus sojuszu. */
+  readonly allyBonus: boolean;
+}
+
+function clampStrength(strength: number | undefined): number {
+  const value = strength ?? 1;
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(MAX_WORDS_PER_CARD, Math.max(1, Math.round(value)));
+}
+
+/**
+ * Liczy działanie karty dla danej siły (1–3 trafione słowa) i KRYTYKA.
+ * Mnożnik siły działa na wszystkie efekty razem z premią sojuszu.
+ * KRYTYK dodaje +1 obrażeń po mnożniku (tylko karcie z obrażeniami, raz).
+ */
+export function cardEffectTotals(
+  battle: BattleState,
+  card: PlayableCard,
+  strength = 1,
+  critic = false,
+): CardEffectTotals {
+  const power = clampStrength(strength);
+  const allyBonus = hasAllyBonus(battle, card);
+  const effects: CardEffect[] = [];
+  if (card.effect !== null) effects.push(card.effect);
+  if (allyBonus && card.ally !== null) effects.push(card.ally);
+
+  let bonusDamage = 0;
+  let heal = 0;
+  let shield = 0;
+  let draw = 0;
+
+  for (const effect of effects) {
+    const value = Math.max(0, effect.value);
+    switch (effect.type) {
+      case 'damage':
+        bonusDamage += value;
+        break;
+      case 'heart':
+        heal += value;
+        break;
+      case 'shield':
+        shield += value;
+        break;
+      case 'draw':
+        draw += value;
+        break;
+    }
+  }
+
+  const baseDamage = Math.max(0, Math.round(card.damage)) + bonusDamage;
+  const scaledDamage = baseDamage * power;
+  const damage = scaledDamage > 0 && critic ? scaledDamage + CRITIC_BONUS : scaledDamage;
+
+  return {
+    damage,
+    heal: heal * power,
+    shield: shield * power,
+    draw: draw * power,
+    allyBonus,
   };
-  /** Czy odpowiedź na słówko karty była poprawna. */
-  readonly correct: boolean;
-  /** Ile milisekund gracz myślał nad odpowiedzią. */
-  readonly answerMs: number;
+}
+
+export interface CardPlay {
+  /** Karta, którą gracz rozlicza. */
+  readonly card: PlayableCard;
+  /** Ile słów na karcie gracz trafił (0–3). */
+  readonly wordsCorrect: number;
+  /** Czy gracz pomylił się na którymś słowie karty. */
+  readonly missed: boolean;
+  /** Czy na karcie padł KRYTYK (szybka odpowiedź na poznane słowo). */
+  readonly critic?: boolean;
+  /**
+   * Zostawione dla czytelności starszych wywołań — dziś KRYTYK liczy scena
+   * i przekazuje w polu `critic`.
+   */
+  readonly answerMs?: number;
+  /** Dziś karta nie ma osobnego pola `correct`; zostaje dla zgodności. */
+  readonly correct?: boolean;
 }
 
 export interface CardPlayResult {
   readonly battle: BattleState;
+  /** Czy karta zagrała bez pudła (wszystkie wybrane słowa trafione). */
   readonly correct: boolean;
-  /** Ile życia stracił wróg (0 przy pomyłce albo karcie bez obrażeń). */
+  /** Czy karta w ogóle zadziałała (przy pudle na 1. słowie albo przegranej — nie). */
+  readonly cardPlayed: boolean;
+  /** Siła użyta do policzenia efektów (x1–x3; 0, gdy karta nie zadziałała). */
+  readonly strength: number;
+  /** Ile życia stracił wróg (0, gdy karta nie działała albo bez obrażeń). */
   readonly damage: number;
-  /** Czy padł KRYTYK (odpowiedź w ciągu 3 sekund). */
+  /** Czy padł KRYTYK (szybka odpowiedź na już poznane słowo). */
   readonly critic: boolean;
-  /** Mnożnik serii użyty w tym ciosie (x1–x4). */
-  readonly comboMultiplier: number;
   /** Czy zadziałał bonus sojuszu (druga karta tej frakcji w turze). */
   readonly allyBonus: boolean;
   /** Ile serc gracz odzyskał (0, gdy był pełny). */
@@ -196,9 +303,10 @@ function unchanged(battle: BattleState, correct: boolean): CardPlayResult {
   return {
     battle,
     correct,
+    cardPlayed: false,
+    strength: 0,
     damage: 0,
     critic: false,
-    comboMultiplier: 1,
     allyBonus: false,
     healed: 0,
     shieldGained: 0,
@@ -212,98 +320,162 @@ function unchanged(battle: BattleState, correct: boolean): CardPlayResult {
   };
 }
 
+/** Klampuje liczbę trafionych słów do 0–3. */
+function clampWords(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(MAX_WORDS_PER_CARD, Math.max(0, Math.floor(value)));
+}
+
+/** Zabiera 1 punkt ciosu (tarcza, potem serce) i zwraca nowe wartości. */
+function applyWrongAnswerHit(battle: BattleState): {
+  shield: number;
+  playerHp: number;
+  heartsLost: number;
+} {
+  const shieldAbsorbed = Math.min(battle.shield, WRONG_ANSWER_HIT);
+  const remaining = WRONG_ANSWER_HIT - shieldAbsorbed;
+  const playerHp = Math.max(0, battle.playerHp - remaining);
+  return {
+    shield: battle.shield - shieldAbsorbed,
+    playerHp,
+    heartsLost: battle.playerHp - playerHp,
+  };
+}
+
 /**
- * Rozlicza zagranie jednej karty.
+ * Rozlicza jedną kartę po zakończeniu odpowiadania na jej słowa (W-85).
+ *
+ * - Bez pudła: karta działa z siłą = liczba trafionych słów (x1–x3),
+ *   seria rośnie o liczbę trafionych słów.
+ * - Pudło na 1. słowie (`wordsCorrect = 0`): karta nie działa, 1 punkt ciosu,
+ *   seria spada do zera.
+ * - Pudło przy ryzyku (`wordsCorrect >= 1`): 1 punkt ciosu, seria spada do
+ *   zera, a jeśli gracz żyje — karta działa z siłą x1 (bez KRYTYKA).
  *
  * Gdy runa już się skończyła, nic nie zmienia (zwraca ten sam stan i zera).
  */
 export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
+  const allCorrect = !play.missed;
   if (battle.status !== 'ongoing') {
-    return unchanged(battle, play.correct);
+    return unchanged(battle, allCorrect);
   }
 
-  const answerMs = Number.isFinite(play.answerMs)
-    ? Math.max(0, play.answerMs)
-    : Number.POSITIVE_INFINITY;
-  const critic = play.correct && answerMs <= CRITIC_WINDOW_MS;
+  const wordsCorrect = clampWords(play.wordsCorrect);
+  const critic = allCorrect && wordsCorrect > 0 && play.critic === true;
+  const streakWithWords = battle.combo + wordsCorrect;
 
-  if (!play.correct) {
-    // Pudło od razu zabiera 1 punkt ciosu: najpierw pochłania go tarcza,
-    // a nadmiar odbiera serce. Karta zostaje w ręce zablokowana do końca
-    // tury (deck.blockCard), a osobna tura wroga (combat.resolveEnemyTurn)
-    // działa tak jak wcześniej.
-    const shieldAbsorbed = Math.min(battle.shield, WRONG_ANSWER_HIT);
-    const remaining = WRONG_ANSWER_HIT - shieldAbsorbed;
-    const playerHp = Math.max(0, battle.playerHp - remaining);
-    const heartsLost = battle.playerHp - playerHp;
-    const status: BattleStatus = playerHp === 0 ? 'lost' : battle.status;
+  // --- Pudło: najpierw 1 punkt ciosu (tarcza, potem serce) ---
+  if (play.missed) {
+    const hit = applyWrongAnswerHit(battle);
+    const status: BattleStatus = hit.playerHp === 0 ? 'lost' : battle.status;
+    const maxCombo = Math.max(battle.maxCombo, streakWithWords);
+    const correctAnswers = battle.correctAnswers + wordsCorrect;
+
+    // Pudło na 1. słowie albo ostatnie serce: karta nie działa.
+    if (wordsCorrect === 0 || status === 'lost') {
+      return {
+        battle: {
+          ...battle,
+          playerHp: hit.playerHp,
+          shield: hit.shield,
+          combo: 0,
+          maxCombo,
+          correctAnswers,
+          status,
+        },
+        correct: false,
+        cardPlayed: false,
+        strength: 0,
+        damage: 0,
+        critic: false,
+        allyBonus: false,
+        healed: 0,
+        shieldGained: 0,
+        heartsLost: hit.heartsLost,
+        drawCount: 0,
+        enemyShieldAbsorbed: 0,
+        enemyDefeated: false,
+        summary: battle.summary,
+        status,
+        pauseMs: WRONG_ANSWER_VIEW_MS,
+      };
+    }
+
+    // Pudło przy ryzyku: karta działa z siłą x1, bez premii za ryzyko i bez KRYTYKA.
+    const totals = cardEffectTotals(battle, play.card, 1, false);
+    const applied = applyCardEffects(battle, play.card, totals, 1, {
+      playerHp: hit.playerHp,
+      shield: hit.shield,
+      combo: 0,
+      maxCombo,
+      correctAnswers,
+      status,
+    });
 
     return {
-      battle: {
-        ...battle,
-        playerHp,
-        shield: battle.shield - shieldAbsorbed,
-        combo: 0,
-        status,
-      },
+      ...applied,
       correct: false,
-      damage: 0,
       critic: false,
-      comboMultiplier: 1,
-      allyBonus: false,
-      healed: 0,
-      shieldGained: 0,
-      heartsLost,
-      drawCount: 0,
-      enemyShieldAbsorbed: 0,
-      enemyDefeated: false,
-      summary: battle.summary,
-      status,
+      heartsLost: hit.heartsLost,
       pauseMs: WRONG_ANSWER_VIEW_MS,
     };
   }
 
-  const allyBonus = hasAllyBonus(battle, play.card);
-  const effects: CardEffect[] = [];
-  if (play.card.effect !== null) effects.push(play.card.effect);
-  if (allyBonus && play.card.ally !== null) effects.push(play.card.ally);
+  // --- Wszystkie wybrane słowa trafione: karta działa z siłą x1–x3 ---
+  const strength = clampStrength(wordsCorrect === 0 ? 1 : wordsCorrect);
+  const totals = cardEffectTotals(battle, play.card, strength, critic);
+  // KRYTYK daje +1 tylko karcie, która naprawdę zadaje obrażenia.
+  const effectiveCritic = critic && totals.damage > 0;
+  const applied = applyCardEffects(battle, play.card, totals, strength, {
+    playerHp: battle.playerHp,
+    shield: battle.shield,
+    combo: streakWithWords,
+    maxCombo: Math.max(battle.maxCombo, streakWithWords),
+    correctAnswers: battle.correctAnswers + (wordsCorrect === 0 ? 1 : wordsCorrect),
+    status: battle.status,
+  });
 
-  let bonusDamage = 0;
-  let heal = 0;
-  let shieldGained = 0;
-  let drawCount = 0;
+  return {
+    ...applied,
+    correct: true,
+    critic: effectiveCritic,
+    heartsLost: 0,
+    pauseMs: applied.enemyDefeated
+      ? ENEMY_DEFEATED_VIEW_MS
+      : effectiveCritic
+        ? CRITIC_ANSWER_VIEW_MS
+        : CORRECT_ANSWER_VIEW_MS,
+  };
+}
 
-  for (const effect of effects) {
-    switch (effect.type) {
-      case 'damage':
-        bonusDamage += Math.max(0, effect.value);
-        break;
-      case 'heart':
-        heal += Math.max(0, effect.value);
-        break;
-      case 'shield':
-        shieldGained += Math.max(0, effect.value);
-        break;
-      case 'draw':
-        drawCount += Math.max(0, effect.value);
-        break;
-    }
-  }
+interface AppliedBase {
+  playerHp: number;
+  shield: number;
+  combo: number;
+  maxCombo: number;
+  correctAnswers: number;
+  status: BattleStatus;
+}
 
-  const combo = battle.combo + 1;
-  const multiplier = comboMultiplier(combo);
-  const baseDamage = Math.max(0, Math.round(play.card.damage)) + bonusDamage;
-  const damage = baseDamage * multiplier * (critic ? 2 : 1);
+/** Wspólna część stosowania efektów karty (już przeliczonych przez siłę). */
+function applyCardEffects(
+  battle: BattleState,
+  card: PlayableCard,
+  totals: CardEffectTotals,
+  strength: number,
+  base: AppliedBase,
+): Omit<CardPlayResult, 'correct' | 'critic' | 'heartsLost' | 'pauseMs'> {
+  const damage = totals.damage;
 
   // Tarcza wroga (z akcji „block”) pochłania część ciosu; nadmiar idzie w życie.
   const enemyShieldAbsorbed = Math.min(battle.enemyShield, damage);
   const netDamage = damage - enemyShieldAbsorbed;
-  const hitSummary = afterHit(battle.summary, netDamage, combo);
+  const hitSummary = afterHit(battle.summary, netDamage, base.combo);
   let stateSummary = hitSummary;
 
-  const playerHp = Math.min(battle.playerMaxHp, battle.playerHp + heal);
-  const healed = playerHp - battle.playerHp;
-  const shield = battle.shield + shieldGained;
+  const playerHp = Math.min(battle.playerMaxHp, base.playerHp + totals.heal);
+  const healed = playerHp - base.playerHp;
+  const shield = base.shield + totals.shield;
 
   let enemyShield = battle.enemyShield - enemyShieldAbsorbed;
   let enemyHp = Math.max(0, battle.enemyHp - netDamage);
@@ -329,9 +501,9 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
     }
   }
 
-  const playedFactions = battle.playedFactions.includes(play.card.faction)
+  const playedFactions = battle.playedFactions.includes(card.faction)
     ? battle.playedFactions
-    : [...battle.playedFactions, play.card.faction];
+    : [...battle.playedFactions, card.faction];
 
   return {
     battle: {
@@ -342,30 +514,23 @@ export function playCard(battle: BattleState, play: CardPlay): CardPlayResult {
       shield,
       enemyShield,
       enemyActionIndex,
-      combo,
-      maxCombo: Math.max(battle.maxCombo, combo),
-      correctAnswers: battle.correctAnswers + 1,
+      combo: base.combo,
+      maxCombo: base.maxCombo,
+      correctAnswers: base.correctAnswers,
       playedFactions,
       summary: stateSummary,
       status,
     },
-    correct: true,
+    cardPlayed: true,
+    strength,
     damage,
-    critic,
-    comboMultiplier: multiplier,
-    allyBonus,
+    allyBonus: totals.allyBonus,
     healed,
-    shieldGained,
-    heartsLost: 0,
-    drawCount,
+    shieldGained: totals.shield,
+    drawCount: totals.draw,
     enemyShieldAbsorbed,
     enemyDefeated,
     summary: hitSummary,
     status,
-    pauseMs: enemyDefeated
-      ? ENEMY_DEFEATED_VIEW_MS
-      : critic
-        ? CRITIC_ANSWER_VIEW_MS
-        : CORRECT_ANSWER_VIEW_MS,
   };
 }

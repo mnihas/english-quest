@@ -10,14 +10,25 @@ import {
   voiceFileUrl,
   voiceManifestUrl,
 } from '../systems/assets';
-import { beginTurn, createBattle, currentEnemy, enemiesRemaining, playCard } from '../systems/battle';
+import {
+  MAX_WORDS_PER_CARD,
+  WRONG_ANSWER_VIEW_MS,
+  beginTurn,
+  createBattle,
+  currentEnemy,
+  enemiesRemaining,
+  isCriticAnswer,
+  playCard,
+} from '../systems/battle';
 import type { BattleState } from '../systems/battle';
+import { cardChoicePreview, cardDealsDamage } from '../systems/cardChoice';
 import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
 import {
   HAND_LIMIT,
   HAND_SIZE,
   addCard,
+  addMistakeWord,
   blockCard,
   createDeck,
   deckGroups,
@@ -27,9 +38,10 @@ import {
   pickRewardCards,
   playFromHand,
   playableCards,
+  resolveMistakeWord,
 } from '../systems/deck';
 import type { DeckState, HandCard } from '../systems/deck';
-import { recordAnswer } from '../systems/difficulty';
+import { pickWord, recordAnswer } from '../systems/difficulty';
 import type { WordProgressMap } from '../systems/difficulty';
 import { parseEnemies } from '../systems/enemies';
 import {
@@ -48,6 +60,7 @@ import { createTable, recordPlay, resetTurn } from '../systems/table';
 import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
 import {
+  WORD_RATE_NORMAL,
   cancelSpeech,
   estimateSpeechMs,
   isSpeechSupported,
@@ -88,6 +101,7 @@ import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { CardView } from '../ui/cardView';
+import { BattleChoice } from '../ui/choicePanel';
 import { DeckOverlay } from '../ui/deckOverlay';
 import { factionColor } from '../ui/factions';
 import { spawnFloatingText } from '../ui/floatingText';
@@ -107,6 +121,7 @@ import {
   centerX as rectCenterX,
   centerY as rectCenterY,
   layoutBattle,
+  layoutChoiceButtons,
 } from '../systems/layout';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
@@ -196,6 +211,22 @@ export class BattleScene extends Phaser.Scene {
   private answering = false;
   private mode: BattleMode = 'hand';
   private questionShownAt = 0;
+  /** Faza okienka odpowiedzi: pytanie, wybór „Uderz/Ryzykuj” albo para po pudle. */
+  private modalPhase: 'question' | 'choice' | 'miss' = 'question';
+  /** Aktualnie tłumaczone słowo na karcie (W-85). */
+  private currentWordId = '';
+  /** Numer słowa na karcie (0, 1, 2) — do kropek postępu. */
+  private wordIndex = 0;
+  /** Ile słów na tej karcie gracz już trafił. */
+  private wordsCorrect = 0;
+  /** Słowa użyte na tej karcie (bez powtórek, W-85). */
+  private usedWordIds: string[] = [];
+  /** Czy na tej karcie padł już KRYTYK. */
+  private cardCritic = false;
+  /** Numer pary po pudle — stare timery nie zamykają nowej (W-87). */
+  private missPairId = 0;
+  private dotsX = 0;
+  private dotsY = 0;
   private runStartedAt = 0;
   private rewardCards: readonly DeckCard[] = [];
   private rewardPicked = false;
@@ -270,6 +301,8 @@ export class BattleScene extends Phaser.Scene {
   private modalTitle!: Phaser.GameObjects.Text;
   private modalWord!: Phaser.GameObjects.Text;
   private modalHint!: Phaser.GameObjects.Text;
+  private modalDots!: Phaser.GameObjects.Graphics;
+  private choiceButtons!: BattleChoice;
 
   private tutorialHint!: HintBubble;
   private cardTip!: HintBubble;
@@ -291,6 +324,13 @@ export class BattleScene extends Phaser.Scene {
     this.mode = 'hand';
     this.question = null;
     this.activeCard = null;
+    this.modalPhase = 'question';
+    this.currentWordId = '';
+    this.wordIndex = 0;
+    this.wordsCorrect = 0;
+    this.usedWordIds = [];
+    this.cardCritic = false;
+    this.missPairId = 0;
     this.rewardCards = [];
     this.rewardPicked = false;
     this.pendingReward = false;
@@ -414,6 +454,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = false;
 
     this.modalPanel = this.add.graphics().setDepth(1501).setVisible(false);
+    this.modalDots = this.add.graphics().setDepth(1502).setVisible(false);
 
     this.modalTitle = crispText(this, 0, 0, '', cardNameStyle(16, TEXT_COLORS.title, {
         align: 'center',
@@ -447,6 +488,12 @@ export class BattleScene extends Phaser.Scene {
       button.root.setDepth(1503);
       return button;
     });
+
+    this.choiceButtons = new BattleChoice(
+      this,
+      () => this.onHit(),
+      () => this.onRisk(),
+    );
 
     // Wymowa słówka w okienku odpowiedzi: normalnie i wolno (W-24).
     this.pronounceButton = new PixelButton(this, {
@@ -531,6 +578,7 @@ export class BattleScene extends Phaser.Scene {
         this.activeVoice = null;
       }
       cancelSpeech();
+      this.missPairId += 1;
     });
   }
 
@@ -592,17 +640,17 @@ export class BattleScene extends Phaser.Scene {
     this.maybeStartTutorial();
   }
 
-  /** Okno pytania: nazwa karty, polskie słowo i cztery angielskie odpowiedzi. */
+  /**
+   * Okno pytania o kolejne słowo karty: nazwa karty, kropki postępu,
+   * polskie słowo i cztery angielskie odpowiedzi.
+   */
   private showQuestion(question: Question, handCard: HandCard): void {
     this.mode = 'answer';
     this.answering = false;
+    this.modalPhase = 'question';
     this.question = question;
     this.activeCard = handCard;
     this.questionShownAt = this.time.now;
-    const source = this.cardViews[this.activeCardIndex];
-    this.activeCardSource = source === undefined
-      ? { x: this.scale.width / 2, y: this.scale.height - 10 }
-      : { x: source.root.x, y: source.root.y };
 
     this.cancelTutorial();
     this.hideCardTip();
@@ -619,7 +667,10 @@ export class BattleScene extends Phaser.Scene {
     this.modalPanel.setVisible(true);
     this.modalTitle.setVisible(true);
     this.modalWord.setVisible(true);
-    this.modalHint.setVisible(true);
+    this.modalDots.setVisible(true);
+    this.modalHint.setText(text('battle.questionWord')).setVisible(true);
+    this.choiceButtons.hide();
+    this.choiceButtons.setEnabled(false);
 
     for (let index = 0; index < this.answerButtons.length; index += 1) {
       const button = this.answerButtons[index]!;
@@ -629,7 +680,9 @@ export class BattleScene extends Phaser.Scene {
       button.setEnabled(true);
     }
 
-    const canListen = isSpeechSupported();
+    // W-85: przy 1. słowie można słuchać przed odpowiedzią; przy 2. i 3.
+    // przyciski wymowy pojawiają się dopiero po odpowiedzi (w fazie wyboru).
+    const canListen = isSpeechSupported() && this.wordIndex === 0;
     this.pronounceButton.setVisible(canListen);
     this.pronounceButton.setEnabled(canListen);
     this.slowPronounceButton.setVisible(canListen);
@@ -639,9 +692,98 @@ export class BattleScene extends Phaser.Scene {
     this.layout();
   }
 
+  /** Po trafionym słowie: dwa duże przyciski „Uderz/Zagraj” i „Ryzykuj” (W-85). */
+  private showChoice(): void {
+    const handCard = this.activeCard;
+    if (handCard === null) return;
+    this.modalPhase = 'choice';
+    this.answering = false;
+    this.hideAnswerButtons();
+    this.modalHint.setVisible(false);
+    this.choiceButtons.setEnabled(true);
+
+    const hitPreview = cardChoicePreview(
+      this.battle,
+      handCard.card,
+      this.wordsCorrect,
+      this.cardCritic,
+    );
+    const riskPreview = cardChoicePreview(
+      this.battle,
+      handCard.card,
+      Math.min(MAX_WORDS_PER_CARD, this.wordsCorrect + 1),
+      this.cardCritic,
+    );
+    const dealsDamage = cardDealsDamage(handCard.card);
+    this.choiceButtons.show(
+      {
+        title: text(dealsDamage ? 'battle.hit' : 'battle.playCard'),
+        effect: hitPreview.effect,
+        detail: hitPreview.lethal ? text('battle.lethal') : '',
+      },
+      {
+        title: text('battle.risk'),
+        effect: riskPreview.effect,
+        detail: [
+          riskPreview.lethal ? text('battle.lethal') : '',
+          text('battle.riskMiss'),
+        ].filter((line) => line !== '').join('\n'),
+      },
+    );
+
+    const canListen = isSpeechSupported();
+    this.pronounceButton.setVisible(canListen);
+    this.pronounceButton.setEnabled(canListen);
+    this.slowPronounceButton.setVisible(canListen);
+    this.slowPronounceButton.setEnabled(canListen);
+
+    this.updateDots();
+    this.layout();
+  }
+
+  /** Po pudle: w okienku para „kurtka = jacket” przez min. 2 s (W-87). */
+  private showMissPair(question: Question): void {
+    this.modalPhase = 'miss';
+    this.modalWord.setText(text('battle.missPair', { pl: question.pl, en: question.en }));
+    this.modalHint.setVisible(false);
+    this.hideAnswerButtons();
+    this.choiceButtons.hide();
+    this.choiceButtons.setEnabled(false);
+    this.pronounceButton.setVisible(false);
+    this.slowPronounceButton.setVisible(false);
+    this.updateDots();
+    this.layout();
+  }
+
+  /** Rysuje trzy kropki postępu słów pod nazwą karty. */
+  private updateDots(): void {
+    this.drawModalDots();
+  }
+
+  private drawModalDots(): void {
+    const graphics = this.modalDots;
+    graphics.clear();
+    if (this.mode !== 'answer') return;
+    const dim = 0x4a4270;
+    for (let index = 0; index < MAX_WORDS_PER_CARD; index += 1) {
+      let color = dim;
+      if (index < this.wordsCorrect) color = 0x8ef0b0;
+      else if (
+        (this.modalPhase === 'question' || this.modalPhase === 'miss') &&
+        index === this.wordIndex
+      ) {
+        color = 0xffd166;
+      }
+      graphics.fillStyle(color, 1);
+      graphics.fillCircle(this.dotsX + (index - 1) * 22, this.dotsY, 6);
+    }
+    graphics.setVisible(this.mode === 'answer');
+  }
+
   /** Czyta angielskie słówko z okienka odpowiedzi (normalnie albo wolno). */
   private pronounceWord(mode: WordSpeechMode): void {
     if (this.mode !== 'answer' || this.question === null || this.answering) return;
+    if (this.modalPhase === 'miss') return;
     if (isMuted() || !isSpeechSupported()) return;
     speakWord(this.question.en, mode);
   }
@@ -654,9 +796,13 @@ export class BattleScene extends Phaser.Scene {
     this.modalTitle.setVisible(false);
     this.modalWord.setVisible(false);
     this.modalHint.setVisible(false);
+    this.modalDots.setVisible(false).clear();
     this.pronounceButton.setVisible(false);
     this.slowPronounceButton.setVisible(false);
+    this.choiceButtons.hide();
+    this.choiceButtons.setEnabled(false);
     this.hideAnswerButtons();
+    this.modalPhase = 'question';
   }
 
   /** Ustawia grafikę, nazwę i pasek życia bieżącego wroga. */
@@ -813,7 +959,9 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: point?.x ?? this.scale.width / 2,
         y: (point?.y ?? this.handTop) - 34,
-        label: text('battle.popupAlly', { n: card.ally.value }),
+        label: text('battle.popupAlly', {
+          n: card.ally.value * Math.max(1, result.strength),
+        }),
         color: factionColor(card.faction),
         fontSize,
         delayMs: 60,
@@ -1220,6 +1368,10 @@ export class BattleScene extends Phaser.Scene {
     const handCard = this.deck.hand[index];
     if (handCard === undefined || isCardBlocked(this.deck, handCard.id)) return;
     this.activeCardIndex = index;
+    const source = this.cardViews[this.activeCardIndex];
+    this.activeCardSource = source === undefined
+      ? { x: this.scale.width / 2, y: this.scale.height - 10 }
+      : { x: source.root.x, y: source.root.y };
 
     const question = questionById(
       this.rng,
@@ -1235,10 +1387,59 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
+    this.currentWordId = handCard.wordId;
+    this.usedWordIds = [handCard.wordId];
+    this.wordIndex = 0;
+    this.wordsCorrect = 0;
+    this.cardCritic = false;
     this.showQuestion(question, handCard);
   }
 
-  /** Rozlicza odpowiedź: obrażenia, efekty karty, tarczę i serię. */
+  /** „Uderz”/„Zagraj” po trafionym słowie: karta działa z obecną siłą (W-85). */
+  private onHit(): void {
+    if (this.mode !== 'answer' || this.modalPhase !== 'choice' || this.answering) return;
+    this.answering = true;
+    this.choiceButtons.setEnabled(false);
+    this.playCorrectCard();
+  }
+
+  /** „Ryzykuj” po trafionym słowie: kolejne słowo za mocniejszą kartę (W-85). */
+  private onRisk(): void {
+    if (this.mode !== 'answer' || this.modalPhase !== 'choice' || this.answering) return;
+    const handCard = this.activeCard;
+    if (handCard === null) return;
+    if (this.wordsCorrect >= MAX_WORDS_PER_CARD) return;
+
+    this.choiceButtons.setEnabled(false);
+    this.cancelSpeechSafe();
+    const excluded = [
+      ...this.deck.hand.map((card) => card.wordId),
+      ...this.usedWordIds,
+    ];
+    const word = pickWord(this.rng, CARD_WORDS, this.progress, excluded);
+    const nextQuestion = questionById(
+      this.rng,
+      { words: CARD_WORDS, sentences: [] },
+      word.id,
+      'pl-en',
+    );
+    this.wordIndex = this.wordsCorrect;
+    this.currentWordId = word.id;
+    this.usedWordIds.push(word.id);
+    if (nextQuestion === null) {
+      // Brak danych do pytania: karta gra z obecną siłą, żeby gra szła dalej.
+      this.answering = true;
+      this.playCorrectCard();
+      return;
+    }
+    this.showQuestion(nextQuestion, handCard);
+  }
+
+  private cancelSpeechSafe(): void {
+    if (isSpeechSupported()) cancelSpeech();
+  }
+
+  /** Rozlicza odpowiedź na bieżące słowo karty (W-85). */
   private answer(index: number): void {
     const question = this.question;
     const handCard = this.activeCard;
@@ -1247,6 +1448,7 @@ export class BattleScene extends Phaser.Scene {
       handCard === null ||
       this.answering ||
       this.mode !== 'answer' ||
+      this.modalPhase !== 'question' ||
       this.battle.status !== 'ongoing'
     ) {
       return;
@@ -1257,66 +1459,90 @@ export class BattleScene extends Phaser.Scene {
     const enemiesBefore = enemiesRemaining(this.battle);
     const isCorrect = index === question.correctIndex;
     const answerMs = this.time.now - this.questionShownAt;
-    const result = playCard(this.battle, {
-      card: handCard.card,
-      correct: isCorrect,
-      answerMs,
-    });
-    this.battle = result.battle;
-    this.progress = recordAnswer(this.progress, handCard.wordId, isCorrect);
+    const wordId = this.currentWordId;
+    const criticHit = isCorrect && isCriticAnswer(this.progress, wordId, answerMs);
 
-    this.hideQuestionModal();
+    this.progress = recordAnswer(this.progress, wordId, isCorrect);
+    // Każda odpowiedź zapisuje postęp słowa (W-85).
+    this.persistSave();
+    // Słowo znika z kolejki pomylonych dopiero po odpowiedzi (W-86).
+    this.deck = resolveMistakeWord(this.deck, wordId);
 
-    let miniIndex = -1;
+    for (const button of this.answerButtons) button.setEnabled(false);
+
     if (isCorrect) {
+      if (criticHit) this.cardCritic = true;
+      this.wordsCorrect += 1;
       this.tauntFlow = recordCorrect(this.tauntFlow);
       this.cancelMissTaunt();
-      // Karta schodzi z ręki, a efekt „dobierz” od razu dokłada karty.
-      const played = playFromHand(
-        this.deck,
-        handCard.id,
-        result.drawCount,
-        this.rng,
-        { words: CARD_WORDS, progress: this.progress },
-      );
-      this.deck = played.deck;
-      this.pendingDrawIds = played.drawn.map((card) => card.id);
-      if (played.shuffled) this.animateShuffle();
 
-      miniIndex = this.table.played.length;
-      this.table = recordPlay(this.table, handCard.card, result.allyBonus, {
-        damage: result.damage,
-        shield: result.shieldGained,
-        hearts: result.healed,
-        draw: result.drawCount,
-      });
-      this.tableArea.setItems(this.table.played, this.activeCardSource);
-      this.cardViews[this.activeCardIndex]?.setVisible(false);
-      this.showCardPopups(result, handCard.card, miniIndex);
-    } else {
-      // Pudło: karta zostaje w ręce, ale jest przygaszona do końca tury.
-      this.deck = blockCard(this.deck, handCard.id);
-      this.cardViews[this.activeCardIndex]?.setBlocked(true);
-      this.cardViews[this.activeCardIndex]?.setEnabled(false);
-      if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
-
-      // Po efekcie utraty tarczy albo serca wróg się przechwala (W-77).
-      // Gra nie czeka na koniec kwestii — kolejna karta może wejść od razu,
-      // a nowa kwestia wroga ucina poprzednią. Przy przegranej bez przechwałki.
-      // Gdy po pudle kończy się tura, ta kwestia leci do końca, a tura wroga
-      // na nią czeka i milczy po ciosie (W-78).
-      if (result.status === 'ongoing') {
-        this.tauntFlow = recordMiss(this.tauntFlow);
-        const missId = this.beginMissTaunt();
-        this.time.delayedCall(TAUNT_AFTER_HURT_MS, () => {
-          if (!this.sys.isActive() || this.battle.status !== 'ongoing') {
-            this.finishMissTaunt(missId);
-            return;
-          }
-          this.sayEnemyTaunt(enemy, () => this.finishMissTaunt(missId));
-        });
+      if (this.wordsCorrect >= MAX_WORDS_PER_CARD) {
+        // Trzecie trafione słowo: karta gra się sama (W-85).
+        this.playCorrectCard();
+      } else {
+        // Po 1. i 2. słowie gracz wybiera: uderzyć czy ryzykować.
+        this.showChoice();
       }
+      return;
     }
+
+    // Pudło: słowo wraca w następnej turze (W-86).
+    this.tauntFlow = recordMiss(this.tauntFlow);
+    this.deck = addMistakeWord(this.deck, wordId);
+    const missedOnFirst = this.wordsCorrect === 0;
+    if (missedOnFirst) {
+      this.deck = blockCard(this.deck, handCard.id);
+    }
+
+    const result = playCard(this.battle, {
+      card: handCard.card,
+      wordsCorrect: this.wordsCorrect,
+      missed: true,
+      critic: false,
+    });
+    this.battle = result.battle;
+    this.beginMissFlow(question, enemy, enemiesBefore, result, handCard, missedOnFirst);
+  }
+
+  /** Karta zagrana po trafionych słowach: efekty, animacja i głos wroga. */
+  private playCorrectCard(): void {
+    const handCard = this.activeCard;
+    if (handCard === null) return;
+    const enemy = currentEnemy(this.battle);
+    const enemiesBefore = enemiesRemaining(this.battle);
+    const result = playCard(this.battle, {
+      card: handCard.card,
+      wordsCorrect: this.wordsCorrect,
+      missed: false,
+      critic: this.cardCritic,
+    });
+    this.battle = result.battle;
+
+    this.hideQuestionModal();
+    this.cancelMissTaunt();
+
+    // Karta schodzi z ręki, a efekt „dobierz” od razu dokłada karty.
+    const played = playFromHand(
+      this.deck,
+      handCard.id,
+      result.drawCount,
+      this.rng,
+      { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
+    );
+    this.deck = played.deck;
+    this.pendingDrawIds = played.drawn.map((card) => card.id);
+    if (played.shuffled) this.animateShuffle();
+
+    const miniIndex = this.table.played.length;
+    this.table = recordPlay(this.table, handCard.card, result.allyBonus, {
+      damage: result.damage,
+      shield: result.shieldGained,
+      hearts: result.healed,
+      draw: result.drawCount,
+    });
+    this.tableArea.setItems(this.table.played, this.activeCardSource);
+    this.cardViews[this.activeCardIndex]?.setVisible(false);
+    this.showCardPopups(result, handCard.card, miniIndex);
 
     this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
     if (result.enemyDefeated) {
@@ -1329,10 +1555,8 @@ export class BattleScene extends Phaser.Scene {
     const turn = this.turnId + 1;
     this.turnId = turn;
     this.turnPauseDone = false;
-    this.turnSpeechDone = !isCorrect || isMuted();
+    this.turnSpeechDone = isMuted();
     this.turnAdvanced = false;
-
-    for (const button of this.answerButtons) button.setEnabled(false);
 
     // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
     // pojawia się dopiero przy następnej ręce.
@@ -1340,20 +1564,14 @@ export class BattleScene extends Phaser.Scene {
     this.updateStatus(enemiesRemaining(this.battle) < enemiesBefore);
     this.updatePiles(false);
     if (!result.enemyDefeated) this.renderEnemyIntent();
-    this.showAnswerFeedback(result, question, enemy, isCorrect);
+    this.showAnswerFeedback(result, enemy);
 
-    this.playSfx(
-      !isCorrect ? 'wrong' : result.enemyDefeated || result.critic ? 'special' : 'correct',
-    );
+    this.playSfx(result.enemyDefeated || result.critic ? 'special' : 'correct');
 
-    const strongHit = result.critic || result.comboMultiplier >= 3;
-    if (isCorrect) {
-      this.playAttack(this.hero, this.enemy, strongHit);
-      this.playHitEffect(strongHit);
-      this.sayEnemyCry(enemy, strongHit, turn);
-    } else {
-      this.playAttack(this.enemy, this.hero, false);
-    }
+    const strongHit = result.critic || result.strength >= MAX_WORDS_PER_CARD;
+    this.playAttack(this.hero, this.enemy, strongHit);
+    this.playHitEffect(strongHit);
+    this.sayEnemyCry(enemy, strongHit, turn);
 
     this.time.delayedCall(result.pauseMs, () => {
       if (turn !== this.turnId) return;
@@ -1362,21 +1580,160 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** Układa komunikat po odpowiedzi: trafienie, efekt karty albo poprawna odpowiedź. */
-  private showAnswerFeedback(
-    result: ReturnType<typeof playCard>,
+  /**
+   * Pudło: najpierw okienko pokazuje i czyta parę „kurtka = jacket” przez
+   * min. 2 s (W-87), dopiero potem zamyka się i wróg mówi jedną kwestię.
+   */
+  private beginMissFlow(
     question: Question,
     enemy: Enemy,
-    isCorrect: boolean,
+    enemiesBefore: number,
+    result: ReturnType<typeof playCard>,
+    handCard: HandCard,
+    missedOnFirst: boolean,
   ): void {
-    if (!isCorrect) {
-      const correctAnswer = question.choices[question.correctIndex]!;
-      const lines = [text('battle.wrong', { answer: correctAnswer }), text('battle.cardBlocked')];
-      this.feedback.setText(lines.join('\n')).setColor(FEEDBACK_BAD);
-      this.feedback.setVisible(true);
-      return;
+    this.answering = true;
+    this.playSfx('wrong');
+    // Nowa para słów nie może się nakładać na poprzednią kwestię wroga (W-87).
+    this.cancelMissTaunt();
+    this.cutEnemyVoice();
+    this.showMissPair(question);
+
+    const token = this.missPairId + 1;
+    this.missPairId = token;
+    let pairTimeDone = false;
+    let speechDone = false;
+    let completed = false;
+
+    const tryComplete = (): void => {
+      if (completed || !pairTimeDone || !speechDone) return;
+      completed = true;
+      if (!this.sys.isActive() || token !== this.missPairId) return;
+      this.hideQuestionModal();
+      this.finishMissFlow(enemy, enemiesBefore, result, handCard, missedOnFirst);
+    };
+
+    this.time.delayedCall(WRONG_ANSWER_VIEW_MS, () => {
+      pairTimeDone = true;
+      tryComplete();
+    });
+
+    if (isMuted() || !isSpeechSupported()) {
+      speechDone = true;
+      tryComplete();
+    } else {
+      const started = speakEnglish(question.en, {
+        rate: WORD_RATE_NORMAL,
+        onEnd: () => {
+          speechDone = true;
+          tryComplete();
+        },
+      });
+      if (!started) {
+        speechDone = true;
+        tryComplete();
+      } else {
+        // Bezpiecznik, gdy przeglądarka nie zgłosi końca mowy.
+        this.time.delayedCall(estimateSpeechMs(question.en, WORD_RATE_NORMAL) + 500, () => {
+          speechDone = true;
+          tryComplete();
+        });
+      }
+    }
+  }
+
+  /** Po parze słów: skutki pudła, jedna kwestia wroga i powrót do gry. */
+  private finishMissFlow(
+    enemy: Enemy,
+    enemiesBefore: number,
+    result: ReturnType<typeof playCard>,
+    handCard: HandCard,
+    missedOnFirst: boolean,
+  ): void {
+    if (!this.sys.isActive()) return;
+
+    if (missedOnFirst) {
+      // Karta zostaje w ręce przygaszona i zablokowana do końca tury.
+      this.cardViews[this.activeCardIndex]?.setBlocked(true);
+      this.cardViews[this.activeCardIndex]?.setEnabled(false);
+      if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
+      this.feedback.setText(text('battle.cardBlocked')).setColor(FEEDBACK_BAD).setVisible(true);
+    } else if (result.cardPlayed) {
+      // Pudło przy ryzyku: karta działa z siłą x1, bez dodatkowego okrzyku.
+      const played = playFromHand(
+        this.deck,
+        handCard.id,
+        result.drawCount,
+        this.rng,
+        { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
+      );
+      this.deck = played.deck;
+      this.pendingDrawIds = played.drawn.map((card) => card.id);
+      if (played.shuffled) this.animateShuffle();
+
+      const miniIndex = this.table.played.length;
+      this.table = recordPlay(this.table, handCard.card, result.allyBonus, {
+        damage: result.damage,
+        shield: result.shieldGained,
+        hearts: result.healed,
+        draw: result.drawCount,
+      });
+      this.tableArea.setItems(this.table.played, this.activeCardSource);
+      this.cardViews[this.activeCardIndex]?.setVisible(false);
+      this.showCardPopups(result, handCard.card, miniIndex);
+      if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
+      if (result.damage > 0) {
+        this.playAttack(this.hero, this.enemy, false);
+        this.playHitEffect(false);
+      }
+    } else if (result.heartsLost > 0) {
+      this.showHeroHurt(result.heartsLost);
     }
 
+    this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
+    if (result.enemyDefeated) {
+      this.pendingSummary = result.summary;
+      if (!this.save.tutorialSeen) this.markTutorialSeen();
+    }
+
+    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
+    this.updateStatus(enemiesRemaining(this.battle) < enemiesBefore);
+    this.updatePiles(false);
+    if (!result.enemyDefeated) this.renderEnemyIntent();
+
+    // Po parze słów wróg mówi jedną kwestię (W-77, W-87). Przy przegranej milczy.
+    if (result.status === 'ongoing') {
+      const missId = this.beginMissTaunt();
+      this.time.delayedCall(TAUNT_AFTER_HURT_MS, () => {
+        if (
+          !this.sys.isActive() ||
+          this.battle.status !== 'ongoing' ||
+          this.missTauntId !== missId
+        ) {
+          this.finishMissTaunt(missId);
+          return;
+        }
+        this.sayEnemyTaunt(enemy, () => this.finishMissTaunt(missId));
+      });
+    }
+
+    const turn = this.turnId + 1;
+    this.turnId = turn;
+    this.turnPauseDone = false;
+    this.turnSpeechDone = true;
+    this.turnAdvanced = false;
+    this.time.delayedCall(350, () => {
+      if (turn !== this.turnId) return;
+      this.turnPauseDone = true;
+      this.tryAdvanceTurn();
+    });
+  }
+
+  /** Układa komunikat po trafionej karcie. */
+  private showAnswerFeedback(
+    result: ReturnType<typeof playCard>,
+    enemy: Enemy,
+  ): void {
     const line = result.enemyDefeated
       ? text('battle.enemyDefeated', { name: enemy.name })
       : result.critic
@@ -2063,7 +2420,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     const panelWidth = Math.min(usable - margin, 720);
-    const panelHeight = Math.min(Math.round(height * 0.64), 470);
+    const panelHeight = Math.min(Math.round(height * 0.76), 470);
     const panelLeft = centerX - panelWidth / 2;
     const panelTop = Math.round((height - panelHeight) / 2);
 
@@ -2081,8 +2438,15 @@ export class BattleScene extends Phaser.Scene {
       .setPosition(centerX, panelTop + pad);
 
     const titleHeight = Math.round(titleFont * 1.4);
-    const wordFont = bodySize(Phaser.Math.Clamp(Math.round(panelHeight * 0.12), 28, 52));
-    const wordTop = panelTop + pad + titleHeight + Math.round(gap * 0.5);
+    // Kropki postępu słów pod nazwą karty (W-85).
+    this.dotsX = centerX;
+    this.dotsY = panelTop + pad + titleHeight + 10;
+    this.drawModalDots();
+
+    const wordFont = this.modalPhase === 'miss'
+      ? bodySize(36)
+      : bodySize(Phaser.Math.Clamp(Math.round(panelHeight * 0.12), 28, 52));
+    const wordTop = this.dotsY + 12 + Math.round(gap * 0.4);
     this.modalWord
       .setFontSize(wordFont)
       .setWordWrapWidth(panelWidth - pad * 2)
@@ -2098,6 +2462,16 @@ export class BattleScene extends Phaser.Scene {
     const hintBottom = Math.round(this.modalHint.getBounds().bottom);
     const buttonGap = Math.max(8, Math.round(gap * 0.8));
     const buttonsTop = panelTop + panelHeight - pad - Math.round(panelHeight * 0.32);
+
+    // Dwa przyciski „Uderz”/„Ryzykuj” obok siebie (W-85).
+    const choiceRects = layoutChoiceButtons(
+      panelLeft + pad,
+      buttonsTop,
+      panelWidth - pad * 2,
+      panelTop + panelHeight - pad - buttonsTop,
+      16,
+    );
+    this.choiceButtons.setRects(choiceRects[0], choiceRects[1]);
 
     // Wymowa: dwa przyciski (normalnie i wolno) między podpowiedzią a odpowiedziami.
     const listenTop = hintBottom + 4;

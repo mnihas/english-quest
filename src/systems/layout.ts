@@ -91,6 +91,32 @@ export function intersects(a: Rect, b: Rect): boolean {
   );
 }
 
+/**
+ * Dwa duże przyciski „Uderz” i „Ryzykuj” obok siebie (W-85).
+ * Minimalny odstęp to 16 px; każdy przycisk ma co najmniej 200×72.
+ */
+export function layoutChoiceButtons(
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+  gap = 16,
+): [Rect, Rect] {
+  const safeGap = Math.max(16, Math.round(gap));
+  const safeWidth = Math.max(2 * 200 + safeGap, Math.round(width));
+  const safeHeight = Math.max(72, Math.round(height));
+  const buttonWidth = (safeWidth - safeGap) / 2;
+  return [
+    rect(Math.round(left), Math.round(top), Math.round(buttonWidth), safeHeight),
+    rect(
+      Math.round(left + buttonWidth + safeGap),
+      Math.round(top),
+      Math.round(buttonWidth),
+      safeHeight,
+    ),
+  ];
+}
+
 /** Karty w ręce: 170×250, przy dużej liczbie zwężają odstęp i zachodzą na siebie. */
 export function layoutHandCards(width: number, count: number): Rect[] {
   if (count <= 0) return [];

@@ -5,7 +5,7 @@ Ten dokument mówi, **jak gra działa**. Jest źródłem prawdy razem z
 (jak to wygląda) i [DECYZJE.md](DECYZJE.md) (dlaczego tak). Numery `W-xx` odsyłają
 do wymagań.
 
-Stan opisu: 2026-12-21, kod po commicie `8f058a8` (tura wroga, trudniejsze pudło).
+Stan opisu: 2026-12-22, kod po zadaniach 2.25–2.26 (uderz albo ryzykuj).
 Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 
 ## 1. Wizja
@@ -35,8 +35,8 @@ Przegrana kończy runę, ale surowce zostają.
 
 ### 3.1 Uczestnicy
 
-- **Bohater:** 5 serc (`PLAYER_MAX_HP`), tarcza (punkty), licznik combo (W-2).
-- **Wróg:** życie 1–4, tarcza wroga, imię, sprite, głos, kwestie i lista akcji
+- **Bohater:** 5 serc (`PLAYER_MAX_HP`), tarcza (punkty), licznik serii (W-2, W-85).
+- **Wróg:** życie 1–6, tarcza wroga, imię, sprite, głos, kwestie i lista akcji
   z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1).
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
 - [plan] Nazwy i opisy kart oraz nazwy wrogów mogą być po angielsku (ustawienie „Karty i
@@ -49,11 +49,11 @@ Wrogowie w kolejności walk:
 | Wróg | Życie | Akcje (w pętli) |
 |---|---|---|
 | Śluz | 1 | atak 1 |
-| Nietoperz | 2 | atak 1, atak 1, atak 2 |
-| Pająk | 3 | atak 1, obrona 1, atak 2 |
-| Duch | 3 | obrona 1, atak 2, mocny 3 |
-| Wilkołak | 4 | atak 2, obrona 2, mocny 4 |
-| Troll | 4 | atak 2, mocny 3, obrona 2 |
+| Nietoperz | 3 | atak 1, atak 1, atak 2 |
+| Pająk | 4 | atak 1, obrona 1, atak 2 |
+| Duch | 5 | obrona 1, atak 2, mocny 3 |
+| Wilkołak | 6 | atak 2, obrona 2, mocny 4 |
+| Troll | 6 | atak 2, mocny 3, obrona 2 |
 
 ### 3.2 Talia
 
@@ -78,14 +78,20 @@ Wrogowie w kolejności walk:
 2. Każda dobrana karta dostaje losowe słówko (W-20). Słowa **nie widać na karcie**:
    karta pokazuje, co daje.
 3. Gracz dotyka karty → okienko z polskim słowem i 4 odpowiedziami po angielsku (W-5).
-4. **Dobra odpowiedź:** karta leci na stół i działa (W-7):
-   `obrażenia = (damage karty + premie obrażeń) × mnożnik combo × (2, gdy KRYTYK)`.
-   Jeśli wróg ma tarczę (po akcji „obrona”), najpierw ona pochłania obrażenia, reszta zdejmuje życie.
-   Combo: 2 dobre z rzędu x2, 3 → x3, 4 i więcej → x4 (W-8). KRYTYK: odpowiedź
-   w 3 s (W-9). Efekt „dobierz” od razu dokłada karty do ręki.
-5. **Pudło:** karta zostaje w ręce przygaszona i nie da się jej zagrać do końca tury,
-   combo spada do 0 (W-6). Do tego od razu 1 punkt ciosu: najpierw zdejmuje go tarcza
-   gracza, a gdy tarczy nie ma, gracz traci serce (W-19).
+4. **Dobrze (W-85):** po każdym trafionym słowie gracz wybiera „Uderz” (na karcie
+   bez obrażeń „Zagraj”) albo „Ryzykuj” (kolejne słowo). Na karcie są najwyżej 3 słowa,
+   a siła karty to x1, x2, x3 za 1, 2, 3 trafione słowa. Siła mnoży wszystkie efekty karty
+   razem z premią sojuszu: `obrażenia = (damage karty + premie obrażeń) × siła` (plus +1,
+   gdy KRYTYK i karta bije). Jeśli wróg ma tarczę (po akcji „obrona”), najpierw ona
+   pochłania obrażenia, reszta zdejmuje życie. KRYTYK: odpowiedź w 3 s na słowo, którego
+   ostatnia odpowiedź była dobra (W-9, W-85). Efekt „dobierz” od razu dokłada karty do ręki.
+5. **Pudło (W-85, W-86, W-87):** na 1. słowie karta zostaje w ręce przygaszona i nie da
+   się jej zagrać do końca tury (W-6). Na 2. albo 3. słowie (przy „Ryzykuj”) karta działa
+   z siłą x1, chyba że punkt ciosu zabrał ostatnie serce — wtedy przegrana i karta nie
+   działa. Za każdy punkt pudła gracz traci od razu 1 punkt ciosu: najpierw tarcza, potem
+   serce (W-19). Po pudle okienko pokazuje i czyta poprawną parę słów („kurtka = jacket”)
+   przez min. 2 s, potem wróg mówi jedną kwestię, a pomylone słowo wraca na pewno
+   w następnej turze. Seria spada do 0 (W-8, W-85).
 6. Gracz kończy turę przyciskiem „Koniec tury”, a tura kończy się też sama, gdy w ręce
    nie ma kart do zagrania (W-12). Potem jest tura wroga (3.4). Stół i ręka idą na stos
    odrzuconych; gdy stos do dobrania jest pusty, odrzucone są tasowane (W-10).
@@ -106,14 +112,14 @@ Wrogowie w kolejności walk:
 
 - Wróg pokonany → ekran nagrody „Wybierz jedną kartę do talii”: 3 karty do wyboru,
   wybrana trafia na wierzch stosu do dobrania; podsumowanie walki: zadane obrażenia
-  i najlepsze combo (W-11).
+  i najdłuższa seria (W-11).
 - Ostatni wróg pokonany → „Wygrana!”. 0 serc → „Przegrana...”. Oba z przyciskiem
   „Jeszcze raz” (W-17).
 - Rekordy: najdłuższe combo i najszybsza wygrana runa, komunikat „Nowy rekord!” (W-40).
 
-### 3.6 Uderz albo ryzykuj [plan] (W-85–W-87)
+### 3.6 Uderz albo ryzykuj (W-85–W-87)
 
-Zmienia punkty 4 i 5 z 3.3. Do wdrożenia obowiązują zasady opisane wyżej.
+Zasady wdrożone w zadaniach 2.25–2.26; zmieniają punkty 4 i 5 z 3.3.
 
 1. Gracz dotyka karty i tłumaczy pierwsze słowo.
 2. Po trafieniu wybiera: **Uderz** (karta działa od razu) albo **Ryzykuj** (kolejne słowo,
@@ -152,12 +158,14 @@ wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzen
 - Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
   śmiesznych polskich kwestii (`tauntLinesPl`), nagranych tym samym głosem; bez powtórki
   dwa razy z rzędu. Gdy cały cios zatrzymała tarcza, wróg milczy (W-76).
-- Przy pudle (zła odpowiedź przy zagrywaniu karty) wróg też się przechwala: losowa kwestia
-  z tych samych 8 `tauntLinesPl` i nagrań; także gdy punkt ciosu zabrała tylko tarcza.
-  Gra nie czeka na koniec kwestii: gracz od razu może zagrać następną kartę, a nowa
-  kwestia wroga ucina poprzednią. Ta sama kwestia nie pada dwa razy z rzędu, także na
-  przełomie pudła i tury wroga (wspólna pamięć). Gdy pudło kończy walkę przegraną,
-  zamiast przechwałki zostaje zwykły ekran końca (W-77).
+- Przy pudle (zła odpowiedź przy zagrywaniu karty) najpierw okienko pokazuje i czyta
+  poprawną parę słów (W-87), a potem wróg się przechwala: losowa kwestia z tych samych
+  8 `tauntLinesPl` i nagrań; także gdy punkt ciosu zabrała tylko tarcza. Głosy się nie
+  nakładają. Gra nie czeka na koniec kwestii: gracz od razu może zagrać następną kartę,
+  a nowa kwestia wroga ucina poprzednią. Ta sama kwestia nie pada dwa razy z rzędu,
+  także na przełomie pudła i tury wroga (wspólna pamięć). Gdy pudło kończy walkę
+  przegraną, zamiast przechwałki zostaje zwykły ekran końca. Po karcie zagranej z siłą
+  x1 (pudło przy ryzyku) nie ma dodatkowego okrzyku wroga (W-77, W-85, W-87).
 - Gdy po pudle zaraz zaczyna się tura wroga, wróg mówi tylko kwestię z pudła (do końca),
   a po swoim ataku już milczy. Jedna kwestia, bez ucinania (W-78).
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez

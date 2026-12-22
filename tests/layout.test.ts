@@ -9,6 +9,7 @@ import {
   bottom,
   intersects,
   layoutBattle,
+  layoutChoiceButtons,
   right,
   type Rect,
 } from '../src/systems/layout';
@@ -147,5 +148,25 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
       expect(intersects(card, layout.drawPile)).toBe(false);
       expect(intersects(card, layout.discardPile)).toBe(false);
     }
+  });
+});
+
+describe('layoutChoiceButtons (W-85)', () => {
+  it('dwa przyciski obok siebie: min. 200×72 i odstęp min. 16', () => {
+    const [hit, risk] = layoutChoiceButtons(108, 315, 664, 131, 16);
+
+    expect(hit.width).toBeGreaterThanOrEqual(200);
+    expect(risk.width).toBeGreaterThanOrEqual(200);
+    expect(hit.height).toBeGreaterThanOrEqual(72);
+    expect(risk.height).toBeGreaterThanOrEqual(72);
+    expect(risk.x - (hit.x + hit.width)).toBeGreaterThanOrEqual(16);
+    expect(hit.y).toBe(risk.y);
+    expect(hit.y + hit.height).toBeLessThanOrEqual(315 + 131);
+  });
+
+  it('pilnuje minimalnego odstępu nawet przy mniejszym żądaniu', () => {
+    const [hit, risk] = layoutChoiceButtons(0, 0, 480, 60, 4);
+    expect(risk.x - (hit.x + hit.width)).toBeGreaterThanOrEqual(16);
+    expect(hit.height).toBeGreaterThanOrEqual(72);
   });
 });
