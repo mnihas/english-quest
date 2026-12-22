@@ -80,7 +80,11 @@ tests/               testy Vitest dla src/systems
 2. **Logika oddzielona od Phaser.** Wszystko w `src/systems/` to czysty TypeScript bez importu Phaser,
    żeby dało się to testować.
 3. **Losowość przez `rng.ts`** z ziarnem (seed), żeby dało się powtórzyć runę przy szukaniu błędów.
-4. **Teksty dla dziecka po polsku**, angielski tylko w pytaniach i odpowiedziach.
+4. **Każdy tekst gry w każdym języku z `SUPPORTED_LANGS`** (dziś polski i angielski; W-92 w
+   `docs/WYMAGANIA.md`). Nowy napis, karta, wróg albo kwestia od razu dostaje wersję PL i EN, jako
+   mapa po kodzie języka (`{ "pl": …, "en": … }`), nigdy jako pole `…En`/`…Pl`. Domyślny język to
+   polski. Wyjątek: słówka i zdania do nauki (`words.json`, `sentences.json`) to pary PL–EN i nie są
+   tłumaczone. Test kompletności tłumaczeń musi przechodzić.
 5. **Dotyk przede wszystkim.** Przyciski min. 44×44 pt, brak hover jako jedynej informacji,
    brak klawiatury jako wymogu. Gra tylko w poziomie, rozdzielczość logiczna 960×540 (szczegóły w `docs/UI.md`).
 6. **Dźwięk i mowa na iOS** startują dopiero po pierwszym dotknięciu: gra zaczyna się ekranem

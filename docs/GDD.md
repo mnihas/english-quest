@@ -41,6 +41,8 @@ Przegrana kończy runę, ale surowce zostają.
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
 - Nazwy i opisy kart, frakcje, podpowiedzi i efekty oraz nazwy wrogów mogą być po angielsku
   (ustawienie „Karty i wrogowie”, `cardLang` w `settings.ts`, domyślnie polski, W-83).
+- [plan] Cała gra ma wersję polską i angielską (ustawienie „Język gry”, domyślnie polski),
+  a kolejne języki da się dopisać w danych; pytania zawsze sprawdzają angielski (W-92, W-93).
   Pytania w walce, menu i reszta napisów gry zostają po polsku.
 - Z walki można wyjść do ekranu startowego (scena Boot) po potwierdzeniu; runa przepada,
   postęp słówek i rekordy zostają (W-84).

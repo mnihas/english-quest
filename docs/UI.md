@@ -133,6 +133,8 @@ panel z żółtą ramką, tytuł „Ustawienia”, 5 wierszy (nazwa po lewej, du
 przełącznik po prawej): Dźwięk wł./wył. (zielony, gdy włączony), Dymki wrogów
 wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83);
+[plan, W-93] nowy pierwszy wiersz „Język gry” (polski/angielski, kolejne języki z listy);
+6 wierszy muszą się zmieścić w 540 px wysokości (w razie potrzeby niższe wiersze);
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
 
