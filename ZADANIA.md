@@ -52,6 +52,17 @@ Kolejne mini gry (W-98–W-102, boss W-63) dostaną zadania po teście kopalni z
 - [ ] 2.27 Arena, logika poziomów i różnych rund: `src/systems/run.ts` (skalowanie, kolejność, cechy, drużyny), zapis odblokowanego poziomu, testy. Po 2.33. → W-88, W-89
 - [ ] 2.28 Arena, ekrany: wybór poziomu i drużyny przed walką, cechy przy imieniu wroga; test układu. → W-88, W-89
 
+## Porządki w kodzie (W-103)
+
+Kolejność prac: 2.34 → 2.32 → 2.33 → test kopalni z synem Michała → 2.35 → 2.36 → 2.27 → 2.28.
+Każde zadanie robisz na osobnej gałęzi `porzadki/<numer>` (np. `porzadki/2.34`): commit, push gałęzi
+i koniec. Nie scalaj jej do `main`; najpierw Claude porównuje zrzuty ekranu sprzed zmiany i po niej.
+Przenoś działający kod, nie pisz go od nowa. Jeden wydzielony plik = jeden commit.
+
+- [ ] 2.34 Wspólne klocki dla walki i kopalni. Najpierw osobny commit z poprawką K-9 (wylatujące napisy przez `popupLabel`, z testem). Potem wydziel: `src/systems/gameData.ts` (jedno miejsce wczytania i sprawdzenia danych z `src/data/`, słowa bieżącego rozdziału; dziś powtórzone w `BootScene` i `BattleScene`), `src/ui/sfxPlayer.ts` (`playSfx`), `src/ui/modalPanel.ts` (przyciemnione tło blokujące dotyk i ramka; użyj w okienku pytania, wyjścia, ustawień i „Talia”, z zachowaniem ich obecnych kolorów, rozmiarów i głębokości), `src/ui/wordPairReveal.ts` (odczekanie min. 2 s i końca wymowy pary słów, z `beginMissFlow`). → W-103
+- [ ] 2.35 Podział walki, część 1. Wydziel z `BattleScene.ts`: `src/ui/enemyVoicePlayer.ts` (nagrania, awaryjna mowa, ucinanie poprzedniej kwestii, dymek), `src/ui/questionModal.ts` (okienko pytania z kropkami, wymową, wyborem „Uderz”/„Ryzykuj” i jego układem), `src/ui/exitConfirm.ts` (okienko wyjścia). Kolejność tury i czekanie na koniec kwestii (W-76–W-78, W-87) zostają bez zmian. → W-103
+- [ ] 2.36 Podział walki, część 2. Wydziel z `BattleScene.ts`: `src/ui/battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie, odrzucanie) i `src/ui/battleTutorial.ts` (podpowiedzi W-41). Połącz powtórzony kod zagrania karty z `playCorrectCard` i `finishMissFlow` w jedną metodę. Zamknij K-1 i popraw opis plików w `docs/PRZEWODNIK-PO-KODZIE.md`. → W-103
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76
