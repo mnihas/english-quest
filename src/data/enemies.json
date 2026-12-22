@@ -34,6 +34,16 @@
         "[hopeless] Jestem mokrą porażką, glup, glup.",
         "[frustrated] Dobra, ale następny raz będzie gęstszy!"
       ],
+      "hitLinesEn": [
+        "[embarrassed] I popped with surprise! Ouch, my shape!",
+        "[sad] I am melting with shame... glub...",
+        "[surprised] Glub! How do you know those words?!",
+        "[desperate] Mom! This little one knows English!",
+        "[panicked] No! I was just made!",
+        "[pleading] Please pick me up from the floor...",
+        "[hopeless] I am a wet failure, glub, glub.",
+        "[frustrated] Fine, but next time I will be thicker!"
+      ],
       "tauntLinesPl": [
         "[excited] Chlup! Jestem największym glutem w krainie!",
         "[laughing] Glup, glup! Trafiłem! Jestem mistrzem!",
@@ -43,6 +53,16 @@
         "[laughing] Uwaga, nadchodzi glutowa potęga!",
         "[confident] Ha! Mój glut jest nie do zdarcia!",
         "[surprised] Ojej! Ale mi wyszło! Chlup!"
+      ],
+      "tauntLinesEn": [
+        "[excited] Blorp! I am the biggest blob in the land!",
+        "[laughing] Glub, glub! I got you! I am the champion!",
+        "[confident] See? Blobs can hit too!",
+        "[happy] Splat! That was my best jump!",
+        "[excited] Glub! I am a super fast slime!",
+        "[laughing] Watch out, the blob power is coming!",
+        "[confident] Ha! My slime cannot be stopped!",
+        "[surprised] Oh no! What a great hit! Blorp!"
       ],
       "actions": [{ "type": "attack", "value": 1 }]
     },
@@ -79,6 +99,16 @@
         "[guilty] Dobra, dobra, ale to nie było fair!",
         "[disappointed] Squeak... dobra, przyznaję, umiesz."
       ],
+      "hitLinesEn": [
+        "[surprised] Eek! Your brain is too bright!",
+        "[angry] Hey, this is my cave, not school!",
+        "[frustrated] Flap! I got lost in your English!",
+        "[desperate] Mom! This little one figured me out!",
+        "[disgusted] Bats do not like to lose... eek!",
+        "[puzzled] How do you know those words?!",
+        "[guilty] Okay, okay, but that was not fair!",
+        "[disappointed] Squeak... okay, I admit, you are good."
+      ],
       "tauntLinesPl": [
         "[excited] Eek! Jestem najszybszym nietoperzem na świecie!",
         "[laughing] Trzep, trzep! Nie dogonisz mnie!",
@@ -88,6 +118,16 @@
         "[laughing] Iik! To ja tu rządzę jaskinią!",
         "[confident] Eek! Piskliwy, ale groźny!",
         "[happy] Trzep! Kolejny cios prosto w cel!"
+      ],
+      "tauntLinesEn": [
+        "[excited] Eek! I am the fastest bat in the world!",
+        "[laughing] Flap, flap! You cannot catch me!",
+        "[confident] Ha! My wings are like lightning!",
+        "[happy] Squeak! I did it! I am a genius!",
+        "[excited] Flap! I fly faster than your shadow!",
+        "[laughing] Eek! I am the boss of this cave!",
+        "[confident] Eek! Squeaky, but dangerous!",
+        "[happy] Flap! Another hit right on target!"
       ],
       "actions": [
         { "type": "attack", "value": 1 },
@@ -128,6 +168,16 @@
         "[embarrassed] Przegrałem? Ja? Z ośmioma nogami?",
         "[frustrated] Dobra, ale osiem razy to nie fair!"
       ],
+      "hitLinesEn": [
+        "[sad] My eight legs were not enough...",
+        "[pleading] Hey, not the shoe, okay?",
+        "[surprised] Hiss! You learn fast, like me!",
+        "[disappointed] And my web was so nice...",
+        "[worried] Do not tell my mom about the web!",
+        "[puzzled] How do you know those words?!",
+        "[embarrassed] I lost? Me? With eight legs?",
+        "[frustrated] Fine, but eight times is not fair!"
+      ],
       "tauntLinesPl": [
         "[confident] Ha! Osiem nóg, osiem razy lepszy cios!",
         "[laughing] Ssss! Moja sieć jest nie do zdarcia!",
@@ -137,6 +187,16 @@
         "[laughing] Ha! Nawet mucha by mi pozazdrościła!",
         "[confident] Osiem nóg i ani jednej pomyłki!",
         "[excited] Hiss! To dopiero początek pajęczej mocy!"
+      ],
+      "tauntLinesEn": [
+        "[confident] Ha! Eight legs, eight times a better hit!",
+        "[laughing] Hiss! My web cannot be broken!",
+        "[excited] Hiss! I am the fastest web weaver!",
+        "[confident] Watch out! The spider is on the move!",
+        "[happy] Hiss! Got you! I am a genius!",
+        "[laughing] Ha! Even a fly would be jealous!",
+        "[confident] Eight legs and not one mistake!",
+        "[excited] Hiss! This is just the start of spider power!"
       ],
       "actions": [
         { "type": "attack", "value": 1 },
@@ -177,6 +237,16 @@
         "[thoughtful] Jestem duchem, ale czuję wstyd.",
         "[sad] Wrócę... może jutro, po śniadaniu."
       ],
+      "hitLinesEn": [
+        "[embarrassed] Boo... oh no, did I lose?",
+        "[surprised] I have no body, and you beat me!",
+        "[disappointed] That was not in today's plan...",
+        "[guilty] Scare you? Me? After such a shot?",
+        "[puzzled] How do you know those words?!",
+        "[sympathetic] Ooo, you have such good words!",
+        "[thoughtful] I am a ghost, but I feel shame.",
+        "[sad] I will come back... maybe after breakfast."
+      ],
       "tauntLinesPl": [
         "[sarcastic] Buuu! Straszę lepiej niż myślałem!",
         "[laughing] Szuuu! Widzisz? Duch też potrafi!",
@@ -186,6 +256,16 @@
         "[laughing] Szuuu! Strach ma wielkie oczy, co?",
         "[excited] Uuu! Jestem duchem z klasą!",
         "[confident] Ha! Nawet mnie nie złapiesz!"
+      ],
+      "tauntLinesEn": [
+        "[sarcastic] Boo! I scare better than I thought!",
+        "[laughing] Whoosh! See? A ghost can do it too!",
+        "[confident] Ha! I am the scariest ghost here!",
+        "[happy] Ooo! I did it! Who knew?",
+        "[sarcastic] Boo! Walking through walls is a success!",
+        "[laughing] Whoosh! Fear has big eyes, right?",
+        "[excited] Ooo! I am a classy ghost!",
+        "[confident] Ha! You cannot even catch me!"
       ],
       "actions": [
         { "type": "block", "value": 1 },
@@ -226,6 +306,16 @@
         "[confident] Dobra, ale następne będzie trudniejsze!",
         "[in pain] Auaaa! To bolało bardziej niż głód!"
       ],
+      "hitLinesEn": [
+        "[embarrassed] Awooo! ...that was meant to be scary.",
+        "[surprised] Nobody told me about your English!",
+        "[frustrated] Grrr... good answer, not fair!",
+        "[puzzled] I am a werewolf, not a dictionary!",
+        "[angry] How do you know those words?!",
+        "[sad] Ouch! I would eat a snack for comfort.",
+        "[confident] Fine, but the next one will be harder!",
+        "[in pain] Owww! That hurt more than hunger!"
+      ],
       "tauntLinesPl": [
         "[excited] Awooo! Jestem najgłośniejszym wilkołakiem w lesie!",
         "[laughing] Wrrr! Czujesz moje wielkie łapy?",
@@ -235,6 +325,16 @@
         "[laughing] Awooo! Uciekaj, bo nadchodzi wielki wilk!",
         "[confident] Ha! Moje pazury są jak brzytwy!",
         "[excited] Wrrr! Jestem postrachem całego lasu!"
+      ],
+      "tauntLinesEn": [
+        "[excited] Awooo! I am the loudest werewolf in the forest!",
+        "[laughing] Grrr! Can you feel my big paws?",
+        "[confident] Awooo! That was a master's bite!",
+        "[happy] Ha! A werewolf always hits the target!",
+        "[excited] Grrr! My fur stands up with pride!",
+        "[laughing] Awooo! Run, the big wolf is coming!",
+        "[confident] Ha! My claws are like razors!",
+        "[excited] Grrr! I am the terror of the whole forest!"
       ],
       "actions": [
         { "type": "attack", "value": 2 },
@@ -275,6 +375,16 @@
         "[thoughtful] Troll się nie denerwuje... czekaj, denerwuje.",
         "[guilty] Me... przepraszam, po polsku: jestem smutny."
       ],
+      "hitLinesEn": [
+        "[in pain] Ouch! My nose! My beautiful nose!",
+        "[tired] Slowly... I am losing... like always...",
+        "[surprised] Hm! Little one knows English. Not fair.",
+        "[desperate] Mom! This little one knows the words!",
+        "[frustrated] Okay, okay, the next one will be harder!",
+        "[puzzled] How... do... you know those words?",
+        "[thoughtful] Troll does not get angry... wait, he does.",
+        "[guilty] Me... sorry, in Polish: I am sad."
+      ],
       "tauntLinesPl": [
         "[confident] Ha! Troll wielki, troll silny! Duża maczuga!",
         "[laughing] Hm! Trafiłem! Troll jest mistrzem!",
@@ -284,6 +394,16 @@
         "[laughing] Hm! Widzisz? Troll też umie celować!",
         "[excited] Ha! Jestem najsilniejszy w jaskini!",
         "[confident] Hehe! Duży troll, duży cios!"
+      ],
+      "tauntLinesEn": [
+        "[confident] Ha! Troll big, troll strong! Big club!",
+        "[laughing] Hm! I got you! Troll is the champion!",
+        "[excited] Ha! My club never misses!",
+        "[happy] Hehe! Troll made a big boom!",
+        "[confident] Watch out! The biggest troll is coming!",
+        "[laughing] Hm! See? Troll can aim too!",
+        "[excited] Ha! I am the strongest in the cave!",
+        "[confident] Hehe! Big troll, big hit!"
       ],
       "actions": [
         { "type": "attack", "value": 2 },

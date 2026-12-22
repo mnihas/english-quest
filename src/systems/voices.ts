@@ -2,8 +2,10 @@
  * Nagrania głosów wrogów (manifest `public/assets/voices/voices.json`).
  *
  * Manifest tworzy `scripts/generate-voices.mjs`. Klucz wpisu to
- * `<wróg>/cry-<numer>` (okrzyk EN), `<wróg>/hit-<numer>` (kwestia PL)
- * albo `<wróg>/taunt-<numer>` (przechwałka PL), a wartość podaje plik MP3 i język.
+ * `<wróg>/cry-<numer>` / `<wróg>/cry-pl-<numer>` (okrzyk EN / PL),
+ * `<wróg>/hit-<numer>` / `<wróg>/hit-en-<numer>` (kwestia PL / EN)
+ * albo `<wróg>/taunt-<numer>` / `<wróg>/taunt-en-<numer>` (przechwałka PL / EN);
+ * wartość podaje plik MP3 i język.
  *
  * Moduł jest czysty (bez Phasera): sprawdza manifest, składa listę kwestii
  * wroga razem z tłumaczeniem i losuje następną. Scena walki tylko odtwarza
@@ -12,6 +14,7 @@
 
 import { stripAudioTags } from './enemies';
 import type { Rng } from './rng';
+import { getSettings } from './settings';
 import type { Enemy } from './types';
 
 /** Rodzaje kwestii: okrzyk po angielsku, kwestia po trafieniu i przechwałka po udanym ciosie. */
@@ -126,50 +129,111 @@ export function resetVoiceManifestCache(): void {
 }
 
 /**
- * Spisuje wszystkie kwestie wroga z danych gry: okrzyki EN (z tłumaczeniem)
- * i polskie kwestie po trafieniu. Plik nagrania sprawdzamy osobno
- * (`voiceFileFor`), bo manifest pobiera się w tle i może go jeszcze nie być.
+ * Spisuje okrzyki wroga w wybranym języku (W-79).
+ *
+ * Angielskie okrzyki mają stare klucze `cry-1`… (nagrania już istnieją),
+ * polskie — `cry-pl-1`… Tłumaczenie (w dymku) jest tylko przy angielskim
+ * tekście: wtedy w `translation` ląduje polski okrzyk o tym samym numerze.
  */
-export function buildEnemyVoiceLines(enemy: Enemy): EnemyVoiceLine[] {
-  const lines: EnemyVoiceLine[] = [];
+export function buildEnemyCryLines(
+  enemy: Enemy,
+  lang: VoiceLineLang = getSettings().enemyCryLang,
+): EnemyVoiceLine[] {
+  if (lang === 'pl') {
+    return enemy.criesPl.map((line, index) => ({
+      key: `${enemy.id}/cry-pl-${String(index + 1)}`,
+      kind: 'cry',
+      lang: 'pl',
+      text: line.trim(),
+      translation: null,
+    }));
+  }
 
-  enemy.cries.forEach((cry, index) => {
+  return enemy.cries.map((cry, index) => {
     const translation = enemy.criesPl[index]?.trim() ?? '';
-    lines.push({
+    return {
       key: `${enemy.id}/cry-${String(index + 1)}`,
       kind: 'cry',
       lang: 'en',
       text: stripAudioTags(cry),
       translation: translation === '' ? null : translation,
-    });
+    };
   });
+}
 
-  enemy.hitLinesPl.forEach((line, index) => {
-    lines.push({
+/**
+ * Spisuje kwestie wroga po trafieniu w wybranym języku (W-79).
+ *
+ * Polskie mają stare klucze `hit-1`…, angielskie — `hit-en-1`…
+ * Przy angielskiej kwestii w `translation` jest polska wersja o tym samym numerze.
+ */
+export function buildEnemyHitLines(
+  enemy: Enemy,
+  lang: VoiceLineLang = getSettings().enemyLineLang,
+): EnemyVoiceLine[] {
+  if (lang === 'pl') {
+    return enemy.hitLinesPl.map((line, index) => ({
       key: `${enemy.id}/hit-${String(index + 1)}`,
       kind: 'hit',
       lang: 'pl',
       text: stripAudioTags(line),
       translation: null,
-    });
-  });
+    }));
+  }
 
-  return lines;
+  return enemy.hitLinesEn.map((line, index) => {
+    const plLine = enemy.hitLinesPl[index];
+    return {
+      key: `${enemy.id}/hit-en-${String(index + 1)}`,
+      kind: 'hit',
+      lang: 'en',
+      text: stripAudioTags(line),
+      translation: plLine === undefined ? null : stripAudioTags(plLine),
+    };
+  });
 }
 
 /**
- * Spisuje przechwałki wroga (`tauntLinesPl`) — polskie kwestie, które wróg
- * mówi po tym, jak w swojej turze odbierze bohaterowi serce.
- * Klucze to `<wróg>/taunt-1`…`<wróg>/taunt-8` (nagrania z `npm run voices`).
+ * Spisuje wszystkie kwestie po trafieniu: okrzyki (język `enemyCryLang`)
+ * i kwestie z `hitLines*` (język `enemyLineLang`). Plik nagrania sprawdzamy
+ * osobno (`voiceFileFor`), bo manifest pobiera się w tle i może go jeszcze nie być.
  */
-export function buildEnemyTauntLines(enemy: Enemy): EnemyVoiceLine[] {
-  return enemy.tauntLinesPl.map((line, index) => ({
-    key: `${enemy.id}/taunt-${String(index + 1)}`,
-    kind: 'taunt',
-    lang: 'pl',
-    text: stripAudioTags(line),
-    translation: null,
-  }));
+export function buildEnemyVoiceLines(
+  enemy: Enemy,
+  cryLang: VoiceLineLang = getSettings().enemyCryLang,
+  lineLang: VoiceLineLang = getSettings().enemyLineLang,
+): EnemyVoiceLine[] {
+  return [...buildEnemyCryLines(enemy, cryLang), ...buildEnemyHitLines(enemy, lineLang)];
+}
+
+/**
+ * Spisuje przechwałki wroga (`tauntLinesPl` / `tauntLinesEn`) w wybranym języku (W-79).
+ * Polskie mają stare klucze `taunt-1`…`taunt-8`, angielskie — `taunt-en-1`…`taunt-en-8`.
+ */
+export function buildEnemyTauntLines(
+  enemy: Enemy,
+  lang: VoiceLineLang = getSettings().enemyLineLang,
+): EnemyVoiceLine[] {
+  if (lang === 'pl') {
+    return enemy.tauntLinesPl.map((line, index) => ({
+      key: `${enemy.id}/taunt-${String(index + 1)}`,
+      kind: 'taunt',
+      lang: 'pl',
+      text: stripAudioTags(line),
+      translation: null,
+    }));
+  }
+
+  return enemy.tauntLinesEn.map((line, index) => {
+    const plLine = enemy.tauntLinesPl[index];
+    return {
+      key: `${enemy.id}/taunt-en-${String(index + 1)}`,
+      kind: 'taunt',
+      lang: 'en',
+      text: stripAudioTags(line),
+      translation: plLine === undefined ? null : stripAudioTags(plLine),
+    };
+  });
 }
 
 /** Plik MP3 dla kwestii albo `null`, gdy manifest go nie zna. */
@@ -221,20 +285,23 @@ function pickAndRemember(
   return line;
 }
 
-/** Losuje kwestię po trafieniu (okrzyk EN albo polska kwestia) i zapamiętuje ją. */
+/** Losuje kwestię po trafieniu (okrzyk albo kwestię, w języku z ustawień) i zapamiętuje ją. */
 export function pickEnemyVoiceLine(
   memory: EnemyVoiceMemory,
   rng: Rng,
   enemy: Enemy,
+  cryLang: VoiceLineLang = getSettings().enemyCryLang,
+  lineLang: VoiceLineLang = getSettings().enemyLineLang,
 ): EnemyVoiceLine {
-  return pickAndRemember(memory, rng, buildEnemyVoiceLines(enemy));
+  return pickAndRemember(memory, rng, buildEnemyVoiceLines(enemy, cryLang, lineLang));
 }
 
-/** Losuje przechwałkę z `tauntLinesPl` i zapamiętuje ją wspólnie z resztą kwestii. */
+/** Losuje przechwałkę (w języku z ustawień) i zapamiętuje ją wspólnie z resztą kwestii. */
 export function pickEnemyTauntLine(
   memory: EnemyVoiceMemory,
   rng: Rng,
   enemy: Enemy,
+  lang: VoiceLineLang = getSettings().enemyLineLang,
 ): EnemyVoiceLine {
-  return pickAndRemember(memory, rng, buildEnemyTauntLines(enemy));
+  return pickAndRemember(memory, rng, buildEnemyTauntLines(enemy, lang));
 }

@@ -117,9 +117,10 @@ Przegrana kończy runę, ale surowce zostają.
 
 ## 5. Wrogowie, głosy i efekty
 
-- Po trafieniu wróg mówi losową kwestię: angielski okrzyk (`cries`, z polskim
-  tłumaczeniem `criesPl`) albo polską kwestię (`hitLinesPl`). Ta sama kwestia nie
-  powtarza się dwa razy z rzędu (W-30).
+- Po trafieniu wróg mówi losową kwestię w języku wybranym w ustawieniach (W-79):
+  okrzyk (`cries` / `criesPl`) albo kwestię z `hitLinesPl` / `hitLinesEn`.
+  Przy angielskim tekście dymek pokazuje polskie tłumaczenie w nawiasie.
+  Ta sama kwestia nie powtarza się dwa razy z rzędu (W-30).
 - Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
   śmiesznych polskich kwestii (`tauntLinesPl`), nagranych tym samym głosem; bez powtórki
   dwa razy z rzędu. Gdy cały cios zatrzymała tarcza, wróg milczy (W-76).
@@ -134,9 +135,12 @@ Przegrana kończy runę, ale surowce zostają.
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez
   OpenRouter) do `public/assets/voices/`. Gdy pliku brak, mówi syntezator przeglądarki.
   Klucz API nigdy nie trafia do kodu gry (W-72).
-- [plan] Język wrogów wybiera się w `settings.ts`, osobno dla okrzyków (`enemyCryLang`) i dla
+- Język wrogów wybiera się w `settings.ts`, osobno dla okrzyków (`enemyCryLang`) i dla
   kwestii (`enemyLineLang`): polski albo angielski, domyślnie oba polskie. Każdy tekst ma
-  wersję PL i EN o tym samym numerze; później wybór na ekranie ustawień (W-79, W-67).
+  wersję PL i EN o tym samym numerze i z tymi samymi tagami emocji (`cries` / `criesPl`,
+  `hitLinesPl` / `hitLinesEn`, `tauntLinesPl` / `tauntLinesEn`); stare nagrania zostają pod
+  dotychczasowymi nazwami, a `npm run voices` dogrywa tylko brakujące wersje. Później wybór
+  na ekranie ustawień (W-79, W-67).
 - Dymki z okrzykami są domyślnie wyłączone (`settings.ts`) (W-31).
 - Cztery śmieszne efekty trafienia: zgniecenie, gwiazdki, komiksowy napis („BUM!”), odlot (W-32).
 - [plan] Przebrania wrogów ze słówek (W-33), złoty wróg (W-34).

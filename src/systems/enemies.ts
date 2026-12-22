@@ -308,6 +308,30 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
       }
     }
 
+    if (!Array.isArray(enemy.hitLinesEn) || enemy.hitLinesEn.length !== enemy.hitLinesPl.length) {
+      throw new RangeError(
+        `enemies: ${enemy.id} ma złe angielskie kwestie (hitLinesEn) — musi być tyle samo co hitLinesPl (${String(enemy.hitLinesPl.length)})`,
+      );
+    }
+    enemy.hitLinesEn.forEach((line, index) => {
+      const problem = checkLine(line);
+      if (problem !== null) {
+        throw new RangeError(`enemies: ${enemy.id} ma złą angielską kwestię "${String(line)}": ${problem}`);
+      }
+      const plLine = enemy.hitLinesPl[index]!;
+      if (splitLine(line).tags.join('|') !== splitLine(plLine).tags.join('|')) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma inną angielską kwestię nr ${String(index + 1)} (tagi emocji muszą się zgadzać z hitLinesPl)`,
+        );
+      }
+      const text = stripAudioTags(line);
+      if (text.length > MAX_HIT_LINE_LENGTH) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma za długą angielską kwestię (${String(text.length)} znaków, max ${String(MAX_HIT_LINE_LENGTH)}): "${text}"`,
+        );
+      }
+    });
+
     if (
       !Array.isArray(enemy.tauntLinesPl) ||
       enemy.tauntLinesPl.length !== TAUNT_LINE_COUNT
@@ -330,6 +354,30 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
         );
       }
     }
+
+    if (!Array.isArray(enemy.tauntLinesEn) || enemy.tauntLinesEn.length !== enemy.tauntLinesPl.length) {
+      throw new RangeError(
+        `enemies: ${enemy.id} ma złe angielskie przechwałki (tauntLinesEn) — musi być tyle samo co tauntLinesPl (${String(enemy.tauntLinesPl.length)})`,
+      );
+    }
+    enemy.tauntLinesEn.forEach((line, index) => {
+      const problem = checkLine(line);
+      if (problem !== null) {
+        throw new RangeError(`enemies: ${enemy.id} ma złą angielską przechwałkę "${String(line)}": ${problem}`);
+      }
+      const plLine = enemy.tauntLinesPl[index]!;
+      if (splitLine(line).tags.join('|') !== splitLine(plLine).tags.join('|')) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma inną angielską przechwałkę nr ${String(index + 1)} (tagi emocji muszą się zgadzać z tauntLinesPl)`,
+        );
+      }
+      const text = stripAudioTags(line);
+      if (text.length > MAX_TAUNT_LINE_LENGTH) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma za długą angielską przechwałkę (${String(text.length)} znaków, max ${String(MAX_TAUNT_LINE_LENGTH)}): "${text}"`,
+        );
+      }
+    });
 
     if (
       !Array.isArray(enemy.actions) ||
@@ -355,7 +403,9 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
       cries: enemy.cries.slice(),
       criesPl: enemy.criesPl.slice(),
       hitLinesPl: enemy.hitLinesPl.slice(),
+      hitLinesEn: enemy.hitLinesEn.slice(),
       tauntLinesPl: enemy.tauntLinesPl.slice(),
+      tauntLinesEn: enemy.tauntLinesEn.slice(),
       actions: enemy.actions.map((action) => ({ ...action })),
     });
   }

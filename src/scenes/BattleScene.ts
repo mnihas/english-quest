@@ -984,7 +984,9 @@ export class BattleScene extends Phaser.Scene {
     this.cutEnemyVoice();
     const generation = this.voiceGeneration;
     const line = pickEnemyTauntLine(this.voiceMemory, this.rng, enemy);
-    this.cryText = line.text;
+    // Angielska kwestia ma w dymku polskie tłumaczenie w nawiasie (W-79).
+    this.cryText =
+      line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
     this.showCry();
 
     let settled = false;
@@ -1428,9 +1430,10 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Po trafieniu wróg mówi losową kwestię: angielski okrzyk z `cries`
-   * (w dymku tekst i polskie tłumaczenie z `criesPl`) albo polską kwestię
-   * z `hitLinesPl`. Kwestia sprzed chwili się nie powtarza.
+   * Po trafieniu wróg mówi losową kwestię w języku z ustawień (W-79):
+   * okrzyk (`cries` / `criesPl`) albo kwestię z `hitLines*`. Przy angielskim
+   * tekście dymek pokazuje polskie tłumaczenie w nawiasie. Kwestia sprzed
+   * chwili się nie powtarza.
    *
    * Najpierw leci nagranie z `voices.json`; gdy pliku brak, wracamy do mowy
    * przeglądarki. Głos startuje po odgłosie trafienia, a następna karta

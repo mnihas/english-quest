@@ -81,9 +81,13 @@ function buildJobs() {
     }
 
     const groups = [
+      // Stare nazwy (cry, hit, taunt) zostają: te nagrania już są i nie płacimy drugi raz.
       ['cry', 'en', enemy.cries],
+      ['cry-pl', 'pl', enemy.criesPl],
       ['hit', 'pl', enemy.hitLinesPl],
+      ['hit-en', 'en', enemy.hitLinesEn],
       ['taunt', 'pl', enemy.tauntLinesPl],
+      ['taunt-en', 'en', enemy.tauntLinesEn],
     ];
     for (const [prefix, lang, lines] of groups) {
       if (!Array.isArray(lines)) {

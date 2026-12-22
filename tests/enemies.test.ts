@@ -30,6 +30,21 @@ const TAUNT_LINES_PL = [
   '[laughing] Nikt mnie nie dogoni!',
 ];
 
+/** Osiem angielskich przechwałek do minimalnego wroga w testach (te same tagi co PL). */
+const TAUNT_LINES_EN = [
+  '[confident] Ha! I am the best!',
+  '[happy] I did it!',
+  '[excited] What a great shot!',
+  '[laughing] Ha, ha, I got you!',
+  '[confident] I am the greatest!',
+  '[happy] Another hit on target!',
+  '[excited] This is just the beginning!',
+  '[laughing] Nobody can catch me!',
+];
+
+/** Angielska wersja pojedynczej kwestii PL do testów. */
+const HIT_LINES_EN = ['[sad] Ouch!'];
+
 /** Minimalny poprawny wróg do testów sprawdzania danych. */
 function rawEnemy(id: string, hp: number, name = id): Enemy {
   return {
@@ -44,7 +59,9 @@ function rawEnemy(id: string, hp: number, name = id): Enemy {
     criesPl: ['Ugh!'],
     voice: 'female' as const,
     hitLinesPl: ['[sad] Auć!'],
+    hitLinesEn: HIT_LINES_EN,
     tauntLinesPl: TAUNT_LINES_PL,
+    tauntLinesEn: TAUNT_LINES_EN,
     actions: [{ type: 'attack' as const, value: 1 }],
   };
 }
@@ -169,11 +186,44 @@ describe('enemies.json', () => {
     expect(problems).toEqual([]);
   });
 
+  it('każdy wróg ma 8 angielskich kwestii i 8 angielskich przechwałek z tymi samymi tagami co polskie (W-79)', () => {
+    const problems: string[] = [];
+    const firstTag = (line: string): string => {
+      const match = /^\[([^\]]+)\]/.exec(line);
+      return match?.[1] ?? '';
+    };
+    for (const enemy of enemies) {
+      for (const [name, enLines, plLines] of [
+        ['hitLinesEn', enemy.hitLinesEn, enemy.hitLinesPl],
+        ['tauntLinesEn', enemy.tauntLinesEn, enemy.tauntLinesPl],
+      ] as const) {
+        if (enLines.length !== plLines.length) {
+          problems.push(`${enemy.id}: ${name} ma ${String(enLines.length)} zamiast ${String(plLines.length)}`);
+        }
+        enLines.forEach((line, index) => {
+          if (!/^[\x20-\x7e]+$/.test(line)) {
+            problems.push(`${enemy.id}: ${name} \"${line}\" nie jest po angielsku`);
+          }
+          if (firstTag(line) !== firstTag(plLines[index] ?? '')) {
+            problems.push(`${enemy.id}: ${name} nr ${String(index + 1)} ma inny tag niż PL`);
+          }
+        });
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
   it('każda kwestia ma na początku tag emocji, który Seed-TTS 3.0 zna', () => {
     const known = AUDIO_TAGS as readonly string[];
     const problems: string[] = [];
     for (const enemy of enemies) {
-      for (const line of [...enemy.cries, ...enemy.hitLinesPl, ...enemy.tauntLinesPl]) {
+      for (const line of [
+        ...enemy.cries,
+        ...enemy.hitLinesPl,
+        ...enemy.hitLinesEn,
+        ...enemy.tauntLinesPl,
+        ...enemy.tauntLinesEn,
+      ]) {
         const match = /^\[([^\]]+)\]\s*\S/.exec(line);
         if (match === null) {
           problems.push(`${enemy.id}: "${line}" bez tagu na początku`);
@@ -310,7 +360,9 @@ describe('parseEnemies', () => {
       voiceRate: 1,
       criesPl: ['Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
+      hitLinesEn: HIT_LINES_EN,
       tauntLinesPl: TAUNT_LINES_PL,
+      tauntLinesEn: TAUNT_LINES_EN,
       voice: 'female' as const,
       actions: [{ type: 'attack' as const, value: 1 }],
     };
@@ -352,11 +404,19 @@ describe('parseEnemies', () => {
       /hitLinesPl/,
     );
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: [' '], tauntLinesPl: TAUNT_LINES_PL }] }),
+      parseEnemies({
+        version: 1,
+        enemies: [{ ...base, hitLinesPl: [' '], tauntLinesPl: TAUNT_LINES_PL } as unknown as Enemy],
+      }),
     ).toThrow(/złą kwestię/);
     // Długość liczy się bez tagu, więc sam tag nie ratuje za długiego zdania.
     expect(() =>
-      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesPl: [`[sad] ${'x'.repeat(51)}`], tauntLinesPl: TAUNT_LINES_PL }] }),
+      parseEnemies({
+        version: 1,
+        enemies: [
+          { ...base, hitLinesPl: [`[sad] ${'x'.repeat(51)}`], tauntLinesPl: TAUNT_LINES_PL } as unknown as Enemy,
+        ],
+      }),
     ).toThrow(/za długą kwestię/);
   });
 
@@ -407,7 +467,9 @@ describe('parseEnemies', () => {
       cries: ['[happy] Ugh!'],
       criesPl: ['Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
+      hitLinesEn: HIT_LINES_EN,
       tauntLinesPl: TAUNT_LINES_PL,
+      tauntLinesEn: TAUNT_LINES_EN,
       actions: [{ type: 'attack' as const, value: 1 }],
     };
 
@@ -430,7 +492,9 @@ describe('parseEnemies', () => {
       voiceRate: 1,
       cries: ['[happy] Ugh!'],
       hitLinesPl: ['[sad] Auć!'],
+      hitLinesEn: HIT_LINES_EN,
       tauntLinesPl: TAUNT_LINES_PL,
+      tauntLinesEn: TAUNT_LINES_EN,
       voice: 'female' as const,
       actions: [{ type: 'attack' as const, value: 1 }],
     };
@@ -456,6 +520,29 @@ describe('parseEnemies', () => {
         enemies: [{ ...base, criesPl: ['x'.repeat(61)] }],
       }),
     ).toThrow(/za długie tłumaczenie/);
+  });
+
+  it('odrzuca angielskie kwestie, kiedy nie zgadzają się z polskimi (W-79)', () => {
+    const base = rawEnemy('x', 1);
+
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesEn: HIT_LINES_EN.slice(0, 0) }] }),
+    ).toThrow(/hitLinesEn/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesEn: ['[happy] Wrong tag!'] }] }),
+    ).toThrow(/tagi emocji/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, hitLinesEn: [`[sad] ${'x'.repeat(51)}`] }] }),
+    ).toThrow(/za długą angielską kwestię/);
+    expect(() =>
+      parseEnemies({ version: 1, enemies: [{ ...base, tauntLinesEn: TAUNT_LINES_EN.slice(1) }] }),
+    ).toThrow(/tauntLinesEn/);
+    expect(() =>
+      parseEnemies({
+        version: 1,
+        enemies: [{ ...base, tauntLinesEn: ['[happy] Zły tag!', ...TAUNT_LINES_EN.slice(1)] }],
+      }),
+    ).toThrow(/tagi emocji/);
   });
 
   it('odrzuca wroga bez akcji albo z niepoprawną akcją', () => {
@@ -487,7 +574,9 @@ describe('pickEnemyCry', () => {
       cries: ['One!', 'Two!', 'Three!'],
       criesPl: ['Raz!', 'Dwa!', 'Trzy!'],
       hitLinesPl: ['Raz!'],
+      hitLinesEn: ['[sad] One!'],
       tauntLinesPl: TAUNT_LINES_PL,
+      tauntLinesEn: TAUNT_LINES_EN,
       voice: 'female' as const,
       actions: [{ type: 'attack' as const, value: 1 }],
     };
@@ -511,7 +600,9 @@ describe('pickEnemyHitLine', () => {
     cries: ['Ugh!'],
     criesPl: ['Ugh!'],
     hitLinesPl: ['Raz!', 'Dwa!', 'Trzy!'],
+    hitLinesEn: ['[sad] One!', '[sad] Two!', '[sad] Three!'],
     tauntLinesPl: TAUNT_LINES_PL,
+    tauntLinesEn: TAUNT_LINES_EN,
     voice: 'male' as const,
     actions: [{ type: 'attack' as const, value: 1 }],
   };

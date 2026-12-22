@@ -29,7 +29,9 @@ function enemy(id: string, hp: number, name = id): Enemy {
     criesPl: ['Ugh!'],
     voice: 'male',
     hitLinesPl: ['[sad] Auć!'],
+    hitLinesEn: ['[sad] Ouch!'],
     tauntLinesPl: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+    tauntLinesEn: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
     actions: [{ type: 'attack', value: 1 }],
   };
 }

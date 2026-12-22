@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import rawEnemies from '../src/data/enemies.json';
 import rawManifest from '../public/assets/voices/voices.json';
-import { parseEnemies } from '../src/systems/enemies';
+import { parseEnemies, stripAudioTags } from '../src/systems/enemies';
 import { createRng } from '../src/systems/rng';
+import { resetSettings, setEnemyCryLang, setEnemyLineLang } from '../src/systems/settings';
 import type { EnemiesData } from '../src/systems/types';
 import type { EnemyVoiceLine } from '../src/systems/voices';
 import {
+  buildEnemyCryLines,
+  buildEnemyHitLines,
   buildEnemyTauntLines,
   buildEnemyVoiceLines,
   createEnemyVoiceMemory,
@@ -13,12 +16,17 @@ import {
   loadVoiceManifest,
   parseVoiceManifest,
   pickEnemyTauntLine,
+  pickEnemyVoiceLine,
   pickVoiceLine,
   voiceFileFor,
 } from '../src/systems/voices';
 
 const enemies = parseEnemies(rawEnemies as unknown as EnemiesData);
 const manifest = parseVoiceManifest(rawManifest as unknown);
+
+beforeEach(() => {
+  resetSettings();
+});
 
 /** Wszystkie MP3 z katalogu nagrań — import `?url` wywali się, gdy pliku brak. */
 const audioFiles = import.meta.glob('../public/assets/voices/**/*.mp3', {
@@ -49,16 +57,39 @@ function sampleManifest(): unknown {
 }
 
 describe('manifest voices.json', () => {
-  it('ma wpis i plik dla każdej kwestii każdego wroga', () => {
+  it('ma wpis i plik dla każdej dotychczasowej kwestii (okrzyk EN, kwestia PL, przechwałka PL)', () => {
     const problems: string[] = [];
     for (const enemy of enemies) {
-      for (const line of buildEnemyVoiceLines(enemy)) {
+      const legacyLines = [
+        ...buildEnemyCryLines(enemy, 'en'),
+        ...buildEnemyHitLines(enemy, 'pl'),
+        ...buildEnemyTauntLines(enemy, 'pl'),
+      ];
+      for (const line of legacyLines) {
         const file = voiceFileFor(manifest, line);
         if (file === null) {
           problems.push(`${line.key}: brak wpisu w manifeście`);
           continue;
         }
         if (audioFiles[`../public/assets/voices/${file}`] === undefined) {
+          problems.push(`${line.key}: brak pliku ${file}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('nowe wersje językowe (okrzyk PL, kwestia EN, przechwałka EN) mają plik, jeśli są w manifeście (W-79)', () => {
+    const problems: string[] = [];
+    for (const enemy of enemies) {
+      const newLines = [
+        ...buildEnemyCryLines(enemy, 'pl'),
+        ...buildEnemyHitLines(enemy, 'en'),
+        ...buildEnemyTauntLines(enemy, 'en'),
+      ];
+      for (const line of newLines) {
+        const file = voiceFileFor(manifest, line);
+        if (file !== null && audioFiles[`../public/assets/voices/${file}`] === undefined) {
           problems.push(`${line.key}: brak pliku ${file}`);
         }
       }
@@ -137,16 +168,17 @@ describe('loadVoiceManifest', () => {
 describe('buildEnemyVoiceLines', () => {
   const slime = enemies.find((enemy) => enemy.id === 'slime')!;
 
-  it('łączy okrzyki EN i kwestie PL, bez tagów emocji', () => {
+  it('domyślnie (polski) łączy polskie okrzyki i polskie kwestie po trafieniu, bez tagów', () => {
+    resetSettings();
     const lines = buildEnemyVoiceLines(slime);
-    expect(lines).toHaveLength(slime.cries.length + slime.hitLinesPl.length);
+    expect(lines).toHaveLength(slime.criesPl.length + slime.hitLinesPl.length);
 
     const cry = lines[0]!;
-    expect(cry.key).toBe('slime/cry-1');
+    expect(cry.key).toBe('slime/cry-pl-1');
     expect(cry.kind).toBe('cry');
-    expect(cry.lang).toBe('en');
-    expect(cry.text).toBe('Squish!');
-    expect(cry.translation).toBe('Plask!');
+    expect(cry.lang).toBe('pl');
+    expect(cry.text).toBe('Plask!');
+    expect(cry.translation).toBeNull();
 
     const hit = lines.find((line) => line.key === 'slime/hit-1')!;
     expect(hit.kind).toBe('hit');
@@ -155,18 +187,38 @@ describe('buildEnemyVoiceLines', () => {
     expect(hit.translation).toBeNull();
   });
 
+  it('po angielsku bierze angielskie okrzyki (z polskim tłumaczeniem) i angielskie kwestie', () => {
+    const lines = buildEnemyVoiceLines(slime, 'en', 'en');
+
+    const cry = lines[0]!;
+    expect(cry.key).toBe('slime/cry-1');
+    expect(cry.lang).toBe('en');
+    expect(cry.text).toBe('Squish!');
+    expect(cry.translation).toBe('Plask!');
+
+    const hit = lines.find((line) => line.key === 'slime/hit-en-1')!;
+    expect(hit.kind).toBe('hit');
+    expect(hit.lang).toBe('en');
+    expect(hit.text).toBe(stripAudioTags(slime.hitLinesEn[0]!));
+    expect(hit.translation).toBe(stripAudioTags(slime.hitLinesPl[0]!));
+  });
+
   it('każda kwestia ma unikalny klucz', () => {
     for (const enemy of enemies) {
-      const keys = buildEnemyVoiceLines(enemy).map((line) => line.key);
-      expect(new Set(keys).size).toBe(keys.length);
+      for (const cryLang of ['pl', 'en'] as const) {
+        for (const lineLang of ['pl', 'en'] as const) {
+          const keys = buildEnemyVoiceLines(enemy, cryLang, lineLang).map((line) => line.key);
+          expect(new Set(keys).size).toBe(keys.length);
+        }
+      }
     }
   });
 });
 
 describe('buildEnemyTauntLines', () => {
-  it('każdy wróg ma 8 przechwałek z kluczami taunt-1…taunt-8, bez tagów', () => {
+  it('każdy wróg ma 8 polskich przechwałek z kluczami taunt-1…taunt-8, bez tagów', () => {
     for (const enemy of enemies) {
-      const lines = buildEnemyTauntLines(enemy);
+      const lines = buildEnemyTauntLines(enemy, 'pl');
       expect(lines).toHaveLength(8);
       expect(lines.map((line) => line.key)).toEqual(
         Array.from({ length: 8 }, (_, index) => `${enemy.id}/taunt-${String(index + 1)}`),
@@ -181,9 +233,26 @@ describe('buildEnemyTauntLines', () => {
     }
   });
 
+  it('każdy wróg ma 8 angielskich przechwałek z kluczami taunt-en-1…taunt-en-8 i polskim tłumaczeniem', () => {
+    for (const enemy of enemies) {
+      const lines = buildEnemyTauntLines(enemy, 'en');
+      expect(lines).toHaveLength(8);
+      expect(lines.map((line) => line.key)).toEqual(
+        Array.from({ length: 8 }, (_, index) => `${enemy.id}/taunt-en-${String(index + 1)}`),
+      );
+      for (const line of lines) {
+        expect(line.kind).toBe('taunt');
+        expect(line.lang).toBe('en');
+        expect(line.translation).not.toBeNull();
+        expect(line.translation!.length).toBeGreaterThan(0);
+        expect(line.text.startsWith('[')).toBe(false);
+      }
+    }
+  });
+
   it('losowanie przechwałki nie powtarza poprzedniej i jest powtarzalne z ziarnem', () => {
     const slime = enemies.find((enemy) => enemy.id === 'slime')!;
-    const lines = buildEnemyTauntLines(slime);
+    const lines = buildEnemyTauntLines(slime, 'pl');
     for (let seed = 1; seed <= 50; seed += 1) {
       const picked = pickVoiceLine(createRng(seed), lines, 'slime/taunt-3');
       expect(picked.key).not.toBe('slime/taunt-3');
@@ -195,7 +264,7 @@ describe('buildEnemyTauntLines', () => {
 
 describe('voiceFileFor', () => {
   const slime = enemies.find((enemy) => enemy.id === 'slime')!;
-  const lines = buildEnemyVoiceLines(slime);
+  const lines = buildEnemyVoiceLines(slime, 'en', 'pl');
 
   it('zwraca plik z manifestu', () => {
     const cry = lines[0]!;
@@ -234,6 +303,89 @@ describe('pamięć kwestii wroga (W-77)', () => {
     }
   });
 });
+
+describe('język wrogów w ustawieniach (W-79)', () => {
+  const langPairs = [
+    ['pl', 'pl'],
+    ['pl', 'en'],
+    ['en', 'pl'],
+    ['en', 'en'],
+  ] as const;
+
+  for (const [cryLang, lineLang] of langPairs) {
+    it(`okrzyki „${cryLang}” i kwestie „${lineLang}” — żaden wróg nie mówi w innym języku`, () => {
+      setEnemyCryLang(cryLang);
+      setEnemyLineLang(lineLang);
+
+      const problems: string[] = [];
+      for (const enemy of enemies) {
+        for (let seed = 1; seed <= 30; seed += 1) {
+          const memory = createEnemyVoiceMemory();
+          const rng = createRng(seed);
+
+          const afterHit = pickEnemyVoiceLine(memory, rng, enemy);
+          const expectedLang = afterHit.kind === 'cry' ? cryLang : lineLang;
+          if (afterHit.lang !== expectedLang) {
+            problems.push(`${enemy.id}: ${afterHit.kind} po trafieniu ma język ${afterHit.lang} zamiast ${expectedLang}`);
+          }
+          if (afterHit.text.startsWith('[') || afterHit.text.includes('[')) {
+            problems.push(`${enemy.id}: kwestia z tagiem emocji „${afterHit.text}”`);
+          }
+          if (afterHit.lang === 'pl' && afterHit.translation !== null) {
+            problems.push(`${enemy.id}: polska kwestia ma tłumaczenie`);
+          }
+          if (afterHit.lang === 'en' && (afterHit.translation === null || afterHit.translation.trim() === '')) {
+            problems.push(`${enemy.id}: angielska kwestia bez polskiego tłumaczenia`);
+          }
+          const expectedTexts =
+            afterHit.kind === 'cry'
+              ? afterHit.lang === 'pl'
+                ? enemy.criesPl
+                : enemy.cries.map(stripAudioTags)
+              : afterHit.lang === 'pl'
+                ? enemy.hitLinesPl.map(stripAudioTags)
+                : enemy.hitLinesEn.map(stripAudioTags);
+          if (!expectedTexts.includes(afterHit.text)) {
+            problems.push(`${enemy.id}: ${afterHit.kind} „${afterHit.text}” nie należy do danych w języku ${afterHit.lang}`);
+          }
+          if (afterHit.key !== `${enemy.id}/${expectedKey(afterHit)}`) {
+            problems.push(`${enemy.id}: zły klucz ${afterHit.key} dla ${afterHit.kind}/${afterHit.lang}`);
+          }
+
+          const taunt = pickEnemyTauntLine(memory, rng, enemy);
+          if (taunt.kind !== 'taunt' || taunt.lang !== lineLang) {
+            problems.push(`${enemy.id}: przechwałka ma ${taunt.lang} zamiast ${lineLang}`);
+          }
+          if (taunt.lang === 'pl' && taunt.translation !== null) {
+            problems.push(`${enemy.id}: polska przechwałka ma tłumaczenie`);
+          }
+          if (taunt.lang === 'en' && (taunt.translation === null || taunt.translation.trim() === '')) {
+            problems.push(`${enemy.id}: angielska przechwałka bez polskiego tłumaczenia`);
+          }
+          const tauntTexts = lineLang === 'pl'
+            ? enemy.tauntLinesPl.map(stripAudioTags)
+            : enemy.tauntLinesEn.map(stripAudioTags);
+          if (!tauntTexts.includes(taunt.text)) {
+            problems.push(`${enemy.id}: przechwałka „${taunt.text}” nie należy do danych w języku ${taunt.lang}`);
+          }
+        }
+      }
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+/** Początek klucza nagrania zgodny z rodzajem i językiem kwestii. */
+function expectedKey(line: EnemyVoiceLine): string {
+  if (line.kind === 'cry') return line.lang === 'pl' ? `cry-pl-${keyNumber(line.key)}` : `cry-${keyNumber(line.key)}`;
+  if (line.kind === 'hit') return line.lang === 'pl' ? `hit-${keyNumber(line.key)}` : `hit-en-${keyNumber(line.key)}`;
+  return line.lang === 'pl' ? `taunt-${keyNumber(line.key)}` : `taunt-en-${keyNumber(line.key)}`;
+}
+
+function keyNumber(key: string): string {
+  const match = /(\d+)$/.exec(key);
+  return match?.[1] ?? '?';
+}
 
 describe('pickVoiceLine', () => {
   const lines: EnemyVoiceLine[] = [
