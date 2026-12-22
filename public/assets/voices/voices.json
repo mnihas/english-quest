@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-21T01:16:50.371Z",
+  "generatedAt": "2026-12-22T06:48:12.954Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -134,6 +134,86 @@
       "hash": "d04f0f9535659a3691ffd2125a6f9d88451fd640ee3cc05204fe1fd7e3ead901",
       "bytes": 24045
     },
+    "slime/taunt-1": {
+      "enemy": "slime",
+      "file": "slime/taunt-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[excited] Chlup! Jestem największym glutem w krainie!",
+      "chars": 53,
+      "hash": "ac12c7bfabdafb0004b5a7c56062b9bf2e408e9b098f89d325dbb0ff72b18810",
+      "bytes": 25581
+    },
+    "slime/taunt-2": {
+      "enemy": "slime",
+      "file": "slime/taunt-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[laughing] Glup, glup! Trafiłem! Jestem mistrzem!",
+      "chars": 49,
+      "hash": "9db581dfa57f8eb209fc042f7e35c3b1e4b454ebcc73e5bf90bc748aea7f5015",
+      "bytes": 34029
+    },
+    "slime/taunt-3": {
+      "enemy": "slime",
+      "file": "slime/taunt-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[confident] Widzisz? Gluty też umieją bić!",
+      "chars": 42,
+      "hash": "f31c5518e3de781ef07c0586daf686bb566da45d6779d6533317d33b7cec6d9d",
+      "bytes": 20013
+    },
+    "slime/taunt-4": {
+      "enemy": "slime",
+      "file": "slime/taunt-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[happy] Plask! To był mój najlepszy skok!",
+      "chars": 41,
+      "hash": "6d2151aee823397d35f362f73619ab8d31edb9129ccc0916ac990add49038c20",
+      "bytes": 21357
+    },
+    "slime/taunt-5": {
+      "enemy": "slime",
+      "file": "slime/taunt-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[excited] Glup! Jestem super szybkim śluzem!",
+      "chars": 44,
+      "hash": "e283a71a940ea93ccfd7fa529df7525e06b1587eab500847cf4fdd067abd8fc3",
+      "bytes": 22893
+    },
+    "slime/taunt-6": {
+      "enemy": "slime",
+      "file": "slime/taunt-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[laughing] Uwaga, nadchodzi glutowa potęga!",
+      "chars": 43,
+      "hash": "5e93232e134408d1874c674362579ed2de6f16f1e5508901792ebebf2992289b",
+      "bytes": 29805
+    },
+    "slime/taunt-7": {
+      "enemy": "slime",
+      "file": "slime/taunt-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[confident] Ha! Mój glut jest nie do zdarcia!",
+      "chars": 45,
+      "hash": "4d72be0195c4e74be002ac69e613f4a41b4b90b4b8c79e66ba6ff5db0f0d4b35",
+      "bytes": 21357
+    },
+    "slime/taunt-8": {
+      "enemy": "slime",
+      "file": "slime/taunt-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_peiqi_v3_uranus_bigtts",
+      "text": "[surprised] Ojej! Ale mi wyszło! Chlup!",
+      "chars": 39,
+      "hash": "0f337e73a9c9206024399c9ddb0663b76119241213d5045f1da833a009489c12",
+      "bytes": 21549
+    },
     "bat/cry-1": {
       "enemy": "bat",
       "file": "bat/cry-1.mp3",
@@ -263,6 +343,86 @@
       "chars": 50,
       "hash": "81a64f6a8a8ad0d4a8a332743c835ba71322d740d55a7a2ffb88ece4f7e152cf",
       "bytes": 28653
+    },
+    "bat/taunt-1": {
+      "enemy": "bat",
+      "file": "bat/taunt-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[excited] Eek! Jestem najszybszym nietoperzem na świecie!",
+      "chars": 57,
+      "hash": "750150ead779b30c97f7d2c488989e9d4a862a0117da5184ebead833ca52a20f",
+      "bytes": 25773
+    },
+    "bat/taunt-2": {
+      "enemy": "bat",
+      "file": "bat/taunt-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[laughing] Trzep, trzep! Nie dogonisz mnie!",
+      "chars": 43,
+      "hash": "008abcfbfff1235008ef230821ca4a25f35729d1fad8d41b134f1f1acb24ca92",
+      "bytes": 21933
+    },
+    "bat/taunt-3": {
+      "enemy": "bat",
+      "file": "bat/taunt-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[confident] Ha! Moje skrzydła są jak błyskawica!",
+      "chars": 48,
+      "hash": "42b1dbc635486bc9130adb585116894c741efb70fe1b1fd2b7733071e647f672",
+      "bytes": 21933
+    },
+    "bat/taunt-4": {
+      "enemy": "bat",
+      "file": "bat/taunt-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[happy] Pisk! Udało się! Jestem genialny!",
+      "chars": 41,
+      "hash": "6ee8b4629d77fb8272743d54ed1e815c8855e66f92ea38c87656d3f7438632e6",
+      "bytes": 21933
+    },
+    "bat/taunt-5": {
+      "enemy": "bat",
+      "file": "bat/taunt-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[excited] Flap! Latam szybciej niż twój cień!",
+      "chars": 45,
+      "hash": "86c3f7590ab8b50d665af74ecd5c875a9e311775dc11a5659e39d8b4f80e9fe0",
+      "bytes": 19053
+    },
+    "bat/taunt-6": {
+      "enemy": "bat",
+      "file": "bat/taunt-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[laughing] Iik! To ja tu rządzę jaskinią!",
+      "chars": 41,
+      "hash": "7ffaa30c60c87a2ffb22699e7879814dd5f7fdb8484044d92bd72236264ee256",
+      "bytes": 23085
+    },
+    "bat/taunt-7": {
+      "enemy": "bat",
+      "file": "bat/taunt-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[confident] Eek! Piskliwy, ale groźny!",
+      "chars": 38,
+      "hash": "fc7550e18a49644c81507d852240c171536c80206e80fd8870898bfe8982965b",
+      "bytes": 21741
+    },
+    "bat/taunt-8": {
+      "enemy": "bat",
+      "file": "bat/taunt-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_female_skye_v3_uranus_bigtts",
+      "text": "[happy] Trzep! Kolejny cios prosto w cel!",
+      "chars": 41,
+      "hash": "05a87644de8e69f4b89b44b31789ba24db9a40f25672bb23758c51e99c3ab0c2",
+      "bytes": 21933
     },
     "spider/cry-1": {
       "enemy": "spider",
@@ -394,6 +554,86 @@
       "hash": "c2950c957fb654eca88dd32aeb5c0a47fed79ec9131707c04d3f213f148c8336",
       "bytes": 23469
     },
+    "spider/taunt-1": {
+      "enemy": "spider",
+      "file": "spider/taunt-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[confident] Ha! Osiem nóg, osiem razy lepszy cios!",
+      "chars": 50,
+      "hash": "d285bf5573f7729ef9b167f08202c75a7eaf76dde43bf16f2c0a5415b7e093fa",
+      "bytes": 26541
+    },
+    "spider/taunt-2": {
+      "enemy": "spider",
+      "file": "spider/taunt-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[laughing] Ssss! Moja sieć jest nie do zdarcia!",
+      "chars": 47,
+      "hash": "1b0bb9ea30dab0d821cf7f1d4d9c38df5fa8ed10bb48cb34132fc9df33beaa73",
+      "bytes": 29421
+    },
+    "spider/taunt-3": {
+      "enemy": "spider",
+      "file": "spider/taunt-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[excited] Hiss! Jestem najszybszym tkaczem sieci!",
+      "chars": 49,
+      "hash": "9e0f786b1ca020b77dc7472eb09c108a2de86677efff1d9d61b8c1fed2642d04",
+      "bytes": 26349
+    },
+    "spider/taunt-4": {
+      "enemy": "spider",
+      "file": "spider/taunt-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[confident] Uwaga! Pająk wchodzi do akcji!",
+      "chars": 42,
+      "hash": "5a7b7c8d9f7a169d108d9eb9a46d72731fb34e01f403de140662739ee760b074",
+      "bytes": 21933
+    },
+    "spider/taunt-5": {
+      "enemy": "spider",
+      "file": "spider/taunt-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[happy] Ssss! Trafiony! Jestem genialny!",
+      "chars": 40,
+      "hash": "9845904f232ad41ab8ef2b1c07862cdbb254233e5d269f656be986d9674b2973",
+      "bytes": 27885
+    },
+    "spider/taunt-6": {
+      "enemy": "spider",
+      "file": "spider/taunt-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[laughing] Ha! Nawet mucha by mi pozazdrościła!",
+      "chars": 47,
+      "hash": "ec50f24ddff09c76702d4c8a85db6a872993b93a1a4ce06dda4bb9459303c9dd",
+      "bytes": 27885
+    },
+    "spider/taunt-7": {
+      "enemy": "spider",
+      "file": "spider/taunt-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[confident] Osiem nóg i ani jednej pomyłki!",
+      "chars": 43,
+      "hash": "0d1c64ba30bd1f0bf183cef214881d914781ba3cdb365ad84422db81e78d267e",
+      "bytes": 21741
+    },
+    "spider/taunt-8": {
+      "enemy": "spider",
+      "file": "spider/taunt-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_audiobooknickpitchup_v3_uranus_bigtts",
+      "text": "[excited] Hiss! To dopiero początek pajęczej mocy!",
+      "chars": 50,
+      "hash": "3f631ad311c017e3ddc0b4655df6db63d96ac02433f852cfa9806e67867b4042",
+      "bytes": 28077
+    },
     "ghost/cry-1": {
       "enemy": "ghost",
       "file": "ghost/cry-1.mp3",
@@ -523,6 +763,86 @@
       "chars": 40,
       "hash": "320433dc8362345e5990c64b1b8259592f3ad63a55af3176f5c35352fba9a54c",
       "bytes": 39597
+    },
+    "ghost/taunt-1": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[sarcastic] Buuu! Straszę lepiej niż myślałem!",
+      "chars": 46,
+      "hash": "001074e4b5c4947c8147cb580abf7772e7e9a69eb9f1c426b59fa5f56a1052b5",
+      "bytes": 43245
+    },
+    "ghost/taunt-2": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[laughing] Szuuu! Widzisz? Duch też potrafi!",
+      "chars": 44,
+      "hash": "b5f26f7ead0c3b46bb5919cb58714f8700373f63b3184c52a6edf05539882a29",
+      "bytes": 59181
+    },
+    "ghost/taunt-3": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[confident] Ha! Jestem najstraszniejszym duchem tutaj!",
+      "chars": 54,
+      "hash": "2a77e1e60da51edd552c4163afd961c48c652f7cc2f52d68ca0bbf2686f709c5",
+      "bytes": 44973
+    },
+    "ghost/taunt-4": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[happy] Uuu! Udało mi się! Kto by pomyślał?",
+      "chars": 43,
+      "hash": "471f6becaac85a50345c44cd7516094048e6bf7f2f9a44d3d3d04ca8e37baefa",
+      "bytes": 43053
+    },
+    "ghost/taunt-5": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[sarcastic] Buuu! Moje przejście przez ściany to sukces!",
+      "chars": 56,
+      "hash": "fb72b27a63b03a0178ec80f591525a06f724979443b5d1f849f252a2f3f41ac8",
+      "bytes": 46701
+    },
+    "ghost/taunt-6": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[laughing] Szuuu! Strach ma wielkie oczy, co?",
+      "chars": 45,
+      "hash": "2afb7ca52535edb294d1da46b27a272a46b704911e6be639acabc2e14f02a78a",
+      "bytes": 59181
+    },
+    "ghost/taunt-7": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[excited] Uuu! Jestem duchem z klasą!",
+      "chars": 37,
+      "hash": "44135b5a5597abd0b6bf3083f63663ef38572de01502739f4b4d2feff61b1b50",
+      "bytes": 39597
+    },
+    "ghost/taunt-8": {
+      "enemy": "ghost",
+      "file": "ghost/taunt-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_gollum_v3_uranus_bigtts",
+      "text": "[confident] Ha! Nawet mnie nie złapiesz!",
+      "chars": 40,
+      "hash": "56c3b3ce53b0ed975cd8fc3c62d39cff50486818b349c111c09b8bf5d0bd027d",
+      "bytes": 30765
     },
     "werewolf/cry-1": {
       "enemy": "werewolf",
@@ -654,6 +974,86 @@
       "hash": "fd0a178950a5907fdffed3fb8818d231f14c0d102c818e862ea032b88cf38be3",
       "bytes": 29229
     },
+    "werewolf/taunt-1": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[excited] Awooo! Jestem najgłośniejszym wilkołakiem w lesie!",
+      "chars": 60,
+      "hash": "11f86d0d013c75d0f3cf629b70882ffe7edad2d9267700057c93ea91c70c6f1f",
+      "bytes": 45933
+    },
+    "werewolf/taunt-2": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[laughing] Wrrr! Czujesz moje wielkie łapy?",
+      "chars": 43,
+      "hash": "b32cb3c05fcc1530d71a2621c41331fcca01d7160bfe4fde7bd9b802a6674e26",
+      "bytes": 30957
+    },
+    "werewolf/taunt-3": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[confident] Awooo! To był kęs mistrza!",
+      "chars": 38,
+      "hash": "6792bcb15ad332e2026920a330df22292a359ddb04009dfc28c4c1d8b7690c25",
+      "bytes": 29229
+    },
+    "werewolf/taunt-4": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[happy] Ha! Wilkołak zawsze trafia w cel!",
+      "chars": 41,
+      "hash": "f303339f2e5dce0d9383d6cb74d2f7a5fa50b0ac31b6463c79c71349495650da",
+      "bytes": 27501
+    },
+    "werewolf/taunt-5": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[excited] Wrrr! Sierść mi się jeży z dumy!",
+      "chars": 42,
+      "hash": "7c7a775a3872a5aa9667120368e27c4d389beb520574da4788e19d4793c75f3b",
+      "bytes": 29229
+    },
+    "werewolf/taunt-6": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[laughing] Awooo! Uciekaj, bo nadchodzi wielki wilk!",
+      "chars": 52,
+      "hash": "e0eddf27577b9f7da1ef60a7a9d7d864e5d6fa4c5b1a3458451eb5cc5b153011",
+      "bytes": 47661
+    },
+    "werewolf/taunt-7": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[confident] Ha! Moje pazury są jak brzytwy!",
+      "chars": 43,
+      "hash": "c6d4b13473dfa88331bba3c6e1cefd81c19e7954e679b41735ffb5463fad7c01",
+      "bytes": 27501
+    },
+    "werewolf/taunt-8": {
+      "enemy": "werewolf",
+      "file": "werewolf/taunt-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_hades_v3_uranus_bigtts",
+      "text": "[excited] Wrrr! Jestem postrachem całego lasu!",
+      "chars": 46,
+      "hash": "1b6265e59d885a625d07ce8f5d0be4932c16fe88cc0736a34e504e45b8617589",
+      "bytes": 32493
+    },
     "troll/cry-1": {
       "enemy": "troll",
       "file": "troll/cry-1.mp3",
@@ -783,6 +1183,86 @@
       "chars": 53,
       "hash": "de3ddd3c3cac14584a82111b18d0dad4b534e0ab3b830c308413db84b98d4015",
       "bytes": 60717
+    },
+    "troll/taunt-1": {
+      "enemy": "troll",
+      "file": "troll/taunt-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[confident] Ha! Troll wielki, troll silny! Duża maczuga!",
+      "chars": 56,
+      "hash": "490c67c0187ab74755b5618a4b4ab5f299a35fb7f5de4e2d3b9f25efeea44bf9",
+      "bytes": 53037
+    },
+    "troll/taunt-2": {
+      "enemy": "troll",
+      "file": "troll/taunt-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[laughing] Hm! Trafiłem! Troll jest mistrzem!",
+      "chars": 45,
+      "hash": "07546b7247fe2dbea43da269477dd94f36f238f4b754cfac63d9a70efb19b2fa",
+      "bytes": 51309
+    },
+    "troll/taunt-3": {
+      "enemy": "troll",
+      "file": "troll/taunt-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[excited] Ha! Moja maczuga nigdy nie chybia!",
+      "chars": 44,
+      "hash": "aa1ab306f18398841e7e044697f61ff633601bec2f055476223232fac4a88b05",
+      "bytes": 30765
+    },
+    "troll/taunt-4": {
+      "enemy": "troll",
+      "file": "troll/taunt-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[happy] Hehe! Troll zrobił dobre bum!",
+      "chars": 37,
+      "hash": "d939cb8de8ea22554f724d91db32c856c41fa0c91f4df77966c282a504db50d7",
+      "bytes": 34413
+    },
+    "troll/taunt-5": {
+      "enemy": "troll",
+      "file": "troll/taunt-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[confident] Uwaga! Nadchodzi największy troll!",
+      "chars": 46,
+      "hash": "42aef7b881620c64638bf22d253f4bcdbfb88856ba50637c5088d05bf162eed5",
+      "bytes": 41901
+    },
+    "troll/taunt-6": {
+      "enemy": "troll",
+      "file": "troll/taunt-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[laughing] Hm! Widzisz? Troll też umie celować!",
+      "chars": 47,
+      "hash": "9a4434ee9e8b40e4ea9724382ac3d663de62f92a4d82503be3330439f40c58bd",
+      "bytes": 41901
+    },
+    "troll/taunt-7": {
+      "enemy": "troll",
+      "file": "troll/taunt-7.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[excited] Ha! Jestem najsilniejszy w jaskini!",
+      "chars": 45,
+      "hash": "88dd0dd267c138ec3992b8815275be64a1d41e2db30dfc3e49980a956756905d",
+      "bytes": 43821
+    },
+    "troll/taunt-8": {
+      "enemy": "troll",
+      "file": "troll/taunt-8.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_godfather_v3_uranus_bigtts",
+      "text": "[confident] Hehe! Duży troll, duży cios!",
+      "chars": 40,
+      "hash": "822fe72933dda213bea846e7334630e8b10246ec670c4feabf0b50280cf42af9",
+      "bytes": 34413
     }
   }
 }
