@@ -22,8 +22,8 @@ Jeśli polecenie użytkownika jest sprzeczne z tym plikiem, zapytaj, zanim zaczn
 - `docs/KWESTIE_OTWARTE.md` — zauważone kwestie `K-xx`, które czekają na decyzję użytkownika.
 
 Zasady:
-1. **Przed pracą przeczytaj** `docs/WYMAGANIA.md` i te części `docs/`, których dotyczy zadanie
-   (zasady gry → GDD, wygląd → UI). Polecenie typu „Zrealizuj W-13” oznacza: zrób to, co opisuje
+1. **Przed pracą przeczytaj** wiersze `W-xx` swojego zadania z `docs/WYMAGANIA.md` (znajdź je przez
+   `grep`, nie czytaj całego pliku) i te części `docs/`, których dotyczy zadanie (zasady gry → GDD, wygląd → UI). Polecenie typu „Zrealizuj W-13” oznacza: zrób to, co opisuje
    wymaganie, i spełnij jego kryteria akceptacji.
 2. **Nie zmieniaj zasad gry bez wpisu w `docs/`.** Jeśli polecenie zmienia zasady (liczby, kolejność
    tury, efekty kart, nagrody), najpierw zaktualizuj GDD i WYMAGANIA oraz dopisz wpis w DECYZJE.md,
@@ -101,6 +101,17 @@ tests/               testy Vitest dla src/systems
 ```
 
 `unit` = rozdział Stay Brainy 4 (0 = Welcome). Pytania są generowane z tych danych w `questions.ts`.
+
+## Oszczędzanie kontekstu (czas i koszt)
+
+- Jedno zadanie = jedna nowa sesja (`/new`). Po skończonym zadaniu przypomnij o tym użytkownikowi.
+- W plikach powyżej ok. 300 linii najpierw szukaj (`grep -n`), potem czytaj sam potrzebny fragment.
+  `src/scenes/BattleScene.ts` nigdy nie czytaj w całości. Nie czytaj ponownie fragmentu, który już
+  widziałeś i którego nie zmieniłeś.
+- Nie otwieraj `package-lock.json`, `public/assets/voices/voices.json`, `dist/` ani `node_modules/`.
+- W trakcie pracy uruchamiaj tylko testy zmienianej części, np. `npx vitest run tests/battle.test.ts`.
+  Pełne `npm test` i `npm run build` raz na końcu; jeśli coś nie przejdzie, popraw i powtórz.
+- Powiązane poprawki w jednym pliku rób za jednym razem, zamiast wielu małych edycji.
 
 ## Sposób pracy
 

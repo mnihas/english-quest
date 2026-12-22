@@ -6,6 +6,13 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Porządki w kodzie na raty** (W-103, zadania 2.34–2.36): wspólne klocki przed ekranami kopalni,
+  podział `BattleScene.ts` po teście kopalni, a przed areną. Hermes robi je na osobnych gałęziach,
+  Claude porównuje zrzuty ekranu. *Powód:* kopalnia potrzebuje części, które dziś są tylko
+  w scenie walki, a tej sceny nie obejmują testy.
+- **Oszczędna praca Hermesa** (AGENTS.md): czytanie samych potrzebnych fragmentów, testy zmienianej
+  części w trakcie, wszystkie na końcu, nowa sesja na każde zadanie. *Powód:* Michał: okno
+  kontekstowe wypełnia się w 20% lub więcej; chodzi o czas i koszt.
 - **Powtarzalne mini gry zamiast mapy i jednej długiej historii** (W-94–W-102); pierwsza jest
   Kopalnia z postępami (W-94–W-97). Wycofane: mapa, skrzynie, ognisko, surowce za walki, warsztat,
   stary stragan i ekran startowy (W-60–W-62, W-64–W-67), przebrania i złoty wróg (W-33, W-34),
