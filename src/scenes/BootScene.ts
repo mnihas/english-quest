@@ -1,10 +1,8 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import rawDeck from '../data/deck.json';
-import rawEnemies from '../data/enemies.json';
 import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
 import { cardArtTextureKey, cardArtUrl, uniqueCardArt } from '../systems/cardArt';
-import { parseEnemies } from '../systems/enemies';
+import { DECK_DATA, ENEMIES } from '../systems/gameData';
 import { unlockSpeech } from '../systems/speech';
 import { text } from '../systems/texts';
 import { formatVersionLabel } from '../systems/version';
@@ -14,7 +12,6 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
-import type { DeckData, EnemiesData } from '../systems/types';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   MIN_BODY_SIZE,
@@ -25,10 +22,6 @@ import {
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
-
-const enemiesData = rawEnemies as unknown as EnemiesData;
-const ENEMIES = parseEnemies(enemiesData);
-const DECK_DATA = rawDeck as unknown as DeckData;
 
 const BACKGROUND = 0x14121f;
 

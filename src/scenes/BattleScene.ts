@@ -1,8 +1,4 @@
 import Phaser from 'phaser';
-import rawDeck from '../data/deck.json';
-import rawEffects from '../data/effects.json';
-import rawEnemies from '../data/enemies.json';
-import rawWords from '../data/words.json';
 import {
   HERO_TEXTURE,
   enemyTextureKey,
@@ -44,9 +40,14 @@ import {
 import type { DeckState, HandCard } from '../systems/deck';
 import { pickWord, recordAnswer } from '../systems/difficulty';
 import type { WordProgressMap } from '../systems/difficulty';
-import { parseEnemies } from '../systems/enemies';
 import {
-  parseEffects,
+  CARD_WORDS,
+  CARDS,
+  EFFECTS,
+  ENEMIES,
+  STARTING_DECK,
+} from '../systems/gameData';
+import {
   pickComicWord,
   pickHitEffect,
   pickSpecialEffects,
@@ -82,14 +83,7 @@ import {
 } from '../systems/taunts';
 import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
-import type {
-  DeckCard,
-  DeckData,
-  EnemiesData,
-  EffectsData,
-  Enemy,
-  WordsData,
-} from '../systems/types';
+import type { DeckCard, Enemy } from '../systems/types';
 import {
   createEnemyVoiceMemory,
   emptyVoiceManifest,
@@ -136,16 +130,6 @@ import {
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
-
-const wordsData = rawWords as unknown as WordsData;
-const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
-const EFFECTS = parseEffects(rawEffects as unknown as EffectsData);
-const DECK_DATA = rawDeck as unknown as DeckData;
-const CARDS = DECK_DATA.cards;
-const STARTING_DECK = DECK_DATA.startingDeck;
-
-/** Słowa do kart: rozdział 3 podręcznika; powtórki pilnuje difficulty.ts. */
-const CARD_WORDS = wordsData.words.filter((word) => word.unit === 3);
 
 const BACKGROUND = 0x14121f;
 const QUESTION_COLOR = TEXT_COLORS.question;
