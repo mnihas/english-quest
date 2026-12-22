@@ -73,8 +73,7 @@ import {
 import type { WordSpeechMode } from '../systems/speech';
 import { localizedList } from '../systems/i18n';
 import { areEnemyBubblesEnabled, getUiLang } from '../systems/settings';
-import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
-import type { SfxName } from '../systems/sfx';
+import { isMuted, toggleMuted } from '../systems/sfx';
 import {
   createTauntFlow,
   planEnemyTurnTaunts,
@@ -106,6 +105,7 @@ import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
+import { playSfx } from '../ui/sfxPlayer';
 import { SpeechBubble } from '../ui/speechBubble';
 import { TableArea } from '../ui/tableArea';
 import {
@@ -1095,14 +1095,14 @@ export class BattleScene extends Phaser.Scene {
         color: '#aad4ff',
         fontSize: bodySize(24),
       });
-      this.playSfx('correct');
+      playSfx(this, 'correct');
       this.time.delayedCall(700, () => this.finishEnemyTurn());
       return;
     }
 
     // Zwykły albo mocny cios: wróg doskakuje, bohater miga, napisy o obrażeniach.
     this.playAttack(this.enemy, this.hero, strong);
-    this.playSfx(strong ? 'special' : 'wrong');
+    playSfx(this, strong ? 'special' : 'wrong');
 
     if (result.shieldAbsorbed > 0) {
       spawnFloatingText(this, {
@@ -1695,7 +1695,7 @@ export class BattleScene extends Phaser.Scene {
     if (!result.enemyDefeated) this.renderEnemyIntent();
     this.showAnswerFeedback(result, enemy);
 
-    this.playSfx(result.enemyDefeated || result.critic ? 'special' : 'correct');
+    playSfx(this, result.enemyDefeated || result.critic ? 'special' : 'correct');
 
     const strongHit = result.critic || result.strength >= MAX_WORDS_PER_CARD;
     this.playAttack(this.hero, this.enemy, strongHit);
@@ -1722,7 +1722,7 @@ export class BattleScene extends Phaser.Scene {
     missedOnFirst: boolean,
   ): void {
     this.answering = true;
-    this.playSfx('wrong');
+    playSfx(this, 'wrong');
     // Nowa para słów nie może się nakładać na poprzednią kwestię wroga (W-87).
     this.cancelMissTaunt();
     this.cutEnemyVoice();
@@ -2193,7 +2193,7 @@ export class BattleScene extends Phaser.Scene {
     this.hideCards();
     this.hideCardTip();
     this.feedback.setVisible(false);
-    this.playSfx('correct');
+    playSfx(this, 'correct');
     this.startTurn();
   }
 
@@ -2204,7 +2204,7 @@ export class BattleScene extends Phaser.Scene {
     this.answering = false;
     const won = this.battle.status === 'won';
 
-    this.playSfx(won ? 'win' : 'wrong');
+    playSfx(this, won ? 'win' : 'wrong');
 
     this.question = null;
     this.activeCard = null;
@@ -2724,22 +2724,6 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
-  /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */
-  private playSfx(name: SfxName, delayMs = 0): void {
-    if (isMuted()) return;
-
-    const start = (): void => {
-      if (!this.cache.audio.exists(SFX_KEYS[name])) return;
-      this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
-    };
-
-    if (delayMs > 0) {
-      this.time.delayedCall(delayMs, start);
-    } else {
-      start();
-    }
-  }
-
   /**
    * Losuje efekt (albo dwa różne przy mocnym ciosie), rysuje go na wrogu
    * i gra jego dźwięk. Efekty są tylko ozdobą: nie opóźniają tury.
@@ -2761,7 +2745,7 @@ export class BattleScene extends Phaser.Scene {
     });
 
     // Dźwięki efektów grają chwilę po głównym odgłosie trafienia, żeby się nie zlewały.
-    ids.forEach((id, index) => this.playSfx(id, 40 + index * 90));
+    ids.forEach((id, index) => playSfx(this, id, 40 + index * 90));
   }
 
   /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
