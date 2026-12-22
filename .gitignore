@@ -1,9 +1,38 @@
+# Zależności i wyniki budowania (odtwarza je npm install / npm run build)
 node_modules/
 dist/
 dev-dist/
 coverage/
-*.local
-.env.local
-tts-test/
-.DS_Store
 .vite/
+*.tsbuildinfo
+
+# Klucze i ustawienia lokalne: NIGDY do repo (W-72)
+.env
+.env.*
+!.env.example
+*.local
+
+# Próbki głosów z npm run tts:test
+tts-test/
+
+# Logi i pliki tymczasowe
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Śmieci systemowe (Windows, WSL, macOS)
+*:Zone.Identifier
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Ustawienia edytorów
+.vscode/
+.idea/
+
+# Robocze plany Hermesa (ustalenia trafiają do docs/) i pliki blokad.
+# package-lock.json MUSI zostać w repo: używa go npm ci przy wdrożeniu.
+/PLAN*
+*.lock
