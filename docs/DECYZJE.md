@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Każdy tekst gry po polsku i po angielsku, z miejscem na kolejne języki** (W-92, reguła
+  stała; W-93 wdrożenie). Zastępuje zasadę z AGENTS.md „teksty dla dziecka po polsku,
+  angielski tylko w pytaniach”. Teksty jako mapy po kodzie języka zamiast pól `…En`.
+  Domyślnie nadal polski. *Powód:* prośba Michała; gra może być kiedyś publiczna, a
+  angielski interfejs to dodatkowy kontakt z językiem.
 - **Wyjście z walki wraca na ekran startowy (scena Boot), nie na nieużywaną `MenuScene`** (W-84).
   Zębatkę ustawień i „Dotknij, aby zacząć” ma dziś scena Boot, a `MenuScene` nie jest uruchamiana
   przez żadną scenę (K-4); tamto wyjście wymagałoby dwóch dotknięć. *Powód:* decyzja Michała przy
