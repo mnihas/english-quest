@@ -24,10 +24,9 @@ import {
   setUiLang,
 } from '../systems/settings';
 import { layoutSettingsWindow, type SettingsRowLayout } from '../systems/settingsLayout';
+import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 
-const PANEL_FILL = 0x1b1730;
-const STROKE = 0xffd166;
 const TITLE_COLOR = '#ffd166';
 const LABEL_COLOR = TEXT_COLORS.body;
 
@@ -54,8 +53,7 @@ interface ToggleRow {
 export class SettingsOverlay {
   private readonly scene: Phaser.Scene;
   private readonly onChange?: () => void;
-  private readonly backdrop: Phaser.GameObjects.Rectangle;
-  private readonly panel: Phaser.GameObjects.Graphics;
+  private readonly modal: ModalPanel;
   private readonly title: Phaser.GameObjects.Text;
   private readonly rows: ToggleRow[];
   private readonly doneButton: PixelButton;
@@ -66,20 +64,9 @@ export class SettingsOverlay {
     this.scene = scene;
     this.onChange = onChange;
 
-    this.backdrop = scene.add
-      .rectangle(0, 0, 100, 100, 0x0a0913, 0.72)
-      .setOrigin(0, 0)
-      .setDepth(1500)
-      .setVisible(false);
     // Tło przechwytuje każde dotknięcie, więc tapnięcie poza okienkiem
     // nie startuje gry (W-80).
-    this.backdrop.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    if (this.backdrop.input !== null) this.backdrop.input.enabled = false;
-
-    this.panel = scene.add.graphics().setDepth(1501).setVisible(false);
+    this.modal = new ModalPanel(scene);
     this.title = crispText(scene, 0, 0, text('settings.title'), titleStyle(24, TITLE_COLOR, {
         align: 'center',
       }))
@@ -145,9 +132,7 @@ export class SettingsOverlay {
 
   show(): void {
     this.open = true;
-    this.backdrop.setVisible(true);
-    if (this.backdrop.input !== null) this.backdrop.input.enabled = true;
-    this.panel.setVisible(true);
+    this.modal.show();
     this.title.setVisible(true);
     for (const row of this.rows) {
       row.label.setVisible(true);
@@ -162,9 +147,7 @@ export class SettingsOverlay {
   hide(): void {
     if (!this.open) return;
     this.open = false;
-    this.backdrop.setVisible(false);
-    if (this.backdrop.input !== null) this.backdrop.input.enabled = false;
-    this.panel.setVisible(false).clear();
+    this.modal.hide();
     this.title.setVisible(false);
     for (const row of this.rows) {
       row.label.setVisible(false);
@@ -180,19 +163,10 @@ export class SettingsOverlay {
     const height = this.scene.scale.height;
     const layout = layoutSettingsWindow(width, height, readSafeAreaInsets());
 
-    this.backdrop.setSize(width, height);
-    if (this.backdrop.input !== null) {
-      const hitArea = this.backdrop.input.hitArea as Phaser.Geom.Rectangle;
-      hitArea.width = width;
-      hitArea.height = height;
-    }
+    this.modal.setBackdropSize(width, height);
 
     const panel = layout.panel;
-    this.panel.clear();
-    this.panel.fillStyle(PANEL_FILL, 0.98);
-    this.panel.fillRoundedRect(panel.x, panel.y, panel.width, panel.height, 12);
-    this.panel.lineStyle(3, STROKE, 0.95);
-    this.panel.strokeRoundedRect(panel.x, panel.y, panel.width, panel.height, 12);
+    this.modal.drawPanel(panel.x, panel.y, panel.width, panel.height);
 
     this.title
       .setFontSize(24)

@@ -21,7 +21,6 @@ Zasady:
 | K-6 | 2026-12-22 | W-84 | Przycisk wyjścia z walki jest nieaktywny na ekranie nagrody po walce (i na ekranie końca runy go nie ma). Wymaganie mówi tylko o turze gracza, okienku odpowiedzi, turze wroga i animacjach. | Zdecydować, czy w nagrodzie dziecko też ma móc wyjść do ekranu startowego; jeśli tak, włączyć przycisk w trybie nagrody (`showReward`). |
 | K-7 | 2026-12-23 | W-94, W-95 | Czas lampy, ilość rudy i progi medali w kopalni (10, 20, 30) są z wyliczenia, a nie z gry z synem. | Zagrać kilka wypraw i w razie potrzeby zmienić same liczby w pliku danych kopalni. |
 | K-8 | 2026-12-23 | W-93 | Zmiana „Języka gry” nie zmienia języka kart, nazw wrogów ani ich okrzyków i kwestii — to osobne ustawienia (W-79, W-83), więc po przełączeniu na angielski interfejs jest angielski, a karty i wrogowie dalej po polsku. | Zdecydować, czy przy zmianie „Języka gry” te trzy ustawienia mają przełączać się razem z nim (z możliwością ręcznej zmiany), czy zostają osobne. |
-| K-9 | 2026-12-23 | przegląd kodu | Napis wylatujący po zagraniu karty ma zawsze liczbę pojedynczą („+2 tarcza” zamiast „+2 tarcze”) i idzie za językiem interfejsu, a nie kart. `showCardPopups` w `BattleScene.ts` używa `text(...)` zamiast `popupLabel` z `cardText.ts`. | Zdecydowane 2026-12-23: poprawka na początku zadania 2.34. |
 
 ## Zamknięte
 
@@ -29,3 +28,4 @@ Zasady:
 |---|---|---|---|
 | K-3 | 2026-12-22 | `PLAN-tura-wroga.md` w głównym folderze opisuje zmianę już wdrożoną. | Usunięty z repo (zostaje w historii gita), a `PLAN*` dopisane do `.gitignore`: decyzja Michała. |
 | K-2 | 2026-12-23 | `AGENTS.md` wymieniał sceny Map, Result, Camp, których nie ma. | Mapa i baza wycofane; lista scen w `AGENTS.md` poprawiona. |
+| K-9 | 2026-12-23 | Napis wylatujący po zagraniu karty miał zawsze liczbę pojedynczą i szedł za językiem interfejsu. | Poprawione w zadaniu 2.34: `showCardPopups` używa `popupLabel`, test w `tests/effectLabels.test.ts`. |

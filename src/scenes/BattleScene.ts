@@ -1,8 +1,4 @@
 import Phaser from 'phaser';
-import rawDeck from '../data/deck.json';
-import rawEffects from '../data/effects.json';
-import rawEnemies from '../data/enemies.json';
-import rawWords from '../data/words.json';
 import {
   HERO_TEXTURE,
   enemyTextureKey,
@@ -12,7 +8,6 @@ import {
 } from '../systems/assets';
 import {
   MAX_WORDS_PER_CARD,
-  WRONG_ANSWER_VIEW_MS,
   beginTurn,
   createBattle,
   currentEnemy,
@@ -24,7 +19,7 @@ import type { BattleState } from '../systems/battle';
 import { cardChoicePreview, cardDealsDamage } from '../systems/cardChoice';
 import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
-import { cardHint, cardName, cardText, enemyName } from '../systems/cardText';
+import { cardHint, cardName, cardText, enemyName, popupLabel } from '../systems/cardText';
 import {
   HAND_LIMIT,
   HAND_SIZE,
@@ -44,9 +39,14 @@ import {
 import type { DeckState, HandCard } from '../systems/deck';
 import { pickWord, recordAnswer } from '../systems/difficulty';
 import type { WordProgressMap } from '../systems/difficulty';
-import { parseEnemies } from '../systems/enemies';
 import {
-  parseEffects,
+  CARD_WORDS,
+  CARDS,
+  EFFECTS,
+  ENEMIES,
+  STARTING_DECK,
+} from '../systems/gameData';
+import {
   pickComicWord,
   pickHitEffect,
   pickSpecialEffects,
@@ -61,7 +61,6 @@ import { createTable, recordPlay, resetTurn } from '../systems/table';
 import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
 import {
-  WORD_RATE_NORMAL,
   cancelSpeech,
   estimateSpeechMs,
   isSpeechSupported,
@@ -72,8 +71,7 @@ import {
 import type { WordSpeechMode } from '../systems/speech';
 import { localizedList } from '../systems/i18n';
 import { areEnemyBubblesEnabled, getUiLang } from '../systems/settings';
-import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
-import type { SfxName } from '../systems/sfx';
+import { isMuted, toggleMuted } from '../systems/sfx';
 import {
   createTauntFlow,
   planEnemyTurnTaunts,
@@ -82,14 +80,7 @@ import {
 } from '../systems/taunts';
 import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
-import type {
-  DeckCard,
-  DeckData,
-  EnemiesData,
-  EffectsData,
-  Enemy,
-  WordsData,
-} from '../systems/types';
+import type { DeckCard, Enemy } from '../systems/types';
 import {
   createEnemyVoiceMemory,
   emptyVoiceManifest,
@@ -105,13 +96,16 @@ import { HitEffectPlayer } from '../ui/hitEffects';
 import { CardView } from '../ui/cardView';
 import { BattleChoice } from '../ui/choicePanel';
 import { DeckOverlay } from '../ui/deckOverlay';
+import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { factionColor } from '../ui/factions';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
+import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
+import { playSfx } from '../ui/sfxPlayer';
 import { SpeechBubble } from '../ui/speechBubble';
 import { TableArea } from '../ui/tableArea';
 import {
@@ -136,16 +130,6 @@ import {
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
-
-const wordsData = rawWords as unknown as WordsData;
-const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
-const EFFECTS = parseEffects(rawEffects as unknown as EffectsData);
-const DECK_DATA = rawDeck as unknown as DeckData;
-const CARDS = DECK_DATA.cards;
-const STARTING_DECK = DECK_DATA.startingDeck;
-
-/** Słowa do kart: rozdział 3 podręcznika; powtórki pilnuje difficulty.ts. */
-const CARD_WORDS = wordsData.words.filter((word) => word.unit === 3);
 
 const BACKGROUND = 0x14121f;
 const QUESTION_COLOR = TEXT_COLORS.question;
@@ -268,8 +252,7 @@ export class BattleScene extends Phaser.Scene {
   private muteButton!: PixelButton;
   private deckButton!: PixelButton;
   private exitButton!: PixelButton;
-  private exitBackdrop!: Phaser.GameObjects.Rectangle;
-  private exitPanel!: Phaser.GameObjects.Graphics;
+  private exitModal!: ModalPanel;
   private exitTitle!: Phaser.GameObjects.Text;
   private exitBody!: Phaser.GameObjects.Text;
   private exitStayButton!: PixelButton;
@@ -308,8 +291,7 @@ export class BattleScene extends Phaser.Scene {
   private drawPoint = { x: 0, y: 0 };
   private discardPoint = { x: 0, y: 0 };
 
-  private modalBackdrop!: Phaser.GameObjects.Rectangle;
-  private modalPanel!: Phaser.GameObjects.Graphics;
+  private questionModal!: ModalPanel;
   private modalTitle!: Phaser.GameObjects.Text;
   private modalWord!: Phaser.GameObjects.Text;
   private modalHint!: Phaser.GameObjects.Text;
@@ -457,18 +439,7 @@ export class BattleScene extends Phaser.Scene {
       .setVisible(false);
 
     // --- Okno pytania: przyciemnione tło i panel z czterema odpowiedziami ---
-    this.modalBackdrop = this.add
-      .rectangle(0, 0, 100, 100, 0x0a0913, 0.72)
-      .setOrigin(0, 0)
-      .setDepth(1500)
-      .setVisible(false);
-    this.modalBackdrop.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = false;
-
-    this.modalPanel = this.add.graphics().setDepth(1501).setVisible(false);
+    this.questionModal = new ModalPanel(this);
     this.modalDots = this.add.graphics().setDepth(1502).setVisible(false);
 
     this.modalTitle = crispText(this, 0, 0, '', cardNameStyle(16, TEXT_COLORS.title, {
@@ -588,19 +559,11 @@ export class BattleScene extends Phaser.Scene {
     });
     this.exitButton.root.setDepth(1100);
 
-    this.exitBackdrop = this.add
-      .rectangle(0, 0, 100, 100, 0x0a0913, 0.72)
-      .setOrigin(0, 0)
-      .setDepth(1600)
-      .setVisible(false);
-    this.exitBackdrop.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, 100, 100),
-      Phaser.Geom.Rectangle.Contains,
-    );
-    if (this.exitBackdrop.input !== null) this.exitBackdrop.input.enabled = false;
-    this.exitBackdrop.on(Phaser.Input.Events.POINTER_DOWN, () => this.closeExitConfirm());
-
-    this.exitPanel = this.add.graphics().setDepth(1601).setVisible(false);
+    this.exitModal = new ModalPanel(this, {
+      backdropDepth: 1600,
+      panelDepth: 1601,
+      onBackdropDown: () => this.closeExitConfirm(),
+    });
     this.exitTitle = crispText(this, 0, 0, text('battle.exitTitle'), titleStyle(16, TEXT_COLORS.title, {
         align: 'center',
       }))
@@ -724,9 +687,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.modalTitle.setText(cardName(handCard.card));
     this.modalWord.setText(question.prompt);
-    this.modalBackdrop.setVisible(true);
-    if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = true;
-    this.modalPanel.setVisible(true);
+    this.questionModal.show();
     this.modalTitle.setVisible(true);
     this.modalWord.setVisible(true);
     this.modalDots.setVisible(true);
@@ -852,9 +813,7 @@ export class BattleScene extends Phaser.Scene {
 
   private hideQuestionModal(): void {
     cancelSpeech();
-    this.modalBackdrop.setVisible(false);
-    if (this.modalBackdrop.input !== null) this.modalBackdrop.input.enabled = false;
-    this.modalPanel.setVisible(false).clear();
+    this.questionModal.hide();
     this.modalTitle.setVisible(false);
     this.modalWord.setVisible(false);
     this.modalHint.setVisible(false);
@@ -966,7 +925,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.enemy.x,
         y: this.enemy.y - this.spriteHalf - 16,
-        label: text('battle.popupDamage', { n: result.damage }),
+        label: popupLabel('damage', result.damage),
         color: '#ffd166',
         fontSize: fontSize + 4,
       });
@@ -987,7 +946,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.hero.x - 24,
         y: this.hero.y - this.spriteHalf - 6,
-        label: text('battle.popupShield', { n: result.shieldGained }),
+        label: popupLabel('shield', result.shieldGained),
         color: '#aad4ff',
         fontSize,
         delayMs: 80,
@@ -998,7 +957,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.hero.x + 24,
         y: this.hero.y - this.spriteHalf - 6,
-        label: text('battle.popupHeart', { n: result.healed }),
+        label: popupLabel('heart', result.healed),
         color: '#ff9fb0',
         fontSize,
         delayMs: 120,
@@ -1009,7 +968,7 @@ export class BattleScene extends Phaser.Scene {
       spawnFloatingText(this, {
         x: this.handCenterX,
         y: this.handTop - 12,
-        label: text('battle.popupDraw', { n: result.drawCount }),
+        label: popupLabel('draw', result.drawCount),
         color: '#c9c2ff',
         fontSize,
         delayMs: 160,
@@ -1111,14 +1070,14 @@ export class BattleScene extends Phaser.Scene {
         color: '#aad4ff',
         fontSize: bodySize(24),
       });
-      this.playSfx('correct');
+      playSfx(this, 'correct');
       this.time.delayedCall(700, () => this.finishEnemyTurn());
       return;
     }
 
     // Zwykły albo mocny cios: wróg doskakuje, bohater miga, napisy o obrażeniach.
     this.playAttack(this.enemy, this.hero, strong);
-    this.playSfx(strong ? 'special' : 'wrong');
+    playSfx(this, strong ? 'special' : 'wrong');
 
     if (result.shieldAbsorbed > 0) {
       spawnFloatingText(this, {
@@ -1325,9 +1284,7 @@ export class BattleScene extends Phaser.Scene {
     this.cancelTutorial();
     this.hideCardTip();
     this.exitConfirmOpen = true;
-    this.exitBackdrop.setVisible(true);
-    if (this.exitBackdrop.input !== null) this.exitBackdrop.input.enabled = true;
-    this.exitPanel.setVisible(true);
+    this.exitModal.show();
     this.exitTitle.setVisible(true);
     this.exitBody.setVisible(true);
     this.exitStayButton.setEnabled(true);
@@ -1341,9 +1298,7 @@ export class BattleScene extends Phaser.Scene {
   private closeExitConfirm(): void {
     if (!this.exitConfirmOpen) return;
     this.exitConfirmOpen = false;
-    this.exitBackdrop.setVisible(false);
-    if (this.exitBackdrop.input !== null) this.exitBackdrop.input.enabled = false;
-    this.exitPanel.setVisible(false).clear();
+    this.exitModal.hide();
     this.exitTitle.setVisible(false);
     this.exitBody.setVisible(false);
     this.exitStayButton.setVisible(false);
@@ -1711,7 +1666,7 @@ export class BattleScene extends Phaser.Scene {
     if (!result.enemyDefeated) this.renderEnemyIntent();
     this.showAnswerFeedback(result, enemy);
 
-    this.playSfx(result.enemyDefeated || result.critic ? 'special' : 'correct');
+    playSfx(this, result.enemyDefeated || result.critic ? 'special' : 'correct');
 
     const strongHit = result.critic || result.strength >= MAX_WORDS_PER_CARD;
     this.playAttack(this.hero, this.enemy, strongHit);
@@ -1738,7 +1693,7 @@ export class BattleScene extends Phaser.Scene {
     missedOnFirst: boolean,
   ): void {
     this.answering = true;
-    this.playSfx('wrong');
+    playSfx(this, 'wrong');
     // Nowa para słów nie może się nakładać na poprzednią kwestię wroga (W-87).
     this.cancelMissTaunt();
     this.cutEnemyVoice();
@@ -1746,45 +1701,11 @@ export class BattleScene extends Phaser.Scene {
 
     const token = this.missPairId + 1;
     this.missPairId = token;
-    let pairTimeDone = false;
-    let speechDone = false;
-    let completed = false;
-
-    const tryComplete = (): void => {
-      if (completed || !pairTimeDone || !speechDone) return;
-      completed = true;
+    waitForWordPairReveal(this, question.en, () => {
       if (!this.sys.isActive() || token !== this.missPairId) return;
       this.hideQuestionModal();
       this.finishMissFlow(enemy, enemiesBefore, result, handCard, missedOnFirst);
-    };
-
-    this.time.delayedCall(WRONG_ANSWER_VIEW_MS, () => {
-      pairTimeDone = true;
-      tryComplete();
     });
-
-    if (isMuted() || !isSpeechSupported()) {
-      speechDone = true;
-      tryComplete();
-    } else {
-      const started = speakEnglish(question.en, {
-        rate: WORD_RATE_NORMAL,
-        onEnd: () => {
-          speechDone = true;
-          tryComplete();
-        },
-      });
-      if (!started) {
-        speechDone = true;
-        tryComplete();
-      } else {
-        // Bezpiecznik, gdy przeglądarka nie zgłosi końca mowy.
-        this.time.delayedCall(estimateSpeechMs(question.en, WORD_RATE_NORMAL) + 500, () => {
-          speechDone = true;
-          tryComplete();
-        });
-      }
-    }
   }
 
   /** Po parze słów: skutki pudła, jedna kwestia wroga i powrót do gry. */
@@ -2209,7 +2130,7 @@ export class BattleScene extends Phaser.Scene {
     this.hideCards();
     this.hideCardTip();
     this.feedback.setVisible(false);
-    this.playSfx('correct');
+    playSfx(this, 'correct');
     this.startTurn();
   }
 
@@ -2220,7 +2141,7 @@ export class BattleScene extends Phaser.Scene {
     this.answering = false;
     const won = this.battle.status === 'won';
 
-    this.playSfx(won ? 'win' : 'wrong');
+    playSfx(this, won ? 'win' : 'wrong');
 
     this.question = null;
     this.activeCard = null;
@@ -2582,23 +2503,14 @@ export class BattleScene extends Phaser.Scene {
     margin: number,
     gap: number,
   ): void {
-    this.modalBackdrop.setSize(width, height);
-    if (this.modalBackdrop.input !== null) {
-      const hitArea = this.modalBackdrop.input.hitArea as Phaser.Geom.Rectangle;
-      hitArea.width = width;
-      hitArea.height = height;
-    }
+    this.questionModal.setBackdropSize(width, height);
 
     const panelWidth = Math.min(usable - margin, 720);
     const panelHeight = Math.min(Math.round(height * 0.76), 470);
     const panelLeft = centerX - panelWidth / 2;
     const panelTop = Math.round((height - panelHeight) / 2);
 
-    this.modalPanel.clear();
-    this.modalPanel.fillStyle(0x1b1730, 0.98);
-    this.modalPanel.fillRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
-    this.modalPanel.lineStyle(3, 0xffd166, 0.95);
-    this.modalPanel.strokeRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
+    this.questionModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
 
     const pad = Math.max(12, Math.round(panelWidth * 0.04));
     const titleFont = titleSize(Phaser.Math.Clamp(Math.round(panelHeight * 0.055), 16, 24));
@@ -2690,12 +2602,7 @@ export class BattleScene extends Phaser.Scene {
   private layoutExitConfirm(centerX: number, width: number, height: number): void {
     if (!this.exitConfirmOpen) return;
 
-    this.exitBackdrop.setSize(width, height);
-    if (this.exitBackdrop.input !== null) {
-      const hitArea = this.exitBackdrop.input.hitArea as Phaser.Geom.Rectangle;
-      hitArea.width = width;
-      hitArea.height = height;
-    }
+    this.exitModal.setBackdropSize(width, height);
 
     const panelWidth = Math.min(width - 24, 560);
     const panelHeight = Math.min(Math.round(height * 0.52), 260);
@@ -2703,11 +2610,7 @@ export class BattleScene extends Phaser.Scene {
     const panelTop = Math.round((height - panelHeight) / 2);
     const pad = Math.max(14, Math.round(panelWidth * 0.05));
 
-    this.exitPanel.clear();
-    this.exitPanel.fillStyle(0x1b1730, 0.98);
-    this.exitPanel.fillRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
-    this.exitPanel.lineStyle(3, 0xffd166, 0.95);
-    this.exitPanel.strokeRoundedRect(panelLeft, panelTop, panelWidth, panelHeight, 12);
+    this.exitModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
 
     this.exitTitle
       .setFontSize(titleSize(16))
@@ -2740,22 +2643,6 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
-  /** Odgrywa krótki efekt, o ile gracz nie wyciszył dźwięku. */
-  private playSfx(name: SfxName, delayMs = 0): void {
-    if (isMuted()) return;
-
-    const start = (): void => {
-      if (!this.cache.audio.exists(SFX_KEYS[name])) return;
-      this.sound.play(SFX_KEYS[name], { volume: SFX_VOLUME });
-    };
-
-    if (delayMs > 0) {
-      this.time.delayedCall(delayMs, start);
-    } else {
-      start();
-    }
-  }
-
   /**
    * Losuje efekt (albo dwa różne przy mocnym ciosie), rysuje go na wrogu
    * i gra jego dźwięk. Efekty są tylko ozdobą: nie opóźniają tury.
@@ -2777,7 +2664,7 @@ export class BattleScene extends Phaser.Scene {
     });
 
     // Dźwięki efektów grają chwilę po głównym odgłosie trafienia, żeby się nie zlewały.
-    ids.forEach((id, index) => this.playSfx(id, 40 + index * 90));
+    ids.forEach((id, index) => playSfx(this, id, 40 + index * 90));
   }
 
   /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
