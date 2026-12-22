@@ -4,6 +4,19 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-23
+
+- **Powtarzalne mini gry zamiast mapy i jednej długiej historii** (W-94–W-102); pierwsza jest
+  Kopalnia z postępami (W-94–W-97). Wycofane: mapa, skrzynie, ognisko, surowce za walki, warsztat,
+  stary stragan i ekran startowy (W-60–W-62, W-64–W-67), przebrania i złoty wróg (W-33, W-34),
+  śledztwo „Kto okradł Targ?” z aktami (W-90, W-91). Zostają poziomy i różne rundy areny (W-88, W-89).
+  *Powód:* Michał: historii ze śledztwem nie da się powtarzać więcej niż kilka razy, lepsze są mini
+  gry jak w Stardew Valley, dobrane do ilości materiału w podręczniku. Najpierw sama kopalnia i test
+  z synem, dopiero potem reszta.
+- **Stopnie słówek zależą od różnych dni i różnych gier, bez ekranu dla rodzica** (W-96). *Powód:*
+  samo klikanie nie ma dawać medali; Michał: ekran rodzica w PWA nie ma sensu, bo postęp jest tylko
+  na urządzeniu dziecka.
+
 ## 2026-12-22
 
 - **Każdy tekst gry po polsku i po angielsku, z miejscem na kolejne języki** (W-92, reguła

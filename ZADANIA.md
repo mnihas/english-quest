@@ -23,8 +23,6 @@ Nowe zadania dopisuj z numerami wymagań; jeśli wymagania jeszcze nie ma, najpi
 - [x] 1.4 Kolejka 5 wrogów z `enemies.json`, ekran wygranej i przegranej. → W-1, W-17
 - [x] 1.5 Dźwięki (jsfxr) i wymowa słówka po angielsku przyciskiem głośnika. → W-24, W-54
 - [x] 1.6 Śmieszne głosy i okrzyki wrogów: pole `cry` w `enemies.json` (krótki okrzyk, np. „Muuu!”), dymek z okrzykiem i osobny głos jsfxr dla każdego wroga; okrzyk przy pojawieniu się wroga i po trafieniu. → W-30
-- [ ] 1.7 Losowe przebrania wrogów ze słówek: przy losowaniu toru wróg dostaje przebranie z `words.json` (np. „Potwór w kurtce”, ikona ubrania); losowanie przez `rng.ts` i zapis w stanie runy, żeby to samo ziarno dawało te same przebrania; test w `tests/`. → W-33
-- [ ] 1.8 Złoty wróg (rzadki wariant): ok. 10% szans na złoty wariant wroga (szansa w `enemies.json`): więcej życia i mocniejsze ciosy, ale po wygranej dodatkowe serce; złote barwy i inny okrzyk. → W-34
 - [x] 1.9 Śmieszny efekt trafienia wroga: po poprawnym ciosie wróg się trzęsie i mruga, wylatują gwiazdki, pojawia się komiczny wykrzyknik („BUM!”, „ŁUP!”) i pasujący dźwięk; mocniejszy efekt przy ciosie specjalnym. → W-32
 
 ## Etap 2: prawdziwa runda
@@ -33,12 +31,6 @@ Nowe zadania dopisuj z numerami wymagań; jeśli wymagania jeszcze nie ma, najpi
 - [x] 2.2 Generator nagrań: skrypt czyta `words.json` i `sentences.json`, generuje przez Seed-TTS pliki mp3 dla każdego słówka i zdania (osobno wolno i normalnie), pomija pliki już istniejące i zapisuje listę nagrań w `src/data/voice.json` (mapowanie `id` → plik). Skrypt uruchamiany ręcznie, nie w grze. → W-30, W-72
 - [x] 2.3 Głosy w grze: zamiast `speechSynthesis` gra odtwarza pliki mp3 z `voice.json`; przycisk głośnika ma dwa tryby (normalnie/wolno), działa też offline z cache PWA; awaryjnie dalej Web Speech API, gdy pliku brak. → W-30, W-31
 - [x] 2.4 Talia kart i combo: gracz ma talię kart akcji (np. „Podwójny cios”, „Tarcza”, „Podpowiedź 50/50”) w `cards.json`; dobiera karty między walkami, zagrywa jedną na turę, a seria poprawnych odpowiedzi odblokowuje mocniejsze karty (combo z licznikiem widocznym na ekranie). → W-3–W-11, W-20, W-21, W-40, W-41
-- [ ] 2.5 Mapa z kart: scena Map rysuje tor runy jako przewijany szlak kart (wrogowie, skrzynie, ognisko, kupiec, boss) wylosowany przez `rng.ts`; gracz widzi najbliższe karty i klikając wybiera następny krok; stan toru zapisany w `SaveData`. → W-60
-- [ ] 2.6 Skrzynie i przedmioty: karta skrzyni daje nagrodę z `items.json` (serce, dodatkowa karta, monety) z krótkim losowaniem animacji otwierania; część skrzyń jest pułapką, która zabiera serce — wynik zależy od poprawnie odpowiedzianego pytania. → W-61
-- [ ] 2.7 Ognisko i wydarzenia: karta ogniska pozwala odpocząć (odzyskać serca) albo potrenować (dostać kartę) — wybór po jednym pytaniu; osobne karty wydarzeń z krótkim tekstem po polsku i wyborem jednej z dwóch odpowiedzi. → W-62
-- [ ] 2.8 Boss Targu: ostatnia karta runy to boss (wpis w `enemies.json`, pole `boss: true`) z wieloma fazami i pytaniami trudniejszymi (poziom 1–2 z `words.json`); po wygranej ekran końca runy z podsumowaniem i nagrodą, po przegranej powrót do bazy. → W-63
-- [ ] 2.9 Surowce, warsztat i stragan: monety i materiały zbierane w runie trafiają do zapisu; w scenie Camp (baza) warsztat ulepsza karty, a stragan pozwala kupić przedmioty; wszystko w danych JSON (ceny w `items.json`, ulepszenia w `cards.json`), stan w `SaveData`. → W-64, W-65, W-66, W-42
-- [ ] 2.10 Ekran startowy: scena Menu z przyciskami „Graj”, „Baza”, „Ustawienia” (głośność, wybór głosu, reset postępu z potwierdzeniem) i ekranem „Dotknij, aby zacząć” przed dźwiękiem; menu po polsku, przyciski min. 44×44 pt, układ poziomy i pionowy. → W-67, W-31
 
 ## Uzupełnienia po przeglądzie dokumentacji (2026-12-21)
 
@@ -47,9 +39,18 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 - [x] 2.11 Tura wroga: przycisk „Koniec tury”, atak wroga przez tarczę na serca, zerowanie tarczy, zapowiedź akcji nad wrogiem, lista akcji w `enemies.json`; pudło zabiera 1 punkt ciosu. Logika w `src/systems/combat.ts` z testami. → W-12, W-13, W-14, W-15, W-19 (balans W-18 do sprawdzenia w grze)
 - [x] 2.12 Wymowa słowa w okienku odpowiedzi: przycisk głośnika (normalnie i wolno), działa offline. → W-24
 - [ ] 2.13 Więcej rodzajów pytań w walce: powtórka rozdziałów 0–2 obok rozdziału 3 oraz EN→PL i „uzupełnij zdanie”. → W-22, W-23
-- [ ] 2.14 Migracja zapisu: zmiana wersji `SaveData` przenosi stare dane zamiast je kasować, z testem (przed 2.9). → W-42
 - [ ] 2.15 Sprawdzenie układu na iPhonie w poziomie i na iPadzie (robi Michał; agent poprawia zgłoszone usterki i dopisuje je do `docs/UI.md`). → W-51
 - [ ] 2.16 Przycisk „Koniec tury” w `layout.ts` i w teście układu (dziś liczony w scenie). → W-12
+
+## Mini gry (decyzja 2026-12-22)
+
+Zadania 1.7, 1.8, 2.5–2.10, 2.29 i 2.30 usunięte razem z wycofanymi wymaganiami; 2.14 weszło do 2.32.
+Kolejne mini gry (W-98–W-102, boss W-63) dostaną zadania po teście kopalni z synem Michała.
+
+- [ ] 2.32 Kopalnia i stopnie słówek, logika: `src/systems/mine.ts`, stopnie słówek, rekord, przystanki, medale, pole `plural` w `words.json`, nowa wersja `SaveData` z migracją starego zapisu; tylko `src/systems/` i dane, z testami. → W-94, W-95, W-96, W-42
+- [ ] 2.33 Kopalnia, ekrany: ekran wyboru z `MenuScene`, scena kopalni, wybór startu windy, podsumowanie wyprawy, pasek krainy; test układu. → W-94, W-95, W-96, W-97
+- [ ] 2.27 Arena, logika poziomów i różnych rund: `src/systems/run.ts` (skalowanie, kolejność, cechy, drużyny), zapis odblokowanego poziomu, testy. Po 2.33. → W-88, W-89
+- [ ] 2.28 Arena, ekrany: wybór poziomu i drużyny przed walką, cechy przy imieniu wroga; test układu. → W-88, W-89
 
 ## Nowe wymagania
 

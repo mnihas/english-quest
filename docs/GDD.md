@@ -26,10 +26,11 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 **Dziś:** ekran „Dotknij, aby zacząć” → runa = kolejka 6 wrogów po kolei → wygrana albo
 przegrana → „Jeszcze raz”.
 
-**Docelowo [plan]:** ekran startowy (W-67) → mapa z kart z rozwidleniami (W-60):
-walki, skrzynie (W-61), ogniska i wydarzenia (W-62), boss na końcu (W-63) →
-surowce (W-64) → baza: warsztat (W-65) i stragan (W-66) → następna runa.
-Przegrana kończy runę, ale surowce zostają.
+**Najbliższy krok [plan]:** ekran wyboru (W-97): Arena (obecna walka, z poziomami W-88) albo
+Kopalnia (W-94). Obie uczą tych samych słówek i mają wspólny postęp (W-96).
+
+**Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
+historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
 
 ## 3. Walka
 
@@ -141,6 +142,24 @@ przy trzech słowach. Gracz decyduje, czy woli ryzyko, czy Zasłonę.
 Cel: ok. 20–28 słów na wygraną rundę (dziś 8–11). Liczby z symulacji: przy 90% trafień gracz
 wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzenia w grze (W-18).
 
+### 3.7 Arena: poziomy i różne rundy [plan] (W-88–W-89)
+
+- 10 poziomów trudności. Rośnie życie wrogów (+20% na poziom) i siła ataków (+1 na
+  poziomach 4, 7 i 10). Wygrana odblokowuje następny poziom.
+- Rundy różnią się kolejnością wrogów, ich cechami (Twardy, Wściekły, Pancerny) i drużyną,
+  którą gracz wybiera na start.
+- Symulacja (600 rund na wariant), procent wygranych przy danej celności odpowiedzi:
+
+| Poziom | 95% | 90% | 85% | 80% | Słów na rundę |
+|---|---|---|---|---|---|
+| 1 | 100 | 97 | 91 | 76 | ok. 20–25 |
+| 4 | 100 | 91 | 70 | 37 | ok. 35–40 |
+| 7 | 96 | 79 | 54 | 11 | ok. 45–50 |
+| 10 | 87 | 65 | 36 | 4 | ok. 50–60 |
+
+Kto zna wszystkie słowa i nie robi błędów, wygrywa prawie zawsze, bo trudność gry leży
+w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie więcej życia wrogów.
+
 ## 4. Słówka i trudność
 
 - Dane: `src/data/words.json` (96 słów, rozdziały 0–3) i `sentences.json` (18 zdań z luką).
@@ -183,7 +202,6 @@ wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzen
 - Dymki z okrzykami są domyślnie wyłączone (`settings.ts`); włącza się je w okienku
   „Ustawienia” (W-31).
 - Cztery śmieszne efekty trafienia: zgniecenie, gwiazdki, komiksowy napis („BUM!”), odlot (W-32).
-- [plan] Przebrania wrogów ze słówek (W-33), złoty wróg (W-34).
 
 ## 6. Zapis
 
@@ -203,3 +221,46 @@ wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzen
 - Logika w `src/systems/` bez Phasera, testy Vitest w `tests/`.
 - Dane gry w `src/data/*.json`, napisy interfejsu w `src/data/texts.json`.
 - Szczegóły pracy agenta: [AGENTS.md](../AGENTS.md).
+
+## 8. Mini gry [plan] (W-94–W-102)
+
+### 8.1 Dlaczego mini gry
+
+Cały podręcznik to ok. 350 słówek, ok. 50 wyrażeń i 22 tematy gramatyczne. Szacunek: ok. 24 godziny
+grania, czyli 20 tygodni po 15 minut przez 5 dni w tygodniu. Żadna historia nie wystarczy na tyle
+powtórek, więc powtarzają się krótkie gry (2–4 minuty), a historia tylko je łączy. Angielski jest
+ruchem gracza, nie pytaniem, które przerywa zabawę.
+Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
+
+### 8.2 Kopalnia (W-94, W-95)
+
+1. Gracz wybiera przystanek windy i zjeżdża. Widzi polskie słowo i skały z angielskimi.
+2. Dobra skała daje rudę i prowadzi poziom niżej. Im głębiej, tym więcej rudy.
+3. Zła skała to pęknięcie stropu. Po trzecim strop się wali i połowa rudy z wyprawy przepada.
+4. Przy każdym słowie gracz może wrócić windą z całą rudą. To ta sama decyzja co „uderz albo ryzykuj”.
+
+| Poziom | Co się zmienia |
+|---|---|
+| 1–5 | 3 skały, słowa z różnych tematów |
+| 6–10 | słowo z this/that/these/those |
+| 11–20 | 4 skały z jednego tematu, lampa gaśnie po 10 s |
+| od 21 | na zmianę słowa i zdania z luką (20 s) |
+
+Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 85% ok. 17, przy 95%
+ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
+
+### 8.3 Stopnie słówka (W-96)
+
+Nowe → poznane → utrwalone → opanowane. Awans wymaga dobrych odpowiedzi w różnych dniach, a ostatni
+także w dwóch różnych grach, więc samo klikanie w kopalni nie wystarczy. Pomyłka cofa o jeden stopień.
+Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz (pasek krainy); osobnego
+ekranu dla rodzica nie ma.
+
+### 8.4 Następne mini gry (po teście kopalni)
+
+| Gra | Ćwiczy | Zarobek |
+|---|---|---|
+| Przystań (W-99) | rozumienie ze słuchu | ryby |
+| Stragan (W-100) | wyrażenia i pytania | monety |
+| Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii |
+| Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |

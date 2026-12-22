@@ -125,7 +125,7 @@ zamiast „COMBO xN”.
 ## 5. Ekran startowy
 
 „English Quest” (Press Start 2P), „Dotknij, aby zacząć”, na dole wersja i build
-(VT323 20 px, `#c9c1f0`). [plan, W-67] pełne menu.
+(VT323 20 px, `#c9c1f0`). [plan, W-97] dotknięcie otwiera ekran wyboru (5.1).
 
 Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 „Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
@@ -137,6 +137,28 @@ Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów,
 6 wierszy muszą się zmieścić w 540 px wysokości (w razie potrzeby niższe wiersze);
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
+
+### 5.1 Kopalnia i ekran wyboru [plan, W-94–W-97]
+
+Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY (kafelki Kenney, które są już w repo).
+
+- **Ekran wyboru:** na górze pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem
+  „Opanowane 12 z 29”; niżej dwa pola min. 280×200 „Arena” i „Kopalnia” z rekordem i medalem;
+  zębatka w prawym górnym rogu.
+- **Kopalnia:** pasek górny 0–44: „KOPALNIA”, rekord, wyciszenie. Po lewej poziom, ruda, pęknięcia
+  (0–3) i bohater 128×128 z kilofem; na górze środka słowo po polsku (VT323 min. 34 px); pod nim
+  3 albo 4 skały (min. 150×110, odstęp min. 16) z angielskim napisem na ciemnym tle
+  (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64).
+- **Lampa** (od poziomu 11): pasek, który się skraca; ostatnie 3 s migają.
+- **Pęknięcie:** ekran krótko drży, na stropie zostaje rysa; po trzecim spadają kamienie (bez krwi i straszenia).
+- **Podsumowanie wyprawy:** poziom, ruda, „Nowy rekord!”, słówka, które awansowały, słówka do powtórki,
+  przyciski „Jeszcze raz” i „Wróć”.
+
+### 5.2 Wybór poziomu i drużyny na arenie [plan, W-88, W-89]
+
+- **Poziom:** 10 pól w 2 rzędach po 5 (min. 120×100), zamknięte z kłódką.
+- **Drużyna:** 3 duże karty w kolorach frakcji, na każdej dwie karty, które dostanie gracz.
+- **Cecha wroga:** ikona 26 px przy imieniu i słowo przed imieniem, np. „Wściekły Troll”.
 
 ## 6. Dziennik drobnych zmian UI
 
