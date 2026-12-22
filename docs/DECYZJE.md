@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Po pudle tylko jedna kwestia wroga** (W-78): gdy zaraz po pudle zaczyna się tura wroga,
+  kwestia z pudła leci do końca, a przechwałka po ataku (W-76) jest pomijana. *Powód:* błąd
+  zgłoszony przez Michała (dwie kwestie, pierwsza ucinana); Michał: „za dużo gadania”.
 - **Wróg przechwala się też przy pudle** (W-77), tymi samymi 8 kwestiami co po swoim ciosie
   (W-76). Zmienia zasadę z W-76 „przy pudle wróg milczy”. *Powód:* prośba Michała; pudło
   i tak zabiera punkt ciosu (W-19), więc reakcja wroga pasuje, a nie trzeba nowych nagrań.
