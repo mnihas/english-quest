@@ -106,8 +106,11 @@ tests/               testy Vitest dla src/systems
 
 - Jedno zadanie = jedna nowa sesja (`/new`). Po skończonym zadaniu przypomnij o tym użytkownikowi.
 - W plikach powyżej ok. 300 linii najpierw szukaj (`grep -n`), potem czytaj sam potrzebny fragment.
-  `src/scenes/BattleScene.ts` nigdy nie czytaj w całości. Nie czytaj ponownie fragmentu, który już
-  widziałeś i którego nie zmieniłeś.
+  Nie czytaj ponownie fragmentu, który już widziałeś i którego nie zmieniłeś.
+- `grep` służy do znalezienia miejsca, nie do zrozumienia kodu. Zanim coś zmienisz, przeczytaj całą
+  funkcję i znajdź w `src/` i `tests/` wszystkie użycia zmienianej funkcji, pola albo klucza tekstu.
+- Gdy zmiana dotyczy kolejności zdarzeń (tura, głosy, animacje) albo podziału pliku (2.34–2.36),
+  przeczytaj ten plik raz w całości. Gdy nie masz pewności, czytaj więcej: błąd kosztuje więcej niż tokeny.
 - Nie otwieraj `package-lock.json`, `public/assets/voices/voices.json`, `dist/` ani `node_modules/`.
 - W trakcie pracy uruchamiaj tylko testy zmienianej części, np. `npx vitest run tests/battle.test.ts`.
   Pełne `npm test` i `npm run build` raz na końcu; jeśli coś nie przejdzie, popraw i powtórz.
