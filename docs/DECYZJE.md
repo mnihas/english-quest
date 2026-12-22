@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Kwestie do podjęcia w jednym pliku `docs/KWESTIE_OTWARTE.md`**, aktualizowanym przez Hermesa
+  po wdrożeniu każdego wymagania (W-82). *Powód:* prośba Michała; uwagi zauważone przy pracy
+  nie mają ginąć w rozmowach. Hermes tylko je opisuje, decyduje Michał.
 - **Ustawienia w osobnym kluczu `localStorage`, nie w `SaveData`** (W-80); wyjątek od
   „cały stan w jednym `SaveData`” (W-42). *Powód:* dziś zmiana wersji `SaveData` kasuje
   zapis, więc ustawienia znikałyby przy każdej aktualizacji gry; reset postępu też nie

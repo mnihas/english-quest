@@ -111,3 +111,4 @@ Szczegóły w [GDD.md](GDD.md#2-pętla-gry) i przewodniku Etapu 2.
 | W-73 | Logika w `src/systems/` bez Phasera, z testami Vitest; dane w `src/data/*.json`; napisy w `texts.json` | ✅ | |
 | W-74 | `npm run build` i `npm test` przechodzą po każdej zmianie | ✅ | |
 | W-75 | Z podręcznika Stay Brainy 4 tylko tematy i słówka | ✅ | |
+| W-82 | Po wdrożeniu każdego wymagania Hermes aktualizuje [KWESTIE_OTWARTE.md](KWESTIE_OTWARTE.md): dopisuje zauważone kwestie do podjęcia i zamyka rozwiązane | ✅ | Aktualizacja jest w tym samym commicie co wdrożenie. Każda nowa kwestia ma numer `K-xx`, datę, wymaganie, przy którym ją zauważono, opis i propozycję; bez powtórzeń. Gdy nic nowego nie zauważono, plik zostaje bez zmian, a Hermes pisze w podsumowaniu „Brak nowych kwestii”. W podsumowaniu wymienia numery kwestii dodanych i zamkniętych. Sam ich nie wdraża bez decyzji Michała. |
