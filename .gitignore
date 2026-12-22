@@ -31,3 +31,8 @@ desktop.ini
 # Ustawienia edytorów
 .vscode/
 .idea/
+
+# Robocze plany Hermesa (ustalenia trafiają do docs/) i pliki blokad.
+# package-lock.json MUSI zostać w repo: używa go npm ci przy wdrożeniu.
+/PLAN*
+*.lock
