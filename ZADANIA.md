@@ -63,6 +63,12 @@ Przenoś działający kod, nie pisz go od nowa. Jeden wydzielony plik = jeden co
 - [ ] 2.35 Podział walki, część 1. Wydziel z `BattleScene.ts`: `src/ui/enemyVoicePlayer.ts` (nagrania, awaryjna mowa, ucinanie poprzedniej kwestii, dymek), `src/ui/questionModal.ts` (okienko pytania z kropkami, wymową, wyborem „Uderz”/„Ryzykuj” i jego układem), `src/ui/exitConfirm.ts` (okienko wyjścia). Kolejność tury i czekanie na koniec kwestii (W-76–W-78, W-87) zostają bez zmian. → W-103
 - [ ] 2.36 Podział walki, część 2. Wydziel z `BattleScene.ts`: `src/ui/battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie, odrzucanie) i `src/ui/battleTutorial.ts` (podpowiedzi W-41). Połącz powtórzony kod zagrania karty z `playCorrectCard` i `finishMissFlow` w jedną metodę. Zamknij K-1 i popraw opis plików w `docs/PRZEWODNIK-PO-KODZIE.md`. → W-103
 
+### Drobne poprawki wyglądu
+
+Można zrobić w dowolnej chwili po scaleniu 2.34, na osobnej gałęzi `poprawki/2.37`; nie blokuje kopalni.
+
+- [ ] 2.37 Dwie poprawki, każda w osobnym commicie. (1) Okno „Talia”: nazwy kart nachodzą na siebie (np. „Podwójny atak”, „Uderzenie” i „Zasłona” obok siebie). Nazwa ma się mieścić w szerokości swojej miniatury: czcionka VT323 (min. rozmiar z `docs/UI.md`), najwyżej 2 linie, pod obrazkiem; w razie potrzeby większe miniatury, bo miejsca jest dużo. Sprawdź najdłuższe nazwy z `deck.json` po polsku i po angielsku. (2) Odmiana przy 5 i więcej: „+6 tarcz”, „+5 serc”, „+5 kart”, „+5 ciosów” zamiast „+6 tarcze” itd., a przy 22–24 znowu „tarcze”. Popraw `popupLabel` i `effectLabel` w `cardText.ts`, korzystając z tej samej reguły co podgląd „Uderz”/„Ryzykuj” (`pluralKey` w `cardChoice.ts`; przenieś ją do wspólnego miejsca, nie kopiuj). Nowe formy w `texts.json` po polsku i angielsku, test dla 1, 2, 5, 12 i 22. Dopisz zmianę okna „Talia” do dziennika w `docs/UI.md`. → W-51, W-83, W-92
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76
