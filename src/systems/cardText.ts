@@ -63,9 +63,21 @@ export function factionInstanceName(
   return text(`faction.${faction}.inst`, undefined, lang);
 }
 
+/** Forma liczby mnogiej w języku polskim: 1 (`one`), 2–4 (`few`, poza 12–14), reszta (`many`). */
+export type PluralForm = 'one' | 'few' | 'many';
+
+/** Wybór formy odmiany dla liczby `n` (wspólny dla podglądu karty i etykiet efektów). */
+export function pluralKey(n: number): PluralForm {
+  if (n === 1) return 'one';
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return 'few';
+  return 'many';
+}
+
 /**
  * Krótki efekt karty, np. „+1 cios” / „+1 hit”.
- * Polska wersja ma osobne klucze dla liczby mnogiej (`...Many`).
+ * Polska wersja ma osobne klucze dla 2–4 (`...Few`) i 5+ (`...Many`).
  */
 export function effectLabel(
   type: CardEffectType,
@@ -73,7 +85,9 @@ export function effectLabel(
   lang: CardLang = getCardLang(),
 ): string {
   const count = Math.max(0, Math.round(n));
-  if (count === 1) return cardText(`effect.short.${type}`, { n: count }, lang);
+  const form = pluralKey(count);
+  if (form === 'one') return cardText(`effect.short.${type}`, { n: count }, lang);
+  if (form === 'few') return cardText(`effect.short.${type}Few`, { n: count }, lang);
   return cardText(`effect.short.${type}Many`, { n: count }, lang);
 }
 
@@ -85,7 +99,9 @@ export function popupLabel(
 ): string {
   const count = Math.max(0, Math.round(n));
   if (type === 'damage') return cardText('battle.popupDamage', { n: count }, lang);
-  if (count === 1) return cardText(`battle.popup${cap(type)}`, { n: count }, lang);
+  const form = pluralKey(count);
+  if (form === 'one') return cardText(`battle.popup${cap(type)}`, { n: count }, lang);
+  if (form === 'few') return cardText(`battle.popup${cap(type)}Few`, { n: count }, lang);
   return cardText(`battle.popup${cap(type)}Many`, { n: count }, lang);
 }
 

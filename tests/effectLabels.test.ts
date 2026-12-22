@@ -17,6 +17,30 @@ describe('odmiana efektów', () => {
     expect(effectLabel('heart', 2)).toBe('+2 serca');
   });
 
+  it('od 5 wzwyż odmiana w dopełniaczu, a przy 22–24 znów forma dla 2–4 (W-83)', () => {
+    const cases = [
+      ['damage', '+1 cios', '+2 ciosy', '+5 ciosów', '+12 ciosów', '+22 ciosy'],
+      ['heart', '+1 serce', '+2 serca', '+5 serc', '+12 serc', '+22 serca'],
+      ['shield', '+1 tarcza', '+2 tarcze', '+5 tarcz', '+12 tarcz', '+22 tarcze'],
+      ['draw', '+1 karta', '+2 karty', '+5 kart', '+12 kart', '+22 karty'],
+    ] as const;
+    for (const [type, one, two, five, twelve, twentyTwo] of cases) {
+      expect(effectLabel(type, 1)).toBe(one);
+      expect(effectLabel(type, 2)).toBe(two);
+      expect(effectLabel(type, 5)).toBe(five);
+      expect(effectLabel(type, 12)).toBe(twelve);
+      expect(effectLabel(type, 22)).toBe(twentyTwo);
+    }
+  });
+
+  it('wylatujące napisy odmieniają się tak samo: 5, 12 i 22', () => {
+    expect(popupLabel('shield', 5)).toBe('+5 tarcz');
+    expect(popupLabel('heart', 5)).toBe('+5 serc');
+    expect(popupLabel('draw', 5)).toBe('+5 kart');
+    expect(popupLabel('shield', 12)).toBe('+12 tarcz');
+    expect(popupLabel('shield', 22)).toBe('+22 tarcze');
+  });
+
   it('napisy nad miniaturą: minus przy obrażeniach, plus przy resztie', () => {
     expect(popupLabel('damage', 2)).toBe('-2');
     expect(popupLabel('shield', 1)).toBe('+1 tarcza');

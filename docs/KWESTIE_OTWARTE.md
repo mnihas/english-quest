@@ -21,6 +21,7 @@ Zasady:
 | K-6 | 2026-12-22 | W-84 | Przycisk wyjścia z walki jest nieaktywny na ekranie nagrody po walce (i na ekranie końca runy go nie ma). Wymaganie mówi tylko o turze gracza, okienku odpowiedzi, turze wroga i animacjach. | Zdecydować, czy w nagrodzie dziecko też ma móc wyjść do ekranu startowego; jeśli tak, włączyć przycisk w trybie nagrody (`showReward`). |
 | K-7 | 2026-12-23 | W-94, W-95 | Czas lampy, ilość rudy i progi medali w kopalni (10, 20, 30) są z wyliczenia, a nie z gry z synem. | Zagrać kilka wypraw i w razie potrzeby zmienić same liczby w pliku danych kopalni. |
 | K-8 | 2026-12-23 | W-93 | Zmiana „Języka gry” nie zmienia języka kart, nazw wrogów ani ich okrzyków i kwestii — to osobne ustawienia (W-79, W-83), więc po przełączeniu na angielski interfejs jest angielski, a karty i wrogowie dalej po polsku. | Zdecydować, czy przy zmianie „Języka gry” te trzy ustawienia mają przełączać się razem z nim (z możliwością ręcznej zmiany), czy zostają osobne. |
+| K-10 | 2026-12-23 | 2.37 (okno „Talia”) | Najmniejsza miniatura ma 84 px, bo najdłuższe słowo nazwy w `deck.json` ma 9 liter („Miedziany”); przy czcionce VT323 20 px to się mieści. Karta z dłuższym słowem wystawałaby poza miniaturę. Poza tym przy więcej niż 9 różnych kartach w jednej sekcji miniatury nie mieszczą się w kolumnie. | Przy dodawaniu kart pilnować długości nazw (test w `tests/cardLang.test.ts`); w razie potrzeby zwiększyć `ENTRY_MIN_WIDTH` w `deckOverlay.ts` albo zawijać długie słowa. |
 
 ## Zamknięte
 
