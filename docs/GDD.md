@@ -134,6 +134,9 @@ Przegrana kończy runę, ale surowce zostają.
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez
   OpenRouter) do `public/assets/voices/`. Gdy pliku brak, mówi syntezator przeglądarki.
   Klucz API nigdy nie trafia do kodu gry (W-72).
+- [plan] Język wrogów wybiera się w `settings.ts`, osobno dla okrzyków (`enemyCryLang`) i dla
+  kwestii (`enemyLineLang`): polski albo angielski, domyślnie oba polskie. Każdy tekst ma
+  wersję PL i EN o tym samym numerze; później wybór na ekranie ustawień (W-79, W-67).
 - Dymki z okrzykami są domyślnie wyłączone (`settings.ts`) (W-31).
 - Cztery śmieszne efekty trafienia: zgniecenie, gwiazdki, komiksowy napis („BUM!”), odlot (W-32).
 - [plan] Przebrania wrogów ze słówek (W-33), złoty wróg (W-34).
