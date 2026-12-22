@@ -105,8 +105,10 @@ zamiast „COMBO xN”.
 
 ### 3.3 Inne ekrany walki
 
-- **Talia** (przycisk): 3 listy (do dobrania, odrzucone, w ręce), miniatury z obrazkiem,
-  takie same karty zgrupowane z licznikiem „Uderzenie x4”.
+- **Talia** (przycisk): 3 listy (do dobrania, odrzucone, w ręce), miniatury z obrazkiem
+  (84–120 px szerokości), takie same karty zgrupowane z licznikiem „Uderzenie x4”.
+  Nazwa karty jest pod obrazkiem, czcionką VT323 (min. 20 px), w najwyżej 2 liniach
+  i mieści się w szerokości swojej miniatury.
 - **Nagroda**: „Wybierz jedną kartę do talii”, 3 duże karty jak w ręce. Pokonany wróg
   i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najdłuższa seria.
 - **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przycisk „Jeszcze raz”.
@@ -180,3 +182,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-22 | Przycisk wyjścia (drzwi 44×44) za wyciszeniem w pasku górnym walki i okienko „Zostań” / „Wyjdź” | wyjście z walki do ekranu startowego (W-84) |
 | 2026-12-22 | Piąty wiersz „Karty i wrogowie” (polski/angielski) w okienku „Ustawienia” | wybór angielskich tekstów kart i nazw wrogów (W-83) |
 | 2026-12-23 | Pierwszy wiersz „Język gry” w okienku „Ustawienia”, 6 wierszy (odstęp 6 px), napisy ekranu startowego i okienka zmieniają się od razu | cała gra po polsku albo angielsku (W-92, W-93) |
+| 2026-12-23 | W oknie „Talia” nazwy kart pod obrazkiem czcionką VT323 (min. 20 px, najwyżej 2 linie) i większe miniatury (84–120 px zamiast 78 px) | nazwy „Podwójny atak”, „Uderzenie” i „Zasłona” nachodziły na sąsiednie miniatury (W-51) |

@@ -12,7 +12,6 @@ import {
   TEXT_COLORS,
   bodySize,
   bodyStyle,
-  cardNameStyle,
   smallStyle,
   titleSize,
   titleStyle,
@@ -23,6 +22,12 @@ const LABEL_COLOR = '#c9c2ff';
 const NAME_COLOR = '#f7f3ff';
 const HINT_COLOR = TEXT_COLORS.muted;
 const ENTRY_FILL = 0x1b1730;
+
+/** Najmniejsza i największa miniatura w oknie „Talia”. */
+const ENTRY_MIN_WIDTH = 84;
+const ENTRY_MAX_WIDTH = 120;
+/** Największa czcionka nazwy karty; poniżej schodzi do `MIN_BODY_SIZE`. */
+const NAME_MAX_FONT = 28;
 
 /** Jedna miniatura w oknie „Talia”: obrazek, nazwa i licznik kopii. */
 class OverlayEntry {
@@ -41,11 +46,10 @@ class OverlayEntry {
     this.base = scene.add.graphics();
     this.artGraphics = scene.add.graphics();
     this.artImage = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
-    this.nameText = crispText(scene, 0, 0, cardName(group.card), cardNameStyle(16, NAME_COLOR, {
+    this.nameText = crispText(scene, 0, 0, cardName(group.card), bodyStyle(NAME_MAX_FONT, NAME_COLOR, {
         align: 'center',
       }))
-      .setOrigin(0.5, 1)
-      .setPadding(1);
+      .setOrigin(0.5, 1);
     this.countText = crispText(scene, 0, 0, `x${String(group.count)}`, smallStyle('#ffd166'))
       .setOrigin(1, 0)
       .setPadding(1);
@@ -86,8 +90,41 @@ class OverlayEntry {
     this.base.lineStyle(Math.max(2, Math.round(w * 0.025)), accent, 0.9);
     this.base.strokeRoundedRect(-w / 2, -h / 2, w, h, 4);
 
-    const artScale = Phaser.Math.Clamp(Math.floor((w - pad * 2) / 16), 2, 4);
-    const artY = -h * 0.08;
+    const nameWidth = w - pad * 2;
+    const longestWord = cardName(this.group.card)
+      .split(/\s+/)
+      .reduce((max, word) => Math.max(max, word.length), 0);
+    let font = Math.min(NAME_MAX_FONT, Math.max(MIN_BODY_SIZE, Math.round(w * 0.25)));
+    let textPad = 1;
+    const applyName = (): void => {
+      textPad = Math.max(1, Math.round(font * 0.08));
+      this.nameText
+        .setFontSize(font)
+        .setPadding(textPad)
+        .setWordWrapWidth(nameWidth);
+    };
+    applyName();
+    // VT323 ma stałą szerokość znaku 0,4 em, więc najdłuższe słowo też musi się zmieścić.
+    const nameTooWide = (): boolean =>
+      longestWord * font * 0.4 > nameWidth ||
+      this.nameText.width - textPad * 2 > nameWidth + 0.5;
+    while (
+      font > MIN_BODY_SIZE &&
+      (this.nameText.getWrappedText().length > 2 || nameTooWide())
+    ) {
+      font -= 1;
+      applyName();
+    }
+
+    const nameBottom = h / 2 - pad;
+    this.nameText.setPosition(0, Math.round(nameBottom));
+    const nameTop = nameBottom - this.nameText.height;
+
+    const artTop = -h / 2 + pad;
+    const artBottom = Math.max(artTop, nameTop - Math.max(2, Math.round(pad * 0.5)));
+    const maxArtSize = Math.min(w - pad * 2, artBottom - artTop);
+    const artScale = Phaser.Math.Clamp(Math.floor(maxArtSize / 16), 2, 4);
+    const artY = Math.round((artTop + artBottom) / 2);
     this.artImage.setVisible(false);
     this.artGraphics.clear();
     this.artGraphics.setVisible(false);
@@ -99,19 +136,6 @@ class OverlayEntry {
     } else {
       paintDrawnCardArt(this.artGraphics, this.group.card.id, artScale * 16, accent);
       this.artGraphics.setVisible(true);
-    }
-
-    let font = 16;
-    const applyName = (): void => {
-      this.nameText
-        .setFontSize(font)
-        .setWordWrapWidth(w - pad * 2)
-        .setPosition(0, h / 2 - pad);
-    };
-    applyName();
-    while (font > 16 && this.nameText.getWrappedText().length > 2) {
-      font -= 8;
-      applyName();
     }
 
     this.countText
@@ -305,15 +329,21 @@ export class DeckOverlay {
     const count = all.length;
     if (count === 0 || height < 30) return;
 
-    // Największa miniatura, która mieści się w swojej sekcji.
-    let entryWidth = 78;
+    // Największa miniatura, która mieści się w swojej sekcji (nie mniejsza niż
+    // ENTRY_MIN_WIDTH, żeby najdłuższe słowo nazwy zmieściło się przy VT323 20 px).
+    let entryWidth = ENTRY_MAX_WIDTH;
     let columns = 1;
     let rows = count;
-    for (; entryWidth >= 44; entryWidth -= 2) {
+    for (; entryWidth >= ENTRY_MIN_WIDTH; entryWidth -= 2) {
       columns = Math.max(1, Math.floor((width + gap) / (entryWidth + gap)));
       rows = Math.ceil(count / columns);
       const entryHeight = Math.round(entryWidth * 1.33);
       if (rows * entryHeight + (rows - 1) * gap <= height) break;
+    }
+    if (entryWidth < ENTRY_MIN_WIDTH) {
+      entryWidth = ENTRY_MIN_WIDTH;
+      columns = Math.max(1, Math.floor((width + gap) / (entryWidth + gap)));
+      rows = Math.ceil(count / columns);
     }
 
     const entryHeight = Math.round(entryWidth * 1.33);
