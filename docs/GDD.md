@@ -40,7 +40,7 @@ Przegrana kończy runę, ale surowce zostają.
   z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1).
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
 - [plan] Nazwy i opisy kart oraz nazwy wrogów mogą być po angielsku (ustawienie „Karty i
-  wrogowie”, domyślnie polski). Pytania w walce się nie zmieniają (W-82).
+  wrogowie”, domyślnie polski). Pytania w walce się nie zmieniają (W-83).
 
 Wrogowie w kolejności walk:
 

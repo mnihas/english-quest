@@ -109,7 +109,7 @@ przełącznik po prawej): Dźwięk wł./wył. (zielony, gdy włączony), Dymki w
 wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski;
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
-[plan, W-82] Piąty wiersz: „Karty i wrogowie” polski/angielski (język nazw i opisów
+[plan, W-83] Piąty wiersz: „Karty i wrogowie” polski/angielski (język nazw i opisów
 kart oraz nazw wrogów).
 
 ## 6. Dziennik drobnych zmian UI
