@@ -373,16 +373,28 @@
       "pl": "+{n} karta",
       "en": "+{n} card"
     },
-    "battle.popupShieldMany": {
+    "battle.popupShieldFew": {
       "pl": "+{n} tarcze",
       "en": "+{n} shields"
     },
-    "battle.popupHeartMany": {
+    "battle.popupHeartFew": {
       "pl": "+{n} serca",
       "en": "+{n} hearts"
     },
-    "battle.popupDrawMany": {
+    "battle.popupDrawFew": {
       "pl": "+{n} karty",
+      "en": "+{n} cards"
+    },
+    "battle.popupShieldMany": {
+      "pl": "+{n} tarcz",
+      "en": "+{n} shields"
+    },
+    "battle.popupHeartMany": {
+      "pl": "+{n} serc",
+      "en": "+{n} hearts"
+    },
+    "battle.popupDrawMany": {
+      "pl": "+{n} kart",
       "en": "+{n} cards"
     },
     "battle.popupAlly": {
@@ -493,20 +505,36 @@
       "pl": "+{n} karta",
       "en": "+{n} card"
     },
-    "effect.short.damageMany": {
+    "effect.short.damageFew": {
       "pl": "+{n} ciosy",
       "en": "+{n} hits"
     },
-    "effect.short.heartMany": {
+    "effect.short.damageMany": {
+      "pl": "+{n} ciosów",
+      "en": "+{n} hits"
+    },
+    "effect.short.heartFew": {
       "pl": "+{n} serca",
       "en": "+{n} hearts"
     },
-    "effect.short.shieldMany": {
+    "effect.short.heartMany": {
+      "pl": "+{n} serc",
+      "en": "+{n} hearts"
+    },
+    "effect.short.shieldFew": {
       "pl": "+{n} tarcze",
       "en": "+{n} shields"
     },
-    "effect.short.drawMany": {
+    "effect.short.shieldMany": {
+      "pl": "+{n} tarcz",
+      "en": "+{n} shields"
+    },
+    "effect.short.drawFew": {
       "pl": "+{n} karty",
+      "en": "+{n} cards"
+    },
+    "effect.short.drawMany": {
+      "pl": "+{n} kart",
       "en": "+{n} cards"
     },
     "faction.kowale": {

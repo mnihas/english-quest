@@ -69,6 +69,9 @@ describe('angielskie teksty kart i wrogów (W-83, W-92)', () => {
       'battle.popupShield',
       'battle.popupHeart',
       'battle.popupDraw',
+      'battle.popupShieldFew',
+      'battle.popupHeartFew',
+      'battle.popupDrawFew',
       'battle.popupShieldMany',
       'battle.popupHeartMany',
       'battle.popupDrawMany',
@@ -80,6 +83,7 @@ describe('angielskie teksty kart i wrogów (W-83, W-92)', () => {
       keys.push(
         `effect.${type}`,
         `effect.short.${type}`,
+        `effect.short.${type}Few`,
         `effect.short.${type}Many`,
       );
     }
