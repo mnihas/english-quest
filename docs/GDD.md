@@ -41,6 +41,8 @@ Przegrana kończy runę, ale surowce zostają.
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
 - [plan] Nazwy i opisy kart oraz nazwy wrogów mogą być po angielsku (ustawienie „Karty i
   wrogowie”, domyślnie polski). Pytania w walce się nie zmieniają (W-83).
+- [plan] Z walki można wyjść do ekranu głównego po potwierdzeniu; runa przepada, postęp
+  słówek i rekordy zostają (W-84).
 
 Wrogowie w kolejności walk:
 

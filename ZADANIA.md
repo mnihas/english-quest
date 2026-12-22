@@ -60,3 +60,4 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 - [x] 2.21 Okienko „Ustawienia”: zębatka na ekranie głównym, 4 przełączniki (dźwięk, dymki, język okrzyków, język kwestii), zapis w `localStorage` pod `english-quest/settings` przez `settings.ts` (także wyciszenie z walki), odporność na zły zapis, testy. → W-80, W-31
 - [x] 2.22 Licznik „Do pokonania: N” na pasku górnym walki: liczba z kolejki wrogów runy w `src/systems/` z testem, mignięcie po pokonaniu wroga, test układu. → W-81
 - [ ] 2.23 Angielskie teksty kart i nazwy wrogów: `cardLang` w `settings.ts`, wiersz „Karty i wrogowie” w okienku ustawień, `nameEn` w `deck.json` i `enemies.json`, angielskie wersje tekstów kart, frakcji i efektów w `texts.json`, test kompletności tłumaczeń. → W-83
+- [ ] 2.24 Wyjście z walki: przycisk na pasku górnym, okienko „Zostań” / „Wyjdź”, powrót do sceny Menu z zatrzymaniem dźwięków, przerwana runa bez wpływu na rekordy; test układu. → W-84
