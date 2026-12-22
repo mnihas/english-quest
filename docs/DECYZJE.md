@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Jedno ustawienie języka dla kart i nazw wrogów, domyślnie polski** (W-82). Menu i pytania
+  zostają bez zmian. *Powód:* prośba Michała; angielskie opisy kart to dodatkowy kontakt
+  z angielskim, ale wybór ma zostać po stronie rodzica i dziecka.
 - **Ustawienia w osobnym kluczu `localStorage`, nie w `SaveData`** (W-80); wyjątek od
   „cały stan w jednym `SaveData`” (W-42). *Powód:* dziś zmiana wersji `SaveData` kasuje
   zapis, więc ustawienia znikałyby przy każdej aktualizacji gry; reset postępu też nie
