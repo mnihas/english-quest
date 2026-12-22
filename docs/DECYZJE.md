@@ -6,6 +6,15 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Uderz albo ryzykuj** (W-85–W-87): na jednej karcie 1–3 słowa, po każdym trafionym gracz
+  decyduje, czy uderzyć, czy zaryzykować mocniejszy cios. Mnożnik combo między kartami znika
+  (zmienia W-8), KRYTYK daje +1 zamiast podwojenia i działa tylko przy słowie już poznanym
+  (zmienia W-9), wrogowie mają więcej życia. *Powód:* Michał po zagraniu: za mało angielskiego
+  i obawa, że walka rozprasza. Symulacja: wygrana runda to 8–11 słów, bo combo i KRYTYK mnożyły
+  cios do x8. Odrzucony wariant: trzy obowiązkowe słowa na kartę i trening przed rundą, bo
+  „nie ma za bardzo gry”. Najpierw test z synem, potem reszta pomysłów (pojedynek z tatą,
+  wyzwania, medale, rekordy): https://claude.ai/artifact/FQ65yR5N3TKCw2A7kBBbx8
+
 - **Jedno ustawienie języka dla kart i nazw wrogów, domyślnie polski** (W-83). Menu i pytania
   zostają bez zmian. *Powód:* prośba Michała; angielskie opisy kart to dodatkowy kontakt
   z angielskim, ale wybór ma zostać po stronie rodzica i dziecka.

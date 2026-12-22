@@ -80,6 +80,22 @@ z odpowiedziami po angielsku. Między podpowiedzią a odpowiedziami dwa przycisk
 wymowy (głośnik + napis, oba min. 44 px wysokości): „Słuchaj” (tempo normalne)
 i „Słuchaj wolno” (W-24). Ukryte, gdy przeglądarka nie ma mowy.
 
+#### 3.2.1 Uderz albo ryzykuj [plan, W-85]
+
+To samo okienko, bez zamykania między słowami. Pod nazwą karty trzy kropki: trafione słowa
+zielone `#8ef0b0`, bieżące żółta `#ffd166`, reszta przygaszona.
+
+Po trafionym 1. i 2. słowie w miejscu odpowiedzi są dwa duże przyciski obok siebie
+(min. 200×72, odstęp min. 16):
+
+- **Uderz** (lewy): pod napisem działanie teraz, np. „2 obrażenia”. Na karcie bez obrażeń „Zagraj”.
+- **Ryzykuj** (prawy, żółta ramka): działanie po trafieniu, np. „4 obrażenia”, i mniejszym
+  napisem „pudło: 1 punkt ciosu”.
+- Gdy podany cios pokona wroga (z jego tarczą), pod liczbą jest „pokona wroga!”.
+
+Po pudle w miejscu odpowiedzi para „kurtka = jacket” (min. 32 px), bez przycisków, min. 2 s (W-87).
+Na pasku górnym „Seria: N” zamiast „COMBO xN”.
+
 ### 3.3 Inne ekrany walki
 
 - **Talia** (przycisk): 3 listy (do dobrania, odrzucone, w ręce), miniatury z obrazkiem,
