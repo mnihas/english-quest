@@ -122,7 +122,9 @@ Przegrana kończy runę, ale surowce zostają.
   powtarza się dwa razy z rzędu (W-30).
 - Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
   śmiesznych polskich kwestii (`tauntLinesPl`), nagranych tym samym głosem; bez powtórki
-  dwa razy z rzędu. Gdy cios zatrzymała tarcza albo przy pudle, wróg milczy (W-76).
+  dwa razy z rzędu. Gdy cały cios zatrzymała tarcza, wróg milczy (W-76).
+- [plan] Przy pudle wróg też się przechwala, tymi samymi kwestiami i nagraniami; gracz
+  może od razu grać dalej, nowa kwestia ucina poprzednią (W-77).
 - Nagrania MP3 są generowane **offline** skryptem `npm run voices` (Seed-TTS 3.0 przez
   OpenRouter) do `public/assets/voices/`. Gdy pliku brak, mówi syntezator przeglądarki.
   Klucz API nigdy nie trafia do kodu gry (W-72).
