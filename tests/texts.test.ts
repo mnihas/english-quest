@@ -75,19 +75,25 @@ describe('teksty ekranów', () => {
     const forbidden = ['pytanie', 'błąd', 'wynik'];
     const problems: string[] = [];
 
-    for (const [key, value] of Object.entries(data.texts)) {
-      const lower = value.toLowerCase();
-      for (const word of forbidden) {
-        if (lower.includes(word)) problems.push(`${key}: "${value}" zawiera "${word}"`);
+    for (const [key, map] of Object.entries(data.texts)) {
+      for (const [lang, value] of Object.entries(map)) {
+        if (lang !== 'pl' || typeof value !== 'string') continue;
+        const lower = value.toLowerCase();
+        for (const word of forbidden) {
+          if (lower.includes(word)) problems.push(`${key}: "${value}" zawiera "${word}"`);
+        }
       }
     }
 
     expect(problems).toEqual([]);
   });
 
-  it('każdy napis jest niepusty', () => {
-    for (const [key, value] of Object.entries(data.texts)) {
-      expect(value.trim(), key).not.toBe('');
+  it('każdy napis jest niepusty w każdym języku', () => {
+    for (const [key, map] of Object.entries(data.texts)) {
+      for (const [lang, value] of Object.entries(map)) {
+        expect(typeof value, `${key}.${lang}`).toBe('string');
+        expect((value ?? '').trim(), `${key}.${lang}`).not.toBe('');
+      }
     }
   });
 });

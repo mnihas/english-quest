@@ -20,6 +20,7 @@ Zasady:
 | K-5 | 2026-12-22 | W-85 | Nowe życie wrogów (1, 3, 4, 5, 6, 6; razem 25) i siła x1–x3 pochodzą z symulacji opisanej w GDD 3.6, a nie z gry z synem. Runda może wyjść za łatwa albo za trudna. | Zagrać kilka rund i sprawdzić W-18; w razie potrzeby zmienić tylko liczby `hp` w `enemies.json`. |
 | K-6 | 2026-12-22 | W-84 | Przycisk wyjścia z walki jest nieaktywny na ekranie nagrody po walce (i na ekranie końca runy go nie ma). Wymaganie mówi tylko o turze gracza, okienku odpowiedzi, turze wroga i animacjach. | Zdecydować, czy w nagrodzie dziecko też ma móc wyjść do ekranu startowego; jeśli tak, włączyć przycisk w trybie nagrody (`showReward`). |
 | K-7 | 2026-12-23 | W-94, W-95 | Czas lampy, ilość rudy i progi medali w kopalni (10, 20, 30) są z wyliczenia, a nie z gry z synem. | Zagrać kilka wypraw i w razie potrzeby zmienić same liczby w pliku danych kopalni. |
+| K-8 | 2026-12-23 | W-93 | Zmiana „Języka gry” nie zmienia języka kart, nazw wrogów ani ich okrzyków i kwestii — to osobne ustawienia (W-79, W-83), więc po przełączeniu na angielski interfejs jest angielski, a karty i wrogowie dalej po polsku. | Zdecydować, czy przy zmianie „Języka gry” te trzy ustawienia mają przełączać się razem z nim (z możliwością ręcznej zmiany), czy zostają osobne. |
 
 ## Zamknięte
 

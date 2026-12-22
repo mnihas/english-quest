@@ -9,13 +9,21 @@
  * przywraca tylko tę pozycję do wartości domyślnej.
  */
 
-/** Język kwestii wroga: polski albo angielski. */
-export type EnemyLang = 'en' | 'pl';
+import { DEFAULT_LANG, isSupportedLang, type Lang } from './i18n';
 
-/** Język nazw kart, frakcji, efektów i nazw wrogów (W-83). */
-export type CardLang = 'en' | 'pl';
+/** Język kwestii wroga (kody z `SUPPORTED_LANGS`, W-79, W-93). */
+export type EnemyLang = Lang;
+
+/** Język nazw kart, frakcji, efektów i nazw wrogów (W-83, W-93). */
+export type CardLang = Lang;
 
 export interface GameSettings {
+  /**
+   * Język całego interfejsu gry (W-92, W-93): ekran startowy, ustawienia,
+   * walka, podpowiedzi, okienka, podsumowania. Domyślnie polski.
+   * Ustawienia `enemyCryLang`, `enemyLineLang` i `cardLang` zostają osobno.
+   */
+  uiLang: Lang;
   /** Czy dźwięk jest włączony (to samo co przycisk wyciszenia w walce). */
   soundEnabled: boolean;
   /**
@@ -26,7 +34,7 @@ export interface GameSettings {
    */
   showEnemyBubbles: boolean;
   /**
-   * Język okrzyków wrogów (`cries` / `criesPl`), W-79.
+   * Język okrzyków wrogów (`cries`), W-79.
    *
    * Domyślnie polski: żart po polsku dziecko zrozumie, a angielskiego
    * i tak uczy się na kartach. Zmiana tutaj zmienia język w całej grze.
@@ -55,6 +63,7 @@ export const SETTINGS_VERSION = 1;
 export const SETTINGS_KEY = 'english-quest/settings';
 
 export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
+  uiLang: DEFAULT_LANG,
   soundEnabled: true,
   showEnemyBubbles: false,
   enemyCryLang: 'pl',
@@ -81,11 +90,11 @@ function defaultStorage(): SettingsStorage | null {
 }
 
 function isEnemyLang(value: unknown): value is EnemyLang {
-  return value === 'pl' || value === 'en';
+  return isSupportedLang(value);
 }
 
 function isCardLang(value: unknown): value is CardLang {
-  return value === 'pl' || value === 'en';
+  return isSupportedLang(value);
 }
 
 /**
@@ -110,6 +119,7 @@ export function parseSettings(raw: string | null): GameSettings {
 
   const value = parsed as Partial<Record<keyof GameSettings, unknown>>;
   return {
+    uiLang: isSupportedLang(value.uiLang) ? value.uiLang : DEFAULT_SETTINGS.uiLang,
     soundEnabled:
       typeof value.soundEnabled === 'boolean'
         ? value.soundEnabled
@@ -165,6 +175,17 @@ export function saveSettings(storage: SettingsStorage | null = defaultStorage())
   }
 }
 
+/** Język całego interfejsu gry (W-93). */
+export function getUiLang(): Lang {
+  return settings.uiLang;
+}
+
+/** Zmienia język całego interfejsu gry (od razu zapisuje). */
+export function setUiLang(lang: Lang, storage: SettingsStorage | null = defaultStorage()): void {
+  settings.uiLang = lang;
+  saveSettings(storage);
+}
+
 /** Czy dźwięk jest włączony. */
 export function isSoundEnabled(): boolean {
   return settings.soundEnabled;
@@ -187,7 +208,7 @@ export function setEnemyBubblesEnabled(value: boolean, storage: SettingsStorage 
   saveSettings(storage);
 }
 
-/** Język okrzyków wrogów (`cries` albo `criesPl`). */
+/** Język okrzyków wrogów (`cries`). */
 export function getEnemyCryLang(): EnemyLang {
   return settings.enemyCryLang;
 }

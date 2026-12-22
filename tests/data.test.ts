@@ -152,7 +152,14 @@ describe('deck.json', () => {
       if (seen.has(card.id)) problems.push(`${card.id}: powtórzone id`);
       seen.add(card.id);
 
-      if (typeof card.name !== 'string' || card.name.trim() === '') {
+      if (
+        typeof card.name !== 'object' ||
+        card.name === null ||
+        typeof card.name.pl !== 'string' ||
+        card.name.pl.trim() === '' ||
+        typeof card.name.en !== 'string' ||
+        card.name.en.trim() === ''
+      ) {
         problems.push(`${card.id}: pusta nazwa`);
       }
       if (!validFactions.includes(card.faction)) {
@@ -192,7 +199,7 @@ describe('deck.json', () => {
     const problems: string[] = [];
     for (const card of deckData.cards) {
       const hint = textsData.texts[`card.hint.${card.id}`];
-      if (typeof hint !== 'string' || hint.trim() === '') {
+      if (typeof hint?.pl !== 'string' || hint.pl.trim() === '') {
         problems.push(`${card.id}: brak card.hint.${card.id}`);
       }
     }
@@ -202,9 +209,9 @@ describe('deck.json', () => {
   it('nazwy kart nie zawierają zakazanych etykiet', () => {
     const forbidden = ['sojusz', 'dobierz', 'cios'];
     for (const card of deckData.cards) {
-      const lower = card.name.toLowerCase();
+      const lower = (card.name.pl ?? '').toLowerCase();
       for (const word of forbidden) {
-        expect(lower.includes(word), `${card.id}: ${card.name}`).toBe(false);
+        expect(lower.includes(word), `${card.id}: ${card.name.pl}`).toBe(false);
       }
     }
   });
@@ -232,8 +239,13 @@ describe('deck.json', () => {
 });
 
 describe('texts.json', () => {
-  it('ma wersję i niepustą mapę napisów', () => {
+  it('ma wersję i niepustą mapę napisów w obu językach', () => {
     expect(textsData.version).toBeGreaterThan(0);
-    expect(Object.keys(textsData.texts).length).toBeGreaterThan(0);
+    const entries = Object.values(textsData.texts);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) {
+      expect(typeof entry.pl).toBe('string');
+      expect(typeof entry.en).toBe('string');
+    }
   });
 });

@@ -23,7 +23,7 @@ const context = { words: wordsData.words, progress: {} };
 function card(id: string, damage = 1): DeckCard {
   return {
     id,
-    name: id,
+    name: { pl: id, en: id },
     faction: 'kowale',
     art: null,
     damage,

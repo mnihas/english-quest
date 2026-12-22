@@ -7,20 +7,22 @@ import {
   bodyStyle,
   titleStyle,
 } from '../ui/textStyles';
+import { nextLang } from '../systems/i18n';
 import { text } from '../systems/texts';
 import {
   areEnemyBubblesEnabled,
   getCardLang,
   getEnemyCryLang,
   getEnemyLineLang,
+  getUiLang,
   isSoundEnabled,
   setCardLang,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
   setSoundEnabled,
+  setUiLang,
 } from '../systems/settings';
-import type { CardLang } from '../systems/settings';
 import { layoutSettingsWindow, type SettingsRowLayout } from '../systems/settingsLayout';
 import { PixelButton } from './pixelButton';
 
@@ -31,25 +33,27 @@ const LABEL_COLOR = TEXT_COLORS.body;
 
 /** Jedna pozycja okienka: napis po lewej i duży przełącznik po prawej. */
 interface ToggleRow {
+  readonly key: string;
   readonly label: Phaser.GameObjects.Text;
   readonly button: PixelButton;
-  /** Jak odczytać bieżący stan i co zrobić po dotknięciu. */
+  /** Jak odczytać bieżący stan (do koloru przełącznika). */
   readonly isOn: () => boolean;
   readonly toggle: () => void;
-  /** Napis na przełączniku, gdy jest włączony / wyłączony. */
-  readonly onText: () => string;
-  readonly offText: () => string;
+  /** Napis na przełączniku — liczony na nowo, żeby zmiana języka działała od razu. */
+  readonly buttonText: () => string;
 }
 
 /**
- * Okienko „Ustawienia” (W-80) otwierane zębatką na ekranie startowym.
+ * Okienko „Ustawienia” (W-80, W-93) otwierane zębatką na ekranie startowym.
  *
  * Wygląd jak okienko odpowiedzi (UI.md 3.2): przyciemnione tło, panel
- * z żółtą ramką, pięć wierszy i „Gotowe” na dole. Każda zmiana działa
- * od razu i od razu zapisuje się w `localStorage` przez `settings.ts`.
+ * z żółtą ramką, sześć wierszy i „Gotowe” na dole. Pierwszy wiersz to język
+ * całej gry (W-92, W-93); kolejne to dźwięk, dymki i języki wrogów oraz kart.
+ * Każda zmiana działa od razu i od razu zapisuje się w `localStorage`.
  */
 export class SettingsOverlay {
   private readonly scene: Phaser.Scene;
+  private readonly onChange?: () => void;
   private readonly backdrop: Phaser.GameObjects.Rectangle;
   private readonly panel: Phaser.GameObjects.Graphics;
   private readonly title: Phaser.GameObjects.Text;
@@ -58,8 +62,9 @@ export class SettingsOverlay {
 
   private open = false;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, onChange?: () => void) {
     this.scene = scene;
+    this.onChange = onChange;
 
     this.backdrop = scene.add
       .rectangle(0, 0, 100, 100, 0x0a0913, 0.72)
@@ -86,39 +91,40 @@ export class SettingsOverlay {
     this.rows = [];
     this.rows.push(
       this.makeRow(
+        'settings.uiLang',
+        () => getUiLang() === 'en',
+        () => setUiLang(nextLang(getUiLang())),
+        () => text(`lang.${getUiLang()}`),
+      ),
+      this.makeRow(
         'settings.sound',
         () => isSoundEnabled(),
         () => setSoundEnabled(!isSoundEnabled()),
-        () => text('settings.on'),
-        () => text('settings.off'),
+        () => text(isSoundEnabled() ? 'settings.on' : 'settings.off'),
       ),
       this.makeRow(
         'settings.bubbles',
         () => areEnemyBubblesEnabled(),
         () => setEnemyBubblesEnabled(!areEnemyBubblesEnabled()),
-        () => text('settings.on'),
-        () => text('settings.off'),
+        () => text(areEnemyBubblesEnabled() ? 'settings.on' : 'settings.off'),
       ),
       this.makeRow(
         'settings.cryLang',
         () => getEnemyCryLang() === 'en',
         () => setEnemyCryLang(nextLang(getEnemyCryLang())),
-        () => text('settings.english'),
-        () => text('settings.polish'),
+        () => text(`lang.${getEnemyCryLang()}`),
       ),
       this.makeRow(
         'settings.lineLang',
         () => getEnemyLineLang() === 'en',
         () => setEnemyLineLang(nextLang(getEnemyLineLang())),
-        () => text('settings.english'),
-        () => text('settings.polish'),
+        () => text(`lang.${getEnemyLineLang()}`),
       ),
       this.makeRow(
         'settings.cardLang',
         () => getCardLang() === 'en',
         () => setCardLang(nextLang(getCardLang())),
-        () => text('settings.english'),
-        () => text('settings.polish'),
+        () => text(`lang.${getCardLang()}`),
       ),
     );
 
@@ -129,6 +135,7 @@ export class SettingsOverlay {
     this.doneButton.root.setDepth(1503);
     this.doneButton.setVisible(false);
 
+    this.refreshTexts();
     this.refreshLabels();
   }
 
@@ -147,6 +154,7 @@ export class SettingsOverlay {
       row.button.setVisible(true);
     }
     this.doneButton.setVisible(true);
+    this.refreshTexts();
     this.refreshLabels();
     this.layout();
   }
@@ -225,8 +233,7 @@ export class SettingsOverlay {
     key: string,
     isOn: () => boolean,
     toggle: () => void,
-    onText: () => string,
-    offText: () => string,
+    buttonText: () => string,
   ): ToggleRow {
     const label = crispText(this.scene, 0, 0, text(key), bodyStyle(24, LABEL_COLOR))
       .setOrigin(0, 0)
@@ -235,32 +242,40 @@ export class SettingsOverlay {
       .setVisible(false);
 
     const row: ToggleRow = {
+      key,
       label,
       button: new PixelButton(this.scene, {
         label: '',
         onClick: () => {
           row.toggle();
+          this.refreshTexts();
           this.refreshLabels();
+          this.onChange?.();
+          if (this.open) this.layout();
         },
       }),
       isOn,
       toggle,
-      onText,
-      offText,
+      buttonText,
     };
     row.button.root.setDepth(1503);
     row.button.setVisible(false);
     return row;
   }
 
+  /** Odświeża napisy okienka po zmianie języka gry. */
+  private refreshTexts(): void {
+    this.title.setText(text('settings.title'));
+    for (const row of this.rows) {
+      row.label.setText(text(row.key));
+    }
+    this.doneButton.setLabel(text('settings.done'));
+  }
+
   private refreshLabels(): void {
     for (const row of this.rows) {
-      row.button.setLabel(row.isOn() ? row.onText() : row.offText());
+      row.button.setLabel(row.buttonText());
       row.button.setTone(row.isOn() ? 'correct' : 'normal');
     }
   }
-}
-
-function nextLang(lang: CardLang): CardLang {
-  return lang === 'pl' ? 'en' : 'pl';
 }

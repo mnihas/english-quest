@@ -1,5 +1,7 @@
 /** Wspólne typy danych gry. Klucze odpowiadają dokładnie polom w src/data/*.json. */
 
+import type { LocalizedList, LocalizedText } from './i18n';
+
 /**
  * Jedno słówko z words.json.
  * Pytania PL→EN i EN→PL są generowane z tych pól w questions.ts.
@@ -84,10 +86,8 @@ export interface EnemyAction {
 export interface Enemy {
   /** Unikalne id, np. "slime". Z niego robi się klucz tekstury w Phaserze. */
   id: string;
-  /** Nazwa po polsku, pokazywana nad paskiem życia, np. "Śluz". */
-  name: string;
-  /** Nazwa po angielsku (W-83), używana przy ustawieniu `cardLang = 'en'`. */
-  nameEn?: string;
+  /** Nazwa w językach gry, np. `{ "pl": "Śluz", "en": "Slime" }`. */
+  name: LocalizedText;
   /** Ścieżka grafiki względem `public/assets/`, np. "kenney-tiny-dungeon/Tiles/tile_0108.png". */
   sprite: string;
   /** Życie wroga: 1–6. */
@@ -104,45 +104,31 @@ export interface Enemy {
   /** Tempo okrzyku (1 = normalnie, więcej = szybciej). */
   voiceRate: number;
   /**
-   * Śmieszne okrzyki po angielsku; po trafieniu losujemy jeden z listy.
-   * Każdy zaczyna się tagiem emocji w nawiasach kwadratowych, np.
+   * Śmieszne okrzyki w językach gry; po trafieniu losujemy jeden z listy.
+   * Angielskie zaczynają się tagiem emocji w nawiasach kwadratowych, np.
    * `"[excited] Squish!"` — Seed-TTS czyta taki tag jako polecenie aktorskie
    * i nie wypowiada go na głos. W dymku tag jest ukrywany (`stripAudioTags`).
+   * Polskie okrzyki są bez tagów (to tłumaczenia pokazywane pod angielskim).
    */
-  cries: readonly string[];
-  /**
-   * Polskie tłumaczenia okrzyków z `cries` — ta sama długość i kolejność.
-   * Dymek pokazuje okrzyk po angielsku i pod nim tłumaczenie, żeby dziecko
-   * wiedziało, co wróg właśnie powiedział. Tłumaczenia nie mają tagów emocji.
-   */
-  criesPl: readonly string[];
+  cries: LocalizedList;
   /**
    * Płeć głosu, którym wróg mówi po polsku:
    * "female" dla małych i szybkich potworów, "male" dla dużych i ciężkich.
    */
   voice: EnemyVoice;
   /**
-   * Śmieszne kwestie po polsku, które wróg mówi po trafieniu.
+   * Śmieszne kwestie, które wróg mówi po trafieniu, w językach gry.
    * Każda to jedno krótkie zdanie (max 50 znaków bez tagu) poprzedzone tagiem
-   * emocji, np. `"[sad] Rozpływam się ze wstydu... glup..."`.
+   * emocji, np. `"[sad] Rozpływam się ze wstydu... glup..."`. Wersje językowe
+   * mają te same numery i tagi emocji.
    */
-  hitLinesPl: readonly string[];
+  hitLines: LocalizedList;
   /**
-   * Angielskie wersje kwestii po trafieniu (W-79) — te same numery i tagi
-   * emocji co `hitLinesPl`, proste zdania na poziomie A1.
+   * Śmieszne przechwałki, które wróg mówi po tym, jak w swojej turze odbierze
+   * bohaterowi serce. Dokładnie 8 kwestii w każdym języku, każda z tagiem
+   * emocji na początku i najwyżej 60 znaków bez tagu.
    */
-  hitLinesEn: readonly string[];
-  /**
-   * Śmieszne polskie przechwałki, które wróg mówi po tym, jak w swojej turze
-   * odbierze bohaterowi serce. Dokładnie 8 kwestii, każda z tagiem emocji
-   * na początku i najwyżej 60 znaków bez tagu (np. `"[confident] Ha! Jestem mistrzem!"`).
-   */
-  tauntLinesPl: readonly string[];
-  /**
-   * Angielskie wersje przechwałek (W-79) — te same numery i tagi emocji
-   * co `tauntLinesPl`, proste zdania na poziomie A1.
-   */
-  tauntLinesEn: readonly string[];
+  tauntLines: LocalizedList;
   /**
    * Lista akcji, które wróg wykonuje po kolei w pętli, jedna na koniec każdej
    * tury gracza. Np. Nietoperz: [atak 1, atak 1, atak 2].
@@ -164,8 +150,8 @@ export interface EffectsData {
   version: number;
   /** Dostępne efekty; scena potrafi odegrać każdy z tej listy. */
   effects: HitEffectId[];
-  /** Napisy do dymku komiksowego, np. „BONK!”. */
-  comicWords: string[];
+  /** Napisy do dymku komiksowego w językach gry, np. „BONK!”. */
+  comicWords: LocalizedList;
 }
 
 /** Trzy frakcje kart — każda ma własny styl walki. */
@@ -198,10 +184,8 @@ export interface CardArt {
 export interface DeckCard {
   /** Unikalne id karty, np. "cios". Talia startowa podaje te id. */
   id: string;
-  /** Nazwa po polsku widoczna na karcie, np. "Podwójny cios". */
-  name: string;
-  /** Nazwa po angielsku (W-83), używana przy ustawieniu `cardLang = 'en'`. */
-  nameEn?: string;
+  /** Nazwa karty w językach gry, np. `{ "pl": "Podwójny atak", "en": "Double Strike" }`. */
+  name: LocalizedText;
   faction: FactionId;
   /** Grafika karty: kafelek Kenney albo null, gdy rysujemy ją w Phaser Graphics. */
   art: CardArt | null;
@@ -227,6 +211,6 @@ export interface DeckData {
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */
 export interface TextsData {
   version: number;
-  /** Klucz napisu (np. "battle.won") → tekst z miejscami {n}. */
-  texts: Record<string, string>;
+  /** Klucz napisu (np. "battle.won") → tekst w językach gry, z miejscami {n}. */
+  texts: Record<string, LocalizedText>;
 }

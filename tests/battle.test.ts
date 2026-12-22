@@ -24,19 +24,19 @@ import type { DeckCard, Enemy } from '../src/systems/types';
 function enemy(id: string, hp: number, name = id): Enemy {
   return {
     id,
-    name,
+    name: { pl: name, en: name },
     sprite: 'kenney-tiny-dungeon/Tiles/tile_0100.png',
     hp,
     voiceId: 'multi_male_test_v3_uranus_bigtts',
     voicePitch: 1,
     voiceRate: 1,
-    cries: ['[happy] Ugh!'],
-    criesPl: ['Ugh!'],
+    cries: { pl: ['Ugh!'], en: ['[happy] Ugh!'] },
     voice: 'male',
-    hitLinesPl: ['[sad] Auć!'],
-    hitLinesEn: ['[sad] Ouch!'],
-    tauntLinesPl: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
-    tauntLinesEn: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+    hitLines: { pl: ['[sad] Auć!'], en: ['[sad] Ouch!'] },
+    tauntLines: {
+      pl: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+      en: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+    },
     actions: [{ type: 'attack', value: 1 }],
   };
 }
@@ -44,7 +44,7 @@ function enemy(id: string, hp: number, name = id): Enemy {
 function card(overrides: Partial<DeckCard> = {}): DeckCard {
   return {
     id: 'test',
-    name: 'Test',
+    name: { pl: 'Test', en: 'Test' },
     faction: 'kowale',
     art: null,
     damage: 1,

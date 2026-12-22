@@ -6,6 +6,7 @@
  * a nie dopiero w środku walki. Czysty TypeScript bez Phasera — da się testować.
  */
 
+import { DEFAULT_LANG, SUPPORTED_LANGS, localizedList, type LocalizedList } from './i18n';
 import type { Rng } from './rng';
 import type { EnemiesData, Enemy, EnemyVoice } from './types';
 
@@ -192,6 +193,35 @@ function checkLine(line: string): string | null {
  * Sprawdza listę wrogów i zwraca ją jako niemodyfikowalną tablicę.
  * Rzuca `RangeError`, gdy dane są niespójne.
  */
+/** Czy wartość jest mapą list (obiekt, nie tablica). */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Sprawdza listę kwestii z tagami emocji i zwraca pierwszy problem albo null. */
+function checkTaggedLine(line: unknown, maxLength: number, label: string): string | null {
+  if (typeof line !== 'string') return `zła kwestia (${label}) — to nie tekst`;
+  const problem = checkLine(line);
+  if (problem !== null) return `ma złą kwestię (${label}) "${String(line)}": ${problem}`;
+  const text = stripAudioTags(line);
+  if (text.length > maxLength) {
+    return `ma za długą kwestię (${label}) (${String(text.length)} znaków, max ${String(maxLength)}): "${text}"`;
+  }
+  return null;
+}
+
+function cloneLineMap(map: LocalizedList): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [lang, lines] of Object.entries(map as Record<string, readonly string[]>)) {
+    out[lang] = lines.slice();
+  }
+  return out;
+}
+
+/**
+ * Sprawdza listę wrogów i zwraca ją jako niemodyfikowalną tablicę.
+ * Rzuca `RangeError`, gdy dane są niespójne.
+ */
 export function parseEnemies(data: EnemiesData): readonly Enemy[] {
   if (!Array.isArray(data.enemies) || data.enemies.length === 0) {
     throw new RangeError('enemies: pusta lista wrogów');
@@ -209,8 +239,20 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
     }
     seen.add(enemy.id);
 
-    if (typeof enemy.name !== 'string' || enemy.name.trim() === '') {
+    if (!isRecord(enemy.name)) {
+      throw new RangeError(`enemies: ${enemy.id} nie ma nazwy (name ma być mapą języków)`);
+    }
+    const nameDefault = enemy.name[DEFAULT_LANG];
+    if (typeof nameDefault !== 'string' || nameDefault.trim() === '') {
       throw new RangeError(`enemies: ${enemy.id} nie ma nazwy`);
+    }
+    for (const lang of SUPPORTED_LANGS) {
+      if (lang === DEFAULT_LANG) continue;
+      const value = enemy.name[lang];
+      if (value === undefined) continue;
+      if (typeof value !== 'string' || value.trim() === '') {
+        throw new RangeError(`enemies: ${enemy.id} ma złą nazwę w języku ${lang}`);
+      }
     }
     if (typeof enemy.sprite !== 'string' || enemy.sprite.trim() === '') {
       throw new RangeError(`enemies: ${enemy.id} nie ma grafiki`);
@@ -242,42 +284,50 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
         `enemies: ${enemy.id} ma zły voiceRate ${String(enemy.voiceRate)} (ma być ${String(MIN_VOICE_RATE)}–${String(MAX_VOICE_RATE)})`,
       );
     }
-    if (
-      !Array.isArray(enemy.cries) ||
-      enemy.cries.length < MIN_ENEMY_CRIES
-    ) {
+
+    // --- okrzyki (cries.{pl,en}) ---
+    if (!isRecord(enemy.cries)) {
       throw new RangeError(`enemies: ${enemy.id} nie ma listy okrzyków (cries)`);
     }
-    for (const cry of enemy.cries) {
-      const problem = checkLine(cry);
-      if (problem !== null) {
-        throw new RangeError(`enemies: ${enemy.id} ma zły okrzyk "${String(cry)}": ${problem}`);
-      }
+    const criesDefault = enemy.cries[DEFAULT_LANG];
+    if (!Array.isArray(criesDefault) || criesDefault.length < MIN_ENEMY_CRIES) {
+      throw new RangeError(`enemies: ${enemy.id} nie ma listy okrzyków (cries.${DEFAULT_LANG})`);
     }
-    if (!Array.isArray(enemy.criesPl) || enemy.criesPl.length !== enemy.cries.length) {
-      throw new RangeError(
-        `enemies: ${enemy.id} ma złe tłumaczenia okrzyków (criesPl) — musi być tyle samo co cries (${String(enemy.cries.length)})`,
-      );
-    }
-    for (const translation of enemy.criesPl) {
-      if (typeof translation !== 'string' || translation.trim() === '') {
-        throw new RangeError(`enemies: ${enemy.id} ma puste tłumaczenie okrzyku`);
+    for (const line of criesDefault) {
+      if (typeof line !== 'string' || line.trim() === '') {
+        throw new RangeError(`enemies: ${enemy.id} ma zły okrzyk "${String(line)}": pusty tekst`);
       }
-      if (translation.includes('\n')) {
-        throw new RangeError(`enemies: ${enemy.id} ma tłumaczenie okrzyku w kilku liniach`);
+      if (line.includes('\n')) {
+        throw new RangeError(`enemies: ${enemy.id} ma okrzyk w kilku liniach`);
       }
-      // Tłumaczenie jest tylko dla dziecka — tag emocji należy do `cries`.
-      if (translation.trimStart().startsWith('[')) {
+      if (line.trimStart().startsWith('[')) {
         throw new RangeError(
-          `enemies: ${enemy.id} ma tag w tłumaczeniu okrzyku \"${translation}\" (tagi tylko w cries)`,
+          `enemies: ${enemy.id} ma tag w okrzyku "${line}" (tagi tylko w wersji innej niż ${DEFAULT_LANG})`,
         );
       }
-      if (translation.trim().length > MAX_CRY_TRANSLATION_LENGTH) {
+      if (line.trim().length > MAX_CRY_TRANSLATION_LENGTH) {
         throw new RangeError(
-          `enemies: ${enemy.id} ma za długie tłumaczenie okrzyku (${String(translation.trim().length)} znaków, max ${String(MAX_CRY_TRANSLATION_LENGTH)}): \"${translation}\"`,
+          `enemies: ${enemy.id} ma za długi okrzyk (${String(line.trim().length)} znaków, max ${String(MAX_CRY_TRANSLATION_LENGTH)}): "${line}"`,
         );
       }
     }
+    for (const lang of SUPPORTED_LANGS) {
+      if (lang === DEFAULT_LANG) continue;
+      const lines = enemy.cries[lang];
+      if (lines === undefined) continue;
+      if (!Array.isArray(lines) || lines.length !== criesDefault.length) {
+        throw new RangeError(
+          `enemies: ${enemy.id} ma złe okrzyki (cries.${lang}) — musi być tyle samo co cries.${DEFAULT_LANG} (${String(criesDefault.length)})`,
+        );
+      }
+      for (const cry of lines) {
+        const problem = checkLine(cry);
+        if (problem !== null) {
+          throw new RangeError(`enemies: ${enemy.id} ma zły okrzyk "${String(cry)}": ${problem}`);
+        }
+      }
+    }
+
     if (typeof enemy.voiceId !== 'string' || enemy.voiceId.trim() === '') {
       throw new RangeError(
         `enemies: ${enemy.id} nie ma voiceId (nazwa głosu Seed-TTS, np. "multi_male_gollum_v3_uranus_bigtts")`,
@@ -288,96 +338,76 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
         `enemies: ${enemy.id} ma zły głos "${String(enemy.voice)}" (ma być "male" albo "female")`,
       );
     }
-    if (
-      !Array.isArray(enemy.hitLinesPl) ||
-      enemy.hitLinesPl.length < MIN_ENEMY_HIT_LINES
-    ) {
-      throw new RangeError(`enemies: ${enemy.id} nie ma listy polskich kwestii (hitLinesPl)`);
-    }
-    for (const line of enemy.hitLinesPl) {
-      const problem = checkLine(line);
-      if (problem !== null) {
-        throw new RangeError(`enemies: ${enemy.id} ma złą kwestię "${String(line)}": ${problem}`);
-      }
-      // Długość liczymy bez tagu, bo tag nie trafia do dymku.
-      const text = stripAudioTags(line);
-      if (text.length > MAX_HIT_LINE_LENGTH) {
-        throw new RangeError(
-          `enemies: ${enemy.id} ma za długą kwestię (${String(text.length)} znaków, max ${String(MAX_HIT_LINE_LENGTH)}): "${text}"`,
-        );
-      }
-    }
 
-    if (!Array.isArray(enemy.hitLinesEn) || enemy.hitLinesEn.length !== enemy.hitLinesPl.length) {
+    // --- kwestie po trafieniu (hitLines.{pl,en}) ---
+    if (!isRecord(enemy.hitLines)) {
+      throw new RangeError(`enemies: ${enemy.id} nie ma listy kwestii (hitLines)`);
+    }
+    const hitDefault = enemy.hitLines[DEFAULT_LANG];
+    if (!Array.isArray(hitDefault) || hitDefault.length < MIN_ENEMY_HIT_LINES) {
       throw new RangeError(
-        `enemies: ${enemy.id} ma złe angielskie kwestie (hitLinesEn) — musi być tyle samo co hitLinesPl (${String(enemy.hitLinesPl.length)})`,
+        `enemies: ${enemy.id} nie ma listy polskich kwestii (hitLines.${DEFAULT_LANG})`,
       );
     }
-    enemy.hitLinesEn.forEach((line, index) => {
-      const problem = checkLine(line);
-      if (problem !== null) {
-        throw new RangeError(`enemies: ${enemy.id} ma złą angielską kwestię "${String(line)}": ${problem}`);
-      }
-      const plLine = enemy.hitLinesPl[index]!;
-      if (splitLine(line).tags.join('|') !== splitLine(plLine).tags.join('|')) {
-        throw new RangeError(
-          `enemies: ${enemy.id} ma inną angielską kwestię nr ${String(index + 1)} (tagi emocji muszą się zgadzać z hitLinesPl)`,
-        );
-      }
-      const text = stripAudioTags(line);
-      if (text.length > MAX_HIT_LINE_LENGTH) {
-        throw new RangeError(
-          `enemies: ${enemy.id} ma za długą angielską kwestię (${String(text.length)} znaków, max ${String(MAX_HIT_LINE_LENGTH)}): "${text}"`,
-        );
-      }
-    });
-
-    if (
-      !Array.isArray(enemy.tauntLinesPl) ||
-      enemy.tauntLinesPl.length !== TAUNT_LINE_COUNT
-    ) {
-      throw new RangeError(
-        `enemies: ${enemy.id} ma złe przechwałki (tauntLinesPl) — musi być dokładnie ${String(TAUNT_LINE_COUNT)} (ma ${String(Array.isArray(enemy.tauntLinesPl) ? enemy.tauntLinesPl.length : 0)})`,
-      );
+    for (const line of hitDefault) {
+      const problem = checkTaggedLine(line, MAX_HIT_LINE_LENGTH, `hitLines.${DEFAULT_LANG}`);
+      if (problem !== null) throw new RangeError(`enemies: ${enemy.id} ${problem}`);
     }
-    for (const line of enemy.tauntLinesPl) {
-      const problem = checkLine(line);
-      if (problem !== null) {
+    for (const lang of SUPPORTED_LANGS) {
+      if (lang === DEFAULT_LANG) continue;
+      const lines = enemy.hitLines[lang];
+      if (lines === undefined) continue;
+      if (!Array.isArray(lines) || lines.length !== hitDefault.length) {
         throw new RangeError(
-          `enemies: ${enemy.id} ma złą przechwałkę \"${String(line)}\": ${problem}`,
+          `enemies: ${enemy.id} ma złe kwestie (hitLines.${lang}) — musi być tyle samo co hitLines.${DEFAULT_LANG} (${String(hitDefault.length)})`,
         );
       }
-      const text = stripAudioTags(line);
-      if (text.length > MAX_TAUNT_LINE_LENGTH) {
-        throw new RangeError(
-          `enemies: ${enemy.id} ma za długą przechwałkę (${String(text.length)} znaków, max ${String(MAX_TAUNT_LINE_LENGTH)}): \"${text}\"`,
-        );
-      }
+      lines.forEach((line, index) => {
+        const problem = checkTaggedLine(line, MAX_HIT_LINE_LENGTH, `hitLines.${lang}`);
+        if (problem !== null) throw new RangeError(`enemies: ${enemy.id} ${problem}`);
+        const defaultLine = hitDefault[index]!;
+        if (splitLine(line).tags.join('|') !== splitLine(defaultLine).tags.join('|')) {
+          throw new RangeError(
+            `enemies: ${enemy.id} ma inną kwestię nr ${String(index + 1)} w języku ${lang} (tagi emocji muszą się zgadzać z hitLines.${DEFAULT_LANG})`,
+          );
+        }
+      });
     }
 
-    if (!Array.isArray(enemy.tauntLinesEn) || enemy.tauntLinesEn.length !== enemy.tauntLinesPl.length) {
+    // --- przechwałki (tauntLines.{pl,en}) ---
+    if (!isRecord(enemy.tauntLines)) {
+      throw new RangeError(`enemies: ${enemy.id} nie ma listy przechwałek (tauntLines)`);
+    }
+    const tauntDefault = enemy.tauntLines[DEFAULT_LANG];
+    if (!Array.isArray(tauntDefault) || tauntDefault.length !== TAUNT_LINE_COUNT) {
       throw new RangeError(
-        `enemies: ${enemy.id} ma złe angielskie przechwałki (tauntLinesEn) — musi być tyle samo co tauntLinesPl (${String(enemy.tauntLinesPl.length)})`,
+        `enemies: ${enemy.id} ma złe przechwałki (tauntLines.${DEFAULT_LANG}) — musi być dokładnie ${String(TAUNT_LINE_COUNT)} (ma ${String(Array.isArray(tauntDefault) ? tauntDefault.length : 0)})`,
       );
     }
-    enemy.tauntLinesEn.forEach((line, index) => {
-      const problem = checkLine(line);
-      if (problem !== null) {
-        throw new RangeError(`enemies: ${enemy.id} ma złą angielską przechwałkę "${String(line)}": ${problem}`);
-      }
-      const plLine = enemy.tauntLinesPl[index]!;
-      if (splitLine(line).tags.join('|') !== splitLine(plLine).tags.join('|')) {
+    for (const line of tauntDefault) {
+      const problem = checkTaggedLine(line, MAX_TAUNT_LINE_LENGTH, `tauntLines.${DEFAULT_LANG}`);
+      if (problem !== null) throw new RangeError(`enemies: ${enemy.id} ${problem}`);
+    }
+    for (const lang of SUPPORTED_LANGS) {
+      if (lang === DEFAULT_LANG) continue;
+      const lines = enemy.tauntLines[lang];
+      if (lines === undefined) continue;
+      if (!Array.isArray(lines) || lines.length !== tauntDefault.length) {
         throw new RangeError(
-          `enemies: ${enemy.id} ma inną angielską przechwałkę nr ${String(index + 1)} (tagi emocji muszą się zgadzać z tauntLinesPl)`,
+          `enemies: ${enemy.id} ma złe angielskie przechwałki (tauntLines.${lang}) — musi być tyle samo co tauntLines.${DEFAULT_LANG} (${String(tauntDefault.length)})`,
         );
       }
-      const text = stripAudioTags(line);
-      if (text.length > MAX_TAUNT_LINE_LENGTH) {
-        throw new RangeError(
-          `enemies: ${enemy.id} ma za długą angielską przechwałkę (${String(text.length)} znaków, max ${String(MAX_TAUNT_LINE_LENGTH)}): "${text}"`,
-        );
-      }
-    });
+      lines.forEach((line, index) => {
+        const problem = checkTaggedLine(line, MAX_TAUNT_LINE_LENGTH, `tauntLines.${lang}`);
+        if (problem !== null) throw new RangeError(`enemies: ${enemy.id} ${problem}`);
+        const defaultLine = tauntDefault[index]!;
+        if (splitLine(line).tags.join('|') !== splitLine(defaultLine).tags.join('|')) {
+          throw new RangeError(
+            `enemies: ${enemy.id} ma inną przechwałkę nr ${String(index + 1)} w języku ${lang} (tagi emocji muszą się zgadzać z tauntLines.${DEFAULT_LANG})`,
+          );
+        }
+      });
+    }
 
     if (
       !Array.isArray(enemy.actions) ||
@@ -400,12 +430,10 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
 
     enemies.push({
       ...enemy,
-      cries: enemy.cries.slice(),
-      criesPl: enemy.criesPl.slice(),
-      hitLinesPl: enemy.hitLinesPl.slice(),
-      hitLinesEn: enemy.hitLinesEn.slice(),
-      tauntLinesPl: enemy.tauntLinesPl.slice(),
-      tauntLinesEn: enemy.tauntLinesEn.slice(),
+      name: { ...enemy.name },
+      cries: cloneLineMap(enemy.cries) as unknown as LocalizedList,
+      hitLines: cloneLineMap(enemy.hitLines) as unknown as LocalizedList,
+      tauntLines: cloneLineMap(enemy.tauntLines) as unknown as LocalizedList,
       actions: enemy.actions.map((action) => ({ ...action })),
     });
   }
@@ -414,24 +442,26 @@ export function parseEnemies(data: EnemiesData): readonly Enemy[] {
 }
 
 /**
- * Losuje okrzyk wroga z jego listy `cries`.
+ * Losuje okrzyk wroga z jego listy `cries` w podanym języku.
  * Losowanie idzie przez `rng.ts`, żeby to samo ziarno dawało ten sam okrzyk.
  */
-export function pickEnemyCry(rng: Rng, enemy: Enemy): string {
-  return rng.pick(enemy.cries);
+export function pickEnemyCry(rng: Rng, enemy: Enemy, lang = DEFAULT_LANG): string {
+  return rng.pick(localizedList(enemy.cries, lang));
 }
 
 /**
- * Losuje polską kwestię po trafieniu, ale nigdy nie powtarza `lastLine`
- * (kwestii powiedzianej przed chwilą). Gdy wróg ma tylko jedną kwestię,
- * zwraca ją mimo wszystko.
+ * Losuje kwestię po trafieniu w podanym języku, ale nigdy nie powtarza
+ * `lastLine` (kwestii powiedzianej przed chwilą). Gdy wróg ma tylko jedną
+ * kwestię, zwraca ją mimo wszystko.
  */
 export function pickEnemyHitLine(
   rng: Rng,
   enemy: Enemy,
   lastLine: string | null = null,
+  lang = DEFAULT_LANG,
 ): string {
+  const lines = localizedList(enemy.hitLines, lang);
   const fresh =
-    lastLine === null ? enemy.hitLinesPl : enemy.hitLinesPl.filter((line) => line !== lastLine);
-  return rng.pick(fresh.length > 0 ? fresh : enemy.hitLinesPl);
+    lastLine === null ? lines : lines.filter((line) => line !== lastLine);
+  return rng.pick(fresh.length > 0 ? fresh : lines);
 }

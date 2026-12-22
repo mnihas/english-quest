@@ -175,7 +175,7 @@ describe('buildEnemyVoiceLines', () => {
   it('domyślnie (polski) łączy polskie okrzyki i polskie kwestie po trafieniu, bez tagów', () => {
     resetSettings();
     const lines = buildEnemyVoiceLines(slime);
-    expect(lines).toHaveLength(slime.criesPl.length + slime.hitLinesPl.length);
+    expect(lines).toHaveLength(slime.cries.pl!.length + slime.hitLines.pl!.length);
 
     const cry = lines[0]!;
     expect(cry.key).toBe('slime/cry-pl-1');
@@ -203,8 +203,8 @@ describe('buildEnemyVoiceLines', () => {
     const hit = lines.find((line) => line.key === 'slime/hit-en-1')!;
     expect(hit.kind).toBe('hit');
     expect(hit.lang).toBe('en');
-    expect(hit.text).toBe(stripAudioTags(slime.hitLinesEn[0]!));
-    expect(hit.translation).toBe(stripAudioTags(slime.hitLinesPl[0]!));
+    expect(hit.text).toBe(stripAudioTags(slime.hitLines.en![0]!));
+    expect(hit.translation).toBe(stripAudioTags(slime.hitLines.pl![0]!));
   });
 
   it('każda kwestia ma unikalny klucz', () => {
@@ -344,11 +344,11 @@ describe('język wrogów w ustawieniach (W-79)', () => {
           const expectedTexts =
             afterHit.kind === 'cry'
               ? afterHit.lang === 'pl'
-                ? enemy.criesPl
-                : enemy.cries.map(stripAudioTags)
+                ? enemy.cries.pl!
+                : enemy.cries.en!.map(stripAudioTags)
               : afterHit.lang === 'pl'
-                ? enemy.hitLinesPl.map(stripAudioTags)
-                : enemy.hitLinesEn.map(stripAudioTags);
+                ? enemy.hitLines.pl!.map(stripAudioTags)
+                : enemy.hitLines.en!.map(stripAudioTags);
           if (!expectedTexts.includes(afterHit.text)) {
             problems.push(`${enemy.id}: ${afterHit.kind} „${afterHit.text}” nie należy do danych w języku ${afterHit.lang}`);
           }
@@ -367,8 +367,8 @@ describe('język wrogów w ustawieniach (W-79)', () => {
             problems.push(`${enemy.id}: angielska przechwałka bez polskiego tłumaczenia`);
           }
           const tauntTexts = lineLang === 'pl'
-            ? enemy.tauntLinesPl.map(stripAudioTags)
-            : enemy.tauntLinesEn.map(stripAudioTags);
+            ? enemy.tauntLines.pl!.map(stripAudioTags)
+            : enemy.tauntLines.en!.map(stripAudioTags);
           if (!tauntTexts.includes(taunt.text)) {
             problems.push(`${enemy.id}: przechwałka „${taunt.text}” nie należy do danych w języku ${taunt.lang}`);
           }

@@ -129,12 +129,13 @@ zamiast „COMBO xN”.
 
 Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 „Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
-panel z żółtą ramką, tytuł „Ustawienia”, 5 wierszy (nazwa po lewej, duży
-przełącznik po prawej): Dźwięk wł./wył. (zielony, gdy włączony), Dymki wrogów
-wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
-Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83);
-[plan, W-93] nowy pierwszy wiersz „Język gry” (polski/angielski, kolejne języki z listy);
-6 wierszy muszą się zmieścić w 540 px wysokości (w razie potrzeby niższe wiersze);
+panel z żółtą ramką, tytuł „Ustawienia”, 6 wierszy (nazwa po lewej, duży
+przełącznik po prawej): Język gry (przełącznik po kolei przez wszystkie języki
+z `SUPPORTED_LANGS`, W-92, W-93), Dźwięk wł./wył. (zielony, gdy włączony), Dymki
+wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
+Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
+Napisy okienka zmieniają się od razu po zmianie języka gry. Odstęp między wierszami
+6 px, żeby 6 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
 
@@ -178,3 +179,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-22 | Zębatka w prawym górnym rogu ekranu startowego, okienko „Ustawienia” z 4 przełącznikami | ustawienia dźwięku i języka wrogów (W-80) |
 | 2026-12-22 | Przycisk wyjścia (drzwi 44×44) za wyciszeniem w pasku górnym walki i okienko „Zostań” / „Wyjdź” | wyjście z walki do ekranu startowego (W-84) |
 | 2026-12-22 | Piąty wiersz „Karty i wrogowie” (polski/angielski) w okienku „Ustawienia” | wybór angielskich tekstów kart i nazw wrogów (W-83) |
+| 2026-12-23 | Pierwszy wiersz „Język gry” w okienku „Ustawienia”, 6 wierszy (odstęp 6 px), napisy ekranu startowego i okienka zmieniają się od razu | cała gra po polsku albo angielsku (W-92, W-93) |

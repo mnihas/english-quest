@@ -17,6 +17,8 @@
 
 import { pickWord } from './difficulty';
 import type { WordProgressMap } from './difficulty';
+import { localizedText } from './i18n';
+import { getCardLang } from './settings';
 import type { QuestionKind } from './questions';
 import type { Rng } from './rng';
 import type { DeckCard, Word } from './types';
@@ -330,7 +332,7 @@ export function totalCards(deck: DeckState): number {
 
 /** Etykieta karty z numerem egzemplarza, np. „Uderzenie#3” — kopie są rozróżnialne. */
 export function cardLabel(instance: CardInstance): string {
-  return `${instance.card.name}#${String(instance.uid)}`;
+  return `${localizedText(instance.card.name, getCardLang()) ?? ''}#${String(instance.uid)}`;
 }
 
 /** Jedna grupa w oknie „Talia”: karta i liczba jej kopii. */
@@ -360,7 +362,12 @@ function groupPile(pile: readonly CardInstance[]): DeckGroup[] {
 
   return [...groups.values()]
     .map((group) => ({ card: group.card, count: group.ids.length, ids: group.ids }))
-    .sort((a, b) => a.card.name.localeCompare(b.card.name, 'pl'));
+    .sort((a, b) => {
+      const lang = getCardLang();
+      const nameA = localizedText(a.card.name, lang) ?? '';
+      const nameB = localizedText(b.card.name, lang) ?? '';
+      return nameA.localeCompare(nameB, lang === 'pl' ? 'pl' : 'en');
+    });
 }
 
 /** Trzy listy kart (do dobrania, odrzucone, w ręce) pogrupowane po nazwie. */
@@ -380,9 +387,11 @@ export interface DeckLists {
 }
 
 function expandedLabels(groups: readonly DeckGroup[]): string[] {
-  return groups.flatMap((group) =>
-    group.ids.map((id) => id.replace(/^[^#]*#/, `${group.card.name}#`)),
-  );
+  const lang = getCardLang();
+  return groups.flatMap((group) => {
+    const name = localizedText(group.card.name, lang) ?? '';
+    return group.ids.map((id) => id.replace(/^[^#]*#/, `${name}#`));
+  });
 }
 
 /** Trzy listy kart z numerami egzemplarzy, posortowane po nazwie. */

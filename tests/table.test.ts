@@ -5,7 +5,7 @@ import type { DeckCard } from '../src/systems/types';
 function card(id: string, name = id): DeckCard {
   return {
     id,
-    name,
+    name: { pl: name, en: name },
     faction: 'kowale',
     art: null,
     damage: 1,

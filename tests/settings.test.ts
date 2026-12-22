@@ -8,6 +8,7 @@ import {
   getEnemyCryLang,
   getEnemyLineLang,
   getSettings,
+  getUiLang,
   isSoundEnabled,
   loadSettings,
   parseSettings,
@@ -18,6 +19,7 @@ import {
   setEnemyCryLang,
   setEnemyLineLang,
   setSoundEnabled,
+  setUiLang,
   type SettingsStorage,
 } from '../src/systems/settings';
 
@@ -36,6 +38,29 @@ function makeStorage(initial: Record<string, string> = {}): SettingsStorage & { 
 describe('ustawienia gry', () => {
   beforeEach(() => {
     resetSettings();
+  });
+
+  it('domyślnie cała gra jest po polsku i dźwięk jest włączony', () => {
+    expect(DEFAULT_SETTINGS.uiLang).toBe('pl');
+    expect(getUiLang()).toBe('pl');
+    expect(getSettings().uiLang).toBe('pl');
+  });
+
+  it('język gry zmienia się osobno i zapisuje (W-93)', () => {
+    setUiLang('en');
+    expect(getUiLang()).toBe('en');
+    expect(getSettings()).toEqual({ ...DEFAULT_SETTINGS, uiLang: 'en' });
+    expect(getCardLang()).toBe('pl');
+    expect(getEnemyCryLang()).toBe('pl');
+    expect(getEnemyLineLang()).toBe('pl');
+
+    setUiLang('pl');
+    expect(getUiLang()).toBe('pl');
+    expect(getSettings()).toEqual(DEFAULT_SETTINGS);
+
+    setUiLang('en');
+    resetSettings();
+    expect(getUiLang()).toBe('pl');
   });
 
   it('domyślnie dymki wrogów są ukryte, dźwięk włączony', () => {
@@ -126,6 +151,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
   it('zapisuje pod osobnym kluczem z polem version i odczytuje z powrotem', () => {
     const storage = makeStorage();
 
+    setUiLang('en', storage);
     setSoundEnabled(false, storage);
     setEnemyBubblesEnabled(true, storage);
     setEnemyCryLang('en', storage);
@@ -138,6 +164,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     const parsed = JSON.parse(raw!) as Record<string, unknown>;
     expect(parsed.version).toBe(SETTINGS_VERSION);
     expect(parsed).toMatchObject({
+      uiLang: 'en',
       soundEnabled: false,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
@@ -150,6 +177,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(isSoundEnabled()).toBe(true);
     const loaded = loadSettings(storage);
     expect(loaded).toEqual({
+      uiLang: 'en',
       soundEnabled: false,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
@@ -163,6 +191,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     const storage = makeStorage({
       [SETTINGS_KEY]: JSON.stringify({
         version: SETTINGS_VERSION,
+        uiLang: 'en',
         soundEnabled: false,
         showEnemyBubbles: true,
         enemyCryLang: 'en',
@@ -172,6 +201,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     });
 
     const loaded = loadSettings(storage);
+    expect(loaded.uiLang).toBe('en');
     expect(loaded.soundEnabled).toBe(false);
     expect(loaded.showEnemyBubbles).toBe(true);
     expect(loaded.enemyCryLang).toBe('en');
@@ -184,7 +214,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(saved.version).toBe(SETTINGS_VERSION);
   });
 
-  it('stare ustawienia bez cardLang dostają polski (W-83)', () => {
+  it('stare ustawienia bez cardLang i uiLang dostają polski (W-83, W-93)', () => {
     const parsed = parseSettings(
       JSON.stringify({
         version: 1,
@@ -195,6 +225,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       }),
     );
     expect(parsed).toEqual({
+      uiLang: 'pl',
       soundEnabled: false,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
@@ -217,6 +248,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     const parsed = parseSettings(
       JSON.stringify({
         version: 1,
+        uiLang: 'klingon',
         soundEnabled: false,
         showEnemyBubbles: 'tak',
         enemyCryLang: 'klingon',
@@ -225,6 +257,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       }),
     );
     expect(parsed).toEqual({
+      uiLang: 'pl',
       soundEnabled: false,
       showEnemyBubbles: false,
       enemyCryLang: 'pl',

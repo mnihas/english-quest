@@ -1,5 +1,25 @@
 {
-  "version": 1,
-  "effects": ["squash", "stars", "comic", "flight"],
-  "comicWords": ["BONK!", "BOING!", "PLOP!", "ŁUP!", "ZONK!"]
+  "version": 2,
+  "effects": [
+    "squash",
+    "stars",
+    "comic",
+    "flight"
+  ],
+  "comicWords": {
+    "pl": [
+      "BONK!",
+      "BOING!",
+      "PLOP!",
+      "ŁUP!",
+      "ZONK!"
+    ],
+    "en": [
+      "BONK!",
+      "BOING!",
+      "PLOP!",
+      "THUD!",
+      "ZAP!"
+    ]
+  }
 }

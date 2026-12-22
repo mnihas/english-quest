@@ -70,7 +70,8 @@ import {
   speakWord,
 } from '../systems/speech';
 import type { WordSpeechMode } from '../systems/speech';
-import { areEnemyBubblesEnabled } from '../systems/settings';
+import { localizedList } from '../systems/i18n';
+import { areEnemyBubblesEnabled, getUiLang } from '../systems/settings';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import {
@@ -2763,7 +2764,9 @@ export class BattleScene extends Phaser.Scene {
     const ids = special
       ? pickSpecialEffects(this.rng, EFFECTS.effects)
       : [pickHitEffect(this.rng, EFFECTS.effects)];
-    const comicWord = ids.includes('comic') ? pickComicWord(this.rng, EFFECTS.comicWords) : '';
+    const comicWord = ids.includes('comic')
+      ? pickComicWord(this.rng, localizedList(EFFECTS.comicWords, getUiLang()))
+      : '';
 
     this.hitEffects.play(ids, this.enemy, {
       baseScale: this.enemy.scaleX,

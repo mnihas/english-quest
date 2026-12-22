@@ -13,6 +13,7 @@
  */
 
 import { stripAudioTags } from './enemies';
+import { DEFAULT_LANG, SUPPORTED_LANGS, localizedList, type Lang } from './i18n';
 import type { Rng } from './rng';
 import { getSettings } from './settings';
 import type { Enemy } from './types';
@@ -20,8 +21,8 @@ import type { Enemy } from './types';
 /** Rodzaje kwestii: okrzyk po angielsku, kwestia po trafieniu i przechwałka po udanym ciosie. */
 export type VoiceLineKind = 'cry' | 'hit' | 'taunt';
 
-/** Języki nagrań w manifeście. */
-export type VoiceLineLang = 'en' | 'pl';
+/** Języki nagrań w manifeście (kody z `SUPPORTED_LANGS`). */
+export type VoiceLineLang = Lang;
 
 /** Jeden wpis manifestu — jeden plik MP3. */
 export interface VoiceManifestEntry {
@@ -50,7 +51,7 @@ export interface EnemyVoiceLine {
 }
 
 /** Dozwolone języki wpisu manifestu. */
-const LANGS: readonly VoiceLineLang[] = ['en', 'pl'];
+const LANGS: readonly VoiceLineLang[] = SUPPORTED_LANGS;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -129,73 +130,81 @@ export function resetVoiceManifestCache(): void {
 }
 
 /**
- * Spisuje okrzyki wroga w wybranym języku (W-79).
+ * Klucz nagrania w manifeście. Stare nazwy plików zostają (W-92, W-93):
+ * okrzyk PL = `cry-pl-N`, okrzyk EN = `cry-N`, kwestia PL = `hit-N`,
+ * kwestia EN = `hit-en-N`, przechwałka PL = `taunt-N`, EN = `taunt-en-N`.
+ */
+function legacyKeyPrefix(kind: VoiceLineKind, lang: VoiceLineLang): string {
+  if (kind === 'cry') {
+    if (lang === 'pl') return 'cry-pl';
+    if (lang === 'en') return 'cry';
+    return `cry-${lang}`;
+  }
+  if (kind === 'hit') {
+    if (lang === 'pl') return 'hit';
+    if (lang === 'en') return 'hit-en';
+    return `hit-${lang}`;
+  }
+  if (lang === 'pl') return 'taunt';
+  if (lang === 'en') return 'taunt-en';
+  return `taunt-${lang}`;
+}
+
+/** Polskie (domyślne) tłumaczenie kwestii o tym samym numerze, bez tagów. */
+function translationFor(enemy: Enemy, field: 'cries' | 'hitLines' | 'tauntLines', index: number): string | null {
+  const lines = localizedList(enemy[field], DEFAULT_LANG);
+  const line = lines[index];
+  return line === undefined ? null : stripAudioTags(line);
+}
+
+/**
+ * Spisuje okrzyki wroga w wybranym języku (W-79, W-92).
  *
  * Angielskie okrzyki mają stare klucze `cry-1`… (nagrania już istnieją),
- * polskie — `cry-pl-1`… Tłumaczenie (w dymku) jest tylko przy angielskim
- * tekście: wtedy w `translation` ląduje polski okrzyk o tym samym numerze.
+ * polskie — `cry-pl-1`… Tłumaczenie (w dymku) jest tylko przy tekście
+ * w języku innym niż domyślny: wtedy w `translation` ląduje polski okrzyk
+ * o tym samym numerze.
  */
 export function buildEnemyCryLines(
   enemy: Enemy,
   lang: VoiceLineLang = getSettings().enemyCryLang,
 ): EnemyVoiceLine[] {
-  if (lang === 'pl') {
-    return enemy.criesPl.map((line, index) => ({
-      key: `${enemy.id}/cry-pl-${String(index + 1)}`,
-      kind: 'cry',
-      lang: 'pl',
-      text: line.trim(),
-      translation: null,
-    }));
-  }
-
-  return enemy.cries.map((cry, index) => {
-    const translation = enemy.criesPl[index]?.trim() ?? '';
-    return {
-      key: `${enemy.id}/cry-${String(index + 1)}`,
-      kind: 'cry',
-      lang: 'en',
-      text: stripAudioTags(cry),
-      translation: translation === '' ? null : translation,
-    };
-  });
+  const lines = localizedList(enemy.cries, lang);
+  const prefix = legacyKeyPrefix('cry', lang);
+  return lines.map((line, index) => ({
+    key: `${enemy.id}/${prefix}-${String(index + 1)}`,
+    kind: 'cry',
+    lang,
+    text: lang === DEFAULT_LANG ? line.trim() : stripAudioTags(line),
+    translation: lang === DEFAULT_LANG ? null : translationFor(enemy, 'cries', index),
+  }));
 }
 
 /**
- * Spisuje kwestie wroga po trafieniu w wybranym języku (W-79).
+ * Spisuje kwestie wroga po trafieniu w wybranym języku (W-79, W-92).
  *
  * Polskie mają stare klucze `hit-1`…, angielskie — `hit-en-1`…
- * Przy angielskiej kwestii w `translation` jest polska wersja o tym samym numerze.
+ * Przy kwestii w innym języku niż domyślny w `translation` jest polska wersja
+ * o tym samym numerze.
  */
 export function buildEnemyHitLines(
   enemy: Enemy,
   lang: VoiceLineLang = getSettings().enemyLineLang,
 ): EnemyVoiceLine[] {
-  if (lang === 'pl') {
-    return enemy.hitLinesPl.map((line, index) => ({
-      key: `${enemy.id}/hit-${String(index + 1)}`,
-      kind: 'hit',
-      lang: 'pl',
-      text: stripAudioTags(line),
-      translation: null,
-    }));
-  }
-
-  return enemy.hitLinesEn.map((line, index) => {
-    const plLine = enemy.hitLinesPl[index];
-    return {
-      key: `${enemy.id}/hit-en-${String(index + 1)}`,
-      kind: 'hit',
-      lang: 'en',
-      text: stripAudioTags(line),
-      translation: plLine === undefined ? null : stripAudioTags(plLine),
-    };
-  });
+  const lines = localizedList(enemy.hitLines, lang);
+  const prefix = legacyKeyPrefix('hit', lang);
+  return lines.map((line, index) => ({
+    key: `${enemy.id}/${prefix}-${String(index + 1)}`,
+    kind: 'hit',
+    lang,
+    text: stripAudioTags(line),
+    translation: lang === DEFAULT_LANG ? null : translationFor(enemy, 'hitLines', index),
+  }));
 }
 
 /**
  * Spisuje wszystkie kwestie po trafieniu: okrzyki (język `enemyCryLang`)
- * i kwestie z `hitLines*` (język `enemyLineLang`). Plik nagrania sprawdzamy
+ * i kwestie z `hitLines` (język `enemyLineLang`). Plik nagrania sprawdzamy
  * osobno (`voiceFileFor`), bo manifest pobiera się w tle i może go jeszcze nie być.
  */
 export function buildEnemyVoiceLines(
@@ -207,33 +216,22 @@ export function buildEnemyVoiceLines(
 }
 
 /**
- * Spisuje przechwałki wroga (`tauntLinesPl` / `tauntLinesEn`) w wybranym języku (W-79).
+ * Spisuje przechwałki wroga (`tauntLines`) w wybranym języku (W-79, W-92).
  * Polskie mają stare klucze `taunt-1`…`taunt-8`, angielskie — `taunt-en-1`…`taunt-en-8`.
  */
 export function buildEnemyTauntLines(
   enemy: Enemy,
   lang: VoiceLineLang = getSettings().enemyLineLang,
 ): EnemyVoiceLine[] {
-  if (lang === 'pl') {
-    return enemy.tauntLinesPl.map((line, index) => ({
-      key: `${enemy.id}/taunt-${String(index + 1)}`,
-      kind: 'taunt',
-      lang: 'pl',
-      text: stripAudioTags(line),
-      translation: null,
-    }));
-  }
-
-  return enemy.tauntLinesEn.map((line, index) => {
-    const plLine = enemy.tauntLinesPl[index];
-    return {
-      key: `${enemy.id}/taunt-en-${String(index + 1)}`,
-      kind: 'taunt',
-      lang: 'en',
-      text: stripAudioTags(line),
-      translation: plLine === undefined ? null : stripAudioTags(plLine),
-    };
-  });
+  const lines = localizedList(enemy.tauntLines, lang);
+  const prefix = legacyKeyPrefix('taunt', lang);
+  return lines.map((line, index) => ({
+    key: `${enemy.id}/${prefix}-${String(index + 1)}`,
+    kind: 'taunt',
+    lang,
+    text: stripAudioTags(line),
+    translation: lang === DEFAULT_LANG ? null : translationFor(enemy, 'tauntLines', index),
+  }));
 }
 
 /** Plik MP3 dla kwestii albo `null`, gdy manifest go nie zna. */

@@ -113,7 +113,7 @@ export class BootScene extends Phaser.Scene {
     });
 
     // Okienko ustawień (W-80) i zębatka w prawym górnym rogu.
-    this.settingsOverlay = new SettingsOverlay(this);
+    this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
     this.gearButton = new PixelButton(this, {
       icon: paintGearIcon,
       onClick: () => this.openSettings(),
@@ -168,6 +168,13 @@ export class BootScene extends Phaser.Scene {
       this.gearSize,
     );
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
+  }
+
+  /** Odświeża napisy ekranu startowego po zmianie języka gry w ustawieniach (W-93). */
+  private refreshTexts(): void {
+    this.title.setText(text('app.title'));
+    this.hint.setText(text('boot.tap'));
+    this.layout();
   }
 
   /** Dotknięcie ekranu poza okienkiem i zębatką zaczyna grę. */

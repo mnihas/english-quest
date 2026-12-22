@@ -13,8 +13,9 @@ import {
   popupLabel,
 } from '../src/systems/cardText';
 import { parseEnemies } from '../src/systems/enemies';
-import { resetSettings, setCardLang } from '../src/systems/settings';
-import { hasText } from '../src/systems/texts';
+import { SUPPORTED_LANGS } from '../src/systems/i18n';
+import { resetSettings, setCardLang, setUiLang } from '../src/systems/settings';
+import { text } from '../src/systems/texts';
 import type { DeckCard, DeckData, EnemiesData, TextsData } from '../src/systems/types';
 
 const deckData = rawDeck as unknown as DeckData;
@@ -25,88 +26,95 @@ const CARDS = deckData.cards;
 const FACTIONS = ['kowale', 'kupcy', 'straznicy'] as const;
 const EFFECT_TYPES = ['damage', 'heart', 'shield', 'draw'] as const;
 
-describe('angielskie teksty kart i wrogów (W-83)', () => {
+describe('angielskie teksty kart i wrogów (W-83, W-92)', () => {
   beforeEach(() => {
     resetSettings(null);
   });
 
-  it('każda karta ma angielską nazwę i podpowiedź', () => {
+  it('każda karta ma nazwę i podpowiedź w każdym języku', () => {
     const problems: string[] = [];
     for (const card of CARDS) {
-      if (typeof card.nameEn !== 'string' || card.nameEn.trim() === '') {
-        problems.push(`${card.id}: brak nameEn`);
-      }
-      const hintKey = `card.hint.${card.id}.en`;
-      if (!hasText(hintKey) || textsData.texts[hintKey]!.trim() === '') {
-        problems.push(`${card.id}: brak ${hintKey}`);
+      for (const lang of SUPPORTED_LANGS) {
+        if (typeof card.name[lang] !== 'string' || card.name[lang]!.trim() === '') {
+          problems.push(`${card.id}: brak name.${lang}`);
+        }
+        const hintKey = `card.hint.${card.id}`;
+        const hint = textsData.texts[hintKey]?.[lang];
+        if (typeof hint !== 'string' || hint.trim() === '') {
+          problems.push(`${card.id}: brak ${hintKey}.${lang}`);
+        }
       }
     }
     expect(problems).toEqual([]);
   });
 
-  it('każdy wróg ma angielską nazwę', () => {
+  it('każdy wróg ma nazwę w każdym języku', () => {
     const problems: string[] = [];
     for (const enemy of enemies) {
-      if (typeof enemy.nameEn !== 'string' || enemy.nameEn.trim() === '') {
-        problems.push(`${enemy.id}: brak nameEn`);
+      for (const lang of SUPPORTED_LANGS) {
+        if (typeof enemy.name[lang] !== 'string' || enemy.name[lang]!.trim() === '') {
+          problems.push(`${enemy.id}: brak name.${lang}`);
+        }
       }
     }
     expect(problems).toEqual([]);
   });
 
-  it('każda frakcja, efekt i opis sojuszu mają angielską wersję', () => {
+  it('każda frakcja, efekt i opis sojuszu mają wersję w każdym języku', () => {
     const keys: string[] = [
-      'battle.allyCard.en',
-      'battle.allyNote.en',
-      'battle.popupAlly.en',
-      'battle.popupDamage.en',
-      'battle.popupShield.en',
-      'battle.popupHeart.en',
-      'battle.popupDraw.en',
-      'battle.popupShieldMany.en',
-      'battle.popupHeartMany.en',
-      'battle.popupDrawMany.en',
+      'battle.allyCard',
+      'battle.allyNote',
+      'battle.popupAlly',
+      'battle.popupDamage',
+      'battle.popupShield',
+      'battle.popupHeart',
+      'battle.popupDraw',
+      'battle.popupShieldMany',
+      'battle.popupHeartMany',
+      'battle.popupDrawMany',
     ];
     for (const faction of FACTIONS) {
-      keys.push(`faction.${faction}.en`, `faction.${faction}.full.en`);
+      keys.push(`faction.${faction}`, `faction.${faction}.full`, `faction.${faction}.inst`);
     }
     for (const type of EFFECT_TYPES) {
       keys.push(
-        `effect.${type}.en`,
-        `effect.short.${type}.en`,
-        `effect.short.${type}Many.en`,
+        `effect.${type}`,
+        `effect.short.${type}`,
+        `effect.short.${type}Many`,
       );
     }
 
     const problems: string[] = [];
     for (const key of keys) {
-      const value = textsData.texts[key];
-      if (typeof value !== 'string' || value.trim() === '') {
-        problems.push(`brak ${key}`);
+      for (const lang of SUPPORTED_LANGS) {
+        const value = textsData.texts[key]?.[lang];
+        if (typeof value !== 'string' || value.trim() === '') {
+          problems.push(`brak ${key}.${lang}`);
+        }
       }
     }
     expect(problems).toEqual([]);
   });
 
   it('najdłuższe angielskie teksty mieszczą się w miejscach polskich tekstów', () => {
-    const maxPlName = Math.max(...CARDS.map((card) => card.name.length));
+    const maxPlName = Math.max(...CARDS.map((card) => card.name.pl!.length));
     const maxPlHint = Math.max(
-      ...CARDS.map((card) => textsData.texts[`card.hint.${card.id}`]!.length),
+      ...CARDS.map((card) => textsData.texts[`card.hint.${card.id}`]!.pl!.length),
     );
     const maxPlFaction = Math.max(
-      ...FACTIONS.map((faction) => textsData.texts[`faction.${faction}`]!.length),
+      ...FACTIONS.map((faction) => textsData.texts[`faction.${faction}`]!.pl!.length),
     );
 
     for (const card of CARDS) {
-      expect(card.nameEn!.length, `${card.id} nameEn`).toBeLessThanOrEqual(maxPlName);
+      expect(card.name.en!.length, `${card.id} name.en`).toBeLessThanOrEqual(maxPlName);
       expect(
-        textsData.texts[`card.hint.${card.id}.en`]!.length,
+        textsData.texts[`card.hint.${card.id}`]!.en!.length,
         `${card.id} hint.en`,
       ).toBeLessThanOrEqual(maxPlHint);
     }
     for (const faction of FACTIONS) {
       expect(
-        textsData.texts[`faction.${faction}.en`]!.length,
+        textsData.texts[`faction.${faction}`]!.en!.length,
         `${faction}.en`,
       ).toBeLessThanOrEqual(maxPlFaction);
     }
@@ -121,7 +129,7 @@ describe('angielskie teksty kart i wrogów (W-83)', () => {
   });
 });
 
-describe('wybór języka kart (W-83)', () => {
+describe('wybór języka kart (W-83, W-93)', () => {
   beforeEach(() => {
     resetSettings(null);
   });
@@ -167,7 +175,7 @@ describe('wybór języka kart (W-83)', () => {
     setCardLang('en');
     const noName: DeckCard = {
       id: 'test',
-      name: 'Polska nazwa',
+      name: { pl: 'Polska nazwa' },
       faction: 'kowale',
       art: null,
       damage: 0,
@@ -176,12 +184,18 @@ describe('wybór języka kart (W-83)', () => {
     };
     expect(cardName(noName)).toBe('Polska nazwa');
 
-    const enemy = { ...enemies[0]!, nameEn: undefined };
+    const enemy = { ...enemies[0]!, name: { pl: 'Śluz' } };
     expect(enemyName(enemy)).toBe('Śluz');
 
-    // Klucz spoza grupy kart (albo bez wersji .en) zostaje po polsku.
-    expect(cardText('battle.won')).toBe('Wygrana!');
     // Nieznany klucz nie wywala gry — zwraca sam klucz jak text().
     expect(cardText('nie.ma.takiego.klucza')).toBe('nie.ma.takiego.klucza');
+  });
+
+  it('język interfejsu i język kart działają niezależnie (W-93)', () => {
+    setUiLang('en');
+    setCardLang('pl');
+    expect(text('battle.won')).toBe('You win!');
+    expect(cardText('faction.kowale')).toBe('Kowale');
+    expect(cardName(byId('cios'))).toBe('Uderzenie');
   });
 });

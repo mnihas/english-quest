@@ -40,11 +40,13 @@ historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
 - **Wróg:** życie 1–6, tarcza wroga, imię, sprite, głos, kwestie i lista akcji
   z `src/data/enemies.json`. Kolejność w pliku = kolejność walk (W-1).
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
-- Nazwy i opisy kart, frakcje, podpowiedzi i efekty oraz nazwy wrogów mogą być po angielsku
-  (ustawienie „Karty i wrogowie”, `cardLang` w `settings.ts`, domyślnie polski, W-83).
-- [plan] Cała gra ma wersję polską i angielską (ustawienie „Język gry”, domyślnie polski),
-  a kolejne języki da się dopisać w danych; pytania zawsze sprawdzają angielski (W-92, W-93).
-  Pytania w walce, menu i reszta napisów gry zostają po polsku.
+- Cała gra ma wersję polską i angielską (ustawienie „Język gry”, `uiLang` w `settings.ts`,
+  domyślnie polski, W-92, W-93). Wszystkie napisy interfejsu leżą w `texts.json` jako mapy
+  po kodzie języka; nowy język to dopisanie kodu do `SUPPORTED_LANGS` w `src/systems/i18n.ts`
+  i tłumaczeń w danych. Brak tłumaczenia pokazuje polski tekst. Pytania zawsze sprawdzają
+  angielski (słowa i zdania to pary PL–EN).
+- Nazwy i opisy kart, frakcje, podpowiedzi i efekty oraz nazwy wrogów mają osobne ustawienie
+  „Karty i wrogowie” (`cardLang` w `settings.ts`, domyślnie polski, W-83).
 - Z walki można wyjść do ekranu startowego (scena Boot) po potwierdzeniu; runa przepada,
   postęp słówek i rekordy zostają (W-84).
 
@@ -174,15 +176,15 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 5. Wrogowie, głosy i efekty
 
 - Po trafieniu wróg mówi losową kwestię w języku wybranym w ustawieniach (W-79):
-  okrzyk (`cries` / `criesPl`) albo kwestię z `hitLinesPl` / `hitLinesEn`.
+  okrzyk z `cries` albo kwestię z `hitLines` (listy w językach `pl` i `en`, W-92).
   Przy angielskim tekście dymek pokazuje polskie tłumaczenie w nawiasie.
   Ta sama kwestia nie powtarza się dwa razy z rzędu (W-30).
 - Gdy wróg w swojej turze odbierze bohaterowi serce, przechwala się: losowa z 8
-  śmiesznych polskich kwestii (`tauntLinesPl`), nagranych tym samym głosem; bez powtórki
+  śmiesznych kwestii (`tauntLines`), nagranych tym samym głosem; bez powtórki
   dwa razy z rzędu. Gdy cały cios zatrzymała tarcza, wróg milczy (W-76).
 - Przy pudle (zła odpowiedź przy zagrywaniu karty) najpierw okienko pokazuje i czyta
   poprawną parę słów (W-87), a potem wróg się przechwala: losowa kwestia z tych samych
-  8 `tauntLinesPl` i nagrań; także gdy punkt ciosu zabrała tylko tarcza. Głosy się nie
+  8 `tauntLines` i nagrań; także gdy punkt ciosu zabrała tylko tarcza. Głosy się nie
   nakładają. Gra nie czeka na koniec kwestii: gracz od razu może zagrać następną kartę,
   a nowa kwestia wroga ucina poprzednią. Ta sama kwestia nie pada dwa razy z rzędu,
   także na przełomie pudła i tury wroga (wspólna pamięć). Gdy pudło kończy walkę
@@ -195,10 +197,10 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
   Klucz API nigdy nie trafia do kodu gry (W-72).
 - Język wrogów wybiera się w `settings.ts`, osobno dla okrzyków (`enemyCryLang`) i dla
   kwestii (`enemyLineLang`): polski albo angielski, domyślnie oba polskie. Każdy tekst ma
-  wersję PL i EN o tym samym numerze i z tymi samymi tagami emocji (`cries` / `criesPl`,
-  `hitLinesPl` / `hitLinesEn`, `tauntLinesPl` / `tauntLinesEn`); stare nagrania zostają pod
-  dotychczasowymi nazwami, a `npm run voices` dogrywa tylko brakujące wersje. Język zmienia
-  się w okienku „Ustawienia” z ekranu głównego (W-79, W-80).
+  wersję PL i EN o tym samym numerze i z tymi samymi tagami emocji (mapy `cries`, `hitLines`,
+  `tauntLines`); stare nagrania zostają pod dotychczasowymi nazwami, a manifest głosów mówi,
+  który plik to który język. `npm run voices` dogrywa tylko brakujące wersje. Język zmienia
+  się w okienku „Ustawienia” z ekranu głównego (W-79, W-80, W-92).
 - Dymki z okrzykami są domyślnie wyłączone (`settings.ts`); włącza się je w okienku
   „Ustawienia” (W-31).
 - Cztery śmieszne efekty trafienia: zgniecenie, gwiazdki, komiksowy napis („BUM!”), odlot (W-32).
@@ -209,7 +211,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
   (dziś 2): rekordy, postęp słówek, czy widziano podpowiedzi (W-42).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. [plan] Migracja zamiast kasowania przy zmianie wersji (W-42).
-- Ustawienia (dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
+- Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
   osobno: klucz `english-quest/settings` z polem `version`, tylko przez `src/systems/settings.ts`,
   zmieniane w okienku „Ustawienia” z ekranu głównego. Zły zapis albo nieznana wartość
   daje wartości domyślne (dla tej pozycji) i nie wywala gry. Wyciszenie w walce i „Dźwięk”

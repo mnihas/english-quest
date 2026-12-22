@@ -7,19 +7,19 @@ import type { Enemy, EnemyAction } from '../src/systems/types';
 function enemy(id: string, actions: EnemyAction[], hp = 10): Enemy {
   return {
     id,
-    name: id,
+    name: { pl: id, en: id },
     sprite: 'a.png',
     hp,
     voiceId: 'multi_male_test_v3_uranus_bigtts',
     voicePitch: 1,
     voiceRate: 1,
-    cries: ['[happy] Ugh!'],
-    criesPl: ['Ugh!'],
+    cries: { pl: ['Ugh!'], en: ['[happy] Ugh!'] },
     voice: 'male',
-    hitLinesPl: ['[sad] Auć!'],
-    hitLinesEn: ['[sad] Ouch!'],
-    tauntLinesPl: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
-    tauntLinesEn: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+    hitLines: { pl: ['[sad] Auć!'], en: ['[sad] Ouch!'] },
+    tauntLines: {
+      pl: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+      en: Array.from({ length: 8 }, (_, i) => `[confident] Ha! ${String(i + 1)}`),
+    },
     actions,
   };
 }

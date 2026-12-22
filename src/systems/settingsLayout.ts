@@ -36,8 +36,8 @@ const MARGIN = 12;
 const CONTROL_SIZE = 48;
 const PANEL_MAX_WIDTH = 620;
 const ROW_HEIGHT = 48;
-const ROW_GAP = 8;
-const ROW_COUNT = 5;
+const ROW_GAP = 6;
+const ROW_COUNT = 6;
 const PAD = 16;
 
 /** Układa okienko ustawień. `insets` to marginesy bezpiecznego obszaru ekranu. */

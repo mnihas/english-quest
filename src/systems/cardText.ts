@@ -1,17 +1,18 @@
 /**
- * Teksty kart, frakcji, efektów i nazwy wrogów w wybranym języku (W-83).
+ * Teksty kart, frakcji, efektów i nazwy wrogów w wybranym języku (W-83, W-92).
  *
- * Ustawienie `cardLang` decyduje tylko o tej grupie tekstów. Przy `'en'`
- * szukamy klucza z dopiskiem `.en` w `texts.json`; gdy tłumaczenia brak,
- * zwracamy polski tekst zamiast błędu. Pytania w walce, menu i reszta
- * napisów gry zostają po polsku (czytają `text()` bezpośrednio).
+ * Ustawienie `cardLang` decyduje tylko o tej grupie tekstów. Nazwy kart i
+ * wrogów oraz teksty interfejsu kart leżą w danych jako mapy po kodzie języka;
+ * gdy tłumaczenia brak, zwracamy polski tekst zamiast błędu. Pytania w walce,
+ * menu i reszta napisów gry korzystają z języka interfejsu (`uiLang`).
  *
  * Czysty TypeScript bez Phasera — da się testować w Vitest.
  */
 
+import { localizedText } from './i18n';
 import { getCardLang } from './settings';
 import type { CardLang } from './settings';
-import { hasText, text } from './texts';
+import { text } from './texts';
 import type { TextVars } from './texts';
 import type { CardEffectType, DeckCard, Enemy, FactionId } from './types';
 
@@ -21,33 +22,23 @@ export function cardText(
   vars?: TextVars,
   lang: CardLang = getCardLang(),
 ): string {
-  if (lang === 'en') {
-    const enKey = `${key}.en`;
-    if (hasText(enKey)) return text(enKey, vars);
-  }
-  return text(key, vars);
+  return text(key, vars, lang);
 }
 
-/** Nazwa karty w wybranym języku; brak `nameEn` daje polską nazwę. */
+/** Nazwa karty w wybranym języku; brak tłumaczenia daje polską nazwę. */
 export function cardName(
-  card: Pick<DeckCard, 'name' | 'nameEn'>,
+  card: Pick<DeckCard, 'name'>,
   lang: CardLang = getCardLang(),
 ): string {
-  if (lang === 'en' && typeof card.nameEn === 'string' && card.nameEn.trim() !== '') {
-    return card.nameEn;
-  }
-  return card.name;
+  return localizedText(card.name, lang) ?? '';
 }
 
-/** Nazwa wroga w wybranym języku; brak `nameEn` daje polską nazwę. */
+/** Nazwa wroga w wybranym języku; brak tłumaczenia daje polską nazwę. */
 export function enemyName(
-  enemy: Pick<Enemy, 'name' | 'nameEn'>,
+  enemy: Pick<Enemy, 'name'>,
   lang: CardLang = getCardLang(),
 ): string {
-  if (lang === 'en' && typeof enemy.nameEn === 'string' && enemy.nameEn.trim() !== '') {
-    return enemy.nameEn;
-  }
-  return enemy.name;
+  return localizedText(enemy.name, lang) ?? '';
 }
 
 /** Podpowiedź karty po długim przytrzymaniu (`card.hint.<id>`). */
@@ -69,13 +60,12 @@ export function factionInstanceName(
   lang: CardLang = getCardLang(),
 ): string {
   if (lang === 'en') return factionName(faction, lang);
-  return text(`faction.${faction}.inst`);
+  return text(`faction.${faction}.inst`, undefined, lang);
 }
 
 /**
  * Krótki efekt karty, np. „+1 cios” / „+1 hit”.
- * Angielska wersja nie odmienia przez liczbę mnogą po polsku: są osobne
- * klucze `...en` i `...Many.en`.
+ * Polska wersja ma osobne klucze dla liczby mnogiej (`...Many`).
  */
 export function effectLabel(
   type: CardEffectType,

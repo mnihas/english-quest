@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "startingDeck": [
     "cios",
     "cios",
@@ -13,133 +13,261 @@
   "cards": [
     {
       "id": "cios",
-      "name": "Uderzenie",
-      "nameEn": "Strike",
       "faction": "kowale",
-      "art": { "set": "dungeon", "tile": 104 },
+      "art": {
+        "set": "dungeon",
+        "tile": 104
+      },
       "damage": 1,
       "effect": null,
-      "ally": { "type": "damage", "value": 1 }
+      "ally": {
+        "type": "damage",
+        "value": 1
+      },
+      "name": {
+        "pl": "Uderzenie",
+        "en": "Strike"
+      }
     },
     {
       "id": "podwojny-cios",
-      "name": "Podwójny atak",
-      "nameEn": "Double Strike",
       "faction": "kowale",
-      "art": { "set": "dungeon", "tile": 62 },
+      "art": {
+        "set": "dungeon",
+        "tile": 62
+      },
       "damage": 2,
       "effect": null,
-      "ally": { "type": "damage", "value": 1 }
+      "ally": {
+        "type": "damage",
+        "value": 1
+      },
+      "name": {
+        "pl": "Podwójny atak",
+        "en": "Double Strike"
+      }
     },
     {
       "id": "kowadlo",
-      "name": "Kowadło",
-      "nameEn": "Anvil",
       "faction": "kowale",
-      "art": { "set": "dungeon", "tile": 74 },
+      "art": {
+        "set": "dungeon",
+        "tile": 74
+      },
       "damage": 1,
-      "effect": { "type": "shield", "value": 1 },
-      "ally": { "type": "damage", "value": 1 }
+      "effect": {
+        "type": "shield",
+        "value": 1
+      },
+      "ally": {
+        "type": "damage",
+        "value": 1
+      },
+      "name": {
+        "pl": "Kowadło",
+        "en": "Anvil"
+      }
     },
     {
       "id": "iskry",
-      "name": "Iskry",
-      "nameEn": "Sparks",
       "faction": "kowale",
-      "art": { "set": "dungeon", "tile": 29 },
+      "art": {
+        "set": "dungeon",
+        "tile": 29
+      },
       "damage": 2,
-      "effect": { "type": "damage", "value": 1 },
-      "ally": { "type": "damage", "value": 2 }
+      "effect": {
+        "type": "damage",
+        "value": 1
+      },
+      "ally": {
+        "type": "damage",
+        "value": 2
+      },
+      "name": {
+        "pl": "Iskry",
+        "en": "Sparks"
+      }
     },
     {
       "id": "mlot",
-      "name": "Młot",
-      "nameEn": "Hammer",
       "faction": "kowale",
-      "art": { "set": "dungeon", "tile": 117 },
+      "art": {
+        "set": "dungeon",
+        "tile": 117
+      },
       "damage": 3,
       "effect": null,
-      "ally": { "type": "damage", "value": 1 }
+      "ally": {
+        "type": "damage",
+        "value": 1
+      },
+      "name": {
+        "pl": "Młot",
+        "en": "Hammer"
+      }
     },
     {
       "id": "grosz",
-      "name": "Miedziany grosz",
-      "nameEn": "Copper Penny",
       "faction": "kupcy",
-      "art": { "set": "town", "tile": 93 },
+      "art": {
+        "set": "town",
+        "tile": 93
+      },
       "damage": 0,
-      "effect": { "type": "draw", "value": 1 },
-      "ally": { "type": "draw", "value": 1 }
+      "effect": {
+        "type": "draw",
+        "value": 1
+      },
+      "ally": {
+        "type": "draw",
+        "value": 1
+      },
+      "name": {
+        "pl": "Miedziany grosz",
+        "en": "Copper Penny"
+      }
     },
     {
       "id": "sakiewka",
-      "name": "Sakiewka",
-      "nameEn": "Pouch",
       "faction": "kupcy",
-      "art": { "set": "town", "tile": 94 },
+      "art": {
+        "set": "town",
+        "tile": 94
+      },
       "damage": 1,
-      "effect": { "type": "heart", "value": 1 },
-      "ally": { "type": "draw", "value": 1 }
+      "effect": {
+        "type": "heart",
+        "value": 1
+      },
+      "ally": {
+        "type": "draw",
+        "value": 1
+      },
+      "name": {
+        "pl": "Sakiewka",
+        "en": "Pouch"
+      }
     },
     {
       "id": "targ",
-      "name": "Targ",
-      "nameEn": "Market",
       "faction": "kupcy",
-      "art": { "set": "town", "tile": 57 },
+      "art": {
+        "set": "town",
+        "tile": 57
+      },
       "damage": 0,
-      "effect": { "type": "draw", "value": 2 },
-      "ally": { "type": "draw", "value": 1 }
+      "effect": {
+        "type": "draw",
+        "value": 2
+      },
+      "ally": {
+        "type": "draw",
+        "value": 1
+      },
+      "name": {
+        "pl": "Targ",
+        "en": "Market"
+      }
     },
     {
       "id": "kontrakt",
-      "name": "Kontrakt",
-      "nameEn": "Contract",
       "faction": "kupcy",
       "art": null,
       "damage": 2,
-      "effect": { "type": "shield", "value": 1 },
-      "ally": { "type": "heart", "value": 1 }
+      "effect": {
+        "type": "shield",
+        "value": 1
+      },
+      "ally": {
+        "type": "heart",
+        "value": 1
+      },
+      "name": {
+        "pl": "Kontrakt",
+        "en": "Contract"
+      }
     },
     {
       "id": "zaslona",
-      "name": "Zasłona",
-      "nameEn": "Shield Wall",
       "faction": "straznicy",
-      "art": { "set": "dungeon", "tile": 66 },
+      "art": {
+        "set": "dungeon",
+        "tile": 66
+      },
       "damage": 0,
-      "effect": { "type": "shield", "value": 2 },
-      "ally": { "type": "shield", "value": 1 }
+      "effect": {
+        "type": "shield",
+        "value": 2
+      },
+      "ally": {
+        "type": "shield",
+        "value": 1
+      },
+      "name": {
+        "pl": "Zasłona",
+        "en": "Shield Wall"
+      }
     },
     {
       "id": "wlocznia",
-      "name": "Włócznia",
-      "nameEn": "Spear",
       "faction": "straznicy",
-      "art": { "set": "town", "tile": 116 },
+      "art": {
+        "set": "town",
+        "tile": 116
+      },
       "damage": 2,
-      "effect": { "type": "shield", "value": 1 },
-      "ally": { "type": "damage", "value": 1 }
+      "effect": {
+        "type": "shield",
+        "value": 1
+      },
+      "ally": {
+        "type": "damage",
+        "value": 1
+      },
+      "name": {
+        "pl": "Włócznia",
+        "en": "Spear"
+      }
     },
     {
       "id": "ziola",
-      "name": "Zioła",
-      "nameEn": "Herbs",
       "faction": "straznicy",
-      "art": { "set": "town", "tile": 17 },
+      "art": {
+        "set": "town",
+        "tile": 17
+      },
       "damage": 0,
-      "effect": { "type": "heart", "value": 2 },
-      "ally": { "type": "shield", "value": 1 }
+      "effect": {
+        "type": "heart",
+        "value": 2
+      },
+      "ally": {
+        "type": "shield",
+        "value": 1
+      },
+      "name": {
+        "pl": "Zioła",
+        "en": "Herbs"
+      }
     },
     {
       "id": "wielka-tarcza",
-      "name": "Wielka tarcza",
-      "nameEn": "Great Shield",
       "faction": "straznicy",
       "art": null,
       "damage": 1,
-      "effect": { "type": "shield", "value": 3 },
-      "ally": { "type": "heart", "value": 1 }
+      "effect": {
+        "type": "shield",
+        "value": 3
+      },
+      "ally": {
+        "type": "heart",
+        "value": 1
+      },
+      "name": {
+        "pl": "Wielka tarcza",
+        "en": "Great Shield"
+      }
     }
   ]
 }

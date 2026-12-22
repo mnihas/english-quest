@@ -1,193 +1,557 @@
 {
-  "version": 1,
+  "version": 2,
   "texts": {
-    "app.title": "English Quest",
-    "boot.tap": "Dotknij, aby zacząć",
-    "menu.info": "Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.",
-
-    "settings.title": "Ustawienia",
-    "settings.sound": "Dźwięk",
-    "settings.bubbles": "Dymki wrogów",
-    "settings.cryLang": "Okrzyki wrogów",
-    "settings.lineLang": "Kwestie wrogów",
-    "settings.cardLang": "Karty i wrogowie",
-    "settings.on": "Wł.",
-    "settings.off": "Wył.",
-    "settings.polish": "Polski",
-    "settings.english": "Angielski",
-    "settings.done": "Gotowe",
-
-    "battle.playHint": "Dotknij karty, żeby zagrać",
-    "battle.yourTurn": "Twoja tura: wybierz kartę do zagrania",
-    "battle.tableTitle": "Zagrane w tej turze",
-    "battle.cardPlayHint": "dotknij, aby zagrać",
-    "battle.blockedCard": "zablokowana w tej turze",
-    "battle.blockedCardShort": "zablokowana",
-    "battle.shuffle": "Tasowanie!",
-    "battle.drawPile": "Do dobrania",
-    "battle.discardPile": "Odrzucone",
-    "battle.questionWord": "Jak powiesz po angielsku?",
-    "battle.listen": "Słuchaj",
-    "battle.listenSlow": "Słuchaj wolno",
-    "battle.allyCard": "z {faction}: {effect}",
-    "battle.allyNote": "Sojusz! +{n}",
-    "battle.correct": "Dobrze!",
-    "battle.correctDamage": "Dobrze! −{n} życia",
-    "battle.critic": "KRYTYK!",
-    "battle.critDamage": "KRYTYK! −{n} życia",
-    "battle.criticFeedback": "KRYTYK! Dodatkowe obrażenia!",
-    "battle.combo": "Seria: {n}",
-    "battle.hit": "Uderz",
-    "battle.playCard": "Zagraj",
-    "battle.risk": "Ryzykuj",
-    "battle.riskMiss": "pudło: 1 punkt ciosu",
-    "battle.lethal": "pokona wroga!",
-    "battle.missPair": "{pl} = {en}",
-    "battle.preview.damage": "{n} obrażenia",
-    "battle.preview.damageOne": "1 obrażenie",
-    "battle.preview.damageMany": "{n} obrażeń",
-    "battle.preview.shield": "1 tarcza",
-    "battle.preview.shieldFew": "{n} tarcze",
-    "battle.preview.shieldMany": "{n} tarcz",
-    "battle.preview.heart": "1 serce",
-    "battle.preview.heartFew": "{n} serca",
-    "battle.preview.heartMany": "{n} serc",
-    "battle.preview.draw": "1 karta",
-    "battle.preview.drawFew": "{n} karty",
-    "battle.preview.drawMany": "{n} kart",
-    "battle.enemiesLeft": "Do pokonania: {n}",
-    "battle.shieldCount": "Tarcza {n}",
-    "battle.status": "Seria: {combo}   Tarcza {shield}",
-    "battle.wrong": "Nie tym razem. Poprawnie: „{answer}”.",
-    "battle.enemyDefeated": "Pokonałeś: {name}!",
-    "battle.healed": "Odzyskujesz serce!",
-    "battle.shieldGained": "Tarcza +{n}!",
-    "battle.drew": "Dobierasz kartę!",
-    "battle.shieldAbsorb": "Tarcza zatrzymuje cios!",
-    "battle.enemyHit": "Tracisz serce!",
-    "battle.endTurn": "Koniec tury",
-    "battle.cardBlocked": "Karta zablokowana do końca tury",
-    "battle.enemyBlock": "Wróg się broni!",
-    "battle.enemyShieldGain": "+{n} tarcza wroga",
-    "battle.blocked": "zablokowane!",
-    "battle.ally": "Drużyna pomaga! {effect}",
-    "battle.won": "Wygrana!",
-    "battle.lost": "Przegrana...",
-    "battle.correctCount": "Dobre odpowiedzi: {n}",
-    "battle.record": "Nowy rekord!",
-    "battle.restart": "Jeszcze raz",
-    "battle.reward": "Wybierz jedną kartę do talii",
-    "battle.rewardHint": "Dotknij karty, żeby ją wziąć",
-    "battle.deckCount": "Karty w talii: {n}",
-    "battle.turnStats": "Ta tura: obrażenia {damage}, tarcza {shield}",
-    "battle.deckButton": "Talia",
-    "battle.deckTitle": "Talia",
-    "battle.deckDraw": "Do dobrania",
-    "battle.deckDiscard": "Odrzucone",
-    "battle.deckHand": "W ręce",
-    "battle.deckSection": "{label}: {n}",
-    "battle.deckEmpty": "—",
-    "battle.deckClose": "Dotknij, żeby zamknąć",
-
-    "battle.exitButton": "Wyjdź",
-    "battle.exitTitle": "Wyjść do ekranu głównego?",
-    "battle.exitBody": "Ta runa się skończy.",
-    "battle.exitStay": "Zostań",
-    "battle.exitLeave": "Wyjdź",
-
-    "battle.popupDamage": "-{n}",
-    "battle.popupShield": "+{n} tarcza",
-    "battle.popupHeart": "+{n} serce",
-    "battle.popupDraw": "+{n} karta",
-    "battle.popupShieldMany": "+{n} tarcze",
-    "battle.popupHeartMany": "+{n} serca",
-    "battle.popupDrawMany": "+{n} karty",
-    "battle.popupAlly": "Sojusz! +{n}",
-    "battle.summaryDamage": "Zadane obrażenia: {n}",
-    "battle.summaryCombo": "Najdłuższa seria: {n}",
-
-    "tutorial.card": "Dotknij karty, żeby zobaczyć słowo",
-    "tutorial.damage": "Miecz = obrażenia",
-    "tutorial.ally": "Karty tego samego koloru pomagają sobie",
-
-    "card.hint.cios": "Zagraj po innym Kowalu, a uderzysz mocniej!",
-    "card.hint.podwojny-cios": "Druga karta Kowali w tej turze doda jej mocy.",
-    "card.hint.kowadlo": "Tarcza zatrzyma następne uderzenie wroga.",
-    "card.hint.iskry": "Z innym Kowalem zadajesz jeszcze więcej obrażeń.",
-    "card.hint.mlot": "Najmocniejsze uderzenie Kowali — dobre na dużego wroga.",
-    "card.hint.grosz": "Dobiera kartę, więc w tej turze zagrasz więcej słów.",
-    "card.hint.sakiewka": "Leczy serce, a po innym Kupcu dobiera kartę.",
-    "card.hint.targ": "Dobiera dwie karty — dobre na dłuższą turę.",
-    "card.hint.kontrakt": "Daje tarczę, a po innym Kupcu leczy serce.",
-    "card.hint.zaslona": "Dwie tarcze zatrzymają dwa uderzenia wroga.",
-    "card.hint.wlocznia": "Bije i daje tarczę; po innym Strażniku uderza mocniej.",
-    "card.hint.ziola": "Leczy dwa serca — ratunek po trudnej walce.",
-    "card.hint.wielka-tarcza": "Trzy tarcze, a po innym Strażniku jeszcze serce.",
-    "card.hint.cios.en": "Play after another Smith to hit harder!",
-    "card.hint.podwojny-cios.en": "A second Smith card this turn makes it stronger.",
-    "card.hint.kowadlo.en": "Shield blocks the next enemy hit.",
-    "card.hint.iskry.en": "With another Smith you deal even more damage.",
-    "card.hint.mlot.en": "The strongest Smith hit — great for big enemies.",
-    "card.hint.grosz.en": "Draws a card, so you play more words this turn.",
-    "card.hint.sakiewka.en": "Heals a heart and draws with another Merchant.",
-    "card.hint.targ.en": "Draws two cards — great for a longer turn.",
-    "card.hint.kontrakt.en": "Gives shield and heals with another Merchant.",
-    "card.hint.zaslona.en": "Two shields block two enemy hits.",
-    "card.hint.wlocznia.en": "Hits and gives shield; stronger with another Guard.",
-    "card.hint.ziola.en": "Heals two hearts — a rescue after a hard fight.",
-    "card.hint.wielka-tarcza.en": "Three shields, and a heart with another Guard.",
-
-    "effect.damage": "Uderzenie +{n}",
-    "effect.heart": "Serce +{n}",
-    "effect.shield": "Tarcza +{n}",
-    "effect.draw": "Karta +{n}",
-    "effect.damage.en": "Damage +{n}",
-    "effect.heart.en": "Heart +{n}",
-    "effect.shield.en": "Shield +{n}",
-    "effect.draw.en": "Card +{n}",
-
-    "effect.short.damage": "+{n} cios",
-    "effect.short.heart": "+{n} serce",
-    "effect.short.shield": "+{n} tarcza",
-    "effect.short.draw": "+{n} karta",
-    "effect.short.damageMany": "+{n} ciosy",
-    "effect.short.heartMany": "+{n} serca",
-    "effect.short.shieldMany": "+{n} tarcze",
-    "effect.short.drawMany": "+{n} karty",
-    "effect.short.damage.en": "+{n} hit",
-    "effect.short.heart.en": "+{n} heart",
-    "effect.short.shield.en": "+{n} shield",
-    "effect.short.draw.en": "+{n} card",
-    "effect.short.damageMany.en": "+{n} hits",
-    "effect.short.heartMany.en": "+{n} hearts",
-    "effect.short.shieldMany.en": "+{n} shields",
-    "effect.short.drawMany.en": "+{n} cards",
-
-    "battle.allyCard.en": "with {faction}: {effect}",
-    "battle.allyNote.en": "Ally! +{n}",
-    "battle.popupAlly.en": "Ally! +{n}",
-    "battle.popupDamage.en": "-{n}",
-    "battle.popupShield.en": "+{n} shield",
-    "battle.popupHeart.en": "+{n} heart",
-    "battle.popupDraw.en": "+{n} card",
-    "battle.popupShieldMany.en": "+{n} shields",
-    "battle.popupHeartMany.en": "+{n} hearts",
-    "battle.popupDrawMany.en": "+{n} cards",
-
-    "faction.kowale": "Kowale",
-    "faction.kupcy": "Kupcy",
-    "faction.straznicy": "Strażnicy",
-    "faction.kowale.full": "Kowale pomarańczowi",
-    "faction.kupcy.full": "Kupcy złoci",
-    "faction.straznicy.full": "Strażnicy niebiescy",
-    "faction.kowale.inst": "Kowalem",
-    "faction.kupcy.inst": "Kupcem",
-    "faction.straznicy.inst": "Strażnikiem",
-    "faction.kowale.en": "Smiths",
-    "faction.kupcy.en": "Merchants",
-    "faction.straznicy.en": "Guards",
-    "faction.kowale.full.en": "Orange Smiths",
-    "faction.kupcy.full.en": "Golden Merchants",
-    "faction.straznicy.full.en": "Blue Guards"
+    "app.title": {
+      "pl": "English Quest",
+      "en": "English Quest"
+    },
+    "boot.tap": {
+      "pl": "Dotknij, aby zacząć",
+      "en": "Tap to start"
+    },
+    "menu.info": {
+      "pl": "Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.",
+      "en": "The adventure map will appear here soon.\nTap to go back to the start."
+    },
+    "settings.title": {
+      "pl": "Ustawienia",
+      "en": "Settings"
+    },
+    "settings.uiLang": {
+      "pl": "Język gry",
+      "en": "Game language"
+    },
+    "settings.sound": {
+      "pl": "Dźwięk",
+      "en": "Sound"
+    },
+    "settings.bubbles": {
+      "pl": "Dymki wrogów",
+      "en": "Enemy bubbles"
+    },
+    "settings.cryLang": {
+      "pl": "Okrzyki wrogów",
+      "en": "Enemy cries"
+    },
+    "settings.lineLang": {
+      "pl": "Kwestie wrogów",
+      "en": "Enemy lines"
+    },
+    "settings.cardLang": {
+      "pl": "Karty i wrogowie",
+      "en": "Cards and enemies"
+    },
+    "settings.on": {
+      "pl": "Wł.",
+      "en": "On"
+    },
+    "settings.off": {
+      "pl": "Wył.",
+      "en": "Off"
+    },
+    "settings.done": {
+      "pl": "Gotowe",
+      "en": "Done"
+    },
+    "battle.playHint": {
+      "pl": "Dotknij karty, żeby zagrać",
+      "en": "Tap a card to play"
+    },
+    "battle.yourTurn": {
+      "pl": "Twoja tura: wybierz kartę do zagrania",
+      "en": "Your turn: choose a card to play"
+    },
+    "battle.tableTitle": {
+      "pl": "Zagrane w tej turze",
+      "en": "Played this turn"
+    },
+    "battle.cardPlayHint": {
+      "pl": "dotknij, aby zagrać",
+      "en": "tap to play"
+    },
+    "battle.blockedCard": {
+      "pl": "zablokowana w tej turze",
+      "en": "blocked this turn"
+    },
+    "battle.blockedCardShort": {
+      "pl": "zablokowana",
+      "en": "blocked"
+    },
+    "battle.shuffle": {
+      "pl": "Tasowanie!",
+      "en": "Shuffling!"
+    },
+    "battle.drawPile": {
+      "pl": "Do dobrania",
+      "en": "Draw pile"
+    },
+    "battle.discardPile": {
+      "pl": "Odrzucone",
+      "en": "Discard pile"
+    },
+    "battle.questionWord": {
+      "pl": "Jak powiesz po angielsku?",
+      "en": "How do you say it in English?"
+    },
+    "battle.listen": {
+      "pl": "Słuchaj",
+      "en": "Listen"
+    },
+    "battle.listenSlow": {
+      "pl": "Słuchaj wolno",
+      "en": "Listen slowly"
+    },
+    "battle.allyCard": {
+      "pl": "z {faction}: {effect}",
+      "en": "with {faction}: {effect}"
+    },
+    "battle.allyNote": {
+      "pl": "Sojusz! +{n}",
+      "en": "Ally! +{n}"
+    },
+    "battle.correct": {
+      "pl": "Dobrze!",
+      "en": "Good!"
+    },
+    "battle.correctDamage": {
+      "pl": "Dobrze! −{n} życia",
+      "en": "Good! −{n} HP"
+    },
+    "battle.critic": {
+      "pl": "KRYTYK!",
+      "en": "CRIT!"
+    },
+    "battle.critDamage": {
+      "pl": "KRYTYK! −{n} życia",
+      "en": "CRIT! −{n} HP"
+    },
+    "battle.criticFeedback": {
+      "pl": "KRYTYK! Dodatkowe obrażenia!",
+      "en": "CRIT! Extra damage!"
+    },
+    "battle.combo": {
+      "pl": "Seria: {n}",
+      "en": "Streak: {n}"
+    },
+    "battle.hit": {
+      "pl": "Uderz",
+      "en": "Hit"
+    },
+    "battle.playCard": {
+      "pl": "Zagraj",
+      "en": "Play"
+    },
+    "battle.risk": {
+      "pl": "Ryzykuj",
+      "en": "Risk"
+    },
+    "battle.riskMiss": {
+      "pl": "pudło: 1 punkt ciosu",
+      "en": "miss: 1 hit point"
+    },
+    "battle.lethal": {
+      "pl": "pokona wroga!",
+      "en": "defeats the enemy!"
+    },
+    "battle.missPair": {
+      "pl": "{pl} = {en}",
+      "en": "{pl} = {en}"
+    },
+    "battle.preview.damage": {
+      "pl": "{n} obrażenia",
+      "en": "{n} damage"
+    },
+    "battle.preview.damageOne": {
+      "pl": "1 obrażenie",
+      "en": "1 damage"
+    },
+    "battle.preview.damageMany": {
+      "pl": "{n} obrażeń",
+      "en": "{n} damage"
+    },
+    "battle.preview.shield": {
+      "pl": "1 tarcza",
+      "en": "1 shield"
+    },
+    "battle.preview.shieldFew": {
+      "pl": "{n} tarcze",
+      "en": "{n} shields"
+    },
+    "battle.preview.shieldMany": {
+      "pl": "{n} tarcz",
+      "en": "{n} shields"
+    },
+    "battle.preview.heart": {
+      "pl": "1 serce",
+      "en": "1 heart"
+    },
+    "battle.preview.heartFew": {
+      "pl": "{n} serca",
+      "en": "{n} hearts"
+    },
+    "battle.preview.heartMany": {
+      "pl": "{n} serc",
+      "en": "{n} hearts"
+    },
+    "battle.preview.draw": {
+      "pl": "1 karta",
+      "en": "1 card"
+    },
+    "battle.preview.drawFew": {
+      "pl": "{n} karty",
+      "en": "{n} cards"
+    },
+    "battle.preview.drawMany": {
+      "pl": "{n} kart",
+      "en": "{n} cards"
+    },
+    "battle.enemiesLeft": {
+      "pl": "Do pokonania: {n}",
+      "en": "To defeat: {n}"
+    },
+    "battle.shieldCount": {
+      "pl": "Tarcza {n}",
+      "en": "Shield {n}"
+    },
+    "battle.status": {
+      "pl": "Seria: {combo}   Tarcza {shield}",
+      "en": "Streak: {combo}   Shield {shield}"
+    },
+    "battle.wrong": {
+      "pl": "Nie tym razem. Poprawnie: „{answer}”.",
+      "en": "Not this time. Correct: “{answer}”."
+    },
+    "battle.enemyDefeated": {
+      "pl": "Pokonałeś: {name}!",
+      "en": "You defeated: {name}!"
+    },
+    "battle.healed": {
+      "pl": "Odzyskujesz serce!",
+      "en": "You gain a heart!"
+    },
+    "battle.shieldGained": {
+      "pl": "Tarcza +{n}!",
+      "en": "Shield +{n}!"
+    },
+    "battle.drew": {
+      "pl": "Dobierasz kartę!",
+      "en": "You draw a card!"
+    },
+    "battle.shieldAbsorb": {
+      "pl": "Tarcza zatrzymuje cios!",
+      "en": "The shield blocks the hit!"
+    },
+    "battle.enemyHit": {
+      "pl": "Tracisz serce!",
+      "en": "You lose a heart!"
+    },
+    "battle.endTurn": {
+      "pl": "Koniec tury",
+      "en": "End turn"
+    },
+    "battle.cardBlocked": {
+      "pl": "Karta zablokowana do końca tury",
+      "en": "Card blocked until the end of the turn"
+    },
+    "battle.enemyBlock": {
+      "pl": "Wróg się broni!",
+      "en": "The enemy defends!"
+    },
+    "battle.enemyShieldGain": {
+      "pl": "+{n} tarcza wroga",
+      "en": "+{n} enemy shield"
+    },
+    "battle.blocked": {
+      "pl": "zablokowane!",
+      "en": "blocked!"
+    },
+    "battle.ally": {
+      "pl": "Drużyna pomaga! {effect}",
+      "en": "The team helps! {effect}"
+    },
+    "battle.won": {
+      "pl": "Wygrana!",
+      "en": "You win!"
+    },
+    "battle.lost": {
+      "pl": "Przegrana...",
+      "en": "You lose..."
+    },
+    "battle.correctCount": {
+      "pl": "Dobre odpowiedzi: {n}",
+      "en": "Correct answers: {n}"
+    },
+    "battle.record": {
+      "pl": "Nowy rekord!",
+      "en": "New record!"
+    },
+    "battle.restart": {
+      "pl": "Jeszcze raz",
+      "en": "Play again"
+    },
+    "battle.reward": {
+      "pl": "Wybierz jedną kartę do talii",
+      "en": "Choose one card for your deck"
+    },
+    "battle.rewardHint": {
+      "pl": "Dotknij karty, żeby ją wziąć",
+      "en": "Tap a card to take it"
+    },
+    "battle.deckCount": {
+      "pl": "Karty w talii: {n}",
+      "en": "Cards in deck: {n}"
+    },
+    "battle.turnStats": {
+      "pl": "Ta tura: obrażenia {damage}, tarcza {shield}",
+      "en": "This turn: damage {damage}, shield {shield}"
+    },
+    "battle.deckButton": {
+      "pl": "Talia",
+      "en": "Deck"
+    },
+    "battle.deckTitle": {
+      "pl": "Talia",
+      "en": "Deck"
+    },
+    "battle.deckDraw": {
+      "pl": "Do dobrania",
+      "en": "Draw pile"
+    },
+    "battle.deckDiscard": {
+      "pl": "Odrzucone",
+      "en": "Discard pile"
+    },
+    "battle.deckHand": {
+      "pl": "W ręce",
+      "en": "In hand"
+    },
+    "battle.deckSection": {
+      "pl": "{label}: {n}",
+      "en": "{label}: {n}"
+    },
+    "battle.deckEmpty": {
+      "pl": "—",
+      "en": "—"
+    },
+    "battle.deckClose": {
+      "pl": "Dotknij, żeby zamknąć",
+      "en": "Tap to close"
+    },
+    "battle.exitButton": {
+      "pl": "Wyjdź",
+      "en": "Exit"
+    },
+    "battle.exitTitle": {
+      "pl": "Wyjść do ekranu głównego?",
+      "en": "Go back to the main screen?"
+    },
+    "battle.exitBody": {
+      "pl": "Ta runa się skończy.",
+      "en": "This run will end."
+    },
+    "battle.exitStay": {
+      "pl": "Zostań",
+      "en": "Stay"
+    },
+    "battle.exitLeave": {
+      "pl": "Wyjdź",
+      "en": "Exit"
+    },
+    "battle.popupDamage": {
+      "pl": "-{n}",
+      "en": "-{n}"
+    },
+    "battle.popupShield": {
+      "pl": "+{n} tarcza",
+      "en": "+{n} shield"
+    },
+    "battle.popupHeart": {
+      "pl": "+{n} serce",
+      "en": "+{n} heart"
+    },
+    "battle.popupDraw": {
+      "pl": "+{n} karta",
+      "en": "+{n} card"
+    },
+    "battle.popupShieldMany": {
+      "pl": "+{n} tarcze",
+      "en": "+{n} shields"
+    },
+    "battle.popupHeartMany": {
+      "pl": "+{n} serca",
+      "en": "+{n} hearts"
+    },
+    "battle.popupDrawMany": {
+      "pl": "+{n} karty",
+      "en": "+{n} cards"
+    },
+    "battle.popupAlly": {
+      "pl": "Sojusz! +{n}",
+      "en": "Ally! +{n}"
+    },
+    "battle.summaryDamage": {
+      "pl": "Zadane obrażenia: {n}",
+      "en": "Damage dealt: {n}"
+    },
+    "battle.summaryCombo": {
+      "pl": "Najdłuższa seria: {n}",
+      "en": "Longest streak: {n}"
+    },
+    "tutorial.card": {
+      "pl": "Dotknij karty, żeby zobaczyć słowo",
+      "en": "Tap a card to see the word"
+    },
+    "tutorial.damage": {
+      "pl": "Miecz = obrażenia",
+      "en": "Sword = damage"
+    },
+    "tutorial.ally": {
+      "pl": "Karty tego samego koloru pomagają sobie",
+      "en": "Cards of the same colour help each other"
+    },
+    "card.hint.cios": {
+      "pl": "Zagraj po innym Kowalu, a uderzysz mocniej!",
+      "en": "Play after another Smith to hit harder!"
+    },
+    "card.hint.podwojny-cios": {
+      "pl": "Druga karta Kowali w tej turze doda jej mocy.",
+      "en": "A second Smith card this turn makes it stronger."
+    },
+    "card.hint.kowadlo": {
+      "pl": "Tarcza zatrzyma następne uderzenie wroga.",
+      "en": "Shield blocks the next enemy hit."
+    },
+    "card.hint.iskry": {
+      "pl": "Z innym Kowalem zadajesz jeszcze więcej obrażeń.",
+      "en": "With another Smith you deal even more damage."
+    },
+    "card.hint.mlot": {
+      "pl": "Najmocniejsze uderzenie Kowali — dobre na dużego wroga.",
+      "en": "The strongest Smith hit — great for big enemies."
+    },
+    "card.hint.grosz": {
+      "pl": "Dobiera kartę, więc w tej turze zagrasz więcej słów.",
+      "en": "Draws a card, so you play more words this turn."
+    },
+    "card.hint.sakiewka": {
+      "pl": "Leczy serce, a po innym Kupcu dobiera kartę.",
+      "en": "Heals a heart and draws with another Merchant."
+    },
+    "card.hint.targ": {
+      "pl": "Dobiera dwie karty — dobre na dłuższą turę.",
+      "en": "Draws two cards — great for a longer turn."
+    },
+    "card.hint.kontrakt": {
+      "pl": "Daje tarczę, a po innym Kupcu leczy serce.",
+      "en": "Gives shield and heals with another Merchant."
+    },
+    "card.hint.zaslona": {
+      "pl": "Dwie tarcze zatrzymają dwa uderzenia wroga.",
+      "en": "Two shields block two enemy hits."
+    },
+    "card.hint.wlocznia": {
+      "pl": "Bije i daje tarczę; po innym Strażniku uderza mocniej.",
+      "en": "Hits and gives shield; stronger with another Guard."
+    },
+    "card.hint.ziola": {
+      "pl": "Leczy dwa serca — ratunek po trudnej walce.",
+      "en": "Heals two hearts — a rescue after a hard fight."
+    },
+    "card.hint.wielka-tarcza": {
+      "pl": "Trzy tarcze, a po innym Strażniku jeszcze serce.",
+      "en": "Three shields, and a heart with another Guard."
+    },
+    "effect.damage": {
+      "pl": "Uderzenie +{n}",
+      "en": "Damage +{n}"
+    },
+    "effect.heart": {
+      "pl": "Serce +{n}",
+      "en": "Heart +{n}"
+    },
+    "effect.shield": {
+      "pl": "Tarcza +{n}",
+      "en": "Shield +{n}"
+    },
+    "effect.draw": {
+      "pl": "Karta +{n}",
+      "en": "Card +{n}"
+    },
+    "effect.short.damage": {
+      "pl": "+{n} cios",
+      "en": "+{n} hit"
+    },
+    "effect.short.heart": {
+      "pl": "+{n} serce",
+      "en": "+{n} heart"
+    },
+    "effect.short.shield": {
+      "pl": "+{n} tarcza",
+      "en": "+{n} shield"
+    },
+    "effect.short.draw": {
+      "pl": "+{n} karta",
+      "en": "+{n} card"
+    },
+    "effect.short.damageMany": {
+      "pl": "+{n} ciosy",
+      "en": "+{n} hits"
+    },
+    "effect.short.heartMany": {
+      "pl": "+{n} serca",
+      "en": "+{n} hearts"
+    },
+    "effect.short.shieldMany": {
+      "pl": "+{n} tarcze",
+      "en": "+{n} shields"
+    },
+    "effect.short.drawMany": {
+      "pl": "+{n} karty",
+      "en": "+{n} cards"
+    },
+    "faction.kowale": {
+      "pl": "Kowale",
+      "en": "Smiths"
+    },
+    "faction.kupcy": {
+      "pl": "Kupcy",
+      "en": "Merchants"
+    },
+    "faction.straznicy": {
+      "pl": "Strażnicy",
+      "en": "Guards"
+    },
+    "faction.kowale.full": {
+      "pl": "Kowale pomarańczowi",
+      "en": "Orange Smiths"
+    },
+    "faction.kupcy.full": {
+      "pl": "Kupcy złoci",
+      "en": "Golden Merchants"
+    },
+    "faction.straznicy.full": {
+      "pl": "Strażnicy niebiescy",
+      "en": "Blue Guards"
+    },
+    "faction.kowale.inst": {
+      "pl": "Kowalem",
+      "en": "Smith"
+    },
+    "faction.kupcy.inst": {
+      "pl": "Kupcem",
+      "en": "Merchant"
+    },
+    "faction.straznicy.inst": {
+      "pl": "Strażnikiem",
+      "en": "Guard"
+    },
+    "lang.pl": {
+      "pl": "Polski",
+      "en": "Polish"
+    },
+    "lang.en": {
+      "pl": "Angielski",
+      "en": "English"
+    }
   }
 }

@@ -40,7 +40,7 @@ const context = { words: wordsData.words, progress: {} };
 function card() {
   return {
     id: 'cios',
-    name: 'Uderzenie',
+    name: { pl: 'Uderzenie', en: 'Strike' },
     faction: 'kowale' as const,
     art: null,
     damage: 1,
