@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Język wrogów w ustawieniach, osobno okrzyki i kwestie, domyślnie po polsku** (W-79).
+  Zastępuje losowanie „EN okrzyk albo PL kwestia” z W-30 w części o języku. *Powód:* Michał:
+  wróg raz mówił po polsku, raz po angielsku; później wybór ma być na ekranie ustawień.
+  Domyślnie polski, bo żart po polsku syn zrozumie (angielski ćwiczy się w kartach);
+  zmiana to jedna linia w `DEFAULT_SETTINGS`.
 - **Po pudle tylko jedna kwestia wroga** (W-78): gdy zaraz po pudle zaczyna się tura wroga,
   kwestia z pudła leci do końca, a przechwałka po ataku (W-76) jest pomijana. *Powód:* błąd
   zgłoszony przez Michała (dwie kwestie, pierwsza ucinana); Michał: „za dużo gadania”.
