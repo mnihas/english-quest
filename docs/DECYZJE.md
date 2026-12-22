@@ -6,6 +6,12 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Śledztwo „Kto okradł Targ?” z 10 sprawami o rosnącej trudności i losowymi rundami**
+  (W-88–W-91). *Powód:* Michał po zagraniu w „Uderz albo ryzykuj”: wrogowie łatwi, „nie wiadomo,
+  po co mamy tłuc te stwory”, kolejna gra taka sama. Kryminał zamiast bajki, bo magia jest dla
+  gracza zbyt dziecinna; zagadka z podejrzanymi używa słówek i pytań „whose” z rozdziału 3.
+  Mapa (W-60) zostaje na później: tablica spraw jest tańsza i od razu daje cel. Propozycja Claude, zatwierdzona scaleniem tego wpisu.
+
 - **Wyjście z walki wraca na ekran startowy (scena Boot), nie na nieużywaną `MenuScene`** (W-84).
   Zębatkę ustawień i „Dotknij, aby zacząć” ma dziś scena Boot, a `MenuScene` nie jest uruchamiana
   przez żadną scenę (K-4); tamto wyjście wymagałoby dwóch dotknięć. *Powód:* decyzja Michała przy

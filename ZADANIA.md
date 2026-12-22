@@ -63,3 +63,7 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 - [x] 2.24 Wyjście z walki: przycisk na pasku górnym, okienko „Zostań” / „Wyjdź”, powrót do sceny Menu z zatrzymaniem dźwięków, przerwana runa bez wpływu na rekordy; test układu. → W-84
 - [x] 2.25 Uderz albo ryzykuj, logika: 1–3 słowa na kartę, siła x1–x3, pudło przy ryzyku, KRYTYK +1, seria bez mnożnika, kolejka pomylonych słów, nowe życie wrogów w `enemies.json`; tylko `src/systems/` i dane, z testami; stare testy combo i KRYTYKA dostosowane do nowych zasad. → W-85, W-86
 - [x] 2.26 Uderz albo ryzykuj, ekran: okienko z wyborem „Uderz” / „Ryzykuj” i podglądem działania, kropki słów, para słów z wymową po pudle, jedna animacja i jedna kwestia wroga po karcie, „Seria: N” na pasku, podpowiedź w pierwszej walce (W-41); test układu. Wdrażać razem z 2.25, żeby na `main` nie trafiła połowa zmiany. → W-85, W-87
+- [ ] 2.27 Poziomy i różne rundy, logika: `src/systems/run.ts` (skalowanie, kolejność, cechy, drużyny), `SaveData` w wersji 3 z migracją, testy. → W-88, W-89, W-42
+- [ ] 2.28 Tablica spraw i wybór drużyny, cechy przy imieniu wroga; test układu. → W-88, W-89, W-90
+- [ ] 2.29 Sceny historii: `story.json` z `docs/HISTORIA.md`, dymki przed rundą i po niej, głośnik i tłumaczenie zdań. → W-90
+- [ ] 2.30 Akta i wskazanie szefa przed sprawą 10. → W-91

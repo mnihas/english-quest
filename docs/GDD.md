@@ -139,6 +139,26 @@ przy trzech słowach. Gracz decyduje, czy woli ryzyko, czy Zasłonę.
 Cel: ok. 20–28 słów na wygraną rundę (dziś 8–11). Liczby z symulacji: przy 90% trafień gracz
 wygrywa ok. 95% rund, przy 80% ok. 60–70%, przy 70% ok. 20–30%. Do sprawdzenia w grze (W-18).
 
+### 3.7 Sprawy: poziomy i różne rundy [plan] (W-88–W-91)
+
+- Runda to jedna **sprawa** w śledztwie „Kto okradł Targ?” ([HISTORIA.md](HISTORIA.md)).
+  Banda pilnuje łupu, a angielskie słowa są hasłami do kłódek.
+- Sprawa = poziom trudności 1–10. Rośnie życie wrogów (+20% na poziom) i siła ataków (+1 na
+  poziomach 4, 7 i 10). Wygrana odblokowuje następną sprawę.
+- Rundy różnią się kolejnością wrogów, ich cechami (Twardy, Wściekły, Pancerny) i drużyną,
+  którą gracz wybiera na start.
+- Symulacja (600 rund na wariant), procent wygranych przy danej celności odpowiedzi:
+
+| Poziom | 95% | 90% | 85% | 80% | Słów na rundę |
+|---|---|---|---|---|---|
+| 1 | 100 | 97 | 91 | 76 | ok. 20–25 |
+| 4 | 100 | 91 | 70 | 37 | ok. 35–40 |
+| 7 | 96 | 79 | 54 | 11 | ok. 45–50 |
+| 10 | 87 | 65 | 36 | 4 | ok. 50–60 |
+
+Kto zna wszystkie słowa i nie robi błędów, wygrywa prawie zawsze, bo trudność gry leży
+w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie więcej życia wrogów.
+
 ## 4. Słówka i trudność
 
 - Dane: `src/data/words.json` (96 słów, rozdziały 0–3) i `sentences.json` (18 zdań z luką).

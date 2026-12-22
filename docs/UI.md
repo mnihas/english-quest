@@ -136,6 +136,17 @@ Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów,
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
 
+### 5.1 Tablica spraw i sceny [plan, W-89–W-91]
+
+- **Tablica spraw:** po dotknięciu ekranu startowego. 10 kart spraw w 2 rzędach po 5
+  (min. 160×170): numer, tytuł, stan (kłódka / otwarta z żółtą ramką / pieczątka „Rozwiązana”).
+  Prawy górny róg: „Akta” i zębatka.
+- **Wybór drużyny:** 3 duże karty w kolorach frakcji, na każdej dwie karty, które dostanie gracz.
+- **Scena:** ciemne tło, postać 128×128 po lewej, dymek z imieniem i tekstem (VT323 min. 24 px)
+  po prawej, głośnik przy angielskim zdaniu, „Pomiń” w prawym górnym rogu.
+- **Akta:** po lewej czterej podejrzani, po prawej dowody i odzyskane rzeczy.
+- **Cecha wroga:** ikona 26 px przy imieniu i słowo przed imieniem, np. „Wściekły Troll”.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
