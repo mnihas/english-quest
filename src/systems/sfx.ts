@@ -8,6 +8,8 @@
  * więc da się go testować i podmienić później na inne dźwięki.
  */
 
+import { isSoundEnabled, setSoundEnabled } from './settings';
+
 export type SfxName =
   | 'correct'
   | 'wrong'
@@ -52,22 +54,21 @@ export const SFX_SOURCES: Record<SfxName, string> = {
 export const SFX_VOLUME = 0.33;
 
 /**
- * Czy dźwięk jest wyciszony.
- * Trzymane w pamięci (a nie w zapisie gry), bo to ustawienie na teraz —
- * po odświeżeniu gry dźwięk wraca. Po dodaniu `save.ts` można to przenieść do SaveData.
+ * Wyciszenie jest tym samym ustawieniem co „Dźwięk” w okienku ustawień (W-80)
+ * i zapisuje się w `localStorage` przez `settings.ts`, więc przetrwa
+ * odświeżenie gry i restart sceny.
  */
-let muted = false;
-
 export function isMuted(): boolean {
-  return muted;
+  return !isSoundEnabled();
 }
 
 export function setMuted(value: boolean): void {
-  muted = value;
+  setSoundEnabled(!value);
 }
 
 /** Przełącza wyciszenie i zwraca nowy stan (`true` = cisza). */
 export function toggleMuted(): boolean {
-  muted = !muted;
+  const muted = !isMuted();
+  setMuted(muted);
   return muted;
 }

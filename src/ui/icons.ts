@@ -67,6 +67,30 @@ export function paintMutedIcon(
   graphics.strokePath();
 }
 
+/** Zębatka — przycisk „Ustawienia” na ekranie startowym (W-80). */
+export function paintGearIcon(
+  graphics: Phaser.GameObjects.Graphics,
+  width: number,
+  height: number,
+): void {
+  const size = Math.min(width, height);
+  const outer = size * 0.3;
+  const tooth = Math.max(3, size * 0.12);
+  const toothDistance = outer + tooth * 0.3;
+
+  graphics.fillStyle(ICON_COLOR, 1);
+  graphics.fillCircle(0, 0, outer);
+  for (let index = 0; index < 8; index += 1) {
+    const angle = (index * Math.PI) / 4;
+    const cx = Math.cos(angle) * toothDistance;
+    const cy = Math.sin(angle) * toothDistance;
+    graphics.fillRect(cx - tooth / 2, cy - tooth / 2, tooth, tooth);
+  }
+  // Dziurka w środku — kolorem tła przycisku, żeby wyglądała jak otwór.
+  graphics.fillStyle(0x2a2545, 1);
+  graphics.fillCircle(0, 0, outer * 0.42);
+}
+
 /**
  * Dymek z literą „A” — wymowa słówka.
  *

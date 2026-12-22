@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { bottom, intersects, right } from '../src/systems/layout';
+import { layoutSettingsWindow } from '../src/systems/settingsLayout';
+
+describe('okienko ustawień (W-80)', () => {
+  for (const width of [960, 1168, 1280]) {
+    it(`mieści się na ekranie 960×540 (szerokość ${String(width)}), nic nie nachodzi`, () => {
+      const layout = layoutSettingsWindow(width, 540);
+      const all = [
+        layout.title,
+        ...layout.rows.flatMap((row) => [row.label, row.toggle]),
+        layout.done,
+      ];
+
+      expect(layout.panel.x).toBeGreaterThanOrEqual(0);
+      expect(right(layout.panel)).toBeLessThanOrEqual(layout.width);
+      expect(layout.panel.y).toBeGreaterThanOrEqual(0);
+      expect(bottom(layout.panel)).toBeLessThanOrEqual(layout.height);
+
+      for (const r of all) {
+        expect(r.x).toBeGreaterThanOrEqual(layout.panel.x);
+        expect(right(r)).toBeLessThanOrEqual(right(layout.panel));
+        expect(r.y).toBeGreaterThanOrEqual(layout.panel.y);
+        expect(bottom(r)).toBeLessThanOrEqual(bottom(layout.panel));
+      }
+
+      // Przełączniki na tyle duże, żeby dało się w nie trafić palcem (min. 44 px).
+      for (const row of layout.rows) {
+        expect(row.toggle.width).toBeGreaterThanOrEqual(44);
+        expect(row.toggle.height).toBeGreaterThanOrEqual(44);
+        expect(intersects(row.label, row.toggle)).toBe(false);
+      }
+
+      // Kolejne wiersze i przycisk „Gotowe” nie zasłaniają siebie.
+      for (let i = 0; i < layout.rows.length; i += 1) {
+        for (let j = i + 1; j < layout.rows.length; j += 1) {
+          const a = layout.rows[i]!;
+          const b = layout.rows[j]!;
+          expect(intersects(a.label, b.label)).toBe(false);
+          expect(intersects(a.toggle, b.toggle)).toBe(false);
+          expect(intersects(a.toggle, b.label)).toBe(false);
+          expect(intersects(a.label, b.toggle)).toBe(false);
+        }
+        expect(intersects(layout.rows[i]!.toggle, layout.done)).toBe(false);
+        expect(intersects(layout.rows[i]!.label, layout.done)).toBe(false);
+      }
+      expect(intersects(layout.title, layout.done)).toBe(false);
+
+      // Okienko nie nachodzi na wersję gry na dole ekranu.
+      expect(intersects(layout.panel, layout.versionReserve)).toBe(false);
+      expect(bottom(layout.panel)).toBeLessThanOrEqual(layout.versionReserve.y);
+    });
+  }
+
+  it('rezerwuje miejsce na wersję z uwzględnieniem bezpiecznego obszaru', () => {
+    const layout = layoutSettingsWindow(960, 540, { top: 0, right: 0, bottom: 34, left: 0 });
+    expect(bottom(layout.panel)).toBeLessThanOrEqual(layout.versionReserve.y);
+    expect(bottom(layout.versionReserve)).toBeLessThanOrEqual(540 - 34);
+  });
+});

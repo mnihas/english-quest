@@ -1,0 +1,100 @@
+/**
+ * Układ okienka „Ustawienia” (W-80) w stałej rozdzielczości logicznej 960×540.
+ *
+ * Czyste funkcje bez Phasera, żeby test sprawdził, że okienko mieści się na
+ * ekranie, nic w nim nie nachodzi na siebie, a dolna krawędź okienka nie
+ * zasłania napisu z wersją na dole ekranu startowego.
+ */
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
+
+export interface SettingsInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export const NO_SETTINGS_INSETS: SettingsInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+export interface SettingsRowLayout {
+  label: Rect;
+  toggle: Rect;
+}
+
+export interface SettingsWindowLayout {
+  width: number;
+  height: number;
+  panel: Rect;
+  title: Rect;
+  rows: SettingsRowLayout[];
+  done: Rect;
+  /** Miejsce na stopkę z wersją (tekst ma origin 0.5/1) — okienko nie może w nią wejść. */
+  versionReserve: Rect;
+}
+
+const MARGIN = 12;
+const CONTROL_SIZE = 48;
+const PANEL_MAX_WIDTH = 620;
+const ROW_HEIGHT = 48;
+const ROW_GAP = 8;
+const PAD = 16;
+
+/** Układa okienko ustawień. `insets` to marginesy bezpiecznego obszaru ekranu. */
+export function layoutSettingsWindow(
+  width: number,
+  height: number,
+  insets: SettingsInsets = NO_SETTINGS_INSETS,
+): SettingsWindowLayout {
+  const w = Math.max(LOGICAL_WIDTH, Math.round(width));
+  const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
+  const unit = Math.min(w, h);
+
+  const safeLeft = insets.left + MARGIN;
+  const safeRight = w - insets.right - MARGIN;
+  const safeTop = insets.top + MARGIN;
+
+  // Rezerwa na stopkę z wersją: ta sama pozycja i wysokość co w BootScene.
+  const versionHeight = 30;
+  const versionY = Math.round(h - insets.bottom - Math.max(8, Math.round(unit * 0.02)));
+  const versionReserve = rect(safeLeft, versionY - versionHeight, safeRight - safeLeft, versionHeight);
+
+  const titleFont = 24;
+  const titleHeight = Math.round(titleFont * 1.4);
+  const rowsHeight = ROW_HEIGHT * 4 + ROW_GAP * 3;
+  const doneHeight = CONTROL_SIZE;
+  const contentGap = 10;
+  const panelWidth = Math.min(PANEL_MAX_WIDTH, safeRight - safeLeft);
+  const panelHeight = PAD + titleHeight + contentGap + rowsHeight + contentGap + doneHeight + PAD;
+
+  const availableTop = safeTop;
+  const availableBottom = versionReserve.y;
+  const panelLeft = Math.round((safeLeft + safeRight) / 2 - panelWidth / 2);
+  const panelTop = Math.round(
+    availableTop + Math.max(0, (availableBottom - availableTop - panelHeight) / 2),
+  );
+  const panel = rect(panelLeft, panelTop, panelWidth, panelHeight);
+
+  const innerLeft = panelLeft + PAD;
+  const innerWidth = panelWidth - PAD * 2;
+  const title = rect(innerLeft, panelTop + PAD, innerWidth, titleHeight);
+
+  const toggleWidth = Math.min(200, Math.round(innerWidth * 0.42));
+  const rows: SettingsRowLayout[] = [];
+  let rowTop = title.y + title.height + contentGap;
+  for (let index = 0; index < 4; index += 1) {
+    const label = rect(innerLeft, rowTop, innerWidth - toggleWidth - 12, ROW_HEIGHT);
+    const toggle = rect(innerLeft + innerWidth - toggleWidth, rowTop, toggleWidth, ROW_HEIGHT);
+    rows.push({ label, toggle });
+    rowTop += ROW_HEIGHT + ROW_GAP;
+  }
+
+  const doneWidth = Math.min(220, innerWidth);
+  const done = rect(
+    Math.round(innerLeft + (innerWidth - doneWidth) / 2),
+    panelTop + panelHeight - PAD - doneHeight,
+    doneWidth,
+    doneHeight,
+  );
+
+  return { width: w, height: h, panel, title, rows, done, versionReserve };
+}

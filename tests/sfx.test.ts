@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SFX_KEYS, SFX_SOURCES, isMuted, setMuted, toggleMuted } from '../src/systems/sfx';
 import type { SfxName } from '../src/systems/sfx';
+import { isSoundEnabled, setSoundEnabled } from '../src/systems/settings';
 
 /** Pliki WAV z public/ — import `?url` wywali się, gdy któregoś brakuje. */
 const files = import.meta.glob('../public/assets/sfx/*.wav', {
@@ -68,5 +69,14 @@ describe('wyciszenie dźwięku', () => {
     expect(isMuted()).toBe(true);
     setMuted(true);
     expect(isMuted()).toBe(true);
+  });
+
+  it('wyciszenie to to samo ustawienie co „Dźwięk” w okienku ustawień (W-80)', () => {
+    setMuted(true);
+    expect(isSoundEnabled()).toBe(false);
+    setSoundEnabled(true);
+    expect(isMuted()).toBe(false);
+    toggleMuted();
+    expect(isSoundEnabled()).toBe(false);
   });
 });

@@ -8,7 +8,10 @@ import { parseEnemies } from '../systems/enemies';
 import { unlockSpeech } from '../systems/speech';
 import { text } from '../systems/texts';
 import { formatVersionLabel } from '../systems/version';
+import { paintGearIcon } from '../ui/icons';
+import { PixelButton } from '../ui/pixelButton';
 import { readSafeAreaInsets } from '../ui/safeArea';
+import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
 import type { DeckData, EnemiesData } from '../systems/types';
@@ -37,7 +40,11 @@ export class BootScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private hint!: Phaser.GameObjects.Text;
   private version!: Phaser.GameObjects.Text;
+  private gearButton!: PixelButton;
+  private settingsOverlay!: SettingsOverlay;
+  private readonly gearBounds = new Phaser.Geom.Rectangle(0, 0, 1, 1);
   private starting = false;
+  private readonly gearSize = 56;
 
   constructor() {
     super('Boot');
@@ -105,10 +112,18 @@ export class BootScene extends Phaser.Scene {
       repeat: -1,
     });
 
+    // Okienko ustawień (W-80) i zębatka w prawym górnym rogu.
+    this.settingsOverlay = new SettingsOverlay(this);
+    this.gearButton = new PixelButton(this, {
+      icon: paintGearIcon,
+      onClick: () => this.openSettings(),
+    });
+    this.gearButton.root.setDepth(10);
+
     this.layout();
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
-    this.input.once(Phaser.Input.Events.POINTER_DOWN, this.startGame, this);
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
@@ -141,6 +156,30 @@ export class BootScene extends Phaser.Scene {
         Math.round(width * 0.5),
         Math.round(height - safe.bottom - Math.max(8, Math.round(unit * 0.02))),
       );
+
+    // Zębatka w prawym górnym rogu, z dala od notcha i krawędzi ekranu.
+    const gearX = Math.round(width - safe.right - 12 - this.gearSize / 2);
+    const gearY = Math.round(safe.top + 12 + this.gearSize / 2);
+    this.gearButton.setRect(gearX, gearY, this.gearSize, this.gearSize, 24);
+    this.gearBounds.setTo(
+      gearX - this.gearSize / 2,
+      gearY - this.gearSize / 2,
+      this.gearSize,
+      this.gearSize,
+    );
+    if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
+  }
+
+  /** Dotknięcie ekranu poza okienkiem i zębatką zaczyna grę. */
+  private onPointerDown(pointer: Phaser.Input.Pointer): void {
+    if (this.settingsOverlay.isOpen()) return;
+    if (this.gearBounds.contains(pointer.x, pointer.y)) return;
+    this.startGame();
+  }
+
+  private openSettings(): void {
+    if (this.starting) return;
+    this.settingsOverlay.show();
   }
 
   private startGame(): void {
@@ -153,7 +192,7 @@ export class BootScene extends Phaser.Scene {
     // bo późniejsze wypowiedzi wrogów startują już z timera, poza gestem.
     unlockSpeech();
 
-    this.input.off(Phaser.Input.Events.POINTER_DOWN, this.startGame, this);
+    this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.start('Battle');

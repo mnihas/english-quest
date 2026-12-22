@@ -5,6 +5,17 @@
     "boot.tap": "Dotknij, aby zacząć",
     "menu.info": "Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.",
 
+    "settings.title": "Ustawienia",
+    "settings.sound": "Dźwięk",
+    "settings.bubbles": "Dymki wrogów",
+    "settings.cryLang": "Okrzyki wrogów",
+    "settings.lineLang": "Kwestie wrogów",
+    "settings.on": "Wł.",
+    "settings.off": "Wył.",
+    "settings.polish": "Polski",
+    "settings.english": "Angielski",
+    "settings.done": "Gotowe",
+
     "battle.playHint": "Dotknij karty, żeby zagrać",
     "battle.yourTurn": "Twoja tura: wybierz kartę do zagrania",
     "battle.tableTitle": "Zagrane w tej turze",

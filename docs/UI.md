@@ -102,11 +102,13 @@ i „Słuchaj wolno” (W-24). Ukryte, gdy przeglądarka nie ma mowy.
 „English Quest” (Press Start 2P), „Dotknij, aby zacząć”, na dole wersja i build
 (VT323 20 px, `#c9c1f0`). [plan, W-67] pełne menu.
 
-[plan, W-80] Prawy górny róg: przycisk z zębatką (min. 44×44 pt), otwiera okienko
-„Ustawienia”. Okienko jak okienko odpowiedzi (3.2): przyciemnione tło, tytuł, 4 wiersze
-(nazwa po lewej, duży przełącznik po prawej): Dźwięk wł./wył., Dymki wrogów wł./wył.,
-Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski; na dole „Gotowe”.
-Dotknięcie poza okienkiem nie startuje gry.
+Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
+„Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
+panel z żółtą ramką, tytuł „Ustawienia”, 4 wiersze (nazwa po lewej, duży
+przełącznik po prawej): Dźwięk wł./wył. (zielony, gdy włączony), Dymki wrogów
+wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski;
+na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
+poza okienkiem nie startuje gry ani nie zamyka okienka.
 
 ## 6. Dziennik drobnych zmian UI
 
@@ -123,3 +125,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-21 | Mocniejszy napis obrażeń bohatera (start w skali 1.3) | strata serca była mało widoczna |
 | 2026-12-21 | Przyciski „Słuchaj” i „Słuchaj wolno” w okienku odpowiedzi (z ikoną głośnika) | wymowa słówka w walce (W-24) |
 | 2026-12-22 | Licznik „Do pokonania: N” na środku paska górnego, mignięcie po pokonaniu wroga | licznik wrogów w runie (W-81) |
+| 2026-12-22 | Zębatka w prawym górnym rogu ekranu startowego, okienko „Ustawienia” z 4 przełącznikami | ustawienia dźwięku i języka wrogów (W-80) |

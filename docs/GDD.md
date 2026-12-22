@@ -142,9 +142,10 @@ Wrogowie w kolejności walk:
   kwestii (`enemyLineLang`): polski albo angielski, domyślnie oba polskie. Każdy tekst ma
   wersję PL i EN o tym samym numerze i z tymi samymi tagami emocji (`cries` / `criesPl`,
   `hitLinesPl` / `hitLinesEn`, `tauntLinesPl` / `tauntLinesEn`); stare nagrania zostają pod
-  dotychczasowymi nazwami, a `npm run voices` dogrywa tylko brakujące wersje. Później wybór
-  na ekranie ustawień (W-79, W-67).
-- Dymki z okrzykami są domyślnie wyłączone (`settings.ts`) (W-31).
+  dotychczasowymi nazwami, a `npm run voices` dogrywa tylko brakujące wersje. Język zmienia
+  się w okienku „Ustawienia” z ekranu głównego (W-79, W-80).
+- Dymki z okrzykami są domyślnie wyłączone (`settings.ts`); włącza się je w okienku
+  „Ustawienia” (W-31).
 - Cztery śmieszne efekty trafienia: zgniecenie, gwiazdki, komiksowy napis („BUM!”), odlot (W-32).
 - [plan] Przebrania wrogów ze słówek (W-33), złoty wróg (W-34).
 
@@ -154,9 +155,11 @@ Wrogowie w kolejności walk:
   (dziś 2): rekordy, postęp słówek, czy widziano podpowiedzi (W-42).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. [plan] Migracja zamiast kasowania przy zmianie wersji (W-42).
-- [plan] Ustawienia (dźwięk, dymki, język okrzyków i kwestii wrogów) osobno: klucz
-  `english-quest/settings`, tylko przez `src/systems/settings.ts`, zmieniane w okienku
-  „Ustawienia” z ekranu głównego. Zły zapis = wartości domyślne (W-80).
+- Ustawienia (dźwięk, dymki, język okrzyków i kwestii wrogów) osobno: klucz
+  `english-quest/settings` z polem `version`, tylko przez `src/systems/settings.ts`,
+  zmieniane w okienku „Ustawienia” z ekranu głównego. Zły zapis albo nieznana wartość
+  daje wartości domyślne (dla tej pozycji) i nie wywala gry. Wyciszenie w walce i „Dźwięk”
+  w okienku to jedno ustawienie (W-80).
 
 ## 7. Technika (skrót)
 
