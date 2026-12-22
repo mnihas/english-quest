@@ -124,7 +124,7 @@ tests/       testy Vitest, głównie dla src/systems
 public/      pliki kopiowane bez zmian: grafiki Kenney, dźwięki, głosy MP3, czcionki, ikony
 scripts/     skrypty Node uruchamiane ręcznie (nagrania głosów przez OpenRouter)
 tools/       generator efektów dźwiękowych (make-sfx.mjs)
-docs/        dokumentacja: GDD, WYMAGANIA, UI, DECYZJE, ten przewodnik
+docs/        dokumentacja: GDD, WYMAGANIA, UI, DECYZJE, KWESTIE_OTWARTE, ten przewodnik
 .github/workflows/deploy.yml   testy + build + publikacja na Pages
 ```
 

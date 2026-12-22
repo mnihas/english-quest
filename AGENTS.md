@@ -19,6 +19,7 @@ Jeśli polecenie użytkownika jest sprzeczne z tym plikiem, zapytaj, zanim zaczn
 - `docs/WYMAGANIA.md` — wymagania z numerami `W-xx`, statusem i kryteriami akceptacji.
 - `docs/UI.md` — układ ekranów, rozmiary, czcionki, kolory, dziennik drobnych zmian UI.
 - `docs/DECYZJE.md` — dziennik decyzji (data, decyzja, powód).
+- `docs/KWESTIE_OTWARTE.md` — zauważone kwestie `K-xx`, które czekają na decyzję użytkownika.
 
 Zasady:
 1. **Przed pracą przeczytaj** `docs/WYMAGANIA.md` i te części `docs/`, których dotyczy zadanie
@@ -32,6 +33,10 @@ Zasady:
    do tabeli „Dziennik drobnych zmian UI” w `docs/UI.md` i popraw opis ekranu, jeśli się zmienił.
 5. Po zrobieniu wymagania zmień jego status w `docs/WYMAGANIA.md` (🔲 → ✅) i zaznacz zadanie w `ZADANIA.md`.
 6. Gdy zauważysz, że kod działa inaczej, niż opisuje `docs/`, nie poprawiaj po cichu: napisz o tym użytkownikowi.
+7. **Po wdrożeniu każdego wymagania zaktualizuj `docs/KWESTIE_OTWARTE.md`** (W-82), w tym samym commicie:
+   dopisz zauważone kwestie do podjęcia (niejasności, ryzyka, dług techniczny, rozjazdy z `docs/`)
+   i przenieś rozwiązane do „Zamknięte”. Nie wdrażaj ich bez decyzji użytkownika. W podsumowaniu podaj
+   numery dodanych i zamkniętych kwestii albo napisz „Brak nowych kwestii”.
 
 ## Stack (nie zmieniaj bez pytania)
 
@@ -62,7 +67,7 @@ src/
   ui/                przyciski, paski życia, okna dialogowe
   data/              TYLKO dane JSON: words.json, sentences.json, enemies.json, deck.json, texts.json, effects.json
                      (później items.json, events.json, recipes.json, worlds.json)
-docs/                dokumentacja gry: GDD, WYMAGANIA, UI, DECYZJE
+docs/                dokumentacja gry: GDD, WYMAGANIA, UI, DECYZJE, KWESTIE_OTWARTE
 public/assets/       grafiki, muzyka, dźwięki (+ wpis w CREDITS.md)
 tests/               testy Vitest dla src/systems
 ```

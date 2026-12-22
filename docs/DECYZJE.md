@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Kwestie do podjęcia w jednym pliku `docs/KWESTIE_OTWARTE.md`**, aktualizowanym przez Hermesa
+  po wdrożeniu każdego wymagania (W-82). *Powód:* prośba Michała; uwagi zauważone przy pracy
+  nie mają ginąć w rozmowach. Hermes tylko je opisuje, decyduje Michał.
 - **Ustawienia w osobnym kluczu `localStorage`, nie w `SaveData`** (W-80); wyjątek od
   „cały stan w jednym `SaveData`” (W-42). *Powód:* dziś zmiana wersji `SaveData` kasuje
   zapis, więc ustawienia znikałyby przy każdej aktualizacji gry; reset postępu też nie
@@ -41,7 +44,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   źródłem prawdy. Przewodniki etapów w Claude Docs zostają jako historia.
   Zmiana zasad gry zaczyna się od wpisu w `docs/`, dopiero potem kod.
   *Powód:* zmiany szły równolegle przez Hermesa i rozmowy z Claude, bez wspólnego zapisu.
-- **Tura wroga z zapowiedzią ataku** (W-12–W-15, wdrożone w `d2da1bf`; plan w `PLAN-tura-wroga.md`). Gracz kończy turę,
+- **Tura wroga z zapowiedzią ataku** (W-12–W-15, wdrożone w `d2da1bf`; plan `PLAN-tura-wroga.md` jest w historii repo). Gracz kończy turę,
   wróg atakuje, tarcza pochłania, nadmiar zdejmuje serca, tarcza się zeruje; nad wrogiem
   widać następną akcję; pudło przestaje boleć. *Powód:* wrogowie nigdy nie atakowali,
   a tarcza tylko rosła; zapowiedź ataku to najciekawszy element gier karcianych tego typu.
