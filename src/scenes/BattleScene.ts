@@ -8,7 +8,6 @@ import {
 } from '../systems/assets';
 import {
   MAX_WORDS_PER_CARD,
-  WRONG_ANSWER_VIEW_MS,
   beginTurn,
   createBattle,
   currentEnemy,
@@ -62,7 +61,6 @@ import { createTable, recordPlay, resetTurn } from '../systems/table';
 import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
 import {
-  WORD_RATE_NORMAL,
   cancelSpeech,
   estimateSpeechMs,
   isSpeechSupported,
@@ -98,6 +96,7 @@ import { HitEffectPlayer } from '../ui/hitEffects';
 import { CardView } from '../ui/cardView';
 import { BattleChoice } from '../ui/choicePanel';
 import { DeckOverlay } from '../ui/deckOverlay';
+import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { factionColor } from '../ui/factions';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
@@ -1702,45 +1701,11 @@ export class BattleScene extends Phaser.Scene {
 
     const token = this.missPairId + 1;
     this.missPairId = token;
-    let pairTimeDone = false;
-    let speechDone = false;
-    let completed = false;
-
-    const tryComplete = (): void => {
-      if (completed || !pairTimeDone || !speechDone) return;
-      completed = true;
+    waitForWordPairReveal(this, question.en, () => {
       if (!this.sys.isActive() || token !== this.missPairId) return;
       this.hideQuestionModal();
       this.finishMissFlow(enemy, enemiesBefore, result, handCard, missedOnFirst);
-    };
-
-    this.time.delayedCall(WRONG_ANSWER_VIEW_MS, () => {
-      pairTimeDone = true;
-      tryComplete();
     });
-
-    if (isMuted() || !isSpeechSupported()) {
-      speechDone = true;
-      tryComplete();
-    } else {
-      const started = speakEnglish(question.en, {
-        rate: WORD_RATE_NORMAL,
-        onEnd: () => {
-          speechDone = true;
-          tryComplete();
-        },
-      });
-      if (!started) {
-        speechDone = true;
-        tryComplete();
-      } else {
-        // Bezpiecznik, gdy przeglądarka nie zgłosi końca mowy.
-        this.time.delayedCall(estimateSpeechMs(question.en, WORD_RATE_NORMAL) + 500, () => {
-          speechDone = true;
-          tryComplete();
-        });
-      }
-    }
   }
 
   /** Po parze słów: skutki pudła, jedna kwestia wroga i powrót do gry. */
