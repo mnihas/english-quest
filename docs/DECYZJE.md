@@ -10,8 +10,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   podział `BattleScene.ts` po teście kopalni, a przed areną. Hermes robi je na osobnych gałęziach,
   Claude porównuje zrzuty ekranu. *Powód:* kopalnia potrzebuje części, które dziś są tylko
   w scenie walki, a tej sceny nie obejmują testy.
-- **Oszczędna praca Hermesa** (AGENTS.md): czytanie samych potrzebnych fragmentów, testy zmienianej
-  części w trakcie, wszystkie na końcu, nowa sesja na każde zadanie. *Powód:* Michał: okno
+- **Oszczędna praca Hermesa** (AGENTS.md): zmieniany plik czytany raz w całości (Michał:
+  czytanie na raty może coś popsuć), z dokumentacji tylko potrzebne części, testy zmienianej części w trakcie, wszystkie na końcu, nowa sesja na każde zadanie. *Powód:* Michał: okno
   kontekstowe wypełnia się w 20% lub więcej; chodzi o czas i koszt.
 - **Powtarzalne mini gry zamiast mapy i jednej długiej historii** (W-94–W-102); pierwsza jest
   Kopalnia z postępami (W-94–W-97). Wycofane: mapa, skrzynie, ognisko, surowce za walki, warsztat,

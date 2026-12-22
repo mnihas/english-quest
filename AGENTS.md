@@ -105,12 +105,11 @@ tests/               testy Vitest dla src/systems
 ## Oszczędzanie kontekstu (czas i koszt)
 
 - Jedno zadanie = jedna nowa sesja (`/new`). Po skończonym zadaniu przypomnij o tym użytkownikowi.
-- W plikach powyżej ok. 300 linii najpierw szukaj (`grep -n`), potem czytaj sam potrzebny fragment.
-  Nie czytaj ponownie fragmentu, który już widziałeś i którego nie zmieniłeś.
-- `grep` służy do znalezienia miejsca, nie do zrozumienia kodu. Zanim coś zmienisz, przeczytaj całą
-  funkcję i znajdź w `src/` i `tests/` wszystkie użycia zmienianej funkcji, pola albo klucza tekstu.
-- Gdy zmiana dotyczy kolejności zdarzeń (tura, głosy, animacje) albo podziału pliku (2.34–2.36),
-  przeczytaj ten plik raz w całości. Gdy nie masz pewności, czytaj więcej: błąd kosztuje więcej niż tokeny.
+- Plik z kodem, który zmieniasz, przeczytaj raz w całości, zanim zaczniesz. Duży plik (np.
+  `src/scenes/BattleScene.ts`) czytaj kolejnymi częściami, po ok. 1000 linii, aż do końca, bez pomijania.
+  Nie czytaj drugi raz fragmentu, który już widziałeś i którego nie zmieniłeś.
+- Zanim zmienisz funkcję, pole albo klucz tekstu, znajdź przez `grep` wszystkie użycia w `src/` i `tests/`.
+- Plików, których nie zmieniasz, nie musisz czytać w całości: wystarczą funkcje, z których korzystasz.
 - Nie otwieraj `package-lock.json`, `public/assets/voices/voices.json`, `dist/` ani `node_modules/`.
 - W trakcie pracy uruchamiaj tylko testy zmienianej części, np. `npx vitest run tests/battle.test.ts`.
   Pełne `npm test` i `npm run build` raz na końcu; jeśli coś nie przejdzie, popraw i powtórz.
