@@ -34,7 +34,7 @@ https://claude.ai/artifact/Ure4rnGu9GD8WXKnLL947c
 ## 3. Ekran walki (960×540)
 
 ```
-y 0–50     PASEK GÓRNY: serca, tarcza, COMBO xN            [Talia] [dźwięk]
+y 0–50     PASEK GÓRNY: serca, tarcza, COMBO xN   Do pokonania: N   [Talia] [dźwięk]
 y 55–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
                                    ┌ STÓŁ ┐       pasek życia
                                    └──────┘       wróg (prawo)
@@ -43,6 +43,7 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 
 - **Pasek górny** (0–50): serca, tarcza z liczbą, „COMBO xN”; po prawej przyciski
   „Talia” i wyciszenie, oba 44×44.
+  [plan, W-81] Na środku paska „Do pokonania: N” (VT323), po pokonaniu wroga liczba miga.
 - **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
