@@ -59,6 +59,13 @@ import type { WordSpeechMode } from '../systems/speech';
 import { areEnemyBubblesEnabled } from '../systems/settings';
 import { SFX_KEYS, SFX_VOLUME, isMuted, toggleMuted } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
+import {
+  createTauntFlow,
+  planEnemyTurnTaunts,
+  recordCorrect,
+  recordMiss,
+} from '../systems/taunts';
+import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
 import type {
   DeckCard,
@@ -209,6 +216,12 @@ export class BattleScene extends Phaser.Scene {
   private voiceGeneration = 0;
   private activeVoice: Phaser.Sound.BaseSound | null = null;
   private tauntFinish: (() => void) | null = null;
+  /** Kwestie wroga w tej turze: plan dla tury wroga (W-77, W-78). */
+  private tauntFlow: TauntFlow = createTauntFlow();
+  /** Numer bieżącej kwestii po pudle — stare timery nie zamykają nowej (W-78). */
+  private missTauntId = 0;
+  private missTauntFinished = true;
+  private missTauntWaiters: (() => void)[] = [];
   private voiceManifest: VoiceManifest | null = null;
   private turnId = 0;
   private turnPauseDone = true;
@@ -334,6 +347,10 @@ export class BattleScene extends Phaser.Scene {
     this.voiceGeneration = 0;
     this.activeVoice = null;
     this.tauntFinish = null;
+    this.tauntFlow = createTauntFlow();
+    this.missTauntId = 0;
+    this.missTauntFinished = true;
+    this.missTauntWaiters = [];
     this.voiceManifest = null;
     this.hitEffects = new HitEffectPlayer(this);
 
@@ -526,6 +543,8 @@ export class BattleScene extends Phaser.Scene {
     this.pendingReward = false;
     this.turnEnding = false;
     this.pendingSummary = null;
+    this.tauntFlow = createTauntFlow();
+    this.cancelMissTaunt();
     this.battle = beginTurn(this.battle);
     this.table = resetTurn(this.table);
     this.tableArea.setItems([], null);
@@ -819,7 +838,7 @@ export class BattleScene extends Phaser.Scene {
       this.table = resetTurn(this.table);
       this.deck = discardHand(this.deck);
       this.updatePiles(false);
-      this.beginEnemyTurn();
+      this.enterEnemyTurn();
     };
 
     const point = this.discardPoint;
@@ -834,11 +853,27 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
+   * Przejście do tury wroga po turze gracza. Po pudle tura wroga czeka na
+   * koniec kwestii z pudła (najwyżej ok. 3 s, przy wyciszeniu od razu)
+   * i nie powtarza przechwałki po swoim ciosie (W-78).
+   */
+  private enterEnemyTurn(): void {
+    if (!this.sys.isActive()) return;
+    const plan = planEnemyTurnTaunts(this.tauntFlow);
+    this.tauntFlow = plan.flow;
+    if (isMuted()) this.finishMissTaunt();
+    this.whenMissTauntDone(() => {
+      if (this.sys.isActive()) this.beginEnemyTurn(plan.tauntAfterHit);
+    });
+  }
+
+  /**
    * Tura wroga: wróg wykonuje swoją zapowiedzianą akcję. Cios najpierw
    * zdejmuje tarczę (napisy przy sercach i tarczy), a po chwili tarcza gracza
    * spada do zera i dobierana jest nowa ręka.
+   * `tauntAfterHit` = false, gdy po pudle wróg już mówił w tej turze (W-78).
    */
-  private beginEnemyTurn(): void {
+  private beginEnemyTurn(tauntAfterHit: boolean): void {
     this.mode = 'enemy';
     this.answering = false;
     this.cancelTutorial();
@@ -885,6 +920,12 @@ export class BattleScene extends Phaser.Scene {
       this.showHeroHurt(result.heartsLost, 120);
       if (strong) this.cameras.main.shake(120, 0.005);
 
+      // Po pudle wróg już milczy — kwestia z pudła leciała do końca (W-78).
+      if (!tauntAfterHit) {
+        this.time.delayedCall(strong ? 950 : 750, () => this.finishEnemyTurn());
+        return;
+      }
+
       // Wróg przechwala się po animacji utraty serca (W-76), a tura gracza
       // zaczyna się dopiero po skończeniu kwestii (albo po bezpieczniku 3 s).
       const enemy = currentEnemy(this.battle);
@@ -898,6 +939,39 @@ export class BattleScene extends Phaser.Scene {
     if (strong) this.cameras.main.shake(120, 0.005);
 
     this.time.delayedCall(strong ? 950 : 750, () => this.finishEnemyTurn());
+  }
+
+  /** Zaczyna kwestię po pudle (W-78) i zwraca jej numer. */
+  private beginMissTaunt(): number {
+    this.missTauntId += 1;
+    this.missTauntFinished = false;
+    this.missTauntWaiters = [];
+    return this.missTauntId;
+  }
+
+  /** Kończy kwestię po pudle; budzi turę wroga, jeśli na nią czekała. */
+  private finishMissTaunt(id: number = this.missTauntId): void {
+    if (id !== this.missTauntId || this.missTauntFinished) return;
+    this.missTauntFinished = true;
+    const waiters = this.missTauntWaiters;
+    this.missTauntWaiters = [];
+    for (const waiter of waiters) waiter();
+  }
+
+  /** Przerywa czekanie na kwestię po pudle (poprawna karta, nowa tura, restart). */
+  private cancelMissTaunt(): void {
+    this.missTauntId += 1;
+    this.missTauntFinished = true;
+    this.missTauntWaiters = [];
+  }
+
+  /** Woła `onDone` od razu, gdy kwestia po pudle się skończyła, albo po jej końcu. */
+  private whenMissTauntDone(onDone: () => void): void {
+    if (this.missTauntFinished) {
+      onDone();
+      return;
+    }
+    this.missTauntWaiters.push(onDone);
   }
 
   /**
@@ -1191,6 +1265,8 @@ export class BattleScene extends Phaser.Scene {
 
     let miniIndex = -1;
     if (isCorrect) {
+      this.tauntFlow = recordCorrect(this.tauntFlow);
+      this.cancelMissTaunt();
       // Karta schodzi z ręki, a efekt „dobierz” od razu dokłada karty.
       const played = playFromHand(
         this.deck,
@@ -1223,10 +1299,17 @@ export class BattleScene extends Phaser.Scene {
       // Po efekcie utraty tarczy albo serca wróg się przechwala (W-77).
       // Gra nie czeka na koniec kwestii — kolejna karta może wejść od razu,
       // a nowa kwestia wroga ucina poprzednią. Przy przegranej bez przechwałki.
+      // Gdy po pudle kończy się tura, ta kwestia leci do końca, a tura wroga
+      // na nią czeka i milczy po ciosie (W-78).
       if (result.status === 'ongoing') {
+        this.tauntFlow = recordMiss(this.tauntFlow);
+        const missId = this.beginMissTaunt();
         this.time.delayedCall(TAUNT_AFTER_HURT_MS, () => {
-          if (!this.sys.isActive() || this.battle.status !== 'ongoing') return;
-          this.sayEnemyTaunt(enemy, () => undefined);
+          if (!this.sys.isActive() || this.battle.status !== 'ongoing') {
+            this.finishMissTaunt(missId);
+            return;
+          }
+          this.sayEnemyTaunt(enemy, () => this.finishMissTaunt(missId));
         });
       }
     }
