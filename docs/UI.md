@@ -43,9 +43,13 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 
 - **Pasek górny** (0–50): serca, tarcza z liczbą, „Seria: N” po lewej; na środku
   „Do pokonania: N” (VT323 22 px, `#ffd166`), po pokonaniu wroga liczba miga (250 ms);
-  po prawej przyciski „Talia” i wyciszenie, oba 44×44 (W-81).
-  [plan, W-84] Za wyciszeniem przycisk wyjścia (ikona drzwi, 44×44) z okienkiem potwierdzenia
-  „Zostań” / „Wyjdź”.
+  po prawej przyciski „Talia”, wyciszenie i wyjście (ikona drzwi), wszystkie 44×44 (W-81, W-84).
+- **Przycisk wyjścia** (W-84): 44×44 za wyciszeniem. Aktywny tylko w turze gracza (także bez
+  trwającej animacji dobierania); nieaktywny w okienku odpowiedzi, turze wroga, animacjach
+  i na ekranie nagrody. Dotknięcie otwiera okienko jak w 3.2 (przyciemnione tło, panel z żółtą
+  ramką): „Wyjść do ekranu głównego? Ta runa się skończy.” z przyciskami „Zostań” i „Wyjdź”
+  (min. 200×72). „Zostań” albo dotknięcie poza okienkiem zamyka je bez zmian w grze. „Wyjdź”
+  zatrzymuje dźwięki i głosy wroga i wraca na ekran startowy (scena Boot).
 - **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
@@ -149,3 +153,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-21 | Przyciski „Słuchaj” i „Słuchaj wolno” w okienku odpowiedzi (z ikoną głośnika) | wymowa słówka w walce (W-24) |
 | 2026-12-22 | Licznik „Do pokonania: N” na środku paska górnego, mignięcie po pokonaniu wroga | licznik wrogów w runie (W-81) |
 | 2026-12-22 | Zębatka w prawym górnym rogu ekranu startowego, okienko „Ustawienia” z 4 przełącznikami | ustawienia dźwięku i języka wrogów (W-80) |
+| 2026-12-22 | Przycisk wyjścia (drzwi 44×44) za wyciszeniem w pasku górnym walki i okienko „Zostań” / „Wyjdź” | wyjście z walki do ekranu startowego (W-84) |

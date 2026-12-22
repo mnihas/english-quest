@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-22
 
+- **Wyjście z walki wraca na ekran startowy (scena Boot), nie na nieużywaną `MenuScene`** (W-84).
+  Zębatkę ustawień i „Dotknij, aby zacząć” ma dziś scena Boot, a `MenuScene` nie jest uruchamiana
+  przez żadną scenę (K-4); tamto wyjście wymagałoby dwóch dotknięć. *Powód:* decyzja Michała przy
+  W-84; opis w `docs/` poprawiony na „scena Boot (ekran startowy)”.
+
 - **Uderz albo ryzykuj** (W-85–W-87): na jednej karcie 1–3 słowa, po każdym trafionym gracz
   decyduje, czy uderzyć, czy zaryzykować mocniejszy cios. Mnożnik combo między kartami znika
   (zmienia W-8), KRYTYK daje +1 zamiast podwojenia i działa tylko przy słowie już poznanym

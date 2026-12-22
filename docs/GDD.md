@@ -5,7 +5,7 @@ Ten dokument mówi, **jak gra działa**. Jest źródłem prawdy razem z
 (jak to wygląda) i [DECYZJE.md](DECYZJE.md) (dlaczego tak). Numery `W-xx` odsyłają
 do wymagań.
 
-Stan opisu: 2026-12-22, kod po zadaniach 2.25–2.26 (uderz albo ryzykuj).
+Stan opisu: 2026-12-22, kod po zadaniach 2.24–2.26 (wyjście z walki, uderz albo ryzykuj).
 Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 
 ## 1. Wizja
@@ -41,8 +41,8 @@ Przegrana kończy runę, ale surowce zostają.
 - Gracz widzi na pasku górnym, ilu wrogów zostało do pokonania w runie, łącznie z obecnym (W-81).
 - [plan] Nazwy i opisy kart oraz nazwy wrogów mogą być po angielsku (ustawienie „Karty i
   wrogowie”, domyślnie polski). Pytania w walce się nie zmieniają (W-83).
-- [plan] Z walki można wyjść do ekranu głównego po potwierdzeniu; runa przepada, postęp
-  słówek i rekordy zostają (W-84).
+- Z walki można wyjść do ekranu startowego (scena Boot) po potwierdzeniu; runa przepada,
+  postęp słówek i rekordy zostają (W-84).
 
 Wrogowie w kolejności walk:
 

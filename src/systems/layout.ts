@@ -37,6 +37,7 @@ export interface BattleLayout {
   enemiesLeft: Rect;
   deckButton: Rect;
   muteButton: Rect;
+  exitButton: Rect;
   prompt: Rect;
   arena: Rect;
   table: Rect;
@@ -149,10 +150,11 @@ export function layoutBattle(width: number, handCount = 3): BattleLayout {
   const h = LOGICAL_HEIGHT;
 
   // --- Górny pasek y 0–50: serca/tarcza/combo po lewej, licznik wrogów na środku,
-  //     Talia i dźwięk po prawej ---
+  //     Talia, dźwięk i wyjście po prawej (W-84) ---
   const topBar = rect(0, 0, w, TOP_BAR_HEIGHT);
   const controlY = Math.round((TOP_BAR_HEIGHT - CONTROL_SIZE) / 2);
-  const muteButton = rect(w - MARGIN - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
+  const exitButton = rect(w - MARGIN - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
+  const muteButton = rect(exitButton.x - GAP - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
   const deckButton = rect(muteButton.x - GAP - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
   const enemiesLeft = rect(
     Math.round((w - ENEMIES_LEFT_WIDTH) / 2),
@@ -223,6 +225,7 @@ export function layoutBattle(width: number, handCount = 3): BattleLayout {
     enemiesLeft,
     deckButton,
     muteButton,
+    exitButton,
     prompt,
     arena,
     table,

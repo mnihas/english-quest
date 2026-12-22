@@ -26,20 +26,28 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
         expect(layout.width).toBe(Math.max(LOGICAL_WIDTH, width));
       });
 
-      it('pasek górny y 0–50, przyciski 44×44 po prawej, nic się nie przecina', () => {
+      it('pasek górny y 0–50, przyciski 44×44 po prawej (Talia, dźwięk, wyjście), nic się nie przecina', () => {
         expect(layout.topBar.y).toBe(0);
         expect(bottom(layout.topBar)).toBe(50);
         expect(layout.deckButton.width).toBe(44);
         expect(layout.deckButton.height).toBe(44);
         expect(layout.muteButton.width).toBe(44);
         expect(layout.muteButton.height).toBe(44);
-        expect(right(layout.muteButton)).toBe(layout.width - 12);
+        expect(layout.exitButton.width).toBe(44);
+        expect(layout.exitButton.height).toBe(44);
+        expect(right(layout.exitButton)).toBe(layout.width - 12);
+        expect(right(layout.muteButton)).toBe(layout.exitButton.x - 8);
+        expect(right(layout.deckButton)).toBe(layout.muteButton.x - 8);
         expect(intersects(layout.status, layout.enemiesLeft)).toBe(false);
         expect(intersects(layout.status, layout.deckButton)).toBe(false);
         expect(intersects(layout.status, layout.muteButton)).toBe(false);
+        expect(intersects(layout.status, layout.exitButton)).toBe(false);
         expect(intersects(layout.enemiesLeft, layout.deckButton)).toBe(false);
         expect(intersects(layout.enemiesLeft, layout.muteButton)).toBe(false);
+        expect(intersects(layout.enemiesLeft, layout.exitButton)).toBe(false);
         expect(intersects(layout.deckButton, layout.muteButton)).toBe(false);
+        expect(intersects(layout.deckButton, layout.exitButton)).toBe(false);
+        expect(intersects(layout.muteButton, layout.exitButton)).toBe(false);
         // Licznik wrogów na środku paska między paskiem statusu a „Talią”.
         expect(layout.enemiesLeft.x + layout.enemiesLeft.width / 2).toBe(layout.width / 2);
         expect(right(layout.status)).toBeLessThanOrEqual(layout.enemiesLeft.x);
@@ -110,6 +118,7 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
           ['enemiesLeft', layout.enemiesLeft],
           ['deckButton', layout.deckButton],
           ['muteButton', layout.muteButton],
+          ['exitButton', layout.exitButton],
           ['prompt', layout.prompt],
           ['table', layout.table],
           ['hero', layout.hero],

@@ -88,6 +88,12 @@
     "battle.deckEmpty": "—",
     "battle.deckClose": "Dotknij, żeby zamknąć",
 
+    "battle.exitButton": "Wyjdź",
+    "battle.exitTitle": "Wyjść do ekranu głównego?",
+    "battle.exitBody": "Ta runa się skończy.",
+    "battle.exitStay": "Zostań",
+    "battle.exitLeave": "Wyjdź",
+
     "battle.popupDamage": "-{n}",
     "battle.popupShield": "+{n} tarcza",
     "battle.popupHeart": "+{n} serce",

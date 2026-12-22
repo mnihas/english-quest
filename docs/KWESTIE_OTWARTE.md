@@ -19,6 +19,7 @@ Zasady:
 | K-2 | 2026-12-22 | przegląd struktury | `AGENTS.md` wymienia sceny Map, Result, Camp i plik `run.ts`, których jeszcze nie ma. Może to mylić agenta. | Oznaczyć je w `AGENTS.md` jako planowane. |
 | K-4 | 2026-12-22 | przegląd struktury | `MenuScene` jest w kodzie, ale żadna scena jej nie uruchamia. | Zdecydować przy ekranie startowym (W-67): rozbudować ją albo usunąć. |
 | K-5 | 2026-12-22 | W-85 | Nowe życie wrogów (1, 3, 4, 5, 6, 6; razem 25) i siła x1–x3 pochodzą z symulacji opisanej w GDD 3.6, a nie z gry z synem. Runda może wyjść za łatwa albo za trudna. | Zagrać kilka rund i sprawdzić W-18; w razie potrzeby zmienić tylko liczby `hp` w `enemies.json`. |
+| K-6 | 2026-12-22 | W-84 | Przycisk wyjścia z walki jest nieaktywny na ekranie nagrody po walce (i na ekranie końca runy go nie ma). Wymaganie mówi tylko o turze gracza, okienku odpowiedzi, turze wroga i animacjach. | Zdecydować, czy w nagrodzie dziecko też ma móc wyjść do ekranu startowego; jeśli tak, włączyć przycisk w trybie nagrody (`showReward`). |
 
 ## Zamknięte
 
