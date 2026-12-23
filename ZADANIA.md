@@ -81,7 +81,7 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.41, każde na osobnej gałęz
 ### Ekran główny i postępy
 
 - [x] 2.42 Jeden ekran główny: `BootScene` tylko wczytuje pliki i sama uruchamia `Menu`; w `MenuScene` tytuł na pasku górnym i wersja na dole; miejsce na nie w `menuLayout.ts`; `unlockSpeech()` przy pierwszym dotknięciu mapy, raz po wczytaniu strony. Usuń nieużywany kod i tekst `boot.tap`. Testy układu. Popraw opis scen w `docs/PRZEWODNIK-PO-KODZIE.md`, AGENTS.md i GDD.md. Układ: UI.md rozdział 5. → W-109
-- [ ] 2.43 Ekran „Postępy”. Najpierw osobny commit: pole `days` w `save.ts` i zliczanie dobrych odpowiedzi w `BattleScene.ts` i `MineScene.ts` (w kopalni także zdania, które nie mają `wordId`, więc dziś nic nie zapisują). Potem nowe pliki `src/systems/stats.ts` (podpowiedź do słowa, dni tygodnia, przycinanie), `src/systems/statsLayout.ts`, `src/scenes/StatsScene.ts`, przycisk „Postępy” na mapie, teksty i testy. Układ i teksty: UI.md rozdziały 5 i 5.4. Po 2.42. → W-110
+- [x] 2.43 Ekran „Postępy”. Najpierw osobny commit: pole `days` w `save.ts` i zliczanie dobrych odpowiedzi w `BattleScene.ts` i `MineScene.ts` (w kopalni także zdania, które nie mają `wordId`, więc dziś nic nie zapisują). Potem nowe pliki `src/systems/stats.ts` (podpowiedź do słowa, dni tygodnia, przycinanie), `src/systems/statsLayout.ts`, `src/scenes/StatsScene.ts`, przycisk „Postępy” na mapie, teksty i testy. Układ i teksty: UI.md rozdziały 5 i 5.4. Po 2.42. → W-110
 
 ## Nowe wymagania
 

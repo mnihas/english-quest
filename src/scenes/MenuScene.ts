@@ -12,7 +12,7 @@ import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
 import { countWordStages } from '../systems/wordStages';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
-import { paintGearIcon } from '../ui/icons';
+import { paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
@@ -45,6 +45,7 @@ export class MenuScene extends Phaser.Scene {
   private realmBar!: RealmBar;
   private versionPanel!: Phaser.GameObjects.Graphics;
   private version!: Phaser.GameObjects.Text;
+  private progressButton!: PixelButton;
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
   private cards: GameCard[] = [];
@@ -90,6 +91,12 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(10);
 
     this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
+    this.progressButton = new PixelButton(this, {
+      icon: paintProgressIcon,
+      label: text('stats.title'),
+      onClick: () => this.openProgress(),
+    });
+    this.progressButton.root.setDepth(20);
     this.gearButton = new PixelButton(this, {
       icon: paintGearIcon,
       onClick: () => this.openSettings(),
@@ -162,6 +169,13 @@ export class MenuScene extends Phaser.Scene {
     );
     this.version.setPosition(versionCenterX, l.version.y + l.version.height / 2);
 
+    this.progressButton.setRect(
+      l.progress.x + l.progress.width / 2,
+      l.progress.y + l.progress.height / 2,
+      l.progress.width,
+      l.progress.height,
+      26,
+    );
     this.gearButton.setRect(
       l.gear.x + GEAR_SIZE / 2,
       l.gear.y + GEAR_SIZE / 2,
@@ -182,6 +196,7 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
     const counts = countWordStages(this.save.words, MINE_WORDS);
     this.title.setText(text('app.title'));
+    this.progressButton.setLabel(text('stats.title'));
     this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
     this.realmBar.update(counts);
     for (let index = 0; index < this.cards.length; index += 1) {
@@ -219,6 +234,13 @@ export class MenuScene extends Phaser.Scene {
   private openSettings(): void {
     if (this.starting) return;
     this.settingsOverlay.show();
+  }
+
+  /** Otwiera ekran „Postępy” (W-110). */
+  private openProgress(): void {
+    if (this.starting || this.settingsOverlay.isOpen()) return;
+    this.starting = true;
+    this.scene.start('Stats');
   }
 
   private chooseGame(entry: GameEntry): void {

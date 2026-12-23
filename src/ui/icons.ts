@@ -121,6 +121,28 @@ export function paintGearIcon(
 }
 
 /**
+ * Trzy słupki — przycisk „Postępy” na ekranie głównym (W-110).
+ * Wysokości 12, 20 i 28 px, każdy 8 px szerokości, kolory jak w pasku krainy.
+ */
+export function paintProgressIcon(
+  graphics: Phaser.GameObjects.Graphics,
+  _width: number,
+  _height: number,
+): void {
+  const barWidth = 8;
+  const gap = 4;
+  const heights = [12, 20, 28];
+  const colors = [0x8b7fd0, 0x5aa9e6, 0x8ef0b0];
+  const totalWidth = barWidth * heights.length + gap * (heights.length - 1);
+  const bottom = 14;
+  for (let index = 0; index < heights.length; index += 1) {
+    const height = heights[index]!;
+    graphics.fillStyle(colors[index]!, 1);
+    graphics.fillRect(-totalWidth / 2 + index * (barWidth + gap), bottom - height, barWidth, height);
+  }
+}
+
+/**
  * Dymek z literą „A” — wymowa słówka.
  *
  * Celowo inna ikona niż głośnik, żeby nie myliło się z przyciskiem wyciszenia

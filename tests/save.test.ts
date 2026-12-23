@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DAYS_KEEP,
   SAVE_KEY,
   SAVE_VERSION,
-  addRightAnswer,
   createEmptySave,
   loadSave,
-  trimDays,
   updateRecords,
   writeSave,
 } from '../src/systems/save';
 import type { StorageLike } from '../src/systems/save';
+import { DAYS_KEEP, addRightAnswer, trimDays } from '../src/systems/stats';
 import { createEmptyWordProgress } from '../src/systems/wordStages';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {

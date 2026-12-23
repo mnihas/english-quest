@@ -135,12 +135,12 @@ Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 be
 | Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
 | „Opanowane 9 z 29” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
 | Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
-| Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px; dochodzi w 2.43 |
+| Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px |
 | Zębatka | 892, 12, 56×56 | bez zmian |
 | Wersja i build | na środku, 4 px nad dolnym marginesem, wysokość 26 | VT323 20 px, `#c9c1f0`, tło `#14121f` 0.88 |
 
 Tytuł ma 24 px, bo czcionka Press Start 2P występuje tylko w wielokrotnościach 8 px (rozdział 2).
-W 2.42 nie ma jeszcze przycisku „Postępy”, więc pasek górny sięga do 12 px przed zębatką.
+Pasek górny kończy się 12 px przed przyciskiem „Postępy”, a ten 12 px przed zębatką.
 Pola gier kończą się co najmniej 4 px nad wersją: `layoutMenu` rezerwuje na nią miejsce na dole
 i pola mogą się przesunąć o kilka pikseli do góry (mapa przesuwa się razem z nimi).
 Podczas wczytywania: tło `#14121f` i tytuł na środku (Press Start 2P 48 px).
@@ -192,7 +192,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 ### 5.4 Ekran „Postępy” (W-110)
 
-[plan, zadanie 2.43] Nowa scena `Stats` (`StatsScene.ts`), układ w `src/systems/statsLayout.ts`.
+Nowa scena `Stats` (`StatsScene.ts`), układ w `src/systems/statsLayout.ts`.
 Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położenie w 960×540 bez marginesów:
 
 | Element | x, y, szerokość × wysokość | Zawartość |
@@ -204,8 +204,10 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
 
 - **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
-  kafelka co najmniej 106 px, więc 5 w 960 px. Wysokość 44–56 px, zależnie od miejsca.
-  Najdłuższe słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
+  kafelka co najmniej 106 px, więc 5 w 960 px. Gdy marginesy bezpieczeństwa zwężają panel
+  słówek na iPhonie przy 960 px, kolumn może być więcej (czcionka słówka może wtedy zejść
+  do 20 px), żeby wszystkie kafelki zmieściły się na wysokość. Wysokość 44–56 px, zależnie
+  od miejsca. Najdłuższe słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
 - **Kolory** jak w pasku krainy (`STAGE_COLORS`): napis `#14121f` na opanowanych, utrwalonych
   i poznanych, `#f2eeff` na nowych. Dotknięty kafelek ma ramkę 3 px `#ffd166`.
 - **Podpowiedź:** linia 1 „umbrella = parasol” (angielskie słowo `#ffd166`), linia 2 zdanie

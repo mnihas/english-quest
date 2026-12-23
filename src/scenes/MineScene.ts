@@ -37,9 +37,10 @@ import {
 } from '../systems/mineTiming';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { addRightAnswer, loadSave, writeSave } from '../systems/save';
+import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { isMuted, toggleMuted } from '../systems/sfx';
+import { addRightAnswer } from '../systems/stats';
 import {
   isSpeechSupported,
   speakEnglish,

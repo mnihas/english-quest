@@ -23,11 +23,11 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 
 ## 2. Pętla gry
 
-**Dziś:** ekran główny z mapą wyspy (W-109) → wybór gry: Arena (walka) albo Kopalnia (W-94, W-97)
-→ wygrana albo przegrana → „Jeszcze raz”. Obie gry uczą tych samych słówek i mają wspólny postęp (W-96).
+**Dziś:** ekran główny z mapą wyspy (W-109), z niego ekran „Postępy” (W-110) → wybór gry:
+Arena (walka) albo Kopalnia (W-94, W-97) → wygrana albo przegrana → „Jeszcze raz”.
+Obie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
-**Najbliższy krok [plan]:** ekran „Postępy” (W-110) z przyciskiem na ekranie głównym, a na arenie
-poziomy (W-88).
+**Najbliższy krok [plan]:** na arenie poziomy (W-88).
 
 **Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
 historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
@@ -208,9 +208,10 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 6. Zapis
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
-  (dziś 2): rekordy, postęp słówek, czy widziano podpowiedzi (W-42).
+  (dziś 5): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni, postęp kopalni
+  i dobre odpowiedzi w ostatnich dniach (W-42, W-110).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
-  zamiast błędu. [plan] Migracja zamiast kasowania przy zmianie wersji (W-42).
+  zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
   osobno: klucz `english-quest/settings` z polem `version`, tylko przez `src/systems/settings.ts`,
   zmieniane w okienku „Ustawienia” z ekranu głównego. Zły zapis albo nieznana wartość
@@ -255,8 +256,8 @@ ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do spraw
 
 Nowe → poznane → utrwalone → opanowane. Awans wymaga dobrych odpowiedzi w różnych dniach, a ostatni
 także w dwóch różnych grach, więc samo klikanie w kopalni nie wystarczy. Pomyłka cofa o jeden stopień.
-Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz (pasek krainy); osobnego
-ekranu dla rodzica nie ma.
+Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na ekranie „Postępy”
+(W-110) i w pasku krainy; osobnego ekranu dla rodzica nie ma.
 
 ### 8.4 Następne mini gry (po teście kopalni)
 

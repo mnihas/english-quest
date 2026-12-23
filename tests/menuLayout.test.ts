@@ -35,8 +35,14 @@ describe('layoutMenu (W-109)', () => {
           expect(right(layout.gear)).toBe(layout.width - insets.right - 12);
           expect(layout.gear.y).toBe(insets.top + 12);
           expect(intersects(layout.topBar, layout.gear)).toBe(false);
-          // Pasek kończy się 12 px przed zębatką (w 2.42 nie ma jeszcze „Postępy”).
-          expect(right(layout.topBar)).toBe(layout.gear.x - 12);
+          // Pasek kończy się 12 px przed przyciskiem „Postępy” (W-110).
+          expect(right(layout.topBar)).toBe(layout.progress.x - 12);
+
+          expect(layout.progress.width).toBe(150);
+          expect(layout.progress.height).toBe(56);
+          expect(layout.progress.y).toBe(insets.top + 12);
+          expect(right(layout.progress)).toBe(layout.gear.x - 12);
+          expect(intersects(layout.progress, layout.gear)).toBe(false);
 
           expect(layout.title.x).toBe(layout.topBar.x + 14);
           expect(layout.title.y).toBe(layout.topBar.y + 10);
@@ -84,7 +90,13 @@ describe('layoutMenu (W-109)', () => {
           expect(intersects(arena, mine)).toBe(false);
           expect(mine.x).toBeGreaterThan(right(arena));
           expect(arena.y).toBe(mine.y);
-          for (const other of [layout.topBar, layout.realm, layout.gear, layout.version]) {
+          for (const other of [
+            layout.topBar,
+            layout.realm,
+            layout.progress,
+            layout.gear,
+            layout.version,
+          ]) {
             expect(intersects(arena, other)).toBe(false);
             expect(intersects(mine, other)).toBe(false);
           }
@@ -96,6 +108,7 @@ describe('layoutMenu (W-109)', () => {
             layout.title,
             layout.mastered,
             layout.realm,
+            layout.progress,
             layout.gear,
             layout.version,
             ...layout.cards,
@@ -111,9 +124,10 @@ describe('layoutMenu (W-109)', () => {
     }
   }
 
-  it('w 960×540 bez marginesów pasek ma 868 px, a wersja stoi 4 px nad dołem', () => {
+  it('w 960×540 bez marginesów pasek ma 706 px, a wersja stoi 4 px nad dołem', () => {
     const layout = layoutMenu(960, 540, NO_MENU_INSETS, 2);
-    expect(layout.topBar).toEqual({ x: 12, y: 8, width: 868, height: 72 });
+    expect(layout.topBar).toEqual({ x: 12, y: 8, width: 706, height: 72 });
+    expect(layout.progress).toEqual({ x: 730, y: 12, width: 150, height: 56 });
     expect(layout.gear).toEqual({ x: 892, y: 12, width: 56, height: 56 });
     expect(layout.title.y).toBe(18);
     expect(layout.realm.y).toBe(52);
