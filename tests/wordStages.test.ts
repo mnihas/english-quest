@@ -6,6 +6,7 @@ import {
   recordWordAnswer,
 } from '../src/systems/wordStages';
 import type { WordProgressMap } from '../src/systems/wordStages';
+import { recordAnswer } from '../src/systems/difficulty';
 
 const DAY1 = '2026-12-20';
 const DAY2 = '2026-12-21';
@@ -95,6 +96,18 @@ describe('stopnie słówek (W-96)', () => {
   it('data lokalna urządzenia daje klucz YYYY-MM-DD', () => {
     expect(localDateKey(new Date(2026, 11, 23, 10, 30))).toBe('2026-12-23');
     expect(localDateKey(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+  });
+
+  it('recordWordAnswer zachowuje serię i ostatnią pomyłkę tak jak recordAnswer (wagi i KRYTYK)', () => {
+    let oldProgress: WordProgressMap = {};
+    let newProgress: WordProgressMap = {};
+
+    for (const correct of [true, true, false, true]) {
+      oldProgress = recordAnswer(oldProgress, 'jacket', correct);
+      newProgress = recordWordAnswer(newProgress, 'jacket', correct, 'arena', DAY1);
+      expect(newProgress.jacket?.streak).toBe(oldProgress.jacket?.streak);
+      expect(newProgress.jacket?.lastWrong).toBe(oldProgress.jacket?.lastWrong);
+    }
   });
 
   it('liczy tylko słówka z podanej listy jako opanowane', () => {

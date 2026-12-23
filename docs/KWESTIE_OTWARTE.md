@@ -22,7 +22,6 @@ Zasady:
 | K-7 | 2026-12-23 | W-94, W-95 | Czas lampy, ilość rudy i progi medali w kopalni (10, 20, 30) są z wyliczenia, a nie z gry z synem. Liczby są w `src/data/mine.json`. | Zagrać kilka wypraw i w razie potrzeby zmienić same liczby w tym pliku. |
 | K-8 | 2026-12-23 | W-93 | Zmiana „Języka gry” nie zmienia języka kart, nazw wrogów ani ich okrzyków i kwestii — to osobne ustawienia (W-79, W-83), więc po przełączeniu na angielski interfejs jest angielski, a karty i wrogowie dalej po polsku. | Zdecydować, czy przy zmianie „Języka gry” te trzy ustawienia mają przełączać się razem z nim (z możliwością ręcznej zmiany), czy zostają osobne. |
 | K-10 | 2026-12-23 | 2.37 (okno „Talia”) | Najmniejsza miniatura ma 84 px, bo najdłuższe słowo nazwy w `deck.json` ma 9 liter („Miedziany”); przy czcionce VT323 20 px to się mieści. Karta z dłuższym słowem wystawałaby poza miniaturę. Poza tym przy więcej niż 9 różnych kartach w jednej sekcji miniatury nie mieszczą się w kolumnie. | Przy dodawaniu kart pilnować długości nazw (test w `tests/cardLang.test.ts`); w razie potrzeby zwiększyć `ENTRY_MIN_WIDTH` w `deckOverlay.ts` albo zawijać długie słowa. |
-| K-11 | 2026-12-23 | 2.32 (W-96) | Logika stopni słówek jest gotowa (`wordStages.ts`, gry `'arena'` i `'mine'`), ale walka w `BattleScene.ts` nadal woła stare `recordAnswer` bez daty i gry — słowa w arenie nie zmieniają jeszcze stopni. | Podpiąć `recordWordAnswer` z datą lokalną i grą `'arena'` w walce przy zadaniu 2.33 albo 2.35, razem z migracją zapisu (W-42). |
 
 ## Zamknięte
 
@@ -31,3 +30,4 @@ Zasady:
 | K-3 | 2026-12-22 | `PLAN-tura-wroga.md` w głównym folderze opisuje zmianę już wdrożoną. | Usunięty z repo (zostaje w historii gita), a `PLAN*` dopisane do `.gitignore`: decyzja Michała. |
 | K-2 | 2026-12-23 | `AGENTS.md` wymieniał sceny Map, Result, Camp, których nie ma. | Mapa i baza wycofane; lista scen w `AGENTS.md` poprawiona. |
 | K-9 | 2026-12-23 | Napis wylatujący po zagraniu karty miał zawsze liczbę pojedynczą i szedł za językiem interfejsu. | Poprawione w zadaniu 2.34: `showCardPopups` używa `popupLabel`, test w `tests/effectLabels.test.ts`. |
+| K-11 | 2026-12-23 | Walka w `BattleScene.ts` wołała stare `recordAnswer` bez daty i gry — słowa w arenie nie zmieniały stopni. | Podpięte w 2.32 (W-96): walka woła `recordWordAnswer` z grą `'arena'` i `localDateKey(new Date())`; wagi losowania i KRYTYK bez zmian, test w `tests/battleSceneWiring.test.ts`. |
