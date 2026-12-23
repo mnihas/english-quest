@@ -85,7 +85,7 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobne
 
 ### Warsztat
 
-- [ ] 2.44 Warsztat przy kopalni, gałąź `kopalnia/2.44`, po scaleniu 2.43. Dwa commity. **(1) Logika:** ceny i poziomy w `mine.json` i `types.ts`, nowy plik `src/systems/workshop.ts` (zakup, powód blokady, liczby kopalni po ulepszeniach), `orePercent` w `oreForLevel`, zapis, testy. Symulacja celności 70/85/95% daje pierwszy zakup po ok. 4, 2 i 1 wyprawie, a komplet po ok. 34, 12 i 7. **(2) Ekran:** okienko warsztatu, przyciski w okienku przystanków i podsumowaniu, kolor kilofa, do 5 rys. W `MineScene.ts` i samouczku zamień `MINE_DATA` na liczby po ulepszeniach wszędzie, gdzie chodzi o rudę, pęknięcia i lampę. Po otwarciu okienka wywołaj jego układ, nie tylko przy zmianie rozmiaru ekranu. → W-111
+- [x] 2.44 Warsztat przy kopalni, gałąź `kopalnia/2.44`, po scaleniu 2.43. Dwa commity. **(1) Logika:** ceny i poziomy w `mine.json` i `types.ts`, nowy plik `src/systems/workshop.ts` (zakup, powód blokady, liczby kopalni po ulepszeniach), `orePercent` w `oreForLevel`, zapis, testy. Symulacja celności 70/85/95% daje pierwszy zakup po ok. 4, 2 i 1 wyprawie, a komplet po ok. 34, 12 i 7. **(2) Ekran:** okienko warsztatu, przyciski w okienku przystanków i podsumowaniu, kolor kilofa, do 5 rys. W `MineScene.ts` i samouczku zamień `MINE_DATA` na liczby po ulepszeniach wszędzie, gdzie chodzi o rudę, pęknięcia i lampę. Po otwarciu okienka wywołaj jego układ, nie tylko przy zmianie rozmiaru ekranu. → W-111
 
 ## Nowe wymagania
 

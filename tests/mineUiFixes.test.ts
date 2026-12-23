@@ -289,6 +289,41 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
     expect(mineScene).toContain('COLLAPSE_FALL_MS');
     expect(mineScene).toContain('crackMarks(this.currentLayout, cracks)');
   });
+
+  it('podpora stropu: do 5 rysów mieści się poza lampą (W-111)', () => {
+    for (const width of [960, 1168, 1280]) {
+      for (const [label, insets] of INSETS) {
+        const layout = layoutMine(width, 540, insets, {
+          rockCount: 4,
+          hasTimeLimit: true,
+          hasProximity: true,
+          prompt: 'kurtka',
+        });
+        const marks = crackMarks(layout, 5);
+        expect(marks, label).toHaveLength(5);
+        for (const mark of marks) {
+          expect(mark.width).toBe(40);
+          expect(mark.height).toBe(28);
+          expect(intersects(mark, layout.lamp)).toBe(false);
+          expect(intersects(mark, layout.prompt)).toBe(false);
+          expect(mark.x).toBeGreaterThanOrEqual(insets.left);
+          expect(right(mark)).toBeLessThanOrEqual(width - insets.right);
+        }
+        for (let i = 0; i < marks.length; i += 1) {
+          for (let j = i + 1; j < marks.length; j += 1) {
+            expect(intersects(marks[i]!, marks[j]!), `${String(width)} ${label}`).toBe(false);
+          }
+        }
+      }
+    }
+    const layout = layoutMine(960, 540, NO_MINE_INSETS, {
+      rockCount: 4,
+      hasTimeLimit: true,
+      hasProximity: true,
+      prompt: 'kurtka',
+    });
+    expect(crackMarks(layout, 99)).toHaveLength(5);
+  });
 });
 
 describe('8. skały rysowane w kodzie (W-105)', () => {

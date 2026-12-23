@@ -22,5 +22,21 @@
   "medalBronze": 10,
   "medalSilver": 20,
   "medalGold": 30,
-  "goldMasteredWords": 20
+  "goldMasteredWords": 20,
+  "workshop": {
+    "masteredWordsForTop": 10,
+    "pickaxe": {
+      "prices": [60, 200, 600],
+      "orePercent": [0, 25, 50, 100]
+    },
+    "lamp": {
+      "prices": [80, 250, 700],
+      "wordBonusSeconds": [0, 2, 4, 6],
+      "sentenceBonusSeconds": [0, 4, 8, 12]
+    },
+    "support": {
+      "prices": [150, 500],
+      "cracks": [3, 4, 5]
+    }
+  }
 }

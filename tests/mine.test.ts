@@ -334,6 +334,7 @@ describe('przystanki, rekord, medal i ruda w zapisie (W-95)', () => {
       stops: [5, 10],
       ore: 15,
       bestMedal: 'bronze',
+      upgrades: { pickaxe: 0, lamp: 0, support: 0 },
     });
     expect(settled.newStops).toEqual([5, 10]);
     expect(settled.newMedal).toBe(true);
@@ -376,6 +377,7 @@ describe('przystanki, rekord, medal i ruda w zapisie (W-95)', () => {
       stops: [5, 10, 15, 20, 25, 30],
       ore: 40,
       bestMedal: 'gold' as const,
+      upgrades: { pickaxe: 2, lamp: 1, support: 2 },
     };
     const finished: MineRun = {
       ...startMineRun(context(17), 1),
@@ -391,6 +393,7 @@ describe('przystanki, rekord, medal i ruda w zapisie (W-95)', () => {
     expect(settled.mine.bestMedal).toBe('gold');
     expect(settled.mine.ore).toBe(41);
     expect(settled.mine.stops).toEqual([5, 10, 15, 20, 25, 30]);
+    expect(settled.mine.upgrades).toEqual({ pickaxe: 2, lamp: 1, support: 2 });
     expect(settled.newRecord).toBe(false);
     expect(settled.newMedal).toBe(false);
   });

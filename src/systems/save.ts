@@ -12,13 +12,15 @@
 
 import { createEmptyMineState, isMedal } from './mine';
 import type { MineSaveState } from './mine';
+import { MINE_DATA } from './gameData';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
+import { sanitizeUpgrades } from './workshop';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -160,7 +162,13 @@ function sanitizeMine(value: unknown): MineSaveState {
       )].sort((a, b) => a - b)
     : [];
 
-  return { deepestLevel, stops, ore, bestMedal };
+  return {
+    deepestLevel,
+    stops,
+    ore,
+    bestMedal,
+    upgrades: sanitizeUpgrades((entry as { upgrades?: unknown }).upgrades, MINE_DATA.workshop),
+  };
 }
 
 /**
@@ -193,6 +201,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     value.version !== 2 &&
     value.version !== 3 &&
     value.version !== 4 &&
+    value.version !== 5 &&
     value.version !== SAVE_VERSION
   ) {
     return createEmptySave();

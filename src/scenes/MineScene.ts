@@ -14,7 +14,14 @@ import {
   settleMineRun,
   startMineRun,
 } from '../systems/mine';
-import type { MineAnswerResult, MineContext, MineRound, MineRun, MineSettlement } from '../systems/mine';
+import type {
+  MineAnswerResult,
+  MineConfig,
+  MineContext,
+  MineRound,
+  MineRun,
+  MineSettlement,
+} from '../systems/mine';
 import {
   layoutMine,
   layoutMineStart,
@@ -48,14 +55,21 @@ import {
   WORD_RATE_NORMAL,
 } from '../systems/speech';
 import { text } from '../systems/texts';
-import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages } from '../systems/wordStages';
+import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages, countMasteredWords } from '../systems/wordStages';
 import type { WordProgressMap } from '../systems/wordStages';
+import {
+  buyUpgrade,
+  canBuyAnyUpgrade,
+  mineWithUpgrades,
+  type UpgradeId,
+} from '../systems/workshop';
 import { HERO_TEXTURE } from '../systems/assets';
 import { mineBiome } from '../systems/mineArt';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
 import { MineTutorial } from '../ui/mineTutorial';
+import { MineWorkshop } from '../ui/mineWorkshop';
 import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
@@ -263,6 +277,7 @@ export class MineScene extends Phaser.Scene {
   private reviewHeading!: Phaser.GameObjects.Text;
   private reviewList!: Phaser.GameObjects.Text;
   private againButton!: PixelButton;
+  private summaryWorkshopButton!: PixelButton;
   private backButton!: PixelButton;
   private summaryOpen = false;
 
@@ -273,12 +288,17 @@ export class MineScene extends Phaser.Scene {
   private startButtons: PixelButton[] = [];
   private startCancelButton!: PixelButton;
   private startHelpButton!: PixelButton;
+  private startWorkshopButton!: PixelButton;
   private startOpen = false;
   private starting = false;
 
   private tutorial!: MineTutorial;
   private tutorialOpen = false;
   private tutorialOrigin: 'start' | 'run' = 'run';
+
+  private workshop!: MineWorkshop;
+  private workshopOpen = false;
+  private workshopOrigin: 'start' | 'summary' = 'start';
 
   constructor() {
     super('Mine');
@@ -307,6 +327,8 @@ export class MineScene extends Phaser.Scene {
     this.starting = false;
     this.tutorialOpen = false;
     this.tutorialOrigin = 'run';
+    this.workshopOpen = false;
+    this.workshopOrigin = 'start';
 
     this.rng = createRng(readSeed());
     this.save = loadSave();
@@ -463,6 +485,13 @@ export class MineScene extends Phaser.Scene {
     this.backButton.root.setDepth(1503);
     this.backButton.setVisible(false);
 
+    this.summaryWorkshopButton = new PixelButton(this, {
+      label: text('mine.workshop.title'),
+      onClick: () => this.openWorkshop('summary'),
+    });
+    this.summaryWorkshopButton.root.setDepth(1503);
+    this.summaryWorkshopButton.setVisible(false);
+
     // Okienko wyboru przystanku windy (W-95).
     this.startModal = new ModalPanel(this);
     this.startTitle = crispText(this, 0, 0, text('mine.start.title'), titleStyle(24, TEXT_COLORS.title, {
@@ -502,7 +531,24 @@ export class MineScene extends Phaser.Scene {
     });
     this.startHelpButton.root.setDepth(1503);
     this.startHelpButton.setVisible(false);
-    this.tutorial = new MineTutorial(this, () => this.closeTutorial());
+    this.startWorkshopButton = new PixelButton(this, {
+      label: text('mine.workshop.title'),
+      onClick: () => this.openWorkshop('start'),
+    });
+    this.startWorkshopButton.root.setDepth(1503);
+    this.startWorkshopButton.setVisible(false);
+    this.tutorial = new MineTutorial(
+      this,
+      () => this.closeTutorial(),
+      () => this.mineConfig(),
+    );
+    this.workshop = new MineWorkshop(this, {
+      getConfig: () => MINE_DATA,
+      getMine: () => this.save.mine,
+      getMasteredWords: () => this.masteredWords(),
+      onBuy: (id) => this.purchaseUpgrade(id),
+      onClose: () => this.closeWorkshop(),
+    });
 
     this.openStartModal();
 
@@ -537,6 +583,10 @@ export class MineScene extends Phaser.Scene {
     this.startCancelButton.setVisible(true);
     this.startHelpButton.setEnabled(true);
     this.startHelpButton.setVisible(true);
+    this.startWorkshopButton.setLabel(text('mine.workshop.title'));
+    this.startWorkshopButton.setEnabled(true);
+    this.startWorkshopButton.setVisible(true);
+    this.refreshWorkshopButtons();
     this.refreshStatus();
     this.layout();
   }
@@ -550,21 +600,23 @@ export class MineScene extends Phaser.Scene {
     for (const button of this.startButtons) button.setVisible(false);
     this.startCancelButton.setVisible(false);
     this.startHelpButton.setVisible(false);
+    this.startWorkshopButton.setVisible(false);
   }
 
   private chooseStartStop(stop: number): void {
-    if (!this.startOpen || this.starting) return;
+    if (!this.startOpen || this.starting || this.workshopOpen) return;
     if (!isInputReady(this.time.now, this.startReadyAt)) return;
     this.starting = true;
     for (const button of this.startButtons) button.setEnabled(false);
     this.startCancelButton.setEnabled(false);
     this.startHelpButton.setEnabled(false);
+    this.startWorkshopButton.setEnabled(false);
     this.closeStartModal();
     this.startRun(stop);
   }
 
   private cancelStart(): void {
-    if (!this.startOpen || this.starting) return;
+    if (!this.startOpen || this.starting || this.workshopOpen) return;
     if (!isInputReady(this.time.now, this.startReadyAt)) return;
     this.scene.start('Menu');
   }
@@ -582,7 +634,7 @@ export class MineScene extends Phaser.Scene {
 
   /** Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106). */
   private openTutorial(origin: 'start' | 'run'): void {
-    if (this.tutorialOpen) return;
+    if (this.tutorialOpen || this.workshopOpen) return;
     if (origin === 'start') {
       if (!this.startOpen || this.starting) return;
       if (!isInputReady(this.time.now, this.startReadyAt)) return;
@@ -678,12 +730,21 @@ export class MineScene extends Phaser.Scene {
 
   private makeContext(): MineContext {
     return {
-      config: MINE_DATA,
+      config: this.mineConfig(),
       words: MINE_WORDS,
       sentences: MINE_SENTENCES,
       progress: this.progress,
       rng: this.rng,
     };
+  }
+
+  /** Liczby kopalni po ulepszeniach z warsztatu (W-111). */
+  private mineConfig(): MineConfig {
+    return mineWithUpgrades(MINE_DATA, this.save.mine.upgrades);
+  }
+
+  private masteredWords(): number {
+    return countMasteredWords(this.progress, MINE_WORDS);
   }
 
   private showRound(round: MineRound | null): void {
@@ -699,6 +760,7 @@ export class MineScene extends Phaser.Scene {
       .setText(round.proximity !== null ? text(`mine.proximity.${round.proximity}`) : '')
       .setVisible(round.proximity !== null);
 
+    const config = this.mineConfig();
     for (let index = 0; index < this.rockViews.length; index += 1) {
       const rock = round.rocks[index];
       const view = this.rockViews[index]!;
@@ -708,7 +770,7 @@ export class MineScene extends Phaser.Scene {
       }
       view.setVisible(true);
       view.setEnabled(true);
-      view.setLook(this.run.level, isGoldenLevel(this.run.level, MINE_DATA));
+      view.setLook(this.run.level, isGoldenLevel(this.run.level, config));
       view.setLabel(rock.label, true);
       view.appear(index * 50);
     }
@@ -717,9 +779,9 @@ export class MineScene extends Phaser.Scene {
     this.lampTotalMs = timeLimit === null ? null : timeLimit * 1000;
     this.lampRemainingMs = this.lampTotalMs;
 
-    const ore = oreForLevel(this.run.level, MINE_DATA);
+    const ore = oreForLevel(this.run.level, config);
     this.nextRockText.setText(
-      isGoldenLevel(this.run.level, MINE_DATA)
+      isGoldenLevel(this.run.level, config)
         ? text('mine.nextRockGolden', { n: ore })
         : text('mine.nextRock', { n: ore }),
     );
@@ -738,7 +800,9 @@ export class MineScene extends Phaser.Scene {
     this.titleText.setText(text(`mine.biome.${mineBiome(run.level).id}`)).setFontSize(titleSize(16));
     this.levelText.setText(text('mine.level', { n: run.level }));
     this.oreText.setText(text('mine.ore', { n: run.ore }));
-    this.cracksText.setText(text('mine.cracks', { n: run.cracks, max: MINE_DATA.cracksToCollapse }));
+    this.cracksText.setText(
+      text('mine.cracks', { n: run.cracks, max: this.mineConfig().cracksToCollapse }),
+    );
     this.drawCracks(run.cracks);
   }
 
@@ -1084,9 +1148,13 @@ export class MineScene extends Phaser.Scene {
     this.againButton.setLabel(text('mine.summary.again'));
     this.againButton.setEnabled(true);
     this.againButton.setVisible(true);
+    this.summaryWorkshopButton.setLabel(text('mine.workshop.title'));
+    this.summaryWorkshopButton.setEnabled(true);
+    this.summaryWorkshopButton.setVisible(true);
     this.backButton.setLabel(text('mine.summary.back'));
     this.backButton.setEnabled(true);
     this.backButton.setVisible(true);
+    this.refreshWorkshopButtons();
     this.layout();
   }
 
@@ -1108,7 +1176,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private playAgain(): void {
-    if (!this.summaryOpen || this.phase !== 'summary') return;
+    if (!this.summaryOpen || this.phase !== 'summary' || this.workshopOpen) return;
     if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
     this.summaryOpen = false;
     const startLevel = this.run?.startLevel ?? 1;
@@ -1117,7 +1185,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private backToMenu(): void {
-    if (!this.summaryOpen) return;
+    if (!this.summaryOpen || this.workshopOpen) return;
     if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
     this.summaryOpen = false;
     this.scene.start('Menu');
@@ -1135,7 +1203,63 @@ export class MineScene extends Phaser.Scene {
     this.reviewHeading.setVisible(false);
     this.reviewList.setVisible(false);
     this.againButton.setVisible(false);
+    this.summaryWorkshopButton.setVisible(false);
     this.backButton.setVisible(false);
+  }
+
+  /** Otwiera warsztat z okienka przystanków albo z podsumowania (W-111). */
+  private openWorkshop(origin: 'start' | 'summary'): void {
+    if (this.workshopOpen || this.tutorialOpen) return;
+    if (origin === 'start') {
+      if (!this.startOpen || this.starting) return;
+      if (!isInputReady(this.time.now, this.startReadyAt)) return;
+    } else {
+      if (!this.summaryOpen || this.phase !== 'summary') return;
+      if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
+    }
+    this.workshopOrigin = origin;
+    this.workshopOpen = true;
+    this.workshop.open();
+    // Okienko ma układać się od razu po otwarciu, nie tylko przy zmianie rozmiaru.
+    this.layout();
+  }
+
+  /** Zamyka warsztat i wraca do okienka, z którego gracz przyszedł (W-111). */
+  private closeWorkshop(): void {
+    if (!this.workshopOpen) return;
+    this.workshopOpen = false;
+    this.workshop.close();
+    if (this.workshopOrigin === 'start') {
+      this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
+    } else {
+      this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
+    }
+    this.refreshWorkshopButtons();
+    this.layout();
+  }
+
+  /** Jeden zakup: od razu zapisany, ruda się zmniejsza (W-111). */
+  private purchaseUpgrade(id: UpgradeId): boolean {
+    const result = buyUpgrade(this.save.mine, id, MINE_DATA, this.masteredWords());
+    if (!result.purchased) return false;
+    this.save = { ...this.save, mine: result.mine };
+    writeSave(this.save);
+    this.refreshWorkshopButtons();
+    this.layout();
+    return true;
+  }
+
+  /** Przycisk „Warsztat” jest zielony, gdy coś można kupić (W-111). */
+  private refreshWorkshopButtons(): void {
+    const any = canBuyAnyUpgrade(
+      MINE_DATA,
+      this.save.mine.upgrades,
+      this.save.mine.ore,
+      this.masteredWords(),
+    );
+    const tone = any ? 'correct' : 'normal';
+    this.startWorkshopButton?.setTone(tone);
+    this.summaryWorkshopButton?.setTone(tone);
   }
 
   private setRocksEnabled(enabled: boolean): void {
@@ -1214,6 +1338,7 @@ export class MineScene extends Phaser.Scene {
     this.currentLayout = l;
     const level = this.run?.level ?? 1;
     this.backdrop.layout(l, level, this.run !== null);
+    this.backdrop.setPickaxeLevel(this.save.mine.upgrades.pickaxe);
 
     this.titleText.setPosition(l.title.x, l.title.y + l.title.height / 2);
     this.recordText
@@ -1283,11 +1408,17 @@ export class MineScene extends Phaser.Scene {
     this.layoutSummary(width, height);
     this.layoutStart(width, height);
     this.layoutTutorial(width, height);
+    this.layoutWorkshop(width, height);
   }
 
   private layoutTutorial(width: number, height: number): void {
     if (!this.tutorialOpen) return;
     this.tutorial.layout(width, height, readSafeAreaInsets());
+  }
+
+  private layoutWorkshop(width: number, height: number): void {
+    if (!this.workshopOpen) return;
+    this.workshop.layout(width, height, readSafeAreaInsets());
   }
 
   private layoutStart(width: number, height: number): void {
@@ -1326,6 +1457,13 @@ export class MineScene extends Phaser.Scene {
       l.help.y + l.help.height / 2,
       l.help.width,
       l.help.height,
+      24,
+    );
+    this.startWorkshopButton.setRect(
+      l.workshop.x + l.workshop.width / 2,
+      l.workshop.y + l.workshop.height / 2,
+      l.workshop.width,
+      l.workshop.height,
       24,
     );
   }
@@ -1403,6 +1541,13 @@ export class MineScene extends Phaser.Scene {
       l.again.y + l.again.height / 2,
       l.again.width,
       l.again.height,
+      24,
+    );
+    this.summaryWorkshopButton.setRect(
+      l.workshop.x + l.workshop.width / 2,
+      l.workshop.y + l.workshop.height / 2,
+      l.workshop.width,
+      l.workshop.height,
       24,
     );
     this.backButton.setRect(

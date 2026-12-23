@@ -3,6 +3,7 @@ import rawTexts from '../src/data/texts.json';
 import uiSource from '../src/ui/mineTutorial.ts?raw';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 import { MINE_DATA } from '../src/systems/gameData';
+import { mineWithUpgrades } from '../src/systems/workshop';
 import { text } from '../src/systems/texts';
 import type { TextsData } from '../src/systems/types';
 import {
@@ -76,6 +77,15 @@ describe('samouczek kopalni — treść (W-106)', () => {
     expect(mineTutorialPageText(2, MINE_DATA)).toContain(
       `${String(MINE_DATA.cracksToCollapse)} pęknięciach`,
     );
+  });
+
+  it('po ulepszeniach warsztatu pęknięcia w samouczku liczą się z nowych liczb (W-111)', () => {
+    setUiLang('pl');
+    const support1 = mineWithUpgrades(MINE_DATA, { pickaxe: 0, lamp: 0, support: 1 });
+    const support2 = mineWithUpgrades(MINE_DATA, { pickaxe: 0, lamp: 0, support: 2 });
+    expect(mineTutorialPageText(2, support1)).toContain('Po 4 pęknięciach');
+    expect(mineTutorialPageText(2, support2)).toContain('Po 5 pęknięciach');
+    expect(mineTutorialPageText(2, MINE_DATA)).toContain('Po 3 pęknięciach');
   });
 
   it('nieznana strona daje pusty tekst', () => {

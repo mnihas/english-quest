@@ -10,6 +10,9 @@ export const COLLAPSE_FALL_MS = 1000;
 /** Po uderzeniu młota `correct` albo `wrong` gra dopiero po tej chwili (W-107). */
 export const HIT_FOLLOWUP_MS = 120;
 
+/** Blokada przycisków warsztatu po zakupie, żeby jedno dotknięcie kupiło raz (W-111). */
+export const WORKSHOP_BUY_DELAY_MS = 350;
+
 /** Czytanie słowa po dobrej skale zaczyna się po tej chwili od dotknięcia (W-107). */
 export const HIT_SPEECH_DELAY_MS = 200;
 

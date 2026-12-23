@@ -184,7 +184,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 |---|---|---|---|
 | 1 | tablica „skarpetki”, skała „socks”, kilof | Przeczytaj polskie słowo i rozbij skałę z jego angielską nazwą. | Read the Polish word and smash the rock with its English name. |
 | 2 | rozbita skała, strzałka w dół, ruda | Dobra skała daje rudę i prowadzi głębiej. Im głębiej, tym więcej rudy! | The right rock gives you ore and takes you deeper. Deeper means more ore! |
-| 3 | 3 rysy na stropie | Zła skała to pęknięcie. Po {cracks} pęknięciach strop się wali i tracisz połowę rudy. | A wrong rock makes a crack. After {cracks} cracks the roof falls and you lose half your ore. |
+| 3 | rysy na stropie (3, z podporą 4 albo 5) | Zła skała to pęknięcie. Po {cracks} pęknięciach strop się wali i tracisz połowę rudy. | A wrong rock makes a crack. After {cracks} cracks the roof falls and you lose half your ore. |
 | 4 | winda i wagonik z rudą | Windą wracasz, kiedy chcesz, z całą rudą. Wracasz czy ryzykujesz? | Take the lift back any time and keep all your ore. Go back or risk it? |
 | 5 | złota skała i lampa | Co {gold} poziomów jest złota żyła i nowy przystanek. Od poziomu {lamp} pilnuj lampy, bo gaśnie! | Every {gold} levels there is gold and a new stop. From level {lamp} watch the lamp, it goes out! |
 
@@ -232,13 +232,13 @@ z przyszłości liczy się jak dzisiejsza):
 
 Pozostałe napisy: Postępy / Progress, Wstecz / Back, Rozdział {n} / Chapter {n}, Rekordy / Records,
 Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mine medal
-(brak, brązowy, srebrny, złoty / none, bronze, silver, gold), Zebrana ruda / Ore collected,
+(brak, brązowy, srebrny, złoty / none, bronze, silver, gold), Ruda / Ore,
 Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
 Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
 
 ### 5.5 Warsztat (W-111)
 
-[plan, zadanie 2.44] Okienko `src/ui/mineWorkshop.ts` nad kopalnią, układ w `mineLayout.ts` (`layoutMineWorkshop`).
+Okienko `src/ui/mineWorkshop.ts` nad kopalnią, układ w `mineLayout.ts` (`layoutMineWorkshop`).
 Panel 880×444 na środku bezpiecznego obszaru, jak inne okienka (`ModalPanel`). Położenie od lewego górnego rogu panelu:
 
 | Element | x, y, szerokość × wysokość | Wygląd |

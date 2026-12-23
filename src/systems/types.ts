@@ -76,6 +76,62 @@ export interface MineData {
   medalGold: number;
   /** Ile opanowanych słówek krainy potrzeba do złotego medalu. */
   goldMasteredWords: number;
+  /** Warsztat przy kopalni: ceny, poziomy i wartości ulepszeń (W-111). */
+  workshop: WorkshopData;
+}
+
+/** Jedno ulepszenie w warsztacie — ceny kolejnych poziomów i wartości. */
+export interface WorkshopUpgradePrices {
+  /** Cena każdego kolejnego poziomu; długość = liczba poziomów. */
+  prices: number[];
+}
+
+export interface WorkshopPickaxeData extends WorkshopUpgradePrices {
+  /** Dodatkowy procent rudy dla poziomu 0, 1, 2, 3 (0, 25, 50, 100). */
+  orePercent: number[];
+}
+
+export interface WorkshopLampData extends WorkshopUpgradePrices {
+  /** Dodatkowe sekundy na słowo dla kolejnych poziomów. */
+  wordBonusSeconds: number[];
+  /** Dodatkowe sekundy na zdanie dla kolejnych poziomów. */
+  sentenceBonusSeconds: number[];
+}
+
+export interface WorkshopSupportData extends WorkshopUpgradePrices {
+  /** Pęknięcia do zawalenia dla kolejnych poziomów (3, 4, 5). */
+  cracks: number[];
+}
+
+/** Liczby warsztatu z `mine.json` (W-111). */
+export interface WorkshopData {
+  /** Ile opanowanych słówek krainy wymaga najwyższy poziom każdego ulepszenia. */
+  masteredWordsForTop: number;
+  pickaxe: WorkshopPickaxeData;
+  lamp: WorkshopLampData;
+  support: WorkshopSupportData;
+}
+
+/** Kupione poziomy trzech ulepszeń (0 = brak, W-111). */
+export interface MineUpgrades {
+  pickaxe: number;
+  lamp: number;
+  support: number;
+}
+
+/** Rysunki warsztatu z `workshopArt.json` (W-111). */
+export interface WorkshopArtData {
+  version: number;
+  width: number;
+  height: number;
+  palette: Record<string, string>;
+  /** Kolory metalu `1` i `2` dla poziomów 0 (żelazo), 1 (brąz), 2 (srebro), 3 (złoto). */
+  materials: Array<Record<'1' | '2', string>>;
+  art: {
+    pickaxe: string[];
+    lamp: string[];
+    support: string[];
+  };
 }
 
 /** Trzy błędne odpowiedzi zdania, zawsze różne od poprawnej. */
