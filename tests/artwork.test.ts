@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import gameCardSource from '../src/ui/gameCard.ts?raw';
+import hitAreaSource from '../src/ui/hitArea.ts?raw';
+import mineScene from '../src/scenes/MineScene.ts?raw';
+import { GAMES } from '../src/systems/gameData';
+import { MINE_BIOMES, mineBiome, paintMineBackdrop, paintRock } from '../src/systems/mineArt';
+import { PixelBuffer } from '../src/systems/pixelBuffer';
+import { SUPPORTED_LANGS } from '../src/systems/i18n';
+import textsData from '../src/data/texts.json';
+import {
+  WORLD_DOORS,
+  WORLD_HEIGHT,
+  WORLD_TILES,
+  WORLD_WIDTH,
+  paintWorldTerrain,
+} from '../src/systems/worldMapArt';
+
+describe('PixelBuffer', () => {
+  it('nie rysuje poza obrazem i miesza przezroczystość', () => {
+    const b = new PixelBuffer(4.7, 2);
+    expect(b.width).toBe(4);
+    b.set(-1, 0, 0xffffff);
+    b.set(4, 0, 0xffffff);
+    expect(Array.from(b.data).every((v) => v === 0)).toBe(true);
+    b.set(1, 1, 0x000000);
+    b.set(1, 1, 0xffffff, 0.5);
+    expect(b.data[(1 * 4 + 1) * 4]).toBeGreaterThan(120);
+    expect(b.alphaAt(1, 1)).toBe(255);
+  });
+});
+
+describe('mapa wyspy (W-104)', () => {
+  it('każda gra z games.json ma na mapie wejście', () => {
+    for (const game of GAMES) expect(WORLD_DOORS[game.id], game.id).toBeDefined();
+  });
+
+  it('teren wypełnia cały obraz, a kafelki mieszczą się na nim', () => {
+    const terrain = paintWorldTerrain();
+    for (let i = 3; i < terrain.data.length; i += 4) {
+      if (terrain.data[i] !== 255) throw new Error(`dziura w pikselu ${String(i)}`);
+    }
+    for (const item of WORLD_TILES) {
+      expect(item.tile).toBeGreaterThanOrEqual(0);
+      expect(item.tile).toBeLessThan(132);
+      expect(item.x).toBeGreaterThanOrEqual(0);
+      expect(item.y).toBeGreaterThanOrEqual(0);
+      expect(item.x + 16).toBeLessThanOrEqual(WORLD_WIDTH);
+      expect(item.y + 16).toBeLessThanOrEqual(WORLD_HEIGHT);
+    }
+  });
+});
+
+describe('grafika kopalni (W-105)', () => {
+  it('kraina zmienia się co 10 poziomów i ma nazwę w każdym języku', () => {
+    expect([1, 10, 11, 20, 21, 30, 31, 99].map((level) => mineBiome(level).id)).toEqual([
+      'shaft', 'shaft', 'ice', 'ice', 'lava', 'lava', 'treasury', 'treasury',
+    ]);
+    const texts = textsData.texts as Record<string, Record<string, string>>;
+    for (const biome of MINE_BIOMES) {
+      for (const lang of SUPPORTED_LANGS) {
+        const name = texts[`mine.biome.${biome.id}`]?.[lang] ?? '';
+        expect(name.length).toBeGreaterThan(0);
+        // Press Start 2P 16 px: znak ma 16 px, a tytuł mieści się w 220 px.
+        expect(name.length * 16).toBeLessThanOrEqual(220);
+      }
+    }
+  });
+
+  it('skała ma pełny środek pod napisem i przezroczyste rogi', () => {
+    const rock = paintRock(77, 57, mineBiome(1), true, 11);
+    expect(rock.alphaAt(38, 28)).toBe(255);
+    for (const [x, y] of [[0, 0], [76, 0], [0, 56], [76, 56]] as const) {
+      expect(rock.alphaAt(x, y)).toBe(0);
+    }
+  });
+
+  it('ściana działa także przy ułamkowej szerokości ekranu telefonu', () => {
+    const wall = paintMineBackdrop({
+      width: 1168.6 / 3,
+      height: 180,
+      top: 44 / 3,
+      ground: 290 / 3,
+      lamps: [{ x: 58.3, y: 35.3 }],
+      biome: mineBiome(21),
+    });
+    expect(wall.width).toBe(389);
+    expect(wall.alphaAt(388, 179)).toBe(255);
+  });
+
+  it('wygląd skały nie zależy od tego, czy odpowiedź jest dobra', () => {
+    expect(mineScene).toContain('view.setLook(this.run.level, isGoldenLevel(this.run.level, MINE_DATA));');
+  });
+});
+
+describe('pole dotyku skał i pól gier', () => {
+  it('uwzględnia przesunięcie Phasera o pół rozmiaru kontenera', () => {
+    expect(hitAreaSource).toContain('setTo(width / 2, height / 2, width, height)');
+    expect(gameCardSource).toContain('placeTopLeftHitArea(');
+    expect(mineScene).toContain('placeTopLeftHitArea(');
+  });
+});

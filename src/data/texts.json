@@ -29,6 +29,10 @@
       "pl": "Rekord: brak",
       "en": "Best: none"
     },
+    "menu.play": {
+      "pl": "Graj",
+      "en": "Play"
+    },
     "menu.medal.none": {
       "pl": "Brak medalu",
       "en": "No medal"
@@ -56,6 +60,22 @@
     "mine.title": {
       "pl": "KOPALNIA",
       "en": "MINE"
+    },
+    "mine.biome.shaft": {
+      "pl": "STARY SZYB",
+      "en": "OLD SHAFT"
+    },
+    "mine.biome.ice": {
+      "pl": "LODOWA GROTA",
+      "en": "ICE CAVE"
+    },
+    "mine.biome.lava": {
+      "pl": "LAWOWY TUNEL",
+      "en": "LAVA TUNNEL"
+    },
+    "mine.biome.treasury": {
+      "pl": "SKARBIEC",
+      "en": "TREASURY"
     },
     "mine.record": {
       "pl": "Rekord: {n}",

@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Ekran wyboru jako żywa mapa wyspy i nowa grafika kopalni** (W-104, W-105). *Powód:* Michał:
+  ekran wyboru i kopalnia mają zachęcać do grania. Mapa jest miejscem na przyszłą wioskę (W-98).
 - **Porządki w kodzie na raty** (W-103, zadania 2.34–2.36): wspólne klocki przed ekranami kopalni,
   podział `BattleScene.ts` po teście kopalni, a przed areną. Hermes robi je na osobnych gałęziach,
   Claude porównuje zrzuty ekranu. *Powód:* kopalnia potrzebuje części, które dziś są tylko

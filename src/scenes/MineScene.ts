@@ -47,18 +47,23 @@ import {
 import { text } from '../systems/texts';
 import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages } from '../systems/wordStages';
 import type { WordProgressMap } from '../systems/wordStages';
-import { HERO_TEXTURE, ROCK_TEXTURES } from '../systems/assets';
+import { HERO_TEXTURE } from '../systems/assets';
+import { mineBiome } from '../systems/mineArt';
+import { ART_SCALE } from '../systems/pixelBuffer';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
+import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
 import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
+import { placeTopLeftHitArea } from '../ui/hitArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   TEXT_COLORS,
   bodySize,
   bodyStyle,
+  titleSize,
   titleStyle,
 } from '../ui/textStyles';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
@@ -66,14 +71,14 @@ import { waitForWordPairReveal } from '../ui/wordPairReveal';
 const BACKGROUND = 0x14121f;
 const ROCK_ACTIVE_BORDER = 0xffd166;
 const STONE_COLORS = [0x7b8496, 0x5c6475, 0x969fb0, 0x4a5263];
-const HERO_SCALE = 8;
+const HERO_SCALE = 7;
 const LAMP_WARN_MS = 3000;
 
-/** Jedna skała na ekranie kopalni: kamienny kafelek Kenney i ciemne tło z napisem. */
+/** Jedna skała na ekranie kopalni: bryła z kruszcem i ciemna tabliczka z napisem (W-105). */
 class RockView {
   readonly root: Phaser.GameObjects.Container;
 
-  private readonly stone: Phaser.GameObjects.TileSprite;
+  private readonly stone: Phaser.GameObjects.Image;
   private readonly panel: Phaser.GameObjects.Graphics;
   private readonly label: Phaser.GameObjects.Text;
   private width = 150;
@@ -81,9 +86,15 @@ class RockView {
   private enabled = true;
   private available = true;
   private pressed = false;
+  private level = 1;
+  private golden = false;
 
-  constructor(scene: Phaser.Scene, stoneTexture: string, private readonly onClick: () => void) {
-    this.stone = scene.add.tileSprite(0, 0, this.width, this.height, stoneTexture).setOrigin(0, 0);
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly variant: number,
+    private readonly onClick: () => void,
+  ) {
+    this.stone = scene.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setScale(ART_SCALE);
     this.panel = scene.add.graphics();
     this.label = crispText(scene, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, {
         align: 'center',
@@ -91,11 +102,7 @@ class RockView {
       .setOrigin(0.5, 0.5)
       .setPadding(2);
     this.root = scene.add.container(0, 0, [this.stone, this.panel, this.label]);
-    this.root.setSize(this.width, this.height);
-    this.root.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, this.width, this.height),
-      Phaser.Geom.Rectangle.Contains,
-    );
+    placeTopLeftHitArea(this.root, this.width, this.height);
     this.root.on(Phaser.Input.Events.POINTER_DOWN, () => {
       if (!this.enabled || !this.available) return;
       this.pressed = true;
@@ -123,18 +130,34 @@ class RockView {
     this.width = Math.max(1, Math.round(width));
     this.height = Math.max(1, Math.round(height));
     this.root.setPosition(Math.round(x), Math.round(y));
-    this.stone.setPosition(0, 0).setSize(this.width, this.height);
-    const hitArea = this.root.input?.hitArea as Phaser.Geom.Rectangle | undefined;
-    if (hitArea !== undefined) {
-      hitArea.width = this.width;
-      hitArea.height = this.height;
-    }
+    this.refreshStone();
+    placeTopLeftHitArea(this.root, this.width, this.height);
     const labelWidth = Math.max(60, this.width - 28);
     this.label
       .setFontSize(bodySize(26))
       .setWordWrapWidth(labelWidth)
       .setPosition(this.width / 2, this.height / 2);
     this.draw();
+  }
+
+  /** Wygląd zależy od poziomu, a nie od tego, czy odpowiedź jest dobra. */
+  setLook(level: number, golden: boolean): void {
+    this.level = level;
+    this.golden = golden;
+    this.refreshStone();
+  }
+
+  /** Nowa skała wyłania się z ciemności (przezroczystość, bez zmiany miejsca). */
+  appear(delay: number): void {
+    this.scene.tweens.killTweensOf(this.stone);
+    this.stone.setAlpha(0);
+    this.scene.tweens.add({ targets: this.stone, alpha: 1, duration: 180, delay });
+  }
+
+  private refreshStone(): void {
+    this.stone.setTexture(
+      rockTexture(this.scene, this.width, this.height, this.level, this.golden, this.variant),
+    );
   }
 
   setLabel(label: string, available: boolean): void {
@@ -163,12 +186,16 @@ class RockView {
   private draw(): void {
     const w = this.width;
     const h = this.height;
-    const inset = Math.max(7, Math.round(Math.min(w, h) * 0.07));
+    const plateWidth = Math.min(w - 20, Math.max(84, Math.round(this.label.width) + 28));
+    const plateHeight = Math.min(h - 20, Math.max(46, Math.round(this.label.height) + 14));
+    const x = Math.round((w - plateWidth) / 2);
+    const y = Math.round((h - plateHeight) / 2);
     this.panel.clear();
-    this.panel.fillStyle(0x14121f, 0.92);
-    this.panel.fillRoundedRect(inset, inset, w - inset * 2, h - inset * 2, 8);
-    this.panel.lineStyle(3, this.pressed ? ROCK_ACTIVE_BORDER : 0x2a2545, 0.95);
-    this.panel.strokeRoundedRect(inset, inset, w - inset * 2, h - inset * 2, 8);
+    if (this.label.text === '') return;
+    this.panel.fillStyle(0x14121f, 0.9);
+    this.panel.fillRoundedRect(x, y, plateWidth, plateHeight, 8);
+    this.panel.lineStyle(3, this.pressed ? ROCK_ACTIVE_BORDER : 0x1a1220, 1);
+    this.panel.strokeRoundedRect(x, y, plateWidth, plateHeight, 8);
   }
 }
 
@@ -207,7 +234,7 @@ export class MineScene extends Phaser.Scene {
   private oreText!: Phaser.GameObjects.Text;
   private cracksText!: Phaser.GameObjects.Text;
   private hero!: Phaser.GameObjects.Image;
-  private pickaxe!: Phaser.GameObjects.Graphics;
+  private backdrop!: MineBackdrop;
   private cracksGraphics!: Phaser.GameObjects.Graphics;
   private lampGraphics!: Phaser.GameObjects.Graphics;
   private promptText!: Phaser.GameObjects.Text;
@@ -276,11 +303,7 @@ export class MineScene extends Phaser.Scene {
     if (this.textures.exists(HERO_TEXTURE)) {
       this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
-    for (const key of ROCK_TEXTURES) {
-      if (this.textures.exists(key)) {
-        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
-      }
-    }
+    this.backdrop = new MineBackdrop(this);
 
     this.titleText = crispText(this, 0, 0, text('mine.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'left',
@@ -307,8 +330,6 @@ export class MineScene extends Phaser.Scene {
       .setDepth(10);
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE).setDepth(5);
-    this.pickaxe = this.add.graphics().setDepth(6);
-    this.drawPickaxe();
     this.cracksGraphics = this.add.graphics().setDepth(7);
     this.lampGraphics = this.add.graphics().setDepth(8);
 
@@ -325,10 +346,9 @@ export class MineScene extends Phaser.Scene {
       .setPadding(2)
       .setDepth(10);
 
-    this.rockViews = [0, 1, 2, 3].map((index) => {
-      const texture = ROCK_TEXTURES[index % ROCK_TEXTURES.length] ?? ROCK_TEXTURES[0];
-      return new RockView(this, texture, () => this.onRock(index));
-    });
+    this.rockViews = [0, 1, 2, 3].map(
+      (index) => new RockView(this, index, () => this.onRock(index)),
+    );
     for (const rock of this.rockViews) {
       rock.setDepth(10);
       rock.setVisible(false);
@@ -351,7 +371,8 @@ export class MineScene extends Phaser.Scene {
         align: 'center',
       }))
       .setOrigin(0.5, 0.5)
-      .setPadding(4)
+      .setStroke('#14121f', 8)
+      .setPadding(6)
       .setDepth(1200)
       .setVisible(false);
 
@@ -521,6 +542,7 @@ export class MineScene extends Phaser.Scene {
 
   private hideGameplay(): void {
     this.promptText.setVisible(false);
+    this.backdrop.setPromptVisible(false);
     this.proximityText.setVisible(false);
     this.nextRockText.setVisible(false);
     this.elevatorButton.setVisible(false);
@@ -531,6 +553,7 @@ export class MineScene extends Phaser.Scene {
 
   private showGameplay(): void {
     this.promptText.setVisible(true);
+    this.backdrop.setPromptVisible(true);
     this.nextRockText.setVisible(true);
     this.elevatorButton.setVisible(true);
   }
@@ -601,7 +624,9 @@ export class MineScene extends Phaser.Scene {
       }
       view.setVisible(true);
       view.setEnabled(true);
+      view.setLook(this.run.level, isGoldenLevel(this.run.level, MINE_DATA));
       view.setLabel(rock.label, true);
+      view.appear(index * 50);
     }
 
     const timeLimit = round.timeLimitSeconds;
@@ -625,6 +650,8 @@ export class MineScene extends Phaser.Scene {
     const deepest = Math.max(this.save.mine.deepestLevel, run?.deepestLevel ?? 0);
     this.recordText.setText(text('mine.record', { n: deepest }));
     if (run === null) return;
+    // W czasie wyprawy tytuł mówi, w której krainie podziemi jest gracz.
+    this.titleText.setText(text(`mine.biome.${mineBiome(run.level).id}`)).setFontSize(titleSize(16));
     this.levelText.setText(text('mine.level', { n: run.level }));
     this.oreText.setText(text('mine.ore', { n: run.ore }));
     this.cracksText.setText(text('mine.cracks', { n: run.cracks, max: MINE_DATA.cracksToCollapse }));
@@ -715,6 +742,10 @@ export class MineScene extends Phaser.Scene {
 
     if (correct) {
       playSfx(this, 'correct');
+      const rock = this.currentLayout?.rocks[answeredRound.rocks.findIndex((item) => item.correct)];
+      if (rock !== undefined) {
+        this.backdrop.smash(rock.x + rock.width / 2, rock.y + rock.height / 2, result.golden);
+      }
       const spoken = this.answerSpeech(answeredRound, result.correctLabel);
       if (!isMuted() && isSpeechSupported()) {
         speakEnglish(spoken, { rate: WORD_RATE_NORMAL });
@@ -1008,8 +1039,8 @@ export class MineScene extends Phaser.Scene {
       .setVisible(true);
     if (this.currentLayout !== null) {
       this.feedbackText.setPosition(
-        Math.round(this.scale.width / 2),
-        Math.round(this.currentLayout.prompt.y + 20),
+        Math.round(this.currentLayout.prompt.x + this.currentLayout.prompt.width / 2),
+        Math.round(this.currentLayout.proximity.y + this.currentLayout.proximity.height + 6),
       );
     }
     this.tweens.add({
@@ -1020,20 +1051,6 @@ export class MineScene extends Phaser.Scene {
       ease: 'Quad.easeOut',
       onComplete: () => this.feedbackText.setVisible(false),
     });
-  }
-
-  private drawPickaxe(): void {
-    const g = this.pickaxe;
-    g.clear();
-    // Kilof rysowany pikselami: drewniany trzonek i stalowe ostrze.
-    g.fillStyle(0x8b5a2b, 1);
-    g.fillRect(-4, -34, 8, 56);
-    g.fillStyle(0xc0c0c8, 1);
-    g.fillRect(-26, -44, 52, 12);
-    g.fillRect(-34, -32, 12, 16);
-    g.fillRect(22, -32, 12, 16);
-    g.fillStyle(0xe8e3ff, 0.6);
-    g.fillRect(-26, -44, 52, 4);
   }
 
   private drawLamp(): void {
@@ -1075,6 +1092,8 @@ export class MineScene extends Phaser.Scene {
       prompt: round?.prompt ?? '',
     });
     this.currentLayout = l;
+    const level = this.run?.level ?? 1;
+    this.backdrop.layout(l, level, this.run !== null);
 
     this.titleText.setPosition(l.title.x, l.title.y + l.title.height / 2);
     this.recordText
@@ -1092,8 +1111,7 @@ export class MineScene extends Phaser.Scene {
 
     this.hero
       .setScale(HERO_SCALE)
-      .setPosition(l.hero.x + l.hero.width / 2, l.hero.y + l.hero.height / 2);
-    this.pickaxe.setPosition(l.hero.x + l.hero.width - 18, l.hero.y + l.hero.height - 46);
+      .setPosition(l.hero.x + l.hero.width / 2 - 14, l.hero.y + (l.hero.height - 16 * HERO_SCALE) + 8 * HERO_SCALE);
 
     const promptFont = bodySize(l.promptFont);
     this.promptText
@@ -1101,6 +1119,12 @@ export class MineScene extends Phaser.Scene {
       .setPadding(Math.max(3, Math.round(promptFont * 0.12)))
       .setWordWrapWidth(l.prompt.width - 12)
       .setPosition(l.prompt.x + l.prompt.width / 2, l.prompt.y);
+    this.backdrop.drawPromptBoard(
+      l.prompt.x + l.prompt.width / 2,
+      l.prompt.y + 2,
+      Math.min(l.prompt.width - 8, Math.max(220, this.promptText.width + 56)),
+      Math.min(l.prompt.height - 6, this.promptText.height),
+    );
 
     this.proximityText
       .setFontSize(bodySize(24))

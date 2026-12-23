@@ -32,7 +32,8 @@ const REALM_HEIGHT = 64;
 const CARD_MIN_WIDTH = 280;
 const CARD_MIN_HEIGHT = 200;
 const CARD_MAX_WIDTH = 360;
-const CARD_PREFERRED_HEIGHT = 280;
+/** Góra pola to miejsce na mapie, dół to tabliczka z napisami (W-104). */
+const CARD_PREFERRED_HEIGHT = 360;
 const GAP = 20;
 
 export function layoutMenu(
