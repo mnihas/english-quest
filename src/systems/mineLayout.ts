@@ -14,6 +14,7 @@ import {
   type Rect,
 } from './layout';
 import type { SafeAreaInsets } from '../ui/safeArea';
+import type { Rng } from './rng';
 
 export type MineInsets = SafeAreaInsets;
 export const NO_MINE_INSETS: MineInsets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -494,4 +495,13 @@ export function truncateWordList(
     hidden,
     lines: [...visible, moreLabel(hidden)],
   };
+}
+
+/**
+ * Losowe miejsce (x) spadającego kamienia przy zawaleniu stropu. Na telefonie
+ * szerokość gry bywa ułamkowa (np. 1168,6), a `rng.int` przyjmuje tylko liczby
+ * całkowite, więc zaokrąglamy ją w dół.
+ */
+export function fallingStoneX(rng: Rng, width: number): number {
+  return rng.int(16, Math.max(17, Math.floor(width) - 16));
 }

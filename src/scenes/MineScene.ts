@@ -20,6 +20,7 @@ import {
   layoutMineStart,
   layoutMineSummary,
   crackMarks,
+  fallingStoneX,
   truncateWordList,
   type MineLayout,
   type MineSummaryLayout,
@@ -766,7 +767,7 @@ export class MineScene extends Phaser.Scene {
       const color = STONE_COLORS[index % STONE_COLORS.length] ?? 0x7b8496;
       const stone = this.add
         .rectangle(
-          this.rng.int(16, Math.max(17, width - 16)),
+          fallingStoneX(this.rng, width),
           this.rng.int(-20, 40),
           size,
           size,
