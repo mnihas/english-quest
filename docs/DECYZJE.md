@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Warsztat przy kopalni przed kuźnią** (W-111): za rudę kupuje się lepszy kilof, lampę i podporę.
+  *Powód:* Michał zapytał, po co jest ruda; do tej pory nie dało się jej wydać. Najlepsze ulepszenia
+  wymagają też opanowanych słówek, więc samo zbieranie rudy nie wystarczy. Kuźnia (W-101) zostaje na później.
 - **Jeden ekran główny z mapą wyspy zamiast ekranu startowego i ekranu wyboru, do tego ekran
   „Postępy”** (W-109, W-110). *Powód:* Michał: dwa ekrany trzeba połączyć, a statystyki potrzebują
   swojego miejsca. „Postępy” są dla dziecka: pokazują słówka do zazielenienia, rekordy i tydzień,
