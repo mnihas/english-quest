@@ -114,6 +114,29 @@ zamiast „COMBO xN”.
   i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najdłuższa seria.
 - **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przyciski „Jeszcze raz” (ta sama gra) i „Wróć” (ekran wyboru).
 
+### 3.4 Tło areny (W-114)
+
+`src/ui/arenaBackdrop.ts`, rysunek z `src/data/arenaArt.json`. Jeden piksel rysunku to 3 piksele gry (`ART_SCALE`).
+
+- **Obraz:** `rows` to segment o szerokości `width`; lewy brzeg środkowego segmentu wypada w `floor(szerokość / 2) − width / 2` (w dużych pikselach), dalej powtarza się w obie strony. Poniżej ostatniego wiersza powtarzają się wiersze od `repeatFromRow` (ciemna podłoga pod kartami, na iPadzie aż do dołu ekranu).
+- **Widownia:** wpis `crowd` = `[x w segmencie, y, numer koszuli z shirts, numer z looks]`, `looks` = `[skóra, włosy]`. Przy `top = y − 6` każda osoba to prostokąty (x, y, szerokość, wysokość):
+
+  | Część | Prostokąty |
+  |---|---|
+  | obrys (`outline`) | (x−4, top−1, 8, 8), (x−5, top+6, 10, 6) |
+  | twarz | (x−3, top, 6, 6) |
+  | włosy | (x−3, top, 6, 2), (x−3, top+2, 1, 2), (x+2, top+2, 1, 2) |
+  | oczy (`outline`) | (x−2, top+3, 1, 1), (x+1, top+3, 1, 1) |
+  | koszula | (x−4, top+7, 8, 4) |
+
+  Trzy grupy na przemian podskakują o 1 duży piksel (230 ms w górę i z powrotem, co 700 ms, przesunięte o 240 ms).
+- **Tabliczki** (`#14121f`): pasek górny na całą szerokość 0.9 i pod nim linia 3 px `#3f2631`; blok wroga 0.86 od zapowiedzi akcji do końca paska życia (46 px w lewo od nazwy, 6 px w prawo i w dół, róg 8).
+- **Tablica na środku** `#1b1730` 0.9, róg 10: od 1 px nad napisem „Twoja tura…” do 4 px pod stołem, po 8 px szersza z obu stron stołu. Przerywana ramka stołu bez zmian.
+- **Cienie** pod bohaterem i wrogiem: elipsa 112×16, `#3f2631` 0.35, środek 5 px nad dołem postaci.
+- **Nagroda i koniec runy:** cała arena pod warstwą `#14121f` 0.78, bez tabliczek i cieni.
+- **Wylatujące napisy** (`floatingText.ts`): obrys `#14121f` 6 px, margines 4.
+- Głębokość poniżej wszystkich obiektów sceny (od −10 do −7).
+
 ## 4. Animacje (200–300 ms)
 
 - Dobranie: karta leci ze stosu do ręki. Zagranie: z ręki na stół.

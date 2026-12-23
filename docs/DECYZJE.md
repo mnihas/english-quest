@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Walka na arenie z widownią zamiast ciemnego tła** (W-114). *Powód:* Michał: poprawiamy grafikę;
+  środek areny ma pasować do mapy i kopalni. Napisy zostają na ciemnych tabliczkach, żeby były czytelne.
 - **Warsztat przy kopalni przed kuźnią** (W-111): za rudę kupuje się lepszy kilof, lampę i podporę.
   *Powód:* Michał zapytał, po co jest ruda; do tej pory nie dało się jej wydać. Najlepsze ulepszenia
   wymagają też opanowanych słówek, więc samo zbieranie rudy nie wystarczy. Kuźnia (W-101) zostaje na później.
