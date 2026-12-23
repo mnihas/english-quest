@@ -46,8 +46,9 @@ przeglądarka
             ├─ src/pwa.ts   rejestruje service worker (tylko w wersji zbudowanej)
             └─ sceny:
                  BootScene  „Dotknij, aby zacząć”, wczytuje grafiki i dźwięki
-                   └─ BattleScene   cała walka (jedyna prawdziwa scena gry na dziś)
-                 MenuScene  tymczasowa, na razie nic jej nie uruchamia
+                   └─ MenuScene   ekran wyboru: Arena (walka) albo Kopalnia
+                        ├─ BattleScene   cała walka (walka z wrogami na karcie)
+                        └─ MineScene     kopalnia słówek
 ```
 
 **`index.html`** jest prawie pusty. Vite podmienia w nim `<script src="/src/main.ts">`
@@ -171,6 +172,11 @@ Każdy plik to mała klasa albo funkcja, która dostaje scenę i rysuje jedną r
 (stosy), `deckOverlay.ts` (okno „Talia”), `healthBar.ts` (pasek życia wroga),
 `statusBar.ts` + `hearts.ts` (serca, tarcza, combo), `pixelButton.ts` (przycisk),
 `hitEffects.ts`, `floatingText.ts` (wylatujące „-2”), `speechBubble.ts`, `hintBubble.ts`,
+`modalPanel.ts`, `questionModal.ts` (okienko pytania i wyboru „Uderz”/„Ryzykuj”),
+`exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek),
+`battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie,
+odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `sfxPlayer.ts`,
+`wordPairReveal.ts` (para słów po pudle), `choicePanel.ts`, `gameCard.ts`,
 `icons.ts`, `cardIcons.ts`, `cardArtGraphics.ts` (ikony rysowane kodem),
 `textStyles.ts` (wszystkie czcionki i kolory napisów), `textResolution.ts`,
 `safeArea.ts` (marginesy pod notchem iPhone'a), `factions.ts`, `effectLabels.ts`
@@ -182,9 +188,10 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 ### `src/scenes/`
 
 - `BootScene.ts` (160 linii): wczytanie plików i ekran startowy. Krótka, dobra na początek.
-- `BattleScene.ts` (~2000 linii): cała walka. Duża, bo łączy wszystkie klocki i animacje.
+- `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
-- `MenuScene.ts`: tymczasowa, przyszłe miejsce mapy przygody.
+- `MenuScene.ts`: ekran wyboru Arena/Kopalnia z paskiem krainy i ustawieniami.
+- `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań), korzysta z tych samych klocków `ui/`.
 
 ### `src/data/` (dane)
 
@@ -329,8 +336,9 @@ Po każdej zmianie: `npm test` i `npm run build`. Test `tests/data.test.ts` piln
 
 ---
 
-## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 21.12.2026)
+## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 23.12.2026)
 
-- `MenuScene` jest zarejestrowana, ale żadna scena jej nie uruchamia; Boot idzie od razu do Battle.
-- `BattleScene.ts` ma ~2000 linii. Działa, ale przy kolejnych funkcjach warto prosić Hermesa
-  o wydzielanie części do `ui/` albo `systems/`.
+- `BattleScene.ts` ma ~1760 linii po podziale w 2.34–2.36; wspólne klocki są w `src/ui/`,
+  a logika w `src/systems/`.
+- `tests/battleSceneWiring.test.ts` sprawdza tekst `BattleScene.ts` (podpięcie stopni słówek
+  w walce, K-11) — jeśli kod odpowiedzi przeniesie się do innego pliku, popraw ścieżkę w teście.

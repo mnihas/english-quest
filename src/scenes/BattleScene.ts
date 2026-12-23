@@ -16,7 +16,7 @@ import type { BattleState } from '../systems/battle';
 import { cardChoicePreview, cardDealsDamage } from '../systems/cardChoice';
 import { currentEnemyAction, resolveEnemyTurn } from '../systems/combat';
 import { cardArtTextureKey, uniqueCardArt } from '../systems/cardArt';
-import { cardHint, cardName, cardText, enemyName, popupLabel } from '../systems/cardText';
+import { cardHint, cardName, enemyName } from '../systems/cardText';
 import {
   HAND_LIMIT,
   HAND_SIZE,
@@ -79,12 +79,14 @@ import type { DeckCard, Enemy } from '../systems/types';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
+import { BattleTutorial } from '../ui/battleTutorial';
+import { BattleAnimations } from '../ui/battleAnimations';
+import type { HandSlot } from '../ui/battleAnimations';
 import { CardView } from '../ui/cardView';
 import { QuestionModal } from '../ui/questionModal';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { DeckOverlay } from '../ui/deckOverlay';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
-import { factionColor } from '../ui/factions';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
@@ -133,12 +135,6 @@ const TAUNT_AFTER_HURT_MS = 360;
 
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
 type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
-
-/** Położenie karty w wachlarzu ręki — do animacji dobierania. */
-interface HandSlot {
-  x: number;
-  y: number;
-}
 
 /**
  * Walka w układzie poziomym: górny pasek (serca, tarcza, combo, wyciszenie),
@@ -197,16 +193,13 @@ export class BattleScene extends Phaser.Scene {
   private turnSpeechDone = true;
   private turnAdvanced = true;
   private spriteHalf = 32;
-  private layoutGap = 12;
   private cryFont = MIN_BODY_SIZE;
-  private cryMaxWidth = 200;
 
   private muteButton!: PixelButton;
   private deckButton!: PixelButton;
   private exitButton!: PixelButton;
   private exitConfirm!: ExitConfirm;
-  private drawAnimating = false;
-  private drawAnimToken = 0;
+  private animations!: BattleAnimations;
   private restartButton!: PixelButton;
   private backButton!: PixelButton;
   private cardViews: CardView[] = [];
@@ -228,7 +221,6 @@ export class BattleScene extends Phaser.Scene {
   private turnEnding = false;
   private activeCardIndex = 0;
   private activeCardSource = { x: 0, y: 0 };
-  private pendingDrawIds: string[] = [];
   private handSlots: HandSlot[] = [];
 
   private handTop = 0;
@@ -238,13 +230,8 @@ export class BattleScene extends Phaser.Scene {
 
   private questionModal!: QuestionModal;
 
-  private tutorialHint!: HintBubble;
+  private tutorial!: BattleTutorial;
   private cardTip!: HintBubble;
-  private tutorialTimers: Phaser.Time.TimerEvent[] = [];
-  private tutorialStep = -1;
-  private tutorialActive = false;
-  private tutorialCardIndex = 0;
-  private tutorialShown = false;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
@@ -256,8 +243,6 @@ export class BattleScene extends Phaser.Scene {
     updateTextResolution(this);
     this.answering = false;
     this.mode = 'hand';
-    this.drawAnimating = false;
-    this.drawAnimToken += 1;
     this.question = null;
     this.activeCard = null;
     this.currentWordId = '';
@@ -269,18 +254,12 @@ export class BattleScene extends Phaser.Scene {
     this.rewardCards = [];
     this.rewardPicked = false;
     this.pendingReward = false;
-    this.tutorialTimers = [];
-    this.tutorialStep = -1;
-    this.tutorialActive = false;
-    this.tutorialShown = false;
-    this.tutorialCardIndex = 0;
     this.cardTipTimer = null;
     this.table = createTable();
     this.pendingSummary = null;
     this.turnEnding = false;
     this.activeCardIndex = 0;
     this.activeCardSource = { x: 0, y: 0 };
-    this.pendingDrawIds = [];
     this.handSlots = [];
 
     // Filtr „nearest” = piksele zostają kwadratowe, bez wygładzania krawędzi.
@@ -391,8 +370,30 @@ export class BattleScene extends Phaser.Scene {
     this.tableArea = new TableArea(this);
     this.drawPileView = new PileView(this, 'draw');
     this.discardPileView = new PileView(this, 'discard');
-    this.tutorialHint = new HintBubble(this);
     this.cardTip = new HintBubble(this);
+
+    this.tutorial = new BattleTutorial({
+      scene: this,
+      cardViews: this.cardViews,
+      getHand: () => this.deck.hand,
+      isSeen: () => this.save.tutorialSeen,
+      isFirstEnemy: () => this.battle.enemyIndex === 0,
+      onSeen: () => {
+        this.save = { ...this.save, tutorialSeen: true };
+        this.persistSave();
+      },
+    });
+
+    this.animations = new BattleAnimations({
+      scene: this,
+      hero: this.hero,
+      enemy: this.enemy,
+      tableArea: this.tableArea,
+      cardViews: this.cardViews,
+      getHand: () => this.deck.hand,
+      getHandSlots: () => this.handSlots,
+      onDrawAnimatingChange: () => this.refreshExitButton(),
+    });
 
     this.deckButton = new PixelButton(this, {
       label: text('battle.deckButton'),
@@ -451,10 +452,10 @@ export class BattleScene extends Phaser.Scene {
         this.mode === 'hand' &&
         !this.turnEnding &&
         !this.answering &&
-        !this.drawAnimating &&
+        !this.animations.isDrawAnimating &&
         !this.deckOverlay.isOpen(),
       onBeforeOpen: () => {
-        this.cancelTutorial();
+        this.tutorial.cancel();
         this.hideCardTip();
       },
       onLeave: () => this.leaveBattle(),
@@ -501,8 +502,8 @@ export class BattleScene extends Phaser.Scene {
       progress: this.progress,
     });
     this.deck = result.deck;
-    this.pendingDrawIds = result.drawn.map((card) => card.id);
-    if (result.shuffled) this.animateShuffle();
+    this.animations.setPendingDraws(result.drawn.map((card) => card.id));
+    if (result.shuffled) this.animations.animateShuffle();
     this.showHand();
   }
 
@@ -512,7 +513,7 @@ export class BattleScene extends Phaser.Scene {
     this.answering = false;
     this.question = null;
     this.activeCard = null;
-    this.hideQuestionModal();
+    this.questionModal.hide();
     this.voice.hideCry();
     this.hideCardTip();
     this.hitEffects.clear();
@@ -532,8 +533,8 @@ export class BattleScene extends Phaser.Scene {
     this.updateStatus();
     this.updatePiles(false);
     this.layout();
-    this.animateDrawnCards();
-    this.maybeStartTutorial();
+    this.animations.animateDrawnCards();
+    this.tutorial.maybeStart();
   }
 
   /**
@@ -547,7 +548,7 @@ export class BattleScene extends Phaser.Scene {
     this.activeCard = handCard;
     this.questionShownAt = this.time.now;
 
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.deckOverlay.hide();
     this.feedback.setVisible(false);
@@ -629,10 +630,6 @@ export class BattleScene extends Phaser.Scene {
     speakWord(this.question.en, mode);
   }
 
-  private hideQuestionModal(): void {
-    this.questionModal.hide();
-  }
-
   /** Ustawia grafikę, nazwę i pasek życia bieżącego wroga. */
   private showEnemy(): void {
     const enemy = currentEnemy(this.battle);
@@ -695,7 +692,7 @@ export class BattleScene extends Phaser.Scene {
     const view = this.cardViews[index];
     if (card === undefined || view === undefined || !view.isVisible()) return;
 
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     const fontSize = bodySize(24);
     const maxWidth = Math.min(this.scale.width * 0.8, 420);
@@ -720,89 +717,12 @@ export class BattleScene extends Phaser.Scene {
     this.cardTip.hide();
   }
 
-  /** Wylatujące napisy: obrażenia nad wrogiem, efekty przy bohaterze i ręce. */
-  private showCardPopups(
-    result: ReturnType<typeof playCard>,
-    card: DeckCard,
-    miniIndex: number,
-  ): void {
-    const fontSize = bodySize(24);
-
-    if (result.damage > 0) {
-      spawnFloatingText(this, {
-        x: this.enemy.x,
-        y: this.enemy.y - this.spriteHalf - 16,
-        label: popupLabel('damage', result.damage),
-        color: '#ffd166',
-        fontSize: fontSize + 4,
-      });
-    }
-
-    if (result.enemyShieldAbsorbed > 0) {
-      spawnFloatingText(this, {
-        x: this.enemy.x,
-        y: this.enemy.y - this.spriteHalf - 16 - 26,
-        label: text('battle.blocked'),
-        color: '#aad4ff',
-        fontSize,
-        delayMs: 40,
-      });
-    }
-
-    if (result.shieldGained > 0) {
-      spawnFloatingText(this, {
-        x: this.hero.x - 24,
-        y: this.hero.y - this.spriteHalf - 6,
-        label: popupLabel('shield', result.shieldGained),
-        color: '#aad4ff',
-        fontSize,
-        delayMs: 80,
-      });
-    }
-
-    if (result.healed > 0) {
-      spawnFloatingText(this, {
-        x: this.hero.x + 24,
-        y: this.hero.y - this.spriteHalf - 6,
-        label: popupLabel('heart', result.healed),
-        color: '#ff9fb0',
-        fontSize,
-        delayMs: 120,
-      });
-    }
-
-    if (result.drawCount > 0) {
-      spawnFloatingText(this, {
-        x: this.handCenterX,
-        y: this.handTop - 12,
-        label: popupLabel('draw', result.drawCount),
-        color: '#c9c2ff',
-        fontSize,
-        delayMs: 160,
-      });
-    }
-
-    if (result.allyBonus && card.ally !== null) {
-      const point = this.tableArea.getMiniPoint(miniIndex);
-      spawnFloatingText(this, {
-        x: point?.x ?? this.scale.width / 2,
-        y: (point?.y ?? this.handTop) - 34,
-        label: cardText('battle.popupAlly', {
-          n: card.ally.value * Math.max(1, result.strength),
-        }),
-        color: factionColor(card.faction),
-        fontSize,
-        delayMs: 60,
-      });
-    }
-  }
-
   /** Koniec tury: stół i reszta ręki lecą na stos odrzuconych, potem nowa ręka. */
   private finishTurn(): void {
     if (this.turnEnding) return;
     this.turnEnding = true;
     this.refreshExitButton();
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.endTurnButton.setEnabled(false);
     this.endTurnButton.setVisible(false);
@@ -821,7 +741,7 @@ export class BattleScene extends Phaser.Scene {
 
     const point = this.discardPoint;
     this.tableArea.collapseTo(point.x, point.y, 300, done);
-    this.animateHandToDiscard(300, done);
+    this.animations.animateHandToDiscard(300, done);
   }
 
   /** Dotknięcie „Koniec tury” — koniec tury gracza i przejście do tury wroga. */
@@ -855,7 +775,7 @@ export class BattleScene extends Phaser.Scene {
     this.mode = 'enemy';
     this.answering = false;
     this.refreshExitButton();
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.voice.hideCry();
     this.hideIntent();
@@ -883,7 +803,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     // Zwykły albo mocny cios: wróg doskakuje, bohater miga, napisy o obrażeniach.
-    this.playAttack(this.enemy, this.hero, strong);
+    this.animations.playAttack(this.enemy, this.hero, strong);
     playSfx(this, strong ? 'special' : 'wrong');
 
     if (result.shieldAbsorbed > 0) {
@@ -896,7 +816,7 @@ export class BattleScene extends Phaser.Scene {
       });
     }
     if (result.heartsLost > 0) {
-      this.showHeroHurt(result.heartsLost, 120);
+      this.animations.showHeroHurt(result.heartsLost, 120);
       if (strong) this.cameras.main.shake(120, 0.005);
 
       // Po pudle wróg już milczy — kwestia z pudła leciała do końca (W-78).
@@ -910,7 +830,7 @@ export class BattleScene extends Phaser.Scene {
       const enemy = currentEnemy(this.battle);
       this.time.delayedCall(TAUNT_AFTER_HURT_MS, () => {
         if (!this.sys.isActive()) return;
-        this.sayEnemyTaunt(enemy, () => this.finishEnemyTurn());
+        this.voice.sayTaunt(enemy, () => this.finishEnemyTurn());
       });
       return;
     }
@@ -951,34 +871,6 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     this.missTauntWaiters.push(onDone);
-  }
-
-  /**
-   * Po udanym ciosie wroga (bohater stracił serce) wróg mówi losową
-   * przechwałkę z `tauntLinesPl` — tym samym głosem co resztę kwestii,
-   * bez powtórki sprzed chwili. Gdy nie ma nagrania, mówi syntezator.
-   * `onDone` wołane jest po końcu kwestii, przy wyciszeniu albo po 3 s.
-   */
-  private sayEnemyTaunt(enemy: Enemy, onDone: () => void): void {
-    this.voice.sayTaunt(enemy, onDone);
-  }
-
-  /** Cios w bohatera: czerwony błysk sylwetki i duży napis „-N” nad głową. */
-  private showHeroHurt(heartsLost: number, delayMs = 0): void {
-    this.hero.setTint(0xff4444).setTintMode(Phaser.TintModes.FILL);
-    this.time.delayedCall(200, () => {
-      if (this.hero.active) this.hero.clearTint();
-    });
-
-    spawnFloatingText(this, {
-      x: this.hero.x + 24,
-      y: this.hero.y - this.spriteHalf - 6,
-      label: text('battle.popupDamage', { n: heartsLost }),
-      color: '#ff4444',
-      fontSize: bodySize(32),
-      scaleFrom: 1.3,
-      delayMs,
-    });
   }
 
   /** Po turze wroga: przegrana kończy runę, inaczej nowa ręka gracza. */
@@ -1048,7 +940,7 @@ export class BattleScene extends Phaser.Scene {
     this.exitConfirm.close();
     this.mode = 'end';
     this.answering = false;
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.cancelMissTaunt();
     this.turnId += 1;
@@ -1071,112 +963,16 @@ export class BattleScene extends Phaser.Scene {
       this.mode === 'hand' &&
       !this.turnEnding &&
       !this.answering &&
-      !this.drawAnimating;
+      !this.animations.isDrawAnimating;
     this.exitButton.setEnabled(enabled);
   }
 
   /** Okienko „Talia” z trzema listami pogrupowanych kart. */
   private openDeck(): void {
     if (this.mode !== 'hand' || this.deckOverlay.isOpen()) return;
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.deckOverlay.show(deckGroups(this.deck));
-  }
-
-  /**
-   * Pierwsze trzy podpowiedzi w pierwszej walce pierwszej runy.
-   * Pokazują się po kolei, każda ze strzałką do innego miejsca na karcie.
-   */
-  private maybeStartTutorial(): void {
-    if (this.tutorialShown || this.save.tutorialSeen || this.battle.enemyIndex !== 0) {
-      return;
-    }
-    this.tutorialShown = true;
-    this.tutorialActive = true;
-    this.tutorialCardIndex = this.pickTutorialCard();
-    this.showTutorialStep(0);
-  }
-
-  /** Wybiera kartę z mieczem i sojusznikiem, żeby strzałki wskazywały na istniejące ikony. */
-  private pickTutorialCard(): number {
-    const withDamageAndAlly = this.deck.hand.findIndex(
-      (handCard) =>
-        handCard.card.ally !== null &&
-        handCard.card.damage +
-          (handCard.card.effect?.type === 'damage' ? handCard.card.effect.value : 0) >
-          0,
-    );
-    if (withDamageAndAlly >= 0) return withDamageAndAlly;
-
-    const withDamage = this.deck.hand.findIndex(
-      (handCard) =>
-        handCard.card.damage +
-          (handCard.card.effect?.type === 'damage' ? handCard.card.effect.value : 0) >
-        0,
-    );
-    return withDamage >= 0 ? withDamage : 0;
-  }
-
-  private showTutorialStep(step: number): void {
-    if (!this.tutorialActive) return;
-    this.tutorialStep = step;
-    this.refreshTutorialHint();
-
-    this.tutorialTimers.push(
-      this.time.delayedCall(4000, () => {
-        if (!this.tutorialActive || this.tutorialStep !== step) return;
-        if (step < 2) {
-          this.showTutorialStep(step + 1);
-        } else {
-          this.tutorialHint.hide();
-          this.tutorialActive = false;
-          this.tutorialStep = -1;
-        }
-      }),
-    );
-  }
-
-  private refreshTutorialHint(): void {
-    if (!this.tutorialActive || this.tutorialStep < 0) return;
-
-    const view = this.cardViews[this.tutorialCardIndex];
-    if (view === undefined || !view.isVisible()) {
-      this.cancelTutorial();
-      return;
-    }
-
-    const kinds = ['word', 'damage', 'ally'] as const;
-    const keys = ['tutorial.card', 'tutorial.damage', 'tutorial.ally'] as const;
-    const kind = kinds[this.tutorialStep];
-    const key = keys[this.tutorialStep];
-    if (kind === undefined || key === undefined) return;
-
-    const anchor = view.getAnchor(kind);
-    const fontSize = bodySize(24);
-    const maxWidth = Math.min(this.scale.width * 0.8, 420);
-    this.tutorialHint.show(
-      text(key),
-      anchor.x,
-      anchor.y,
-      view.getTop() - 10,
-      fontSize,
-      maxWidth,
-    );
-  }
-
-  private cancelTutorial(): void {
-    for (const timer of this.tutorialTimers) timer.remove(false);
-    this.tutorialTimers = [];
-    this.tutorialActive = false;
-    this.tutorialStep = -1;
-    this.tutorialHint.hide();
-  }
-
-  /** Zapisuje, że dziecko widziało podpowiedzi (żeby nie wracały w kolejnych runach). */
-  private markTutorialSeen(): void {
-    if (this.save.tutorialSeen) return;
-    this.save = { ...this.save, tutorialSeen: true };
-    this.persistSave();
   }
 
   /** Zapisuje zapis z bieżącym postępem słówek. */
@@ -1347,38 +1143,10 @@ export class BattleScene extends Phaser.Scene {
     });
     this.battle = result.battle;
 
-    this.hideQuestionModal();
+    this.questionModal.hide();
     this.cancelMissTaunt();
 
-    // Karta schodzi z ręki, a efekt „dobierz” od razu dokłada karty.
-    const played = playFromHand(
-      this.deck,
-      handCard.id,
-      result.drawCount,
-      this.rng,
-      { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
-    );
-    this.deck = played.deck;
-    this.pendingDrawIds = played.drawn.map((card) => card.id);
-    if (played.shuffled) this.animateShuffle();
-
-    const miniIndex = this.table.played.length;
-    this.table = recordPlay(this.table, handCard.card, result.allyBonus, {
-      damage: result.damage,
-      shield: result.shieldGained,
-      hearts: result.healed,
-      draw: result.drawCount,
-    });
-    this.tableArea.setItems(this.table.played, this.activeCardSource);
-    this.cardViews[this.activeCardIndex]?.setVisible(false);
-    this.showCardPopups(result, handCard.card, miniIndex);
-
-    this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
-    if (result.enemyDefeated) {
-      this.pendingSummary = result.summary;
-      // Pierwsza walka pierwszej runy: po pokonaniu wroga podpowiedzi nie wrócą.
-      if (!this.save.tutorialSeen) this.markTutorialSeen();
-    }
+    this.applyPlayedCard(result, handCard, enemy, enemiesBefore, true);
 
     // Nowa tura: karty wrócą dopiero, gdy minie pauza i skończy się mowa wroga.
     const turn = this.turnId + 1;
@@ -1387,26 +1155,74 @@ export class BattleScene extends Phaser.Scene {
     this.turnSpeechDone = isMuted();
     this.turnAdvanced = false;
 
-    // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
-    // pojawia się dopiero przy następnej ręce.
-    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
-    this.updateStatus(enemiesRemaining(this.battle) < enemiesBefore);
-    this.updatePiles(false);
-    if (!result.enemyDefeated) this.renderEnemyIntent();
     this.showAnswerFeedback(result, enemy);
 
     playSfx(this, result.enemyDefeated || result.critic ? 'special' : 'correct');
 
     const strongHit = result.critic || result.strength >= MAX_WORDS_PER_CARD;
-    this.playAttack(this.hero, this.enemy, strongHit);
+    this.animations.playAttack(this.hero, this.enemy, strongHit);
     this.playHitEffect(strongHit);
-    this.sayEnemyCry(enemy, strongHit, turn);
+    this.voice.sayCry(enemy, strongHit, turn);
 
     this.time.delayedCall(result.pauseMs, () => {
       if (turn !== this.turnId) return;
       this.turnPauseDone = true;
       this.tryAdvanceTurn();
     });
+  }
+
+  /**
+   * Wspólna część zagrania karty (trafiona karta i pudło przy ryzyku):
+   * karta schodzi z ręki, trafia na stół, pokazuje napisy i nagrodę.
+   * `afterTable` wołane tuż po położeniu karty na stole (animacje pudła).
+   */
+  private applyPlayedCard(
+    result: ReturnType<typeof playCard>,
+    handCard: HandCard,
+    enemy: Enemy,
+    enemiesBefore: number,
+    moveCard: boolean,
+    afterTable?: () => void,
+  ): void {
+    if (moveCard) {
+      // Karta schodzi z ręki, a efekt „dobierz” od razu dokłada karty.
+      const played = playFromHand(
+        this.deck,
+        handCard.id,
+        result.drawCount,
+        this.rng,
+        { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
+      );
+      this.deck = played.deck;
+      this.animations.setPendingDraws(played.drawn.map((card) => card.id));
+      if (played.shuffled) this.animations.animateShuffle();
+
+      const miniIndex = this.table.played.length;
+      this.table = recordPlay(this.table, handCard.card, result.allyBonus, {
+        damage: result.damage,
+        shield: result.shieldGained,
+        hearts: result.healed,
+        draw: result.drawCount,
+      });
+      this.tableArea.setItems(this.table.played, this.activeCardSource);
+      this.cardViews[this.activeCardIndex]?.setVisible(false);
+      this.animations.showCardPopups(result, handCard.card, miniIndex);
+    }
+    afterTable?.();
+
+    this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
+    if (result.enemyDefeated) {
+      this.pendingSummary = result.summary;
+      // Pierwsza walka pierwszej runy: po pokonaniu wroga podpowiedzi nie wrócą.
+      if (!this.save.tutorialSeen) this.tutorial.markSeen();
+    }
+
+    // Po pokonaniu wroga pasek zostaje na zerze do końca pauzy — nowy wróg
+    // pojawia się dopiero przy następnej ręce.
+    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
+    this.updateStatus(enemiesRemaining(this.battle) < enemiesBefore);
+    this.updatePiles(false);
+    if (!result.enemyDefeated) this.renderEnemyIntent();
   }
 
   /**
@@ -1432,7 +1248,7 @@ export class BattleScene extends Phaser.Scene {
     this.missPairId = token;
     waitForWordPairReveal(this, question.en, () => {
       if (!this.sys.isActive() || token !== this.missPairId) return;
-      this.hideQuestionModal();
+      this.questionModal.hide();
       this.finishMissFlow(enemy, enemiesBefore, result, handCard, missedOnFirst);
     });
   }
@@ -1451,50 +1267,23 @@ export class BattleScene extends Phaser.Scene {
       // Karta zostaje w ręce przygaszona i zablokowana do końca tury.
       this.cardViews[this.activeCardIndex]?.setBlocked(true);
       this.cardViews[this.activeCardIndex]?.setEnabled(false);
-      if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
+      if (result.heartsLost > 0) this.animations.showHeroHurt(result.heartsLost);
       this.feedback.setText(text('battle.cardBlocked')).setColor(FEEDBACK_BAD).setVisible(true);
-    } else if (result.cardPlayed) {
-      // Pudło przy ryzyku: karta działa z siłą x1, bez dodatkowego okrzyku.
-      const played = playFromHand(
-        this.deck,
-        handCard.id,
-        result.drawCount,
-        this.rng,
-        { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
-      );
-      this.deck = played.deck;
-      this.pendingDrawIds = played.drawn.map((card) => card.id);
-      if (played.shuffled) this.animateShuffle();
+    } else if (!result.cardPlayed && result.heartsLost > 0) {
+      this.animations.showHeroHurt(result.heartsLost);
+    }
 
-      const miniIndex = this.table.played.length;
-      this.table = recordPlay(this.table, handCard.card, result.allyBonus, {
-        damage: result.damage,
-        shield: result.shieldGained,
-        hearts: result.healed,
-        draw: result.drawCount,
-      });
-      this.tableArea.setItems(this.table.played, this.activeCardSource);
-      this.cardViews[this.activeCardIndex]?.setVisible(false);
-      this.showCardPopups(result, handCard.card, miniIndex);
-      if (result.heartsLost > 0) this.showHeroHurt(result.heartsLost);
-      if (result.damage > 0) {
-        this.playAttack(this.hero, this.enemy, false);
-        this.playHitEffect(false);
+    const playedCard = !missedOnFirst && result.cardPlayed;
+    this.applyPlayedCard(result, handCard, enemy, enemiesBefore, playedCard, () => {
+      if (playedCard) {
+        // Pudło przy ryzyku: karta działa z siłą x1, bez dodatkowego okrzyku.
+        if (result.heartsLost > 0) this.animations.showHeroHurt(result.heartsLost);
+        if (result.damage > 0) {
+          this.animations.playAttack(this.hero, this.enemy, false);
+          this.playHitEffect(false);
+        }
       }
-    } else if (result.heartsLost > 0) {
-      this.showHeroHurt(result.heartsLost);
-    }
-
-    this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
-    if (result.enemyDefeated) {
-      this.pendingSummary = result.summary;
-      if (!this.save.tutorialSeen) this.markTutorialSeen();
-    }
-
-    this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
-    this.updateStatus(enemiesRemaining(this.battle) < enemiesBefore);
-    this.updatePiles(false);
-    if (!result.enemyDefeated) this.renderEnemyIntent();
+    });
 
     // Po parze słów wróg mówi jedną kwestię (W-77, W-87). Przy przegranej milczy.
     if (result.status === 'ongoing') {
@@ -1508,7 +1297,7 @@ export class BattleScene extends Phaser.Scene {
           this.finishMissTaunt(missId);
           return;
         }
-        this.sayEnemyTaunt(enemy, () => this.finishMissTaunt(missId));
+        this.voice.sayTaunt(enemy, () => this.finishMissTaunt(missId));
       });
     }
 
@@ -1583,20 +1372,6 @@ export class BattleScene extends Phaser.Scene {
     this.tryAdvanceTurn();
   }
 
-  /**
-   * Po trafieniu wróg mówi losową kwestię w języku z ustawień (W-79):
-   * okrzyk (`cries` / `criesPl`) albo kwestię z `hitLines*`. Przy angielskim
-   * tekście dymek pokazuje polskie tłumaczenie w nawiasie. Kwestia sprzed
-   * chwili się nie powtarza.
-   *
-   * Najpierw leci nagranie z `voices.json`; gdy pliku brak, wracamy do mowy
-   * przeglądarki. Głos startuje po odgłosie trafienia, a następna karta
-   * czeka na jego koniec (`markSpeechDone`).
-   */
-  private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
-    this.voice.sayCry(enemy, special, turn);
-  }
-
   /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
   private hushVoices(): void {
     this.voice.cut();
@@ -1611,7 +1386,7 @@ export class BattleScene extends Phaser.Scene {
     this.question = null;
     this.activeCard = null;
     this.rewardPicked = false;
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.questionModal.hideAnswerButtons();
     this.voice.hideCry();
@@ -1685,7 +1460,7 @@ export class BattleScene extends Phaser.Scene {
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
     this.status.setVisible(false);
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.deckOverlay.hide();
     this.deckButton.setVisible(false);
@@ -1704,7 +1479,7 @@ export class BattleScene extends Phaser.Scene {
     this.healthBar.setVisible(false);
     this.hero.setVisible(false);
     this.hideIntent();
-    this.hideQuestionModal();
+    this.questionModal.hide();
 
     // Rekordy zapisujemy na końcu runy: najdłuższe combo i (przy wygranej) czas.
     const runMs = won ? Math.max(0, this.time.now - this.runStartedAt) : null;
@@ -1758,119 +1533,6 @@ export class BattleScene extends Phaser.Scene {
     if (animateShuffleHint && this.deck.drawPile.length > 0) {
       this.drawPileView.setVisible(true);
     }
-  }
-
-  /** Karta leci ze stosu do ręki i odwraca się (scaleX 0 → 1). */
-  private animateDrawnCards(): void {
-    this.drawAnimToken += 1;
-    const token = this.drawAnimToken;
-    if (this.pendingDrawIds.length === 0) {
-      if (this.drawAnimating) {
-        this.drawAnimating = false;
-        this.refreshExitButton();
-      }
-      return;
-    }
-    const ids = this.pendingDrawIds;
-    this.pendingDrawIds = [];
-    const source = this.drawPoint;
-
-    // W czasie dobierania kart przycisk wyjścia jest nieaktywny (W-84).
-    this.drawAnimating = true;
-    this.refreshExitButton();
-    this.time.delayedCall(280 + Math.max(0, ids.length - 1) * 40 + 40, () => {
-      if (token !== this.drawAnimToken) return;
-      this.drawAnimating = false;
-      this.refreshExitButton();
-    });
-
-    ids.forEach((id, order) => {
-      const index = this.deck.hand.findIndex((card) => card.id === id);
-      const view = this.cardViews[index];
-      const slot = this.handSlots[index];
-      if (view === undefined || slot === undefined || !view.isVisible()) return;
-
-      view.root.setPosition(Math.round(source.x), Math.round(source.y));
-      view.root.setScale(0.2, 1);
-      view.root.setAngle(0);
-      view.root.setAlpha(1);
-      this.tweens.add({
-        targets: view.root,
-        x: Math.round(slot.x),
-        y: Math.round(slot.y),
-        scaleX: 1,
-        scaleY: 1,
-        duration: 280,
-        delay: order * 40,
-        ease: 'Quad.easeOut',
-      });
-    });
-  }
-
-  /** Odrzucone lecą na stos do dobrania + napis „Tasowanie!”. */
-  private animateShuffle(): void {
-    const from = this.discardPoint;
-    const to = this.drawPoint;
-    for (let index = 0; index < 3; index += 1) {
-      const graphics = this.add.graphics().setDepth(1400);
-      graphics.fillStyle(0x241e3d, 1);
-      graphics.fillRoundedRect(-12, -15, 24, 30, 3);
-      graphics.lineStyle(2, 0x8b7fd0, 1);
-      graphics.strokeRoundedRect(-12, -15, 24, 30, 3);
-      const card = this.add.container(from.x, from.y, [graphics]).setDepth(1400);
-      this.tweens.add({
-        targets: card,
-        x: to.x,
-        y: to.y,
-        alpha: 0.2,
-        duration: 260,
-        delay: index * 45,
-        ease: 'Quad.easeIn',
-        onComplete: () => card.destroy(true),
-      });
-    }
-
-    const label = crispText(this, this.handCenterX, (from.y + to.y) / 2, text('battle.shuffle'), bodyStyle(MIN_BODY_SIZE, '#ffd166', {
-        align: 'center',
-      }))
-      .setOrigin(0.5)
-      .setPadding(3)
-      .setDepth(1401)
-      .setAlpha(0);
-
-    this.tweens.add({
-      targets: label,
-      alpha: { from: 0, to: 1 },
-      y: label.y - 14,
-      duration: 180,
-      yoyo: true,
-      hold: 260,
-      onComplete: () => label.destroy(),
-    });
-  }
-
-  /** Koniec tury: karty z ręki lecą na stos odrzuconych. */
-  private animateHandToDiscard(duration: number, onComplete: () => void): void {
-    const visible = this.cardViews.filter((view) => view.isVisible());
-    if (visible.length === 0) {
-      onComplete();
-      return;
-    }
-
-    for (const view of visible) {
-      this.tweens.killTweensOf(view.root);
-      this.tweens.add({
-        targets: view.root,
-        x: this.discardPoint.x,
-        y: this.discardPoint.y,
-        scale: 0.3,
-        alpha: 0.2,
-        duration,
-        ease: 'Quad.easeIn',
-        onComplete: () => view.setVisible(false),
-      });
-    }
-    this.time.delayedCall(duration + 20, onComplete);
   }
 
   /**
@@ -1953,10 +1615,10 @@ export class BattleScene extends Phaser.Scene {
 
     // --- Dymek okrzyku: przy głowie wroga, rośnie w lewo ---
     this.spriteHalf = SPRITE_SIZE / 2;
-    this.layoutGap = 8;
-    this.cryFont = bodySize(24);
-    this.cryMaxWidth = Math.round(Math.min(320, l.table.x - l.hero.x - 16));
-    this.voice.setBubbleLayout(this.spriteHalf, this.layoutGap, this.cryFont, this.cryMaxWidth);
+    const cryFont = bodySize(24);
+    this.cryFont = cryFont;
+    const cryMaxWidth = Math.round(Math.min(320, l.table.x - l.hero.x - 16));
+    this.voice.setBubbleLayout(this.spriteHalf, 8, cryFont, cryMaxWidth);
 
     // --- Stosy 90×126 w dolnych rogach, podpis pod stosem ---
     this.drawPileView.setRect(
@@ -1995,6 +1657,13 @@ export class BattleScene extends Phaser.Scene {
       x: rectCenterX(card),
       y: rectCenterY(card),
     }));
+    this.animations.setLayout(
+      this.spriteHalf,
+      this.handCenterX,
+      this.handTop,
+      this.drawPoint,
+      this.discardPoint,
+    );
     for (let index = 0; index < this.cardViews.length; index += 1) {
       const view = this.cardViews[index]!;
       const card = l.cards[index];
@@ -2045,7 +1714,7 @@ export class BattleScene extends Phaser.Scene {
     this.questionModal.layout(centerX, width, height, width - 24, 12, 8);
     this.exitConfirm.layout(centerX, width, height);
     if (this.deckOverlay.isOpen()) this.deckOverlay.layout();
-    if (this.tutorialActive) this.refreshTutorialHint();
+    this.tutorial.refreshOnLayout();
     if (this.mode === 'hand' || this.mode === 'answer') this.renderEnemyIntent();
     this.refreshExitButton();
   }
@@ -2074,47 +1743,6 @@ export class BattleScene extends Phaser.Scene {
     ids.forEach((id, index) => playSfx(this, id, 40 + index * 90));
   }
 
-  /** Prosta animacja ciosu: podskok w stronę przeciwnika i mignięcie trafionego. */
-  private playAttack(
-    attacker: Phaser.GameObjects.Image,
-    defender: Phaser.GameObjects.Image,
-    special: boolean,
-  ): void {
-    this.tweens.killTweensOf(attacker);
-    this.tweens.killTweensOf(defender);
-
-    const startX = attacker.x;
-    const startY = attacker.y;
-    const direction = defender.x >= startX ? 1 : -1;
-    const reach = special ? 34 : 22;
-    const lift = special ? 26 : 18;
-    const duration = special ? 140 : 110;
-
-    this.tweens.add({
-      targets: attacker,
-      x: startX + direction * reach,
-      y: startY - lift,
-      duration,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-      onComplete: () => {
-        attacker.setPosition(startX, startY);
-      },
-    });
-
-    // Trafiony na chwilę znika — widać, że cios doszedł.
-    this.tweens.add({
-      targets: defender,
-      alpha: 0.15,
-      duration: 70,
-      yoyo: true,
-      repeat: special ? 3 : 2,
-      delay: Math.round(duration * 0.6),
-      onComplete: () => {
-        defender.setAlpha(1);
-      },
-    });
-  }
 }
 
 /**
