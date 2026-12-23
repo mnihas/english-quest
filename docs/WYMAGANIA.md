@@ -128,6 +128,7 @@ Działająca próba kopalni: https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY
 | W-40 | Rekordy: najdłuższe combo i najszybsza wygrana runa, napis „Nowy rekord!” | ✅ | Test: `tests/save.test.ts`. |
 | W-41 | Podpowiedzi w pierwszej walce pierwszej runy (3 dymki), potem już nie | ✅ | Po pokonaniu pierwszego wroga podpowiedzi nie wracają. |
 | W-42 | Cały stan w jednym `SaveData` z polem `version`, tylko przez `save.ts`; zły zapis nie wywala gry | ✅ | Migracja starego zapisu (wersje 1 i 2) działa od zadania 2.32; zły lub nieznany zapis daje czysty zapis. Testy: `tests/save.test.ts`. |
+| W-112 | „Zacznij od nowa”: kasowanie całego postępu gry po podwójnym potwierdzeniu | 🔲 | Michał 2026-12-23. W okienku „Ustawienia” (W-80) na dole, obok „Gotowe”, czerwony przycisk „Zacznij od nowa” (min. 44×44 pt). Dotknięcie otwiera okienko: „Usunąć cały postęp? Znikną rekordy, postęp słówek, kopalnia i ulepszenia warsztatu. Tego nie da się cofnąć.” z przyciskami „Anuluj” (domyślny, po lewej) i „Usuń postęp” (czerwony). „Usuń postęp” zapisuje czysty `SaveData` przez `save.ts` (jak przy pierwszym uruchomieniu: także podpowiedzi i samouczki wracają) i przenosi na ekran startowy. Ustawienia (`english-quest/settings`: język, dźwięk itd.) zostają. „Anuluj” i dotknięcie poza okienkiem niczego nie zmieniają. Logika w `save.ts` (np. `resetProgress()`), test w `tests/`: po resecie zapis równa się nowemu zapisowi, ustawienia bez zmian. Napisy PL i EN (W-92). Okienko mieści się w 960×540. |
 
 ## Ekran i urządzenia
 

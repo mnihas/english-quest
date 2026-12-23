@@ -212,6 +212,8 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
   z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
+- [plan] „Zacznij od nowa” w ustawieniach kasuje cały postęp (po potwierdzeniu), ale nie
+  ustawienia (W-112).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
   osobno: klucz `english-quest/settings` z polem `version`, tylko przez `src/systems/settings.ts`,
   zmieniane w okienku „Ustawienia” z ekranu głównego. Zły zapis albo nieznana wartość

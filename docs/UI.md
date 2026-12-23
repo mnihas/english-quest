@@ -154,7 +154,8 @@ wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/ang
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
 Napisy okienka zmieniają się od razu po zmianie języka gry. Odstęp między wierszami
 6 px, żeby 6 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
-na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
+na dole „Gotowe”, a obok niego czerwony „Zacznij od nowa” z okienkiem potwierdzenia
+„Anuluj” / „Usuń postęp” (W-112). Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 
 ### 5.1 Kopalnia i ekran wyboru (W-94–W-97)
