@@ -17,7 +17,10 @@ import type { MineAnswerResult, MineContext, MineRound, MineRun, MineSettlement 
 import {
   layoutMine,
   layoutMineStart,
+  layoutMineSummary,
+  truncateWordList,
   type MineLayout,
+  type MineSummaryLayout,
 } from '../systems/mineLayout';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
@@ -31,12 +34,13 @@ import {
   WORD_RATE_NORMAL,
 } from '../systems/speech';
 import { text } from '../systems/texts';
-import { localDateKey, recordWordAnswer, WORD_STAGES } from '../systems/wordStages';
+import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages } from '../systems/wordStages';
 import type { WordProgressMap } from '../systems/wordStages';
 import { HERO_TEXTURE } from '../systems/assets';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
+import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { crispText, updateTextResolution } from '../ui/textResolution';
@@ -200,7 +204,14 @@ export class MineScene extends Phaser.Scene {
   private summaryModal!: ModalPanel;
   private summaryTitle!: Phaser.GameObjects.Text;
   private summaryBody!: Phaser.GameObjects.Text;
+  private summaryRealm!: RealmBar;
+  private advancedHeading!: Phaser.GameObjects.Text;
+  private advancedList!: Phaser.GameObjects.Text;
+  private reviewHeading!: Phaser.GameObjects.Text;
+  private reviewList!: Phaser.GameObjects.Text;
+  private againButton!: PixelButton;
   private backButton!: PixelButton;
+  private summaryOpen = false;
 
   private startModal!: ModalPanel;
   private startTitle!: Phaser.GameObjects.Text;
@@ -352,17 +363,33 @@ export class MineScene extends Phaser.Scene {
       .setPadding(3)
       .setDepth(1502)
       .setVisible(false);
-    this.summaryBody = crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.body, {
+    this.summaryBody = crispText(this, 0, 0, '', bodyStyle(20, TEXT_COLORS.body, {
         align: 'center',
-        lineSpacing: 4,
+        lineSpacing: 1,
       }))
       .setOrigin(0.5, 0)
       .setPadding(2)
       .setDepth(1502)
       .setVisible(false);
+
+    this.summaryRealm = new RealmBar(this, 1502);
+    this.summaryRealm.setVisible(false);
+
+    this.advancedHeading = this.makeSummaryHeading();
+    this.reviewHeading = this.makeSummaryHeading();
+    this.advancedList = this.makeSummaryList();
+    this.reviewList = this.makeSummaryList();
+
+    this.againButton = new PixelButton(this, {
+      label: text('mine.summary.again'),
+      onClick: () => this.playAgain(),
+    });
+    this.againButton.root.setDepth(1503);
+    this.againButton.setVisible(false);
+
     this.backButton = new PixelButton(this, {
       label: text('mine.summary.back'),
-      onClick: () => this.scene.start('Menu'),
+      onClick: () => this.backToMenu(),
     });
     this.backButton.root.setDepth(1503);
     this.backButton.setVisible(false);
@@ -749,28 +776,120 @@ export class MineScene extends Phaser.Scene {
     this.openSummary();
   }
 
+  private makeSummaryHeading(): Phaser.GameObjects.Text {
+    return crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.title, { align: 'center' }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+  }
+
+  private makeSummaryList(): Phaser.GameObjects.Text {
+    return crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.body, {
+        align: 'center',
+        lineSpacing: 0,
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+  }
+
   private openSummary(): void {
     const run = this.run;
     const settlement = this.settlement;
     if (run === null || settlement === null) return;
+    this.summaryOpen = true;
+    this.phase = 'summary';
+
     const lines: string[] = [];
     if (this.collapsed) lines.push(text('mine.summary.collapsed'));
-    lines.push(text('mine.summary.level', { n: run.startLevel }));
+    const reached = run.deepestLevel > 0 ? run.deepestLevel : run.startLevel;
+    lines.push(text('mine.summary.level', { n: reached }));
     lines.push(text('mine.summary.ore', { n: settlement.oreBanked }));
     if (settlement.newRecord) lines.push(text('mine.summary.record'));
+    lines.push(text('mine.summary.medal', { medal: text(`menu.medal.${settlement.medal}`) }));
+    if (settlement.goldWordsMissing > 0) {
+      lines.push(text('mine.summary.goldMissing', { n: settlement.goldWordsMissing }));
+    }
+
     this.summaryTitle.setText(text('mine.summary.title'));
     this.summaryBody.setText(lines.join('\n'));
+    this.advancedHeading.setText(text('mine.summary.advanced'));
+    this.reviewHeading.setText(text('mine.summary.review'));
+    this.summaryRealm.update(countWordStages(this.progress, MINE_WORDS));
+
+    const layout = layoutMineSummary(
+      this.scale.width,
+      this.scale.height,
+      readSafeAreaInsets(),
+    );
+    this.advancedList.setText(
+      this.summaryListText(this.wordPairs(this.advancedWordIds), layout),
+    );
+    this.reviewList.setText(
+      this.summaryListText(this.wordPairs(this.missedWordIds), layout),
+    );
+
     this.summaryModal.show();
     this.summaryTitle.setVisible(true);
     this.summaryBody.setVisible(true);
+    this.summaryRealm.setVisible(true);
+    this.advancedHeading.setVisible(true);
+    this.advancedList.setVisible(true);
+    this.reviewHeading.setVisible(true);
+    this.reviewList.setVisible(true);
+    this.againButton.setLabel(text('mine.summary.again'));
+    this.againButton.setEnabled(true);
+    this.againButton.setVisible(true);
+    this.backButton.setLabel(text('mine.summary.back'));
+    this.backButton.setEnabled(true);
     this.backButton.setVisible(true);
     this.layout();
   }
 
+  private wordPairs(ids: readonly string[]): string[] {
+    const pairs: string[] = [];
+    for (const id of ids) {
+      const word = MINE_WORDS.find((item) => item.id === id);
+      if (word !== undefined) pairs.push(`${word.en} = ${word.pl}`);
+    }
+    return pairs;
+  }
+
+  private summaryListText(items: string[], layout: MineSummaryLayout): string {
+    if (items.length === 0) return text('mine.summary.none');
+    const result = truncateWordList(items, layout.maxListLines, (hidden) =>
+      text('mine.summary.more', { n: hidden }),
+    );
+    return result.lines.join('\n');
+  }
+
+  private playAgain(): void {
+    if (!this.summaryOpen || this.phase !== 'summary') return;
+    this.summaryOpen = false;
+    const startLevel = this.run?.startLevel ?? 1;
+    this.hideSummary();
+    this.startRun(startLevel);
+  }
+
+  private backToMenu(): void {
+    if (!this.summaryOpen) return;
+    this.summaryOpen = false;
+    this.scene.start('Menu');
+  }
+
   private hideSummary(): void {
+    this.summaryOpen = false;
     this.summaryModal.hide();
     this.summaryTitle.setVisible(false);
     this.summaryBody.setVisible(false);
+    this.summaryRealm.setVisible(false);
+    this.advancedHeading.setVisible(false);
+    this.advancedList.setVisible(false);
+    this.reviewHeading.setVisible(false);
+    this.reviewList.setVisible(false);
+    this.againButton.setVisible(false);
     this.backButton.setVisible(false);
   }
 
@@ -984,30 +1103,55 @@ export class MineScene extends Phaser.Scene {
   }
 
   private layoutSummary(width: number, height: number): void {
-    if (!this.summaryModal.backdrop.visible) return;
-    const panelWidth = Math.min(width - 48, 640);
-    const panelHeight = Math.min(Math.round(height * 0.6), 320);
-    const panelLeft = Math.round((width - panelWidth) / 2);
-    const panelTop = Math.round((height - panelHeight) / 2);
-    const pad = 20;
+    if (!this.summaryOpen) return;
+    const l = layoutMineSummary(width, height, readSafeAreaInsets());
     this.summaryModal.setBackdropSize(width, height);
-    this.summaryModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
+    this.summaryModal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
 
     this.summaryTitle
       .setFontSize(24)
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(width / 2, panelTop + pad);
-    const titleBottom = Math.round(this.summaryTitle.getBounds().bottom);
+      .setWordWrapWidth(l.title.width)
+      .setPosition(l.title.x + l.title.width / 2, l.title.y);
     this.summaryBody
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(width / 2, titleBottom + 14);
+      .setFontSize(bodySize(20))
+      .setWordWrapWidth(l.stats.width)
+      .setPosition(l.stats.x + l.stats.width / 2, l.stats.y);
 
+    this.summaryRealm.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
+
+    this.advancedHeading
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.advancedHeading.width)
+      .setPosition(
+        l.advancedHeading.x + l.advancedHeading.width / 2,
+        l.advancedHeading.y,
+      );
+    this.reviewHeading
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.reviewHeading.width)
+      .setPosition(l.reviewHeading.x + l.reviewHeading.width / 2, l.reviewHeading.y);
+
+    this.advancedList
+      .setFontSize(bodySize(l.listFont))
+      .setWordWrapWidth(l.advancedList.width - 4)
+      .setPosition(l.advancedList.x + l.advancedList.width / 2, l.advancedList.y);
+    this.reviewList
+      .setFontSize(bodySize(l.listFont))
+      .setWordWrapWidth(l.reviewList.width - 4)
+      .setPosition(l.reviewList.x + l.reviewList.width / 2, l.reviewList.y);
+
+    this.againButton.setRect(
+      l.again.x + l.again.width / 2,
+      l.again.y + l.again.height / 2,
+      l.again.width,
+      l.again.height,
+      24,
+    );
     this.backButton.setRect(
-      width / 2,
-      panelTop + panelHeight - pad - 36,
-      220,
-      72,
+      l.back.x + l.back.width / 2,
+      l.back.y + l.back.height / 2,
+      l.back.width,
+      l.back.height,
       24,
     );
   }

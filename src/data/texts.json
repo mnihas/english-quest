@@ -141,6 +141,34 @@
       "pl": "Nowy rekord!",
       "en": "New record!"
     },
+    "mine.summary.medal": {
+      "pl": "Medal: {medal}",
+      "en": "Medal: {medal}"
+    },
+    "mine.summary.goldMissing": {
+      "pl": "Do złotego medalu brakuje {n} opanowanych słówek.",
+      "en": "{n} more mastered words for the gold medal."
+    },
+    "mine.summary.advanced": {
+      "pl": "Słówka, które awansowały:",
+      "en": "Words that advanced:"
+    },
+    "mine.summary.review": {
+      "pl": "Do powtórki:",
+      "en": "To review:"
+    },
+    "mine.summary.none": {
+      "pl": "—",
+      "en": "—"
+    },
+    "mine.summary.more": {
+      "pl": "+{n}",
+      "en": "+{n}"
+    },
+    "mine.summary.again": {
+      "pl": "Jeszcze raz",
+      "en": "Play again"
+    },
     "mine.summary.back": {
       "pl": "Wróć",
       "en": "Back"
