@@ -79,6 +79,7 @@ import type { DeckCard, Enemy } from '../systems/types';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
+import { BattleTutorial } from '../ui/battleTutorial';
 import { BattleAnimations } from '../ui/battleAnimations';
 import type { HandSlot } from '../ui/battleAnimations';
 import { CardView } from '../ui/cardView';
@@ -231,13 +232,8 @@ export class BattleScene extends Phaser.Scene {
 
   private questionModal!: QuestionModal;
 
-  private tutorialHint!: HintBubble;
+  private tutorial!: BattleTutorial;
   private cardTip!: HintBubble;
-  private tutorialTimers: Phaser.Time.TimerEvent[] = [];
-  private tutorialStep = -1;
-  private tutorialActive = false;
-  private tutorialCardIndex = 0;
-  private tutorialShown = false;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
@@ -260,11 +256,6 @@ export class BattleScene extends Phaser.Scene {
     this.rewardCards = [];
     this.rewardPicked = false;
     this.pendingReward = false;
-    this.tutorialTimers = [];
-    this.tutorialStep = -1;
-    this.tutorialActive = false;
-    this.tutorialShown = false;
-    this.tutorialCardIndex = 0;
     this.cardTipTimer = null;
     this.table = createTable();
     this.pendingSummary = null;
@@ -381,8 +372,19 @@ export class BattleScene extends Phaser.Scene {
     this.tableArea = new TableArea(this);
     this.drawPileView = new PileView(this, 'draw');
     this.discardPileView = new PileView(this, 'discard');
-    this.tutorialHint = new HintBubble(this);
     this.cardTip = new HintBubble(this);
+
+    this.tutorial = new BattleTutorial({
+      scene: this,
+      cardViews: this.cardViews,
+      getHand: () => this.deck.hand,
+      isSeen: () => this.save.tutorialSeen,
+      isFirstEnemy: () => this.battle.enemyIndex === 0,
+      onSeen: () => {
+        this.save = { ...this.save, tutorialSeen: true };
+        this.persistSave();
+      },
+    });
 
     this.animations = new BattleAnimations({
       scene: this,
@@ -455,7 +457,7 @@ export class BattleScene extends Phaser.Scene {
         !this.animations.isDrawAnimating &&
         !this.deckOverlay.isOpen(),
       onBeforeOpen: () => {
-        this.cancelTutorial();
+        this.tutorial.cancel();
         this.hideCardTip();
       },
       onLeave: () => this.leaveBattle(),
@@ -534,7 +536,7 @@ export class BattleScene extends Phaser.Scene {
     this.updatePiles(false);
     this.layout();
     this.animations.animateDrawnCards();
-    this.maybeStartTutorial();
+    this.tutorial.maybeStart();
   }
 
   /**
@@ -548,7 +550,7 @@ export class BattleScene extends Phaser.Scene {
     this.activeCard = handCard;
     this.questionShownAt = this.time.now;
 
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.deckOverlay.hide();
     this.feedback.setVisible(false);
@@ -696,7 +698,7 @@ export class BattleScene extends Phaser.Scene {
     const view = this.cardViews[index];
     if (card === undefined || view === undefined || !view.isVisible()) return;
 
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     const fontSize = bodySize(24);
     const maxWidth = Math.min(this.scale.width * 0.8, 420);
@@ -726,7 +728,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.turnEnding) return;
     this.turnEnding = true;
     this.refreshExitButton();
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.endTurnButton.setEnabled(false);
     this.endTurnButton.setVisible(false);
@@ -779,7 +781,7 @@ export class BattleScene extends Phaser.Scene {
     this.mode = 'enemy';
     this.answering = false;
     this.refreshExitButton();
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.voice.hideCry();
     this.hideIntent();
@@ -954,7 +956,7 @@ export class BattleScene extends Phaser.Scene {
     this.exitConfirm.close();
     this.mode = 'end';
     this.answering = false;
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.cancelMissTaunt();
     this.turnId += 1;
@@ -984,105 +986,9 @@ export class BattleScene extends Phaser.Scene {
   /** Okienko „Talia” z trzema listami pogrupowanych kart. */
   private openDeck(): void {
     if (this.mode !== 'hand' || this.deckOverlay.isOpen()) return;
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.deckOverlay.show(deckGroups(this.deck));
-  }
-
-  /**
-   * Pierwsze trzy podpowiedzi w pierwszej walce pierwszej runy.
-   * Pokazują się po kolei, każda ze strzałką do innego miejsca na karcie.
-   */
-  private maybeStartTutorial(): void {
-    if (this.tutorialShown || this.save.tutorialSeen || this.battle.enemyIndex !== 0) {
-      return;
-    }
-    this.tutorialShown = true;
-    this.tutorialActive = true;
-    this.tutorialCardIndex = this.pickTutorialCard();
-    this.showTutorialStep(0);
-  }
-
-  /** Wybiera kartę z mieczem i sojusznikiem, żeby strzałki wskazywały na istniejące ikony. */
-  private pickTutorialCard(): number {
-    const withDamageAndAlly = this.deck.hand.findIndex(
-      (handCard) =>
-        handCard.card.ally !== null &&
-        handCard.card.damage +
-          (handCard.card.effect?.type === 'damage' ? handCard.card.effect.value : 0) >
-          0,
-    );
-    if (withDamageAndAlly >= 0) return withDamageAndAlly;
-
-    const withDamage = this.deck.hand.findIndex(
-      (handCard) =>
-        handCard.card.damage +
-          (handCard.card.effect?.type === 'damage' ? handCard.card.effect.value : 0) >
-        0,
-    );
-    return withDamage >= 0 ? withDamage : 0;
-  }
-
-  private showTutorialStep(step: number): void {
-    if (!this.tutorialActive) return;
-    this.tutorialStep = step;
-    this.refreshTutorialHint();
-
-    this.tutorialTimers.push(
-      this.time.delayedCall(4000, () => {
-        if (!this.tutorialActive || this.tutorialStep !== step) return;
-        if (step < 2) {
-          this.showTutorialStep(step + 1);
-        } else {
-          this.tutorialHint.hide();
-          this.tutorialActive = false;
-          this.tutorialStep = -1;
-        }
-      }),
-    );
-  }
-
-  private refreshTutorialHint(): void {
-    if (!this.tutorialActive || this.tutorialStep < 0) return;
-
-    const view = this.cardViews[this.tutorialCardIndex];
-    if (view === undefined || !view.isVisible()) {
-      this.cancelTutorial();
-      return;
-    }
-
-    const kinds = ['word', 'damage', 'ally'] as const;
-    const keys = ['tutorial.card', 'tutorial.damage', 'tutorial.ally'] as const;
-    const kind = kinds[this.tutorialStep];
-    const key = keys[this.tutorialStep];
-    if (kind === undefined || key === undefined) return;
-
-    const anchor = view.getAnchor(kind);
-    const fontSize = bodySize(24);
-    const maxWidth = Math.min(this.scale.width * 0.8, 420);
-    this.tutorialHint.show(
-      text(key),
-      anchor.x,
-      anchor.y,
-      view.getTop() - 10,
-      fontSize,
-      maxWidth,
-    );
-  }
-
-  private cancelTutorial(): void {
-    for (const timer of this.tutorialTimers) timer.remove(false);
-    this.tutorialTimers = [];
-    this.tutorialActive = false;
-    this.tutorialStep = -1;
-    this.tutorialHint.hide();
-  }
-
-  /** Zapisuje, że dziecko widziało podpowiedzi (żeby nie wracały w kolejnych runach). */
-  private markTutorialSeen(): void {
-    if (this.save.tutorialSeen) return;
-    this.save = { ...this.save, tutorialSeen: true };
-    this.persistSave();
   }
 
   /** Zapisuje zapis z bieżącym postępem słówek. */
@@ -1283,7 +1189,7 @@ export class BattleScene extends Phaser.Scene {
     if (result.enemyDefeated) {
       this.pendingSummary = result.summary;
       // Pierwsza walka pierwszej runy: po pokonaniu wroga podpowiedzi nie wrócą.
-      if (!this.save.tutorialSeen) this.markTutorialSeen();
+      if (!this.save.tutorialSeen) this.tutorial.markSeen();
     }
 
     // Nowa tura: karty wrócą dopiero, gdy minie pauza i skończy się mowa wroga.
@@ -1394,7 +1300,7 @@ export class BattleScene extends Phaser.Scene {
     this.pendingReward = result.enemyDefeated && result.status === 'ongoing';
     if (result.enemyDefeated) {
       this.pendingSummary = result.summary;
-      if (!this.save.tutorialSeen) this.markTutorialSeen();
+      if (!this.save.tutorialSeen) this.tutorial.markSeen();
     }
 
     this.healthBar.setValue(result.enemyDefeated ? 0 : this.battle.enemyHp, enemy.hp);
@@ -1517,7 +1423,7 @@ export class BattleScene extends Phaser.Scene {
     this.question = null;
     this.activeCard = null;
     this.rewardPicked = false;
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.questionModal.hideAnswerButtons();
     this.voice.hideCry();
@@ -1591,7 +1497,7 @@ export class BattleScene extends Phaser.Scene {
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
     this.status.setVisible(false);
-    this.cancelTutorial();
+    this.tutorial.cancel();
     this.hideCardTip();
     this.deckOverlay.hide();
     this.deckButton.setVisible(false);
@@ -1845,7 +1751,7 @@ export class BattleScene extends Phaser.Scene {
     this.questionModal.layout(centerX, width, height, width - 24, 12, 8);
     this.exitConfirm.layout(centerX, width, height);
     if (this.deckOverlay.isOpen()) this.deckOverlay.layout();
-    if (this.tutorialActive) this.refreshTutorialHint();
+    this.tutorial.refreshOnLayout();
     if (this.mode === 'hand' || this.mode === 'answer') this.renderEnemyIntent();
     this.refreshExitButton();
   }
