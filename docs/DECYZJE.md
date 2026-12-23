@@ -6,6 +6,10 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Jeden ekran główny z mapą wyspy zamiast ekranu startowego i ekranu wyboru, do tego ekran
+  „Postępy”** (W-109, W-110). *Powód:* Michał: dwa ekrany trzeba połączyć, a statystyki potrzebują
+  swojego miejsca. „Postępy” są dla dziecka: pokazują słówka do zazielenienia, rekordy i tydzień,
+  bez kar za dni bez grania. Decyzja o braku ekranu dla rodzica zostaje.
 - **Kopalnia przed testem z synem dostaje samouczek, dźwięk młota i 10 różnych komór w każdej krainie**
   (W-106, W-107, W-108). *Powód:* Michał: poziomy wyglądają tak samo, uderzenia nie słychać i nie
   wiadomo, o co w kopalni chodzi. Samouczek można otworzyć w każdej chwili.
