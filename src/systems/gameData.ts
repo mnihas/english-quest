@@ -12,6 +12,7 @@ import rawGames from '../data/games.json';
 import rawMine from '../data/mine.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
+import rawWorkshopArt from '../data/workshopArt.json';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
 import type {
@@ -23,6 +24,7 @@ import type {
   MineData,
   SentencesData,
   WordsData,
+  WorkshopArtData,
 } from './types';
 
 const WORDS_DATA = rawWords as unknown as WordsData;
@@ -43,6 +45,9 @@ export const CARD_WORDS = WORDS_DATA.words.filter((word) => word.unit === 3);
 
 /** Liczby i progi kopalni z `mine.json` (W-94, W-95). */
 export const MINE_DATA = rawMine as unknown as MineData;
+
+/** Rysunki ulepszeń warsztatu z `workshopArt.json` (W-111). */
+export const WORKSHOP_ART = rawWorkshopArt as unknown as WorkshopArtData;
 
 /** Lista mini gier na ekranie wyboru (W-97). Uszkodzone wpisy są pomijane. */
 function parseGames(data: GamesData): GameEntry[] {

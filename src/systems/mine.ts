@@ -12,11 +12,13 @@
 
 import { pickWord } from './difficulty';
 import type { Rng } from './rng';
-import type { MineData, Sentence, Word } from './types';
+import type { MineData, MineUpgrades, Sentence, Word } from './types';
 import type { WordProgressMap } from './wordStages';
 import { countMasteredWords } from './wordStages';
+import { createEmptyUpgrades } from './workshop';
 
-export type MineConfig = MineData;
+/** Konfiguracja kopalni; `orePercent` dodaje warsztat po ulepszeniu kilofa (W-111). */
+export type MineConfig = MineData & { readonly orePercent?: number };
 
 export type MineStatus = 'active' | 'elevator' | 'collapsed';
 export type MineRoundKind = 'word' | 'sentence';
@@ -33,14 +35,22 @@ export interface MineSaveState {
   deepestLevel: number;
   /** Odblokowane na stałe przystanki windy (5, 10, 15…). */
   stops: number[];
-  /** Zebrana ruda, która czeka na kuźnię (W-101). */
+  /** Zebrana ruda, która czeka na wydanie w warsztacie (W-101, W-111). */
   ore: number;
   /** Najlepszy zdobyty medal — nie da się go stracić. */
   bestMedal: Medal;
+  /** Kupione poziomy kilofa, lampy i podpory (W-111). */
+  upgrades: MineUpgrades;
 }
 
 export function createEmptyMineState(): MineSaveState {
-  return { deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' };
+  return {
+    deepestLevel: 0,
+    stops: [],
+    ore: 0,
+    bestMedal: 'none',
+    upgrades: createEmptyUpgrades(),
+  };
 }
 
 export function isMedal(value: unknown): value is Medal {
@@ -143,11 +153,18 @@ export function isGoldenLevel(level: number, config: MineData): boolean {
   return level >= 1 && Number.isInteger(level) && level % config.goldEvery === 0;
 }
 
-/** Ile rudy daje następna skała na tym poziomie (z mnożnikiem złotej żyły). */
-export function oreForLevel(level: number, config: MineData): number {
+/** Ile rudy daje następna skała na tym poziomie (z mnożnikiem złotej żyły i kilofa). */
+export function oreForLevel(
+  level: number,
+  config: MineData,
+  orePercent = (config as MineConfig).orePercent ?? 0,
+): number {
   if (!Number.isFinite(level) || level < 1) return 0;
   const rounded = Math.floor(level);
-  return rounded * (isGoldenLevel(rounded, config) ? config.goldMultiplier : 1);
+  const base = rounded * (isGoldenLevel(rounded, config) ? config.goldMultiplier : 1);
+  const bonus = Number.isFinite(orePercent) ? Math.max(0, orePercent) : 0;
+  // Zaokrąglenie w górę na korzyść gracza (W-111).
+  return Math.ceil((base * (100 + bonus)) / 100);
 }
 
 function demonstrativeFor(plural: boolean, proximity: Proximity): Demonstrative {
@@ -626,6 +643,7 @@ export function settleMineRun(
       stops,
       ore: mine.ore + oreBanked,
       bestMedal,
+      upgrades: mine.upgrades,
     },
     newRecord,
     oreBanked,
