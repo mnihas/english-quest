@@ -6,6 +6,7 @@ import {
 } from '../systems/gameData';
 import {
   answerMineRock,
+  availableMineStarts,
   elevatorMineRun,
   isGoldenLevel,
   oreForLevel,
@@ -13,7 +14,11 @@ import {
   startMineRun,
 } from '../systems/mine';
 import type { MineAnswerResult, MineContext, MineRound, MineRun, MineSettlement } from '../systems/mine';
-import { layoutMine, type MineLayout } from '../systems/mineLayout';
+import {
+  layoutMine,
+  layoutMineStart,
+  type MineLayout,
+} from '../systems/mineLayout';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, writeSave } from '../systems/save';
@@ -197,6 +202,15 @@ export class MineScene extends Phaser.Scene {
   private summaryBody!: Phaser.GameObjects.Text;
   private backButton!: PixelButton;
 
+  private startModal!: ModalPanel;
+  private startTitle!: Phaser.GameObjects.Text;
+  private startHint!: Phaser.GameObjects.Text;
+  private startStops: number[] = [];
+  private startButtons: PixelButton[] = [];
+  private startCancelButton!: PixelButton;
+  private startOpen = false;
+  private starting = false;
+
   constructor() {
     super('Mine');
   }
@@ -216,6 +230,8 @@ export class MineScene extends Phaser.Scene {
     this.lampTotalMs = null;
     this.advancedWordIds = [];
     this.missedWordIds = [];
+    this.startOpen = false;
+    this.starting = false;
 
     this.rng = createRng(readSeed());
     this.save = loadSave();
@@ -351,7 +367,41 @@ export class MineScene extends Phaser.Scene {
     this.backButton.root.setDepth(1503);
     this.backButton.setVisible(false);
 
-    this.startRun(1);
+    // Okienko wyboru przystanku windy (W-95).
+    this.startModal = new ModalPanel(this);
+    this.startTitle = crispText(this, 0, 0, text('mine.start.title'), titleStyle(24, TEXT_COLORS.title, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(3)
+      .setDepth(1502)
+      .setVisible(false);
+    this.startHint = crispText(this, 0, 0, text('mine.start.hint'), bodyStyle(24, TEXT_COLORS.body, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+
+    this.startStops = availableMineStarts(this.save.mine, MINE_DATA);
+    this.startButtons = this.startStops.map((stop) => {
+      const button = new PixelButton(this, {
+        label: text('mine.start.level', { n: stop }),
+        onClick: () => this.chooseStartStop(stop),
+      });
+      button.root.setDepth(1503);
+      button.setVisible(false);
+      return button;
+    });
+    this.startCancelButton = new PixelButton(this, {
+      label: text('mine.start.cancel'),
+      onClick: () => this.cancelStart(),
+    });
+    this.startCancelButton.root.setDepth(1503);
+    this.startCancelButton.setVisible(false);
+
+    this.openStartModal();
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -359,6 +409,67 @@ export class MineScene extends Phaser.Scene {
       this.revealToken += 1;
       cancelSpeechSafe();
     });
+  }
+
+  private openStartModal(): void {
+    this.startOpen = true;
+    this.starting = false;
+    this.phase = 'summary';
+    this.answering = false;
+    this.hideReveal();
+    this.hideSummary();
+    this.hideGameplay();
+    this.startModal.show();
+    this.startTitle.setVisible(true);
+    this.startHint.setVisible(true);
+    for (const button of this.startButtons) {
+      button.setEnabled(true);
+      button.setVisible(true);
+    }
+    this.startCancelButton.setEnabled(true);
+    this.startCancelButton.setVisible(true);
+    this.refreshStatus();
+    this.layout();
+  }
+
+  private closeStartModal(): void {
+    if (!this.startOpen) return;
+    this.startOpen = false;
+    this.startModal.hide();
+    this.startTitle.setVisible(false);
+    this.startHint.setVisible(false);
+    for (const button of this.startButtons) button.setVisible(false);
+    this.startCancelButton.setVisible(false);
+  }
+
+  private chooseStartStop(stop: number): void {
+    if (!this.startOpen || this.starting) return;
+    this.starting = true;
+    for (const button of this.startButtons) button.setEnabled(false);
+    this.startCancelButton.setEnabled(false);
+    this.closeStartModal();
+    this.startRun(stop);
+  }
+
+  private cancelStart(): void {
+    if (!this.startOpen || this.starting) return;
+    this.scene.start('Menu');
+  }
+
+  private hideGameplay(): void {
+    this.promptText.setVisible(false);
+    this.proximityText.setVisible(false);
+    this.nextRockText.setVisible(false);
+    this.elevatorButton.setVisible(false);
+    for (const rock of this.rockViews) rock.setVisible(false);
+    this.lampGraphics.clear();
+    this.lampGraphics.setVisible(false);
+  }
+
+  private showGameplay(): void {
+    this.promptText.setVisible(true);
+    this.nextRockText.setVisible(true);
+    this.elevatorButton.setVisible(true);
   }
 
   override update(_time: number, delta: number): void {
@@ -406,6 +517,7 @@ export class MineScene extends Phaser.Scene {
     this.phase = 'playing';
     this.answering = false;
     this.hideReveal();
+    this.showGameplay();
 
     this.promptText.setText(round.prompt);
     this.proximityText
@@ -805,6 +917,40 @@ export class MineScene extends Phaser.Scene {
 
     this.layoutReveal(width, height);
     this.layoutSummary(width, height);
+    this.layoutStart(width, height);
+  }
+
+  private layoutStart(width: number, height: number): void {
+    if (!this.startOpen) return;
+    const l = layoutMineStart(width, height, readSafeAreaInsets(), this.startStops.length);
+    this.startModal.setBackdropSize(width, height);
+    this.startModal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
+    this.startTitle
+      .setFontSize(24)
+      .setWordWrapWidth(l.title.width)
+      .setPosition(l.title.x + l.title.width / 2, l.title.y);
+    this.startHint
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.hint.width)
+      .setPosition(l.hint.x + l.hint.width / 2, l.hint.y);
+    for (let index = 0; index < this.startButtons.length; index += 1) {
+      const rect = l.stops[index];
+      if (rect === undefined) continue;
+      this.startButtons[index]!.setRect(
+        rect.x + rect.width / 2,
+        rect.y + rect.height / 2,
+        rect.width,
+        rect.height,
+        24,
+      );
+    }
+    this.startCancelButton.setRect(
+      l.cancel.x + l.cancel.width / 2,
+      l.cancel.y + l.cancel.height / 2,
+      l.cancel.width,
+      l.cancel.height,
+      24,
+    );
   }
 
   private layoutReveal(width: number, height: number): void {

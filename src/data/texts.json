@@ -105,6 +105,22 @@
       "pl": "Zgasła lampa!",
       "en": "The lamp went out!"
     },
+    "mine.start.title": {
+      "pl": "Wybierz przystanek windy",
+      "en": "Choose lift stop"
+    },
+    "mine.start.hint": {
+      "pl": "Od którego poziomu zjeżdżasz?",
+      "en": "Which level do you start from?"
+    },
+    "mine.start.level": {
+      "pl": "Poziom {n}",
+      "en": "Level {n}"
+    },
+    "mine.start.cancel": {
+      "pl": "Anuluj",
+      "en": "Cancel"
+    },
     "mine.summary.title": {
       "pl": "Wyprawa skończona",
       "en": "Trip finished"
