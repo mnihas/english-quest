@@ -80,6 +80,19 @@ describe('okienko warsztatu (W-111)', () => {
     expect(workshopUi).toContain('clampUpgradeLevel(');
   });
 
+  it('timer po zakupie zeruje blokadę i jest usuwany przy zamknięciu oraz przed nowym (W-111)', () => {
+    expect(workshopUi).toContain('private unlockTimer: Phaser.Time.TimerEvent | null = null;');
+    expect(workshopUi).toMatch(
+      /close\(\): void \{[\s\S]*this\.unlockTimer\?\.remove\(false\);[\s\S]*this\.unlockTimer = null;/,
+    );
+    expect(workshopUi).toMatch(
+      /this\.unlockTimer\?\.remove\(false\);\s*const timer = this\.scene\.time\.delayedCall\(WORKSHOP_BUY_DELAY_MS/,
+    );
+    expect(workshopUi).toMatch(
+      /this\.unlockTimer !== timer\) return;[\s\S]*this\.unlockTimer = null;[\s\S]*this\.buyReadyAt = 0;[\s\S]*this\.rebuild\(\);/,
+    );
+  });
+
   it('kilof bohatera zmienia kolor na kupiony poziom, poziom 0 bez zmian', () => {
     expect(backdropUi).toContain('setPickaxeLevel(');
     expect(backdropUi).toContain('PICKAXE_FRAME');

@@ -149,6 +149,7 @@ export class MineWorkshop {
 
   private openState = false;
   private buyReadyAt = 0;
+  private unlockTimer: Phaser.Time.TimerEvent | null = null;
   private lastLayout: MineWorkshopLayout | null = null;
 
   constructor(
@@ -262,6 +263,8 @@ export class MineWorkshop {
   close(): void {
     if (!this.openState) return;
     this.openState = false;
+    this.unlockTimer?.remove(false);
+    this.unlockTimer = null;
     this.lastLayout = null;
     this.modal.hide();
     this.title.setVisible(false);
@@ -319,9 +322,14 @@ export class MineWorkshop {
         onComplete: () => image.setScale(WORKSHOP_ART_SCALE),
       });
     }
-    this.scene.time.delayedCall(WORKSHOP_BUY_DELAY_MS, () => {
+    this.unlockTimer?.remove(false);
+    const timer = this.scene.time.delayedCall(WORKSHOP_BUY_DELAY_MS, () => {
+      if (this.unlockTimer !== timer) return;
+      this.unlockTimer = null;
+      this.buyReadyAt = 0;
       if (this.openState) this.rebuild();
     });
+    this.unlockTimer = timer;
   }
 
   /** Rysuje teksty, kwadraciki, wartości i przyciski z bieżącego stanu zapisu. */
