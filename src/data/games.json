@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "arena",
+      "titleKey": "menu.arena",
+      "detailKey": "menu.arenaDetail"
+    },
+    {
+      "id": "mine",
+      "titleKey": "menu.mine",
+      "detailKey": "menu.mineDetail"
+    }
+  ]
+}

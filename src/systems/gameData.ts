@@ -8,6 +8,7 @@
 import rawDeck from '../data/deck.json';
 import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
+import rawGames from '../data/games.json';
 import rawMine from '../data/mine.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
@@ -17,6 +18,8 @@ import type {
   DeckData,
   EffectsData,
   EnemiesData,
+  GameEntry,
+  GamesData,
   MineData,
   SentencesData,
   WordsData,
@@ -40,6 +43,32 @@ export const CARD_WORDS = WORDS_DATA.words.filter((word) => word.unit === 3);
 
 /** Liczby i progi kopalni z `mine.json` (W-94, W-95). */
 export const MINE_DATA = rawMine as unknown as MineData;
+
+/** Lista mini gier na ekranie wyboru (W-97). Uszkodzone wpisy są pomijane. */
+function parseGames(data: GamesData): GameEntry[] {
+  if (typeof data !== 'object' || data === null || !Array.isArray(data.games)) return [];
+  const seen = new Set<string>();
+  const games: GameEntry[] = [];
+  for (const entry of data.games) {
+    if (
+      typeof entry !== 'object' ||
+      entry === null ||
+      typeof entry.id !== 'string' ||
+      entry.id.trim() === '' ||
+      typeof entry.titleKey !== 'string' ||
+      typeof entry.detailKey !== 'string' ||
+      seen.has(entry.id)
+    ) {
+      continue;
+    }
+    seen.add(entry.id);
+    games.push({ id: entry.id, titleKey: entry.titleKey, detailKey: entry.detailKey });
+  }
+  return games;
+}
+
+/** Gry pokazywane na ekranie wyboru (Arena, Kopalnia). */
+export const GAMES = parseGames(rawGames as unknown as GamesData);
 
 const SENTENCES_DATA = rawSentences as unknown as SentencesData;
 

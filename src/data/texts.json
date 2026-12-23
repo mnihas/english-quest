@@ -9,9 +9,49 @@
       "pl": "Dotknij, aby zacząć",
       "en": "Tap to start"
     },
-    "menu.info": {
-      "pl": "Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.",
-      "en": "The adventure map will appear here soon.\nTap to go back to the start."
+    "menu.arena": {
+      "pl": "Arena",
+      "en": "Arena"
+    },
+    "menu.arenaDetail": {
+      "pl": "Najdłuższa seria: {n}",
+      "en": "Best streak: {n}"
+    },
+    "menu.mine": {
+      "pl": "Kopalnia",
+      "en": "Mine"
+    },
+    "menu.mineDetail": {
+      "pl": "Rekord: poziom {n}",
+      "en": "Best: level {n}"
+    },
+    "menu.mineNoRecord": {
+      "pl": "Rekord: brak",
+      "en": "Best: none"
+    },
+    "menu.medal.none": {
+      "pl": "Brak medalu",
+      "en": "No medal"
+    },
+    "menu.medal.bronze": {
+      "pl": "Brązowy medal",
+      "en": "Bronze medal"
+    },
+    "menu.medal.silver": {
+      "pl": "Srebrny medal",
+      "en": "Silver medal"
+    },
+    "menu.medal.gold": {
+      "pl": "Złoty medal",
+      "en": "Gold medal"
+    },
+    "realm.label": {
+      "pl": "Opanowane {n} z {total}",
+      "en": "Mastered {n} of {total}"
+    },
+    "battle.back": {
+      "pl": "Wróć",
+      "en": "Back"
     },
     "settings.title": {
       "pl": "Ustawienia",

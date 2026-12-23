@@ -257,6 +257,22 @@ export interface DeckData {
   cards: DeckCard[];
 }
 
+/** Jedna mini gra na ekranie wyboru (W-97). Nowa gra = wpis w games.json. */
+export interface GameEntry {
+  /** Identyfikator gry, np. "arena" albo "mine". */
+  id: string;
+  /** Klucz tytułu pola w texts.json, np. "menu.arena". */
+  titleKey: string;
+  /** Klucz napisu z rekordem/podpisem pod tytułem. */
+  detailKey: string;
+}
+
+/** Zawartość pliku src/data/games.json. */
+export interface GamesData {
+  version: number;
+  games: GameEntry[];
+}
+
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */
 export interface TextsData {
   version: number;

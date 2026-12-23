@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import rawDeck from '../src/data/deck.json';
 import rawEnemies from '../src/data/enemies.json';
+import rawGames from '../src/data/games.json';
 import rawMine from '../src/data/mine.json';
 import rawSentences from '../src/data/sentences.json';
 import rawWords from '../src/data/words.json';
@@ -10,6 +11,7 @@ import {
   DECK_DATA,
   EFFECTS,
   ENEMIES,
+  GAMES,
   MINE_DATA,
   MINE_SENTENCES,
   MINE_WORDS,
@@ -56,5 +58,15 @@ describe('gameData (wspólne dane gry)', () => {
       sentencesData.sentences.filter((sentence) => sentence.unit === MINE_DATA.unit).length,
     );
     expect(MINE_SENTENCES.every((sentence) => sentence.unit === MINE_DATA.unit)).toBe(true);
+  });
+
+  it('wczytuje listę gier z games.json (W-97)', () => {
+    const gamesData = rawGames as unknown as { version: number; games: unknown[] };
+    expect(GAMES).toHaveLength(gamesData.games.length);
+    expect(GAMES.map((game) => game.id)).toEqual(['arena', 'mine']);
+    for (const game of GAMES) {
+      expect(game.titleKey.length).toBeGreaterThan(0);
+      expect(game.detailKey.length).toBeGreaterThan(0);
+    }
   });
 });

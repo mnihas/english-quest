@@ -262,6 +262,7 @@ export class BattleScene extends Phaser.Scene {
   private drawAnimating = false;
   private drawAnimToken = 0;
   private restartButton!: PixelButton;
+  private backButton!: PixelButton;
   private answerButtons: PixelButton[] = [];
   private pronounceButton!: PixelButton;
   private slowPronounceButton!: PixelButton;
@@ -529,6 +530,13 @@ export class BattleScene extends Phaser.Scene {
     });
     this.restartButton.root.setDepth(1301);
     this.restartButton.setVisible(false);
+
+    this.backButton = new PixelButton(this, {
+      label: text('battle.back'),
+      onClick: () => this.scene.start('Menu'),
+    });
+    this.backButton.root.setDepth(1301);
+    this.backButton.setVisible(false);
 
     // Duży przycisk końca tury — widoczny tylko podczas tury gracza.
     this.endTurnButton = new PixelButton(this, {
@@ -1328,7 +1336,7 @@ export class BattleScene extends Phaser.Scene {
     cancelSpeech();
     this.cutEnemyVoice();
     this.sound.stopAll();
-    this.scene.start('Boot');
+    this.scene.start('Menu');
   }
 
   /** Przycisk wyjścia: widoczny poza ekranem końca, aktywny tylko w turze gracza (W-84). */
@@ -2198,6 +2206,10 @@ export class BattleScene extends Phaser.Scene {
     this.restartButton.setTone('normal');
     this.restartButton.setVisible(true);
     this.restartButton.setEnabled(true);
+    this.backButton.setLabel(text('battle.back'));
+    this.backButton.setTone('normal');
+    this.backButton.setVisible(true);
+    this.backButton.setEnabled(true);
 
     this.layout();
   }
@@ -2479,11 +2491,26 @@ export class BattleScene extends Phaser.Scene {
       .setWordWrapWidth(width - 24)
       .setPosition(centerX, Math.round(height * 0.4));
 
-    this.restartButton.setRect(
-      centerX,
+    const endButtonWidth = Math.min(width - 24, 560);
+    const endButtons = layoutChoiceButtons(
+      centerX - endButtonWidth / 2,
       Math.round(height * 0.6),
-      Math.min(width - 24, 360),
-      60,
+      endButtonWidth,
+      64,
+      16,
+    );
+    this.restartButton.setRect(
+      rectCenterX(endButtons[0]),
+      rectCenterY(endButtons[0]),
+      endButtons[0].width,
+      endButtons[0].height,
+      bodySize(24),
+    );
+    this.backButton.setRect(
+      rectCenterX(endButtons[1]),
+      rectCenterY(endButtons[1]),
+      endButtons[1].width,
+      endButtons[1].height,
       bodySize(24),
     );
 
