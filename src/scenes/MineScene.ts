@@ -37,7 +37,7 @@ import {
 } from '../systems/mineTiming';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { loadSave, writeSave } from '../systems/save';
+import { addRightAnswer, loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import {
@@ -806,6 +806,9 @@ export class MineScene extends Phaser.Scene {
   ): void {
     const correct = result.correct;
     const wordId = answeredRound.kind === 'word' ? answeredRound.wordId : null;
+    const today = localDateKey(new Date());
+    // Dobra odpowiedź (także na zdanie z luką) liczy się do tygodnia (W-110).
+    const days = correct ? addRightAnswer(this.save.days, today) : this.save.days;
 
     if (wordId !== null) {
       const beforeStage = this.progress[wordId]?.stage ?? 'new';
@@ -822,7 +825,11 @@ export class MineScene extends Phaser.Scene {
       }
       if (!correct && !this.missedWordIds.includes(wordId)) this.missedWordIds.push(wordId);
       // Postęp słówka zapisujemy od razu po każdej odpowiedzi (W-96).
-      this.save = { ...this.save, words: this.progress };
+      this.save = { ...this.save, words: this.progress, days };
+      writeSave(this.save);
+    } else if (correct) {
+      // Zdanie z luką nie ma swojego słówka, ale i tak trafia do tygodnia.
+      this.save = { ...this.save, days };
       writeSave(this.save);
     }
 
