@@ -233,6 +233,47 @@ Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mi
 Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
 Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
 
+### 5.5 Warsztat (W-111)
+
+[plan, zadanie 2.44] Okienko `src/ui/mineWorkshop.ts` nad kopalnią, układ w `mineLayout.ts` (`layoutMineWorkshop`).
+Panel 880×444 na środku bezpiecznego obszaru, jak inne okienka (`ModalPanel`). Położenie od lewego górnego rogu panelu:
+
+| Element | x, y, szerokość × wysokość | Wygląd |
+|---|---|---|
+| Tytuł „Warsztat” | 20, 24 | Press Start 2P 24 px, `#ffd166` |
+| „Ruda: 240” | do prawej, 20 od brzegu, 22 | VT323 30 px, liczba `#ffd166` |
+| 3 karty: kilof, lampa, podpora | 20, 308 i 596; 64; 264×290 | tło `#241f3d`, ramka 2 px `#4a4270`, róg 10 |
+| „Zamknij” | środek, 366, 200×64 | `PixelButton` |
+
+Gdy marginesy iPhone'a zwężają panel poniżej 880, karty i odstępy zmniejszają się równo (karta min. 240).
+
+Karta od góry (y w karcie): rysunek 96×96 w kolorze kupionego poziomu (10), nazwa 30 px (114),
+kwadraciki 16×16 z ramką `#ffd166`, pełne za kupione poziomy (148), opis 22 px `#c9c1f0` (174),
+wartość teraz, mały trójkąt w prawo i wartość po zakupie 26 px (198), przycisk 240×50 (230).
+Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie widać tylko obecną wartość.
+
+| Przycisk | Kiedy | Po polsku | Po angielsku |
+|---|---|---|---|
+| `#ffd166`, napis `#241a2c` 28 px | można kupić | Kup: {cost} | Buy: {cost} |
+| `#2a2545`, ramka `#4a4270`, napis `#c9c1f0` 22 px | brakuje słówek (sprawdzane najpierw) | Opanuj {need} słówek (masz {n}) | Master {need} words (have {n}) |
+| jak wyżej | brakuje rudy | Kosztuje {cost}, brakuje {n} | Costs {cost}, need {n} more |
+| jak wyżej | najwyższy poziom | Najwyższy poziom! | Top level! |
+
+| Ulepszenie | Nazwa | Opis | Wartości |
+|---|---|---|---|
+| kilof | Kilof / Pickaxe | Więcej rudy z każdej skały: / More ore from each rock: | +0%, +25%, +50%, +100% |
+| lampa | Lampa / Lamp | Czas na wybór skały: / Time to pick a rock: | 10 s, 12 s, 14 s, 16 s |
+| podpora | Podpora / Support | Pęknięcia do zawalenia: / Cracks before collapse: | 3, 4, 5 |
+
+- **Rysunki** (`src/data/workshopArt.json`, 16×16, znak = kolor): `1` i `2` to metal, kolory z `materials`
+  według kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto), reszta z `palette`, `.` = przezroczysty.
+  Nie zmieniaj rysunków. Kilof bohatera używa tego samego rysunku w miejscu kafelka 115, z tą samą
+  skalą, obrotem i punktem obrotu; na poziomie 0 wygląda jak dotąd.
+- **Okienko przystanków:** w dolnym rzędzie trzy przyciski 216×64 z odstępem 16: „Anuluj”, „Jak grać?”, „Warsztat”.
+- **Podsumowanie:** trzy przyciski w rzędzie: „Jeszcze raz”, „Warsztat”, „Wróć”. „Zamknij” wraca do okienka, z którego gracz przyszedł.
+- **Po zakupie:** nowy kolor rysunku, kwadracik się wypełnia, rysunek na chwilę rośnie (skala 1.15, 200 ms) i gra dźwięk `stars`.
+- **Ekran „Postępy”:** wiersz „Zebrana ruda” zmienia się na „Ruda” / „Ore”, bo liczba może teraz maleć.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).

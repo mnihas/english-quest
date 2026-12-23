@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "width": 16,
+  "height": 16,
+  "palette": {
+    "O": "#3f2631",
+    "b": "#bd6c4a",
+    "e": "#eaa56c",
+    "y": "#c98a2b",
+    "Y": "#ffd166",
+    "P": "#fff6d0"
+  },
+  "materials": [
+    {
+      "1": "#8c9cb5",
+      "2": "#52607c"
+    },
+    {
+      "1": "#d98a4e",
+      "2": "#96522c"
+    },
+    {
+      "1": "#e8eef7",
+      "2": "#9fb0cc"
+    },
+    {
+      "1": "#ffd166",
+      "2": "#c98a2b"
+    }
+  ],
+  "art": {
+    "pickaxe": [
+      "......OOOO......",
+      "..OOOOOOOOOOOO..",
+      ".OOOOOObbOOOOOO.",
+      "OOO1112bb2111OOO",
+      "OO11112bb21111OO",
+      "OO11OOOeeOOO11OO",
+      "OOOOOOObbOOOOOOO",
+      "OOOOOOObbOOOOOOO",
+      ".....OObbOO.....",
+      ".....OObbOO.....",
+      ".....OObbOO.....",
+      ".....OObbOO.....",
+      ".....OObbOO.....",
+      ".....OObbOO.....",
+      ".....OOOOOO.....",
+      "......OOOO......"
+    ],
+    "lamp": [
+      "......OOOO......",
+      ".....O1111O.....",
+      ".....O1OO1O.....",
+      "....OO1OO1OO....",
+      "...O11111111O...",
+      "...O22222222O...",
+      "...OOyYYYYyOO...",
+      "...O1yYPPYy1O...",
+      "...O1YYPPYY1O...",
+      "...O1YPPPPY1O...",
+      "...O1YPPPPY1O...",
+      "...O1yYPPYy1O...",
+      "...OOyYYYYyOO...",
+      "...O11111111O...",
+      "...O22222222O...",
+      "...OOOOOOOOOO..."
+    ],
+    "support": [
+      "OOOOOOOOOOOOOOOO",
+      "OeeeeeeeeeeeeeeO",
+      "ObbbbbbbbbbbbbbO",
+      "OOOOOOOOOOOOOOOO",
+      ".O11ObbOObbO11O.",
+      ".O22ObO..ObO22O.",
+      ".OebbO....ObebO.",
+      ".OebO......OebO.",
+      ".OebO......OebO.",
+      ".OebO......OebO.",
+      ".OebO......OebO.",
+      ".OebO......OebO.",
+      ".OebO......OebO.",
+      ".O11O......O11O.",
+      ".O22O......O22O.",
+      ".OOOO......OOOO."
+    ]
+  }
+}

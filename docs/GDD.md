@@ -251,6 +251,9 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 85% ok. 17, przy 95%
 ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
 
+**Warsztat [plan] (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
+i podporę (więcej pęknięć). Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
+
 ### 8.3 Stopnie słówka (W-96)
 
 Nowe → poznane → utrwalone → opanowane. Awans wymaga dobrych odpowiedzi w różnych dniach, a ostatni
