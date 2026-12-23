@@ -351,6 +351,22 @@ export interface GamesData {
   games: GameEntry[];
 }
 
+/** Rodzaj drzewa na mapie wyspy (W-113). Części rysuje `worldMapArt.ts`. */
+export type WorldTreeKind = 'tallGreen' | 'tallGold' | 'smallGreen' | 'smallGold' | 'round';
+
+/** Jedno drzewo z worldTrees.json: rodzaj, x lewej krawędzi i y stopy (wiersz pod pniem). */
+export interface WorldTree {
+  kind: WorldTreeKind;
+  x: number;
+  y: number;
+}
+
+/** Zawartość pliku src/data/worldTrees.json — wpis `[rodzaj, x, y]`. */
+export interface WorldTreesData {
+  version: number;
+  trees: Array<[WorldTreeKind, number, number]>;
+}
+
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */
 export interface TextsData {
   version: number;
