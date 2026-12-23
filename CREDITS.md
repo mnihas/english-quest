@@ -60,6 +60,8 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/stars.wav` | efekt „gwiazdki” | English Quest (własne) | CC0 |
 | `public/assets/sfx/comic.wav` | efekt „komiks” | English Quest (własne) | CC0 |
 | `public/assets/sfx/flight.wav` | efekt „odlot” | English Quest (własne) | CC0 |
+| `public/assets/sfx/hit.wav` | uderzenie młota w dobrą skałę | English Quest (własne) | CC0 |
+| `public/assets/sfx/hitDull.wav` | uderzenie młota w złą skałę | English Quest (własne) | CC0 |
 
 ## Głosy wrogów (`public/assets/voices/`)
 

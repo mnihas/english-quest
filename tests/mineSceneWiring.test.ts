@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/mineTiming';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 
 describe('podpięcie kopalni w scenie (W-94, W-95, W-96)', () => {
@@ -32,5 +33,16 @@ describe('podpięcie kopalni w scenie (W-94, W-95, W-96)', () => {
   it('lampa stoi, gdy gra jest w tle, i kończy się złą skałą', () => {
     expect(mineScene).toContain('document.hidden');
     expect(mineScene).toContain('this.onTimeout()');
+  });
+
+  it('uderzenie młota gra od razu, a correct/wrong 120 ms później (W-107)', () => {
+    expect(HIT_FOLLOWUP_MS).toBe(120);
+    expect(HIT_SPEECH_DELAY_MS).toBe(200);
+    expect(mineScene).toContain("playSfx(this, 'hit')");
+    expect(mineScene).toContain("playSfx(this, 'hitDull')");
+    expect(mineScene).toContain("playSfx(this, 'correct', HIT_FOLLOWUP_MS)");
+    expect(mineScene).toContain("playSfx(this, 'wrong', HIT_FOLLOWUP_MS)");
+    expect(mineScene).toContain('this.backdrop.swing()');
+    expect(mineScene).toContain('HIT_SPEECH_DELAY_MS');
   });
 });

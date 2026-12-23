@@ -6,7 +6,7 @@
  * i zapisuje je jako 16-bitowe WAV mono. Dźwięki są własne — CC0.
  *
  * Uruchomienie:  node tools/make-sfx.mjs
- * Wynik:         public/assets/sfx/{correct,wrong,special,win}.wav
+ * Wynik:         public/assets/sfx/*.wav
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -110,6 +110,26 @@ const SOUNDS = {
     segments: [
       { wave: 'noise', from: 1, to: 1, ms: 120, volume: 0.5 },
       { wave: 'saw', from: 640, to: 210, ms: 180, volume: 0.7 },
+    ],
+  },
+
+  // Uderzenie w dobrą skałę: metaliczny stuk i sypiące się kamyki (205 ms).
+  hit: {
+    segments: [
+      { wave: 'square', from: 1250, to: 620, ms: 50, volume: 0.7 },
+      { wave: 'noise', from: 1, to: 1, ms: 35, volume: 0.45 },
+      { wave: 'triangle', from: 1900, to: 1300, ms: 35, volume: 0.5 },
+      { wave: 'noise', from: 1, to: 1, ms: 30, volume: 0.35 },
+      { wave: 'triangle', from: 1500, to: 1000, ms: 30, volume: 0.4 },
+      { wave: 'noise', from: 1, to: 1, ms: 25, volume: 0.25 },
+    ],
+  },
+
+  // Uderzenie w złą skałę: głuchy stuk bez kamyków (145 ms).
+  hitDull: {
+    segments: [
+      { wave: 'saw', from: 150, to: 70, ms: 95, volume: 0.8 },
+      { wave: 'square', from: 120, to: 60, ms: 50, volume: 0.7 },
     ],
   },
 };

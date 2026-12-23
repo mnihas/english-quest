@@ -10,14 +10,23 @@ const files = import.meta.glob('../public/assets/sfx/*.wav', {
   import: 'default',
 }) as Record<string, string>;
 
+/** Te same pliki jako data URL (base64), żeby sprawdzić nagłówek WAV i długość dźwięku. */
+const inlineFiles = import.meta.glob('../public/assets/sfx/*.wav', {
+  eager: true,
+  query: '?inline',
+  import: 'default',
+}) as Record<string, string>;
+
 const names = Object.keys(SFX_KEYS) as SfxName[];
 
 describe('efekty dźwiękowe', () => {
-  it('jest osiem: cztery odpowiedzi i cztery efekty trafienia', () => {
+  it('jest dziesięć: osiem dotychczasowych i dwa uderzenia młota', () => {
     expect(names.sort()).toEqual([
       'comic',
       'correct',
       'flight',
+      'hit',
+      'hitDull',
       'special',
       'squash',
       'stars',
@@ -46,7 +55,37 @@ describe('efekty dźwiękowe', () => {
     }
     expect(problems).toEqual([]);
   });
+
+  it('hit trwa 180–260 ms, a hitDull 120–180 ms (W-107)', () => {
+    const durations = {
+      hit: wavDurationMs('hit'),
+      hitDull: wavDurationMs('hitDull'),
+    };
+    expect(durations.hit).toBeGreaterThanOrEqual(180);
+    expect(durations.hit).toBeLessThanOrEqual(260);
+    expect(durations.hitDull).toBeGreaterThanOrEqual(120);
+    expect(durations.hitDull).toBeLessThanOrEqual(180);
+  });
 });
+
+/** Długość pliku WAV (ms) z nagłówka: rozmiar danych podzielony przez próbki na sekundę. */
+function wavDurationMs(name: SfxName): number {
+  const dataUrl = inlineFiles[`../public/${SFX_SOURCES[name]}`] ?? '';
+  const comma = dataUrl.indexOf(',');
+  if (comma < 0) throw new Error(`brak danych WAV dla ${name}`);
+  const binary = atob(dataUrl.slice(comma + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  const view = new DataView(bytes.buffer);
+  const channels = view.getUint16(22, true);
+  const sampleRate = view.getUint32(24, true);
+  const bitsPerSample = view.getUint16(34, true);
+  const dataSize = view.getUint32(40, true);
+  const bytesPerFrame = channels * (bitsPerSample / 8);
+  return (dataSize / bytesPerFrame / sampleRate) * 1000;
+}
 
 describe('wyciszenie dźwięku', () => {
   beforeEach(() => {
