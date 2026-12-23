@@ -539,8 +539,12 @@ export class BattleScene extends Phaser.Scene {
     this.updateStatus();
     this.updatePiles(false);
     this.layout();
-    this.animations.animateDrawnCards();
-    this.tutorial.maybeStart();
+    // Podpowiedź startuje dopiero po animacji dobierania, gdy nadal trwa tura gracza (W-115).
+    this.animations.animateDrawnCards(() => {
+      if (this.mode === 'hand' && !this.turnEnding && !this.deckOverlay.isOpen()) {
+        this.tutorial.maybeStart();
+      }
+    });
   }
 
   /**
