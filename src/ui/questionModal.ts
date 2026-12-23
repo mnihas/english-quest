@@ -218,11 +218,6 @@ export class QuestionModal {
     this.active = false;
   }
 
-  /** Sprząta po scenie — nic z poprzedniej walki nie zostaje na ekranie. */
-  destroy(): void {
-    this.hide();
-  }
-
   /** Wyłącza przyciski odpowiedzi po wybraniu odpowiedzi. */
   disableAnswers(): void {
     for (const button of this.answerButtons) button.setEnabled(false);

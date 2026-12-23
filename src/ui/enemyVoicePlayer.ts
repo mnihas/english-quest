@@ -223,13 +223,15 @@ export class EnemyVoicePlayer {
     this.cryBubble.hide();
   }
 
-  /** Sprząta po scenie: ucina głosy i mowę, chowa dymek, zdejmuje nasłuchy ładowania. */
+  /**
+   * Sprząta po scenie: ucina głosy i mowę, zdejmuje nasłuchy ładowania.
+   * Dymku nie rusza, bo przy zamykaniu sceny Phaser już go zniszczył.
+   */
   destroy(): void {
     for (const cleanup of [...this.pendingLoadCleanups]) cleanup();
     this.pendingLoadCleanups.clear();
     this.cut();
     this.tauntFinish = null;
-    this.hideCry();
   }
 
   /**

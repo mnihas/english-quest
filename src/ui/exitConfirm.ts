@@ -113,12 +113,6 @@ export class ExitConfirm {
     this.onClose();
   }
 
-  /** Sprząta po scenie — okienko nie zostaje po wyjściu z walki. */
-  destroy(): void {
-    this.openState = false;
-    this.hideDialog();
-  }
-
   /** Okienko wyjścia: panel na środku i dwa duże przyciski (W-84). */
   layout(centerX: number, width: number, height: number): void {
     if (!this.openState) return;
