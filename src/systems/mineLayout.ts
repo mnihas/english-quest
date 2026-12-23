@@ -54,6 +54,8 @@ export interface MineLayout {
   title: Rect;
   record: Rect;
   mute: Rect;
+  /** Przycisk „?” z samouczkiem na pasku górnym (W-106). */
+  help: Rect;
   left: Rect;
   levelLine: Rect;
   oreLine: Rect;
@@ -132,10 +134,12 @@ export function layoutMine(
   const topBar = rect(0, 0, w, TOP_BAR_HEIGHT + insets.top);
   const title = rect(safeLeft, safeTop, 220, TOP_BAR_HEIGHT);
   const mute = rect(safeRight - CONTROL_SIZE, safeTop, CONTROL_SIZE, CONTROL_SIZE);
+  const help = rect(mute.x - 8 - CONTROL_SIZE, safeTop, CONTROL_SIZE, CONTROL_SIZE);
+  const recordStart = Math.max(safeLeft + 220, Math.round(w / 2) - 150);
   const record = rect(
-    Math.max(safeLeft + 220, Math.round(w / 2) - 150),
+    recordStart,
     safeTop,
-    Math.min(300, Math.max(80, mute.x - 8 - Math.max(safeLeft + 220, Math.round(w / 2) - 150))),
+    Math.min(300, Math.max(80, help.x - 8 - recordStart)),
     TOP_BAR_HEIGHT,
   );
 
@@ -211,6 +215,7 @@ export function layoutMine(
     title,
     record,
     mute,
+    help,
     left,
     levelLine,
     oreLine,
@@ -234,6 +239,8 @@ export interface MineStartLayout {
   hint: Rect;
   stops: Rect[];
   cancel: Rect;
+  /** Przycisk „Jak grać?” w jednym rzędzie z „Anuluj” (W-106). */
+  help: Rect;
 }
 
 /** Okienko wyboru przystanku windy przed wyprawą (W-95). */
@@ -262,6 +269,7 @@ export function layoutMineStart(
   const hintHeight = 30;
   const buttonHeight = 64;
   const cancelWidth = 220;
+  const helpWidth = 200;
   const cancelHeight = 64;
 
   const panelWidth = Math.min(720, usableWidth);
@@ -300,14 +308,89 @@ export function layoutMineStart(
     }
   }
 
-  const cancel = rect(
-    Math.round(panelLeft + (panelWidth - cancelWidth) / 2),
-    gridTop + gridHeight + 18,
-    cancelWidth,
-    cancelHeight,
-  );
+  const rowWidth = cancelWidth + gap + helpWidth;
+  const rowLeft = Math.round(panelLeft + (panelWidth - rowWidth) / 2);
+  const rowTop = gridTop + gridHeight + 18;
+  const cancel = rect(rowLeft, rowTop, cancelWidth, cancelHeight);
+  const help = rect(rowLeft + cancelWidth + gap, rowTop, helpWidth, cancelHeight);
 
-  return { width: w, height: h, panel, title, hint, stops, cancel };
+  return { width: w, height: h, panel, title, hint, stops, cancel, help };
+}
+
+export interface MineTutorialLayout {
+  width: number;
+  height: number;
+  panel: Rect;
+  title: Rect;
+  image: Rect;
+  text: Rect;
+  dots: Rect;
+  close: Rect;
+  /** Przycisk „Wstecz” — null na pierwszej stronie (W-106). */
+  back: Rect | null;
+  next: Rect;
+  pageIndex: number;
+  pageCount: number;
+}
+
+/** Okienko samouczka kopalni „Jak grać?” (W-106): najwyżej 720×444 na środku. */
+export function layoutMineTutorial(
+  width: number,
+  height: number,
+  insets: MineInsets = NO_MINE_INSETS,
+  pageIndex = 0,
+  pageCount = 5,
+): MineTutorialLayout {
+  const w = Math.max(LOGICAL_WIDTH, Math.round(width));
+  const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
+  const margin = 16;
+  const safeLeft = insets.left + margin;
+  const safeRight = w - insets.right - margin;
+  const safeTop = insets.top + margin;
+  const safeBottom = h - insets.bottom - margin;
+  const usableWidth = safeRight - safeLeft;
+  const usableHeight = safeBottom - safeTop;
+  const pad = 20;
+  const buttonWidth = 180;
+  const buttonHeight = 64;
+
+  const panelWidth = Math.min(720, usableWidth);
+  const panelHeight = Math.min(444, usableHeight);
+  const panelLeft = Math.round((safeLeft + safeRight) / 2 - panelWidth / 2);
+  const panelTop = Math.round((safeTop + safeBottom) / 2 - panelHeight / 2);
+  const panel = rect(panelLeft, panelTop, panelWidth, panelHeight);
+  const innerLeft = panelLeft + pad;
+  const innerWidth = panelWidth - pad * 2;
+  const centerX = Math.round(panelLeft + panelWidth / 2);
+
+  const title = rect(innerLeft, panelTop + pad, innerWidth, 34);
+  const image = rect(centerX - 120, title.y + title.height + 8, 240, 170);
+  const text = rect(innerLeft, image.y + image.height + 10, innerWidth, 68);
+  const dots = rect(innerLeft, text.y + text.height + 8, innerWidth, 16);
+  const buttonsTop = panelTop + panelHeight - pad - buttonHeight;
+  const close = rect(innerLeft, buttonsTop, buttonWidth, buttonHeight);
+  const next = rect(innerLeft + innerWidth - buttonWidth, buttonsTop, buttonWidth, buttonHeight);
+  const count = Math.max(1, Math.floor(pageCount));
+  const page = Math.max(0, Math.min(count - 1, Math.floor(pageIndex)));
+  const back =
+    page > 0
+      ? rect(centerX - Math.round(buttonWidth / 2), buttonsTop, buttonWidth, buttonHeight)
+      : null;
+
+  return {
+    width: w,
+    height: h,
+    panel,
+    title,
+    image,
+    text,
+    dots,
+    close,
+    back,
+    next,
+    pageIndex: page,
+    pageCount: count,
+  };
 }
 
 export interface MineSummaryLayout {

@@ -7,6 +7,7 @@ import {
   layoutMine,
   layoutMineStart,
   layoutMineSummary,
+  layoutMineTutorial,
   truncateWordList,
   type MineInsets,
 } from '../src/systems/mineLayout';
@@ -34,15 +35,21 @@ describe('layoutMine (W-94, W-95)', () => {
           prompt: longestSentence,
         });
 
-        it('górny pasek 0–44, wyciszenie 44×44, nic się nie przecina', () => {
+        it('górny pasek 0–44, wyciszenie i „?” 44×44, nic się nie przecina', () => {
           expect(layout.topBar.y).toBe(0);
           expect(layout.topBar.height).toBe(44 + insets.top);
           expect(layout.mute.width).toBe(44);
           expect(layout.mute.height).toBe(44);
           expect(right(layout.mute)).toBe(layout.width - insets.right - 12);
+          expect(layout.help.width).toBe(44);
+          expect(layout.help.height).toBe(44);
+          expect(right(layout.help)).toBe(layout.mute.x - 8);
           expect(intersects(layout.title, layout.record)).toBe(false);
           expect(intersects(layout.record, layout.mute)).toBe(false);
+          expect(intersects(layout.record, layout.help)).toBe(false);
+          expect(intersects(layout.help, layout.mute)).toBe(false);
           expect(intersects(layout.title, layout.mute)).toBe(false);
+          expect(intersects(layout.title, layout.help)).toBe(false);
         });
 
         it('najdłuższe zdanie mieści się czcionką min. 34 px', () => {
@@ -154,6 +161,75 @@ describe('layoutMineStart (W-95)', () => {
         }
         expect(layout.cancel.width).toBeGreaterThanOrEqual(44);
         expect(layout.cancel.height).toBeGreaterThanOrEqual(44);
+        expect(layout.help.width).toBeGreaterThanOrEqual(44);
+        expect(layout.help.height).toBeGreaterThanOrEqual(44);
+        expect(intersects(layout.cancel, layout.help)).toBe(false);
+        expect(layout.help.y).toBe(layout.cancel.y);
+        expect(layout.help.x).toBeGreaterThanOrEqual(layout.panel.x);
+        expect(right(layout.help)).toBeLessThanOrEqual(right(layout.panel));
+        expect(bottom(layout.help)).toBeLessThanOrEqual(bottom(layout.panel));
+        expect(intersects(layout.help, layout.stops[layout.stops.length - 1]!)).toBe(false);
+      });
+    }
+  }
+});
+
+describe('layoutMineTutorial (W-106)', () => {
+  for (const width of WIDTHS) {
+    for (const [label, insets] of INSETS) {
+      describe(`${String(width)} px, ${label}`, () => {
+        it('okienko najwyżej 720×444 mieści się na ekranie i nic się nie przecina', () => {
+          for (const page of [0, 1, 4]) {
+            const layout = layoutMineTutorial(width, 540, insets, page, 5);
+            expect(layout.panel.width).toBeLessThanOrEqual(720);
+            expect(layout.panel.height).toBeLessThanOrEqual(444);
+            expect(layout.panel.x).toBeGreaterThanOrEqual(insets.left);
+            expect(layout.panel.y).toBeGreaterThanOrEqual(insets.top);
+            expect(right(layout.panel)).toBeLessThanOrEqual(width - insets.right);
+            expect(bottom(layout.panel)).toBeLessThanOrEqual(540 - insets.bottom);
+
+            const buttons: Array<[string, Rect]> = [
+              ['close', layout.close],
+              ['next', layout.next],
+            ];
+            if (page > 0) {
+              expect(layout.back).not.toBeNull();
+              buttons.push(['back', layout.back!]);
+              expect(layout.back!.width).toBe(180);
+              expect(layout.back!.height).toBe(64);
+            } else {
+              expect(layout.back).toBeNull();
+            }
+            expect(layout.close.width).toBe(180);
+            expect(layout.close.height).toBe(64);
+            expect(layout.next.width).toBe(180);
+            expect(layout.next.height).toBe(64);
+
+            const elements: Array<[string, Rect]> = [
+              ['title', layout.title],
+              ['image', layout.image],
+              ['text', layout.text],
+              ['dots', layout.dots],
+              ...buttons,
+            ];
+            for (const [, element] of elements) {
+              expect(element.x).toBeGreaterThanOrEqual(layout.panel.x);
+              expect(element.y).toBeGreaterThanOrEqual(layout.panel.y);
+              expect(right(element)).toBeLessThanOrEqual(right(layout.panel));
+              expect(bottom(element)).toBeLessThanOrEqual(bottom(layout.panel));
+            }
+            for (let i = 0; i < elements.length; i += 1) {
+              for (let j = i + 1; j < elements.length; j += 1) {
+                const [nameA, a] = elements[i]!;
+                const [nameB, b] = elements[j]!;
+                expect(
+                  intersects(a, b),
+                  `${nameA} przecina ${nameB} (strona ${String(page)}, ${String(width)} px)`,
+                ).toBe(false);
+              }
+            }
+          }
+        });
       });
     }
   }

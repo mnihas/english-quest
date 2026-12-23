@@ -1,0 +1,139 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import uiSource from '../src/ui/mineTutorial.ts?raw';
+import mineScene from '../src/scenes/MineScene.ts?raw';
+import { MINE_DATA } from '../src/systems/gameData';
+import {
+  MINE_TUTORIAL_PAGES,
+  MINE_TUTORIAL_PAGE_COUNT,
+  clampTutorialPage,
+  isLastTutorialPage,
+  mineTutorialPageText,
+  nextTutorialPage,
+  prevTutorialPage,
+} from '../src/systems/mineTutorial';
+import { resetSettings, setUiLang } from '../src/systems/settings';
+
+describe('samouczek kopalni — treść (W-106)', () => {
+  beforeEach(() => {
+    resetSettings(null);
+  });
+
+  it('ma 5 stron, każda z obrazkiem i własnym kluczem tekstu', () => {
+    expect(MINE_TUTORIAL_PAGE_COUNT).toBe(5);
+    expect(MINE_TUTORIAL_PAGES).toHaveLength(5);
+    expect(new Set(MINE_TUTORIAL_PAGES.map((page) => page.image)).size).toBe(5);
+    expect(new Set(MINE_TUTORIAL_PAGES.map((page) => page.textKey)).size).toBe(5);
+  });
+
+  it('zdania po polsku zgadzają się z tabelą w UI.md 5.3', () => {
+    setUiLang('pl');
+    expect(mineTutorialPageText(0)).toBe(
+      'Przeczytaj polskie słowo i rozbij skałę z jego angielską nazwą.',
+    );
+    expect(mineTutorialPageText(1)).toBe(
+      'Dobra skała daje rudę i prowadzi głębiej. Im głębiej, tym więcej rudy!',
+    );
+    expect(mineTutorialPageText(2)).toBe(
+      'Zła skała to pęknięcie. Po 3 pęknięciach strop się wali i tracisz połowę rudy.',
+    );
+    expect(mineTutorialPageText(3)).toBe(
+      'Windą wracasz, kiedy chcesz, z całą rudą. Wracasz czy ryzykujesz?',
+    );
+    expect(mineTutorialPageText(4)).toBe(
+      'Co 5 poziomów jest złota żyła i nowy przystanek. Od poziomu 11 pilnuj lampy, bo gaśnie!',
+    );
+  });
+
+  it('zdania po angielsku zgadzają się z tabelą w UI.md 5.3', () => {
+    setUiLang('en');
+    const normalize = (value: string): string => value.replace(/\n/g, ' ');
+    expect(normalize(mineTutorialPageText(0))).toBe(
+      'Read the Polish word and smash the rock with its English name.',
+    );
+    expect(normalize(mineTutorialPageText(1))).toBe(
+      'The right rock gives you ore and takes you deeper. Deeper means more ore!',
+    );
+    expect(normalize(mineTutorialPageText(2))).toBe(
+      'A wrong rock makes a crack. After 3 cracks the roof falls and you lose half your ore.',
+    );
+    expect(normalize(mineTutorialPageText(3))).toBe(
+      'Take the lift back any time and keep all your ore. Go back or risk it?',
+    );
+    expect(normalize(mineTutorialPageText(4))).toBe(
+      'Every 5 levels there is gold and a new stop. From level 11 watch the lamp, it goes out!',
+    );
+  });
+
+  it('liczby w zdaniach pochodzą z danych, nie są wpisane na stałe', () => {
+    setUiLang('pl');
+    const custom = { cracksToCollapse: 7, goldEvery: 4, lampFrom: 9 };
+    expect(mineTutorialPageText(2, custom)).toContain('7 pęknięciach');
+    expect(mineTutorialPageText(4, custom)).toContain('Co 4 poziomów');
+    expect(mineTutorialPageText(4, custom)).toContain('Od poziomu 9');
+    expect(mineTutorialPageText(2, MINE_DATA)).toContain(
+      `${String(MINE_DATA.cracksToCollapse)} pęknięciach`,
+    );
+  });
+
+  it('nieznana strona daje pusty tekst', () => {
+    expect(mineTutorialPageText(5)).toBe('');
+    expect(mineTutorialPageText(-1)).toBe('');
+  });
+});
+
+describe('samouczek kopalni — strony (W-106)', () => {
+  it('Dalej i Wstecz nie wychodzą poza 5 stron', () => {
+    expect(nextTutorialPage(0)).toBe(1);
+    expect(nextTutorialPage(4)).toBe(4);
+    expect(prevTutorialPage(0)).toBe(0);
+    expect(prevTutorialPage(4)).toBe(3);
+    expect(clampTutorialPage(99)).toBe(4);
+    expect(clampTutorialPage(-5)).toBe(0);
+    expect(isLastTutorialPage(3)).toBe(false);
+    expect(isLastTutorialPage(4)).toBe(true);
+  });
+});
+
+describe('samouczek kopalni — podpięcie w scenie i okienku (W-106)', () => {
+  it('nowy plik ui/mineTutorial.ts korzysta z ModalPanel i układu z mineLayout', () => {
+    expect(uiSource).toContain('new ModalPanel(scene');
+    expect(uiSource).toContain('layoutMineTutorial(');
+    expect(uiSource).toContain('mine.tutorial.title');
+    expect(uiSource).toContain("'mine.tutorial.done'");
+    expect(uiSource).toContain('rawMineRooms');
+  });
+
+  it('scena ma „?” na pasku, „Jak grać?” w okienku przystanków i zapis flagi', () => {
+    expect(mineScene).toContain("import { MineTutorial } from '../ui/mineTutorial'");
+    expect(mineScene).toContain("label: '?'");
+    expect(mineScene).toContain("text('mine.tutorial.button')");
+    expect(mineScene).toContain('this.startHelpButton');
+    expect(mineScene).toContain('if (!this.save.mineTutorialSeen) this.openTutorial');
+    expect(mineScene).toContain('mineTutorialSeen: true');
+    expect(mineScene).toContain('writeSave(this.save)');
+  });
+
+  it('otwarty samouczek zatrzymuje lampę i blokuje skały, windę i wyciszenie', () => {
+    expect(mineScene).toMatch(/override update[\s\S]*if \(this\.tutorialOpen\) return;/);
+    expect(mineScene).toMatch(/private onRock[\s\S]*this\.tutorialOpen/);
+    expect(mineScene).toMatch(/private onElevator[\s\S]*this\.tutorialOpen/);
+    expect(mineScene).toMatch(/private toggleMute[\s\S]*if \(this\.tutorialOpen\) return;/);
+    expect(mineScene).toMatch(
+      /private openTutorial[\s\S]*this\.muteButton\.setEnabled\(false\)/,
+    );
+    expect(mineScene).toContain('this.helpButton.setEnabled(false)');
+  });
+
+  it('po zamknięciu wyprawa wznawia się po 350 ms bez zmiany stanu rundy', () => {
+    expect(mineScene).toMatch(
+      /private closeTutorial[\s\S]*this\.inputReadyAt = inputReadyAt\(this\.time\.now, NEW_ROUND_INPUT_DELAY_MS\)/,
+    );
+    const closeBlock = mineScene.slice(
+      mineScene.indexOf('private closeTutorial'),
+      mineScene.indexOf('private hideGameplay'),
+    );
+    expect(closeBlock).not.toContain('showRound(');
+    expect(closeBlock).not.toContain('lampRemainingMs =');
+    expect(closeBlock).not.toContain('startRun(');
+  });
+});
