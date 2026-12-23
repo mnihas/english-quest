@@ -522,6 +522,20 @@ export function availableMineStarts(mine: MineSaveState, config: MineData): numb
   return [1, ...stops.filter((stop) => stop !== 1)];
 }
 
+/**
+ * Przystanki do okienka startu: zawsze poziom 1 i najwyżej `maxDeepest`
+ * najgłębszych przystanków, żeby przy wielkim rekordzie okienko zmieściło się
+ * na ekranie (W-95).
+ */
+export function limitMineStarts(starts: readonly number[], maxDeepest = 8): number[] {
+  const unique = [...new Set(starts.filter((stop) => Number.isInteger(stop) && stop > 0))]
+    .sort((a, b) => a - b);
+  const deepest = unique.filter((stop) => stop !== 1);
+  const limit = Math.max(0, Math.floor(maxDeepest));
+  const kept = deepest.slice(Math.max(0, deepest.length - limit));
+  return [1, ...kept];
+}
+
 function medalRank(medal: Medal): number {
   return MEDALS.indexOf(medal);
 }

@@ -21,6 +21,7 @@ export class RealmBar {
   private readonly label: Phaser.GameObjects.Text;
   private width = 300;
   private height = 64;
+  private counts: WordStageCounts | null = null;
 
   constructor(scene: Phaser.Scene, depth = 10) {
     this.graphics = scene.add.graphics().setDepth(depth);
@@ -35,6 +36,7 @@ export class RealmBar {
     this.height = Math.max(1, Math.round(height));
     this.graphics.setPosition(Math.round(x), Math.round(y));
     this.label.setPosition(Math.round(x), Math.round(y));
+    if (this.counts !== null) this.draw();
   }
 
   setDepth(depth: number): void {
@@ -48,6 +50,13 @@ export class RealmBar {
   }
 
   update(counts: WordStageCounts): void {
+    this.counts = counts;
+    this.draw();
+  }
+
+  private draw(): void {
+    const counts = this.counts;
+    if (counts === null) return;
     this.label
       .setText(text('realm.label', { n: counts.mastered, total: counts.total }))
       .setFontSize(bodySize(24));
@@ -74,7 +83,12 @@ export class RealmBar {
       if (count <= 0) continue;
       const segmentWidth = (barWidth * count) / total;
       g.fillStyle(color, 1);
-      g.fillRect(Math.round(cursor), barTop + 1, Math.max(1, Math.round(segmentWidth)), barHeight - 2);
+      g.fillRect(
+        Math.round(cursor),
+        barTop + 1,
+        Math.max(1, Math.round(segmentWidth)),
+        barHeight - 2,
+      );
       cursor += segmentWidth;
     }
     g.lineStyle(2, 0x8b7fd0, 0.8);

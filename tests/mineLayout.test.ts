@@ -11,7 +11,6 @@ import {
   type MineInsets,
 } from '../src/systems/mineLayout';
 import { MINE_SENTENCES } from '../src/systems/gameData';
-
 const WIDTHS = [960, 1168, 1280];
 const INSETS: Array<[string, MineInsets]> = [
   ['komputer', NO_MINE_INSETS],
@@ -169,7 +168,7 @@ describe('layoutMineSummary (W-95, W-96)', () => {
         expect(layout.panel.y).toBeGreaterThanOrEqual(insets.top);
         expect(right(layout.panel)).toBeLessThanOrEqual(width - insets.right);
         expect(bottom(layout.panel)).toBeLessThanOrEqual(540 - insets.bottom);
-        expect(layout.maxListLines).toBeGreaterThanOrEqual(1);
+        expect(layout.maxListLines).toBeGreaterThanOrEqual(5);
         expect(layout.again.width).toBeGreaterThanOrEqual(200);
         expect(layout.back.width).toBeGreaterThanOrEqual(200);
         expect(layout.again.height).toBeGreaterThanOrEqual(72);

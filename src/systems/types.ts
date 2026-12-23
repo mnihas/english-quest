@@ -265,6 +265,8 @@ export interface GameEntry {
   titleKey: string;
   /** Klucz napisu z rekordem/podpisem pod tytułem. */
   detailKey: string;
+  /** Ścieżka obrazka karty względem `public/assets/` (kafelek Kenney). */
+  icon: string;
 }
 
 /** Zawartość pliku src/data/games.json. */

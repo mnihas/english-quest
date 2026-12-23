@@ -9,6 +9,7 @@ import {
   availableMineStarts,
   elevatorMineRun,
   isGoldenLevel,
+  limitMineStarts,
   oreForLevel,
   settleMineRun,
   startMineRun,
@@ -18,10 +19,19 @@ import {
   layoutMine,
   layoutMineStart,
   layoutMineSummary,
+  crackMarks,
   truncateWordList,
   type MineLayout,
   type MineSummaryLayout,
 } from '../systems/mineLayout';
+import { mineSummaryLines } from '../systems/mineSummary';
+import {
+  COLLAPSE_FALL_MS,
+  NEW_ROUND_INPUT_DELAY_MS,
+  OVERLAY_INPUT_DELAY_MS,
+  inputReadyAt,
+  isInputReady,
+} from '../systems/mineTiming';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, writeSave } from '../systems/save';
@@ -36,7 +46,7 @@ import {
 import { text } from '../systems/texts';
 import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages } from '../systems/wordStages';
 import type { WordProgressMap } from '../systems/wordStages';
-import { HERO_TEXTURE } from '../systems/assets';
+import { HERO_TEXTURE, ROCK_TEXTURES } from '../systems/assets';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
@@ -53,17 +63,17 @@ import {
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
 const BACKGROUND = 0x14121f;
-const ROCK_FILL = 0x1b1730;
-const ROCK_BORDER = 0x8b7fd0;
 const ROCK_ACTIVE_BORDER = 0xffd166;
+const STONE_COLORS = [0x7b8496, 0x5c6475, 0x969fb0, 0x4a5263];
 const HERO_SCALE = 8;
 const LAMP_WARN_MS = 3000;
 
-/** Jedna skała na ekranie kopalni: ciemne tło i angielski napis. */
+/** Jedna skała na ekranie kopalni: kamienny kafelek Kenney i ciemne tło z napisem. */
 class RockView {
   readonly root: Phaser.GameObjects.Container;
 
-  private readonly graphics: Phaser.GameObjects.Graphics;
+  private readonly stone: Phaser.GameObjects.TileSprite;
+  private readonly panel: Phaser.GameObjects.Graphics;
   private readonly label: Phaser.GameObjects.Text;
   private width = 150;
   private height = 110;
@@ -71,14 +81,15 @@ class RockView {
   private available = true;
   private pressed = false;
 
-  constructor(scene: Phaser.Scene, private readonly onClick: () => void) {
-    this.graphics = scene.add.graphics();
+  constructor(scene: Phaser.Scene, stoneTexture: string, private readonly onClick: () => void) {
+    this.stone = scene.add.tileSprite(0, 0, this.width, this.height, stoneTexture).setOrigin(0, 0);
+    this.panel = scene.add.graphics();
     this.label = crispText(scene, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, {
         align: 'center',
       }))
       .setOrigin(0.5, 0.5)
       .setPadding(2);
-    this.root = scene.add.container(0, 0, [this.graphics, this.label]);
+    this.root = scene.add.container(0, 0, [this.stone, this.panel, this.label]);
     this.root.setSize(this.width, this.height);
     this.root.setInteractive(
       new Phaser.Geom.Rectangle(0, 0, this.width, this.height),
@@ -111,11 +122,17 @@ class RockView {
     this.width = Math.max(1, Math.round(width));
     this.height = Math.max(1, Math.round(height));
     this.root.setPosition(Math.round(x), Math.round(y));
+    this.stone.setPosition(0, 0).setSize(this.width, this.height);
     const hitArea = this.root.input?.hitArea as Phaser.Geom.Rectangle | undefined;
     if (hitArea !== undefined) {
       hitArea.width = this.width;
       hitArea.height = this.height;
     }
+    const labelWidth = Math.max(60, this.width - 28);
+    this.label
+      .setFontSize(bodySize(26))
+      .setWordWrapWidth(labelWidth)
+      .setPosition(this.width / 2, this.height / 2);
     this.draw();
   }
 
@@ -124,7 +141,7 @@ class RockView {
     this.label
       .setText(label)
       .setFontSize(bodySize(26))
-      .setWordWrapWidth(Math.max(60, this.width - 14))
+      .setWordWrapWidth(Math.max(60, this.width - 28))
       .setPosition(this.width / 2, this.height / 2)
       .setAlpha(available ? 1 : 0.35);
     this.draw();
@@ -145,13 +162,12 @@ class RockView {
   private draw(): void {
     const w = this.width;
     const h = this.height;
-    this.graphics.clear();
-    this.graphics.fillStyle(ROCK_FILL, 1);
-    this.graphics.fillRoundedRect(0, 0, w, h, 12);
-    this.graphics.fillStyle(0x2a2545, 0.35);
-    this.graphics.fillRoundedRect(6, 6, w - 12, 14, 6);
-    this.graphics.lineStyle(4, this.pressed ? ROCK_ACTIVE_BORDER : ROCK_BORDER, 0.95);
-    this.graphics.strokeRoundedRect(0, 0, w, h, 12);
+    const inset = Math.max(7, Math.round(Math.min(w, h) * 0.07));
+    this.panel.clear();
+    this.panel.fillStyle(0x14121f, 0.92);
+    this.panel.fillRoundedRect(inset, inset, w - inset * 2, h - inset * 2, 8);
+    this.panel.lineStyle(3, this.pressed ? ROCK_ACTIVE_BORDER : 0x2a2545, 0.95);
+    this.panel.strokeRoundedRect(inset, inset, w - inset * 2, h - inset * 2, 8);
   }
 }
 
@@ -166,10 +182,14 @@ export class MineScene extends Phaser.Scene {
   private save!: SaveData;
   private progress: WordProgressMap = {};
   private run: MineRun | null = null;
-  private phase: 'playing' | 'reveal' | 'summary' = 'playing';
+  private phase: 'playing' | 'reveal' | 'collapse' | 'summary' = 'playing';
   private answering = false;
   private settled = false;
   private revealToken = 0;
+  private inputReadyAt = 0;
+  private startReadyAt = 0;
+  private summaryReadyAt = 0;
+  private collapseStones: Phaser.GameObjects.Rectangle[] = [];
   private advancedWordIds: string[] = [];
   private missedWordIds: string[] = [];
   private settlement: MineSettlement | null = null;
@@ -233,6 +253,10 @@ export class MineScene extends Phaser.Scene {
     this.answering = false;
     this.settled = false;
     this.revealToken = 0;
+    this.inputReadyAt = 0;
+    this.startReadyAt = 0;
+    this.summaryReadyAt = 0;
+    this.collapseStones = [];
     this.run = null;
     this.settlement = null;
     this.collapsed = false;
@@ -250,6 +274,11 @@ export class MineScene extends Phaser.Scene {
 
     if (this.textures.exists(HERO_TEXTURE)) {
       this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    for (const key of ROCK_TEXTURES) {
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
     }
 
     this.titleText = crispText(this, 0, 0, text('mine.title'), titleStyle(24, TEXT_COLORS.title, {
@@ -295,10 +324,10 @@ export class MineScene extends Phaser.Scene {
       .setPadding(2)
       .setDepth(10);
 
-    this.rockViews = [0, 1, 2, 3].map(
-      (index) =>
-        new RockView(this, () => this.onRock(index)),
-    );
+    this.rockViews = [0, 1, 2, 3].map((index) => {
+      const texture = ROCK_TEXTURES[index % ROCK_TEXTURES.length] ?? ROCK_TEXTURES[0];
+      return new RockView(this, texture, () => this.onRock(index));
+    });
     for (const rock of this.rockViews) {
       rock.setDepth(10);
       rock.setVisible(false);
@@ -411,7 +440,7 @@ export class MineScene extends Phaser.Scene {
       .setDepth(1502)
       .setVisible(false);
 
-    this.startStops = availableMineStarts(this.save.mine, MINE_DATA);
+    this.startStops = limitMineStarts(availableMineStarts(this.save.mine, MINE_DATA));
     this.startButtons = this.startStops.map((stop) => {
       const button = new PixelButton(this, {
         label: text('mine.start.level', { n: stop }),
@@ -434,6 +463,9 @@ export class MineScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.revealToken += 1;
+      this.tweens.killAll();
+      for (const stone of this.collapseStones) stone.destroy();
+      this.collapseStones = [];
       cancelSpeechSafe();
     });
   }
@@ -441,6 +473,7 @@ export class MineScene extends Phaser.Scene {
   private openStartModal(): void {
     this.startOpen = true;
     this.starting = false;
+    this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
     this.phase = 'summary';
     this.answering = false;
     this.hideReveal();
@@ -471,6 +504,7 @@ export class MineScene extends Phaser.Scene {
 
   private chooseStartStop(stop: number): void {
     if (!this.startOpen || this.starting) return;
+    if (!isInputReady(this.time.now, this.startReadyAt)) return;
     this.starting = true;
     for (const button of this.startButtons) button.setEnabled(false);
     this.startCancelButton.setEnabled(false);
@@ -480,6 +514,7 @@ export class MineScene extends Phaser.Scene {
 
   private cancelStart(): void {
     if (!this.startOpen || this.starting) return;
+    if (!isInputReady(this.time.now, this.startReadyAt)) return;
     this.scene.start('Menu');
   }
 
@@ -502,6 +537,8 @@ export class MineScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     if (this.phase !== 'playing' || this.answering || this.lampRemainingMs === null) return;
     if (typeof document !== 'undefined' && document.hidden) return;
+    // Lampa rusza dopiero, gdy nowe skały zaczynają przyjmować dotknięcia.
+    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
 
     // Po powrocie z tła przeglądarka potrafi podać ogromne delta — liczymy najwyżej 100 ms.
     const step = Math.min(Math.max(0, delta), 100);
@@ -514,6 +551,8 @@ export class MineScene extends Phaser.Scene {
   }
 
   private startRun(startLevel: number): void {
+    for (const stone of this.collapseStones) stone.destroy();
+    this.collapseStones = [];
     const context = this.makeContext();
     this.run = startMineRun(context, startLevel);
     this.settled = false;
@@ -543,6 +582,7 @@ export class MineScene extends Phaser.Scene {
     if (round === null || this.run === null) return;
     this.phase = 'playing';
     this.answering = false;
+    this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
     this.hideReveal();
     this.showGameplay();
 
@@ -594,16 +634,23 @@ export class MineScene extends Phaser.Scene {
     const g = this.cracksGraphics;
     g.clear();
     if (this.currentLayout === null) return;
-    const top = this.currentLayout.topBar.y + this.currentLayout.topBar.height - 2;
-    const centerX = this.scale.width / 2;
-    for (let index = 0; index < cracks; index += 1) {
-      const x = centerX - 70 + index * 70;
-      g.lineStyle(3, 0xffb3c0, 0.95);
+    const marks = crackMarks(this.currentLayout, cracks);
+    for (const mark of marks) {
+      const x = mark.x;
+      const y = mark.y;
+      const w = mark.width;
+      const h = mark.height;
+      g.lineStyle(4, 0xffb3c0, 0.95);
       g.beginPath();
-      g.moveTo(x, top);
-      g.lineTo(x + 8, top + 7);
-      g.lineTo(x - 3, top + 13);
-      g.lineTo(x + 6, top + 20);
+      g.moveTo(x + w * 0.5, y);
+      g.lineTo(x + w * 0.62, y + h * 0.25);
+      g.lineTo(x + w * 0.42, y + h * 0.5);
+      g.lineTo(x + w * 0.58, y + h * 0.78);
+      g.lineTo(x + w * 0.5, y + h);
+      g.moveTo(x + w * 0.42, y + h * 0.5);
+      g.lineTo(x + w * 0.2, y + h * 0.62);
+      g.moveTo(x + w * 0.58, y + h * 0.78);
+      g.lineTo(x + w * 0.82, y + h * 0.88);
       g.strokePath();
     }
   }
@@ -612,6 +659,7 @@ export class MineScene extends Phaser.Scene {
     if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
       return;
     }
+    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
     this.answering = true;
     this.setRocksEnabled(false);
     const round = this.run.round;
@@ -698,10 +746,52 @@ export class MineScene extends Phaser.Scene {
   private finishReveal(result: MineAnswerResult): void {
     if (result.collapsed) {
       this.hideReveal();
-      this.finishRun(true);
+      this.phase = 'collapse';
+      this.animateCollapse(() => {
+        if (this.sys.isActive()) this.finishRun(true);
+      });
       return;
     }
     this.showRound(result.run.round);
+  }
+
+  /** Trzecie pęknięcie: przez ok. 1 s spadają kamienie, potem podsumowanie. */
+  private animateCollapse(onDone: () => void): void {
+    this.cameras.main.shake(260, 0.008);
+    const width = this.scale.width;
+    const height = this.scale.height;
+    const count = 18;
+    for (let index = 0; index < count; index += 1) {
+      const size = this.rng.int(10, 22);
+      const color = STONE_COLORS[index % STONE_COLORS.length] ?? 0x7b8496;
+      const stone = this.add
+        .rectangle(
+          this.rng.int(16, Math.max(17, width - 16)),
+          this.rng.int(-20, 40),
+          size,
+          size,
+          color,
+        )
+        .setDepth(1400)
+        .setAngle(this.rng.int(0, 360));
+      this.collapseStones.push(stone);
+      this.tweens.add({
+        targets: stone,
+        y: height + 40,
+        angle: stone.angle + this.rng.int(120, 420),
+        duration: this.rng.int(650, 900),
+        delay: this.rng.int(0, 140),
+        ease: 'Quad.easeIn',
+        onComplete: () => {
+          stone.setVisible(false);
+        },
+      });
+    }
+    this.time.delayedCall(COLLAPSE_FALL_MS, () => {
+      for (const stone of this.collapseStones) stone.destroy();
+      this.collapseStones = [];
+      onDone();
+    });
   }
 
   private answerSpeech(round: MineRound, answer: string): string {
@@ -747,6 +837,7 @@ export class MineScene extends Phaser.Scene {
 
   private onElevator(): void {
     if (this.phase !== 'playing' || this.answering || this.run === null || this.settled) return;
+    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
     this.answering = true;
     this.setRocksEnabled(false);
     this.run = elevatorMineRun(this.run);
@@ -801,17 +892,17 @@ export class MineScene extends Phaser.Scene {
     if (run === null || settlement === null) return;
     this.summaryOpen = true;
     this.phase = 'summary';
+    this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
 
-    const lines: string[] = [];
-    if (this.collapsed) lines.push(text('mine.summary.collapsed'));
-    const reached = run.deepestLevel > 0 ? run.deepestLevel : run.startLevel;
-    lines.push(text('mine.summary.level', { n: reached }));
-    lines.push(text('mine.summary.ore', { n: settlement.oreBanked }));
-    if (settlement.newRecord) lines.push(text('mine.summary.record'));
-    lines.push(text('mine.summary.medal', { medal: text(`menu.medal.${settlement.medal}`) }));
-    if (settlement.goldWordsMissing > 0) {
-      lines.push(text('mine.summary.goldMissing', { n: settlement.goldWordsMissing }));
-    }
+    const reached = run.deepestLevel > 0 ? run.deepestLevel : null;
+    const lines = mineSummaryLines({
+      collapsed: this.collapsed,
+      reachedLevel: reached,
+      oreBanked: settlement.oreBanked,
+      newRecord: settlement.newRecord,
+      medalLabel: text(`menu.medal.${settlement.medal}`),
+      goldWordsMissing: settlement.goldWordsMissing,
+    });
 
     this.summaryTitle.setText(text('mine.summary.title'));
     this.summaryBody.setText(lines.join('\n'));
@@ -867,6 +958,7 @@ export class MineScene extends Phaser.Scene {
 
   private playAgain(): void {
     if (!this.summaryOpen || this.phase !== 'summary') return;
+    if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
     this.summaryOpen = false;
     const startLevel = this.run?.startLevel ?? 1;
     this.hideSummary();
@@ -875,12 +967,14 @@ export class MineScene extends Phaser.Scene {
 
   private backToMenu(): void {
     if (!this.summaryOpen) return;
+    if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
     this.summaryOpen = false;
     this.scene.start('Menu');
   }
 
   private hideSummary(): void {
     this.summaryOpen = false;
+    this.summaryReadyAt = 0;
     this.summaryModal.hide();
     this.summaryTitle.setVisible(false);
     this.summaryBody.setVisible(false);

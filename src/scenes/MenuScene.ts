@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { GAMES, MINE_WORDS } from '../systems/gameData';
+import { gameIconTextureKey } from '../systems/assets';
 import { layoutMenu } from '../systems/menuLayout';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { countWordStages } from '../systems/wordStages';
-import { GameCard } from '../ui/gameCard';
+import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintGearIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
@@ -53,6 +54,7 @@ export class MenuScene extends Phaser.Scene {
       (entry) =>
         new GameCard(this, {
           entry,
+          iconTexture: gameIconTextureKey(entry.id),
           onClick: () => this.chooseGame(entry),
         }),
     );
@@ -70,6 +72,12 @@ export class MenuScene extends Phaser.Scene {
     updateTextResolution(this);
     const width = this.scale.width;
     const height = this.scale.height;
+    for (const game of GAMES) {
+      const key = gameIconTextureKey(game.id);
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
+    }
     const l = layoutMenu(width, height, readSafeAreaInsets(), GAMES.length);
 
     this.realmBar.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
@@ -110,9 +118,10 @@ export class MenuScene extends Phaser.Scene {
     return text(entry.detailKey, { n: this.save.records.longestCombo });
   }
 
-  private medalFor(entry: GameEntry): string | null {
+  private medalFor(entry: GameEntry): GameCardMedal | null {
     if (entry.id !== 'mine') return null;
-    return text(`menu.medal.${this.save.mine.bestMedal}`);
+    const id = this.save.mine.bestMedal;
+    return { id, label: text(`menu.medal.${id}`) };
   }
 
   private openSettings(): void {

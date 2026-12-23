@@ -57,12 +57,19 @@ function parseGames(data: GamesData): GameEntry[] {
       entry.id.trim() === '' ||
       typeof entry.titleKey !== 'string' ||
       typeof entry.detailKey !== 'string' ||
+      typeof entry.icon !== 'string' ||
+      entry.icon.trim() === '' ||
       seen.has(entry.id)
     ) {
       continue;
     }
     seen.add(entry.id);
-    games.push({ id: entry.id, titleKey: entry.titleKey, detailKey: entry.detailKey });
+    games.push({
+      id: entry.id,
+      titleKey: entry.titleKey,
+      detailKey: entry.detailKey,
+      icon: entry.icon,
+    });
   }
   return games;
 }

@@ -4,12 +4,14 @@
     {
       "id": "arena",
       "titleKey": "menu.arena",
-      "detailKey": "menu.arenaDetail"
+      "detailKey": "menu.arenaDetail",
+      "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0103.png"
     },
     {
       "id": "mine",
       "titleKey": "menu.mine",
-      "detailKey": "menu.mineDetail"
+      "detailKey": "menu.mineDetail",
+      "icon": "assets/kenney-tiny-town/Tiles/tile_0115.png"
     }
   ]
 }

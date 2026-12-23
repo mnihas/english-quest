@@ -11,6 +11,19 @@
 export const HERO_TEXTURE = 'hero-boy';
 export const HERO_SOURCE = 'assets/kenney-tiny-dungeon/Tiles/tile_0085.png';
 
+/** Kamienne kafelki kopalni (Kenney Tiny Dungeon, CC0) — ściany ze skał. */
+export const ROCK_TEXTURES = ['rock-stone-1', 'rock-stone-2', 'rock-stone-3'] as const;
+export const ROCK_SOURCES = [
+  'assets/kenney-tiny-dungeon/Tiles/tile_0057.png',
+  'assets/kenney-tiny-dungeon/Tiles/tile_0058.png',
+  'assets/kenney-tiny-dungeon/Tiles/tile_0059.png',
+] as const;
+
+/** Klucz tekstury obrazka mini gry na ekranie wyboru (W-97). */
+export function gameIconTextureKey(gameId: string): string {
+  return `menu-icon-${gameId}`;
+}
+
 /** Klucz tekstury wroga w Phaserze — robiony z `id` w enemies.json. */
 export function enemyTextureKey(enemyId: string): string {
   return `enemy-${enemyId}`;

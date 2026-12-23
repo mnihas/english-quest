@@ -358,20 +358,31 @@ export function layoutMineSummary(
   const buttonHeight = 72;
   const buttonsTop = panelTop + panelHeight - pad - buttonHeight;
   const contentBottom = buttonsTop - 12;
+  const contentHeight = Math.max(0, contentBottom - contentTop);
 
   const columnsGap = 20;
   const columnWidth = Math.floor((innerWidth - columnsGap) / 2);
-  const statsWidth = Math.floor(innerWidth * 0.42);
+  const statsWidth = Math.floor(innerWidth * 0.5);
   const realm = rect(
     innerLeft + statsWidth + columnsGap,
     contentTop + 4,
     innerWidth - statsWidth - columnsGap,
     64,
   );
-  const stats = rect(innerLeft, contentTop, statsWidth, Math.min(200, contentBottom - contentTop));
 
-  const listsTop = Math.max(contentTop + 210, contentBottom - 190);
   const headingHeight = 30;
+  const listFont = 22;
+  const listLineHeight = 26;
+  const minListHeight = 5 * listLineHeight;
+  const gapAfterStats = 10;
+  // Statystyki zajmują maks. 140 px, ale listy zawsze dostają min. 5 wierszy.
+  const statsHeight = Math.max(
+    80,
+    Math.min(140, contentHeight - gapAfterStats - headingHeight - minListHeight),
+  );
+  const stats = rect(innerLeft, contentTop, statsWidth, statsHeight);
+
+  const listsTop = contentTop + statsHeight + gapAfterStats;
   const advancedHeading = rect(innerLeft, listsTop, columnWidth, headingHeight);
   const reviewHeading = rect(
     innerLeft + columnWidth + columnsGap,
@@ -384,8 +395,6 @@ export function layoutMineSummary(
   const advancedList = rect(innerLeft, listTop, columnWidth, listHeight);
   const reviewList = rect(innerLeft + columnWidth + columnsGap, listTop, columnWidth, listHeight);
 
-  const listFont = 22;
-  const listLineHeight = 26;
   const maxListLines = Math.max(0, Math.floor(listHeight / listLineHeight));
 
   const [again, back] = layoutChoiceButtons(
@@ -420,6 +429,50 @@ export interface TruncatedList {
   hidden: number;
   /** Linie do narysowania: widoczne wpisy plus ewentualnie „+N”. */
   lines: string[];
+}
+
+/**
+ * Pozycje rys (pęknięć stropu) w układzie kopalni. Rysy są większe i leżą
+ * po lewej/prawej stronie lampy, żeby na nią nie nachodzić.
+ */
+export function crackMarks(layout: MineLayout, cracks: number): Rect[] {
+  const count = Math.max(0, Math.min(3, Math.floor(cracks)));
+  const marks: Rect[] = [];
+  const width = 44;
+  const height = 28;
+  const y = layout.topBar.y + layout.topBar.height - 2;
+  const leftStart = layout.prompt.x + 12;
+  const rightEnd = layout.prompt.x + layout.prompt.width - 12;
+  const lampLeft = layout.lamp.x;
+  const lampRight = layout.lamp.x + layout.lamp.width;
+  const gap = 8;
+  let leftSlot = 0;
+  let rightSlot = 0;
+  for (let index = 0; index < count; index += 1) {
+    const leftX = leftStart + leftSlot * (width + gap);
+    const rightX = lampRight + gap + rightSlot * (width + gap);
+    const fitsLeft = leftX + width <= lampLeft - 4;
+    const fitsRight = rightX + width <= rightEnd;
+    const preferLeft = index % 2 === 0;
+    let x: number;
+    if (preferLeft && fitsLeft) {
+      x = leftX;
+      leftSlot += 1;
+    } else if (!preferLeft && fitsRight) {
+      x = rightX;
+      rightSlot += 1;
+    } else if (fitsLeft) {
+      x = leftX;
+      leftSlot += 1;
+    } else if (fitsRight) {
+      x = rightX;
+      rightSlot += 1;
+    } else {
+      continue;
+    }
+    marks.push(rect(x, y, width, height));
+  }
+  return marks;
 }
 
 /**

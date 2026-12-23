@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { layoutGameCard } from '../systems/gameCardLayout';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { crispText } from './textResolution';
@@ -13,28 +14,37 @@ const MEDAL_COLORS: Record<string, number> = {
   gold: 0xffd166,
 };
 
+/** Medal na karcie: osobno id (do koloru kółka) i przetłumaczony napis. */
+export interface GameCardMedal {
+  id: string;
+  label: string;
+}
+
 export interface GameCardConfig {
   entry: GameEntry;
+  /** Klucz tekstury obrazka z Kenney (ładowany w BootScene). */
+  iconTexture: string;
   onClick: () => void;
 }
 
 /**
- * Duże pole mini gry na ekranie wyboru (W-97): tytuł, rekord i medal.
- * Wygląd i zachowanie są wspólne dla wszystkich gier z `games.json`,
- * więc dodanie następnej gry nie wymaga nowego ekranu.
+ * Duże pole mini gry na ekranie wyboru (W-97): tytuł, obrazek z Kenney,
+ * rekord i medal. Wygląd i zachowanie są wspólne dla wszystkich gier
+ * z `games.json`, więc dodanie następnej gry nie wymaga nowego ekranu.
  */
 export class GameCard {
   readonly root: Phaser.GameObjects.Container;
 
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly title: Phaser.GameObjects.Text;
+  private readonly icon: Phaser.GameObjects.Image;
   private readonly detail: Phaser.GameObjects.Text;
   private readonly medalLabel: Phaser.GameObjects.Text;
   private readonly medalGraphics: Phaser.GameObjects.Graphics;
   private width = 280;
   private height = 200;
   private pressed = false;
-  private medal: string | null = null;
+  private medal: GameCardMedal | null = null;
 
   constructor(scene: Phaser.Scene, private readonly config: GameCardConfig) {
     this.graphics = scene.add.graphics();
@@ -43,6 +53,7 @@ export class GameCard {
       }))
       .setOrigin(0.5, 0)
       .setPadding(3);
+    this.icon = scene.add.image(0, 0, config.iconTexture);
     this.detail = crispText(scene, 0, 0, '', bodyStyle(24, TEXT_COLORS.body, { align: 'center' }))
       .setOrigin(0.5, 0)
       .setPadding(2);
@@ -54,6 +65,7 @@ export class GameCard {
     this.root = scene.add.container(0, 0, [
       this.graphics,
       this.title,
+      this.icon,
       this.detail,
       this.medalGraphics,
       this.medalLabel,
@@ -92,24 +104,29 @@ export class GameCard {
       hitArea.width = this.width;
       hitArea.height = this.height;
     }
+    this.applyTextWidths();
     this.draw();
   }
 
   /** Odświeża teksty po zmianie języka gry (W-93). */
-  refresh(detail: string, medal: string | null): void {
+  refresh(detail: string, medal: GameCardMedal | null): void {
     this.title.setText(text(this.config.entry.titleKey));
     this.detail.setText(detail);
-    this.medalLabel.setText(medal ?? '');
     this.medal = medal;
+    this.medalLabel.setText(medal?.label ?? '');
 
     this.title.setFontSize(titleSize(24));
     this.detail.setFontSize(bodySize(24));
     this.medalLabel.setFontSize(bodySize(22));
-    this.title.setWordWrapWidth(this.width - 24);
-    this.detail.setWordWrapWidth(this.width - 24);
-    this.medalLabel.setWordWrapWidth(this.width - 24);
-
+    this.applyTextWidths();
     this.draw();
+  }
+
+  private applyTextWidths(): void {
+    const inner = Math.max(40, this.width - 24);
+    this.title.setWordWrapWidth(inner);
+    this.detail.setWordWrapWidth(inner);
+    this.medalLabel.setWordWrapWidth(inner);
   }
 
   private draw(): void {
@@ -123,28 +140,37 @@ export class GameCard {
     this.graphics.lineStyle(4, CARD_BORDER, 0.95);
     this.graphics.strokeRoundedRect(0, 0, w, h, 14);
 
-    const titleY = Math.round(h * 0.12);
-    this.title.setPosition(w / 2, titleY);
-    const titleBottom = Math.round(this.title.getBounds().bottom);
+    const hasMedal = this.medalLabel.text !== '';
+    const l = layoutGameCard(
+      {
+        width: w,
+        height: h,
+        titleHeight: this.title.height,
+        detailHeight: this.detail.height,
+        medalLabelHeight: this.medalLabel.height,
+        medalLabelWidth: this.medalLabel.width,
+      },
+      hasMedal,
+    );
 
-    const detailY = titleBottom + Math.round(h * 0.04);
-    this.detail.setPosition(w / 2, detailY);
-    const detailBottom = Math.round(this.detail.getBounds().bottom);
+    this.title.setPosition(l.titleX, l.titleY);
+    this.icon
+      .setScale(l.iconScale)
+      .setPosition(l.iconX, Math.round(l.iconY));
+    this.detail.setPosition(l.detailX, l.detailY);
 
-    const medal = this.medal;
-    const medalColor = medal === null ? null : MEDAL_COLORS[medal] ?? null;
     this.medalGraphics.clear();
-    const medalTop = detailBottom + Math.round(h * 0.05);
-    if (medalColor !== null && medalColor !== undefined) {
-      const cx = w / 2;
-      const cy = medalTop + 18;
-      this.medalGraphics.fillStyle(medalColor, 1);
-      this.medalGraphics.fillCircle(cx, cy, 14);
+    const color = this.medal === null ? undefined : MEDAL_COLORS[this.medal.id];
+    if (hasMedal && color !== undefined && l.medalCircleX !== null && l.medalCircleY !== null) {
+      const cx = l.medalCircleX;
+      const cy = l.medalCircleY;
+      this.medalGraphics.fillStyle(color, 1);
+      this.medalGraphics.fillCircle(cx, cy, l.medalCircleRadius);
       this.medalGraphics.lineStyle(2, 0x14121f, 1);
-      this.medalGraphics.strokeCircle(cx, cy, 14);
-      this.medalLabel.setPosition(cx, cy + 18);
+      this.medalGraphics.strokeCircle(cx, cy, l.medalCircleRadius);
+      this.medalLabel.setPosition(l.medalLabelX, l.medalLabelY);
     } else {
-      this.medalLabel.setPosition(w / 2, medalTop);
+      this.medalLabel.setPosition(w / 2, l.medalLabelY);
     }
   }
 }
