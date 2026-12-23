@@ -8,4 +8,9 @@ describe('podpięcie stopni słówek w walce (K-11, W-96)', () => {
     );
     expect(battleScene).not.toContain('recordAnswer(');
   });
+
+  it('dobra odpowiedź liczy się do dni tygodnia (W-110)', () => {
+    expect(battleScene).toContain('addRightAnswer(this.save.days, localDateKey(new Date()))');
+    expect(battleScene).toContain('if (isCorrect) {');
+  });
 });

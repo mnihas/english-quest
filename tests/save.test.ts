@@ -8,6 +8,7 @@ import {
   writeSave,
 } from '../src/systems/save';
 import type { StorageLike } from '../src/systems/save';
+import { DAYS_KEEP, addRightAnswer, trimDays } from '../src/systems/stats';
 import { createEmptyWordProgress } from '../src/systems/wordStages';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
@@ -31,6 +32,7 @@ describe('loadSave', () => {
     expect(save.records).toEqual({ longestCombo: 0, fastestRunMs: null });
     expect(save.words).toEqual({});
     expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
+    expect(save.days).toEqual({});
   });
 
   it('czyta zapisany stan', () => {
@@ -51,6 +53,7 @@ describe('loadSave', () => {
     save.tutorialSeen = true;
     save.mineTutorialSeen = true;
     save.mine = { deepestLevel: 12, stops: [5, 10], ore: 34, bestMedal: 'bronze' };
+    save.days = { '2026-12-22': 7, '2026-12-23': 3 };
     writeSave(save, storage);
 
     expect(loadSave(storage)).toEqual(save);
@@ -106,6 +109,90 @@ describe('loadSave', () => {
     expect(save.tutorialSeen).toBe(false);
     expect(save.mineTutorialSeen).toBe(false);
     expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
+    expect(save.days).toEqual({});
+  });
+
+  it('migruje zapis w wersji 4 bez pola dni: postęp zostaje, dni startują puste', () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 4,
+        records: { longestCombo: 4, fastestRunMs: null },
+        words: {
+          shoes: {
+            streak: 2,
+            lastWrong: false,
+            stage: 'consolidated',
+            stageDate: '2026-12-22',
+            games: ['arena', 'mine'],
+            wrongDate: null,
+          },
+        },
+        tutorialSeen: true,
+        mineTutorialSeen: true,
+        mine: { deepestLevel: 15, stops: [5, 10, 15], ore: 42, bestMedal: 'bronze' },
+      }),
+    );
+
+    const save = loadSave(storage);
+    expect(save.version).toBe(SAVE_VERSION);
+    expect(save.words.shoes?.stage).toBe('consolidated');
+    expect(save.mineTutorialSeen).toBe(true);
+    expect(save.days).toEqual({});
+  });
+
+  it('pomija uszkodzone wpisy dni i przycina historię do ostatnich 60 dni', () => {
+    const days: Record<string, unknown> = {
+      '2026-12-23': 4,
+      zla: 2,
+      '2026-02-30': 1,
+      '2026-12-22': -1,
+      '2026-12-21': 3.5,
+      '2026-12-20': 'duzo',
+    };
+    for (let index = 0; index < 70; index += 1) {
+      const date = new Date(Date.UTC(2026, 0, 1 + index));
+      days[date.toISOString().slice(0, 10)] = 1;
+    }
+    const storage = memoryStorage();
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, days }));
+
+    const save = loadSave(storage);
+    expect(save.days['2026-12-23']).toBe(4);
+    expect(save.days['2026-12-22']).toBeUndefined();
+    expect(save.days['2026-12-20']).toBeUndefined();
+    expect(save.days.zla).toBeUndefined();
+    expect(Object.keys(save.days)).toHaveLength(DAYS_KEEP);
+    expect(save.days['2026-03-11']).toBe(1);
+  });
+
+  it('dodaje dobrą odpowiedź do dnia i zostawia najnowsze 60 dni', () => {
+    const days = {
+      '2026-12-22': 2,
+      '2026-12-23': 4,
+    };
+    expect(addRightAnswer(days, '2026-12-23')).toEqual({
+      '2026-12-22': 2,
+      '2026-12-23': 5,
+    });
+    expect(addRightAnswer(days, '2026-12-24')).toEqual({
+      '2026-12-22': 2,
+      '2026-12-23': 4,
+      '2026-12-24': 1,
+    });
+    expect(days).toEqual({ '2026-12-22': 2, '2026-12-23': 4 });
+
+    const many: Record<string, number> = {};
+    for (let index = 0; index < 65; index += 1) {
+      const date = new Date(Date.UTC(2026, 0, 1 + index));
+      many[date.toISOString().slice(0, 10)] = 1;
+    }
+    const trimmed = addRightAnswer(many, '2026-04-01');
+    expect(Object.keys(trimmed)).toHaveLength(DAYS_KEEP);
+    expect(trimmed['2026-01-06']).toBeUndefined();
+    expect(trimmed['2026-04-01']).toBe(1);
+    expect(Object.keys(trimDays(many, 2))).toEqual(['2026-03-05', '2026-03-06']);
   });
 
   it('migruje zapis w wersji 2: słowa z serią dostają stopnie, kopalnia startuje pusta', () => {

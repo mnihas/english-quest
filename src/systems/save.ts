@@ -12,11 +12,13 @@
 
 import { createEmptyMineState, isMedal } from './mine';
 import type { MineSaveState } from './mine';
+import { trimDays } from './stats';
+import type { DaysMap } from './stats';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -40,6 +42,8 @@ export interface SaveData {
   mineTutorialSeen: boolean;
   /** Trwały postęp kopalni: rekord, przystanki, ruda, medal (W-95). */
   mine: MineSaveState;
+  /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
+  days: DaysMap;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -57,7 +61,20 @@ export function createEmptySave(): SaveData {
     tutorialSeen: false,
     mineTutorialSeen: false,
     mine: createEmptyMineState(),
+    days: {},
   };
+}
+
+/** Sprawdza mapę dni; uszkodzone wpisy (zła data, zła liczba) są pomijane (W-110). */
+function sanitizeDays(value: unknown): DaysMap {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  const days: DaysMap = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (!isDateKey(key)) continue;
+    if (typeof entry !== 'number' || !Number.isInteger(entry) || entry < 0) continue;
+    days[key] = entry;
+  }
+  return trimDays(days);
 }
 
 /** Domyślny magazyn przeglądarki; null, gdy go nie ma albo jest zablokowany. */
@@ -175,6 +192,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     value.version !== 1 &&
     value.version !== 2 &&
     value.version !== 3 &&
+    value.version !== 4 &&
     value.version !== SAVE_VERSION
   ) {
     return createEmptySave();
@@ -204,6 +222,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
     mine: legacy ? createEmptyMineState() : sanitizeMine(value.mine),
+    days: sanitizeDays(value.days),
   };
 }
 

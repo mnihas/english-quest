@@ -29,6 +29,8 @@ export interface MenuLayout {
   mastered: Rect;
   /** Pasek krainy (cztery odcienie stopni, bez napisu) na dole paska górnego. */
   realm: Rect;
+  /** Przycisk „Postępy” (150×56) obok zębatki (W-110). */
+  progress: Rect;
   /** Zębatka ustawień w prawym górnym rogu (min. 44×44). */
   gear: Rect;
   /** Stopka z wersją i buildem na środku, nad dolnym marginesem. */
@@ -42,9 +44,11 @@ export interface MenuLayout {
 
 const MARGIN = 12;
 const GEAR_SIZE = 56;
+const PROGRESS_WIDTH = 150;
+const PROGRESS_HEIGHT = 56;
 const TOP_BAR_TOP = 8;
 const TOP_BAR_HEIGHT = 72;
-/** Odstęp paska górnego od zębatki. */
+/** Odstęp między sąsiednimi przyciskami i paskiem górnym. */
 const BAR_GEAR_GAP = 12;
 const BAR_SIDE_PAD = 14;
 const BAR_TOP_PAD = 10;
@@ -74,10 +78,16 @@ export function layoutMenu(
   const safeTop = insets.top + MARGIN;
 
   const gear = rect(safeRight - GEAR_SIZE, safeTop, GEAR_SIZE, GEAR_SIZE);
+  const progress = rect(
+    gear.x - BAR_GEAR_GAP - PROGRESS_WIDTH,
+    safeTop,
+    PROGRESS_WIDTH,
+    PROGRESS_HEIGHT,
+  );
   const topBar = rect(
     safeLeft,
     insets.top + TOP_BAR_TOP,
-    Math.max(0, gear.x - BAR_GEAR_GAP - safeLeft),
+    Math.max(0, progress.x - BAR_GEAR_GAP - safeLeft),
     TOP_BAR_HEIGHT,
   );
 
@@ -149,5 +159,5 @@ export function layoutMenu(
     }
   }
 
-  return { width: w, height: h, topBar, title, mastered, realm, gear, version, cards, safeLeft, safeRight };
+  return { width: w, height: h, topBar, title, mastered, realm, progress, gear, version, cards, safeLeft, safeRight };
 }

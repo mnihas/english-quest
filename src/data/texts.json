@@ -800,6 +800,126 @@
     "lang.en": {
       "pl": "Angielski",
       "en": "English"
+    },
+    "stats.title": {
+      "pl": "Postępy",
+      "en": "Progress"
+    },
+    "stats.back": {
+      "pl": "Wstecz",
+      "en": "Back"
+    },
+    "stats.chapter": {
+      "pl": "Rozdział {n}",
+      "en": "Chapter {n}"
+    },
+    "stats.records": {
+      "pl": "Rekordy",
+      "en": "Records"
+    },
+    "stats.arenaStreak": {
+      "pl": "Arena: seria",
+      "en": "Arena: streak"
+    },
+    "stats.mineLevel": {
+      "pl": "Kopalnia: poziom",
+      "en": "Mine: level"
+    },
+    "stats.mineMedal": {
+      "pl": "Medal kopalni",
+      "en": "Mine medal"
+    },
+    "stats.medal.none": {
+      "pl": "brak",
+      "en": "none"
+    },
+    "stats.medal.bronze": {
+      "pl": "brązowy",
+      "en": "bronze"
+    },
+    "stats.medal.silver": {
+      "pl": "srebrny",
+      "en": "silver"
+    },
+    "stats.medal.gold": {
+      "pl": "złoty",
+      "en": "gold"
+    },
+    "stats.ore": {
+      "pl": "Zebrana ruda",
+      "en": "Ore collected"
+    },
+    "stats.week": {
+      "pl": "Ten tydzień",
+      "en": "This week"
+    },
+    "stats.rightAnswers": {
+      "pl": "Dobre odpowiedzi: {n}",
+      "en": "Right answers: {n}"
+    },
+    "stats.days": {
+      "pl": "Pn Wt Śr Cz Pt So Nd",
+      "en": "Mo Tu We Th Fr Sa Su"
+    },
+    "stats.legend.mastered": {
+      "pl": "Opanowane",
+      "en": "Mastered"
+    },
+    "stats.legend.consolidated": {
+      "pl": "Utrwalone",
+      "en": "Strong"
+    },
+    "stats.legend.known": {
+      "pl": "Poznane",
+      "en": "Known"
+    },
+    "stats.legend.new": {
+      "pl": "Nowe",
+      "en": "New"
+    },
+    "stats.tapHint": {
+      "pl": "Dotknij słowa, żeby je usłyszeć.",
+      "en": "Tap a word to hear it."
+    },
+    "stats.wordPairRest": {
+      "pl": " = {pl}",
+      "en": " = {pl}"
+    },
+    "stats.hint.mastered": {
+      "pl": "Opanowane!",
+      "en": "Mastered!"
+    },
+    "stats.hint.missedToday": {
+      "pl": "Dziś była pomyłka. Traf to słowo jutro.",
+      "en": "You missed it today. Get it right tomorrow."
+    },
+    "stats.hint.new": {
+      "pl": "Traf to słowo raz w dowolnej grze.",
+      "en": "Get this word right once in any game."
+    },
+    "stats.hint.consolidatedMineToday": {
+      "pl": "Do opanowania: traf to słowo jutro na arenie.",
+      "en": "To master it, get it right tomorrow in the arena."
+    },
+    "stats.hint.consolidatedMine": {
+      "pl": "Do opanowania: traf to słowo na arenie.",
+      "en": "To master it, get it right in the arena."
+    },
+    "stats.hint.consolidatedArenaToday": {
+      "pl": "Do opanowania: traf to słowo jutro w kopalni.",
+      "en": "To master it, get it right tomorrow in the mine."
+    },
+    "stats.hint.consolidatedArena": {
+      "pl": "Do opanowania: traf to słowo w kopalni.",
+      "en": "To master it, get it right in the mine."
+    },
+    "stats.hint.advancedToday": {
+      "pl": "Dziś już awansowało. Traf je jutro.",
+      "en": "It moved up today. Get it right tomorrow."
+    },
+    "stats.hint.remaining": {
+      "pl": "Traf to słowo jeszcze raz.",
+      "en": "Get this word right once more."
     }
   }
 }
