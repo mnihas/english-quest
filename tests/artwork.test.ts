@@ -88,7 +88,7 @@ describe('grafika kopalni (W-105)', () => {
   });
 
   it('wygląd skały nie zależy od tego, czy odpowiedź jest dobra', () => {
-    expect(mineScene).toContain('view.setLook(this.run.level, isGoldenLevel(this.run.level, MINE_DATA));');
+    expect(mineScene).toContain('view.setLook(this.run.level, isGoldenLevel(this.run.level, config));');
   });
 });
 

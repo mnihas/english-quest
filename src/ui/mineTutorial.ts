@@ -3,6 +3,7 @@ import rawMineRooms from '../data/mineRooms.json';
 import { HERO_TEXTURE, TILE_SHEETS } from '../systems/assets';
 import { MINE_DATA } from '../systems/gameData';
 import { oreForLevel } from '../systems/mine';
+import type { MineConfig } from '../systems/mine';
 import { mineBiome, type MineBiome } from '../systems/mineArt';
 import {
   MINE_TUTORIAL_PAGE_COUNT,
@@ -90,7 +91,7 @@ export class MineTutorial {
   private readonly title: Phaser.GameObjects.Text;
   private readonly pageText: Phaser.GameObjects.Text;
   private readonly dots: Phaser.GameObjects.Graphics;
-  private readonly pages: Phaser.GameObjects.Container[];
+  private pages: Phaser.GameObjects.Container[] = [];
   private readonly closeButton: PixelButton;
   private readonly backButton: PixelButton;
   private readonly nextButton: PixelButton;
@@ -104,6 +105,7 @@ export class MineTutorial {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly onClose: () => void,
+    private readonly getConfig: () => MineConfig = () => MINE_DATA,
   ) {
     this.modal = new ModalPanel(scene, { backdropDepth: BACKDROP_DEPTH });
     this.title = crispText(scene, 0, 0, text('mine.tutorial.title'), titleStyle(24, TEXT_COLORS.title, {
@@ -121,7 +123,6 @@ export class MineTutorial {
       .setDepth(CONTENT_DEPTH)
       .setVisible(false);
     this.dots = scene.add.graphics().setDepth(CONTENT_DEPTH).setVisible(false);
-    this.pages = MINE_TUTORIAL_PAGES.map((page) => this.buildPage(page.image));
 
     this.closeButton = new PixelButton(scene, {
       label: text('mine.tutorial.close'),
@@ -156,6 +157,8 @@ export class MineTutorial {
     if (this.openState) return;
     this.openState = true;
     this.page = 0;
+    // Liczby kopalni mogą się zmienić po zakupach w warsztacie (W-111).
+    this.buildPages();
     this.modal.show();
     this.title.setVisible(true);
     this.pageText.setVisible(true);
@@ -237,8 +240,14 @@ export class MineTutorial {
     if (this.lastInsets !== null) this.layout(this.lastWidth, this.lastHeight, this.lastInsets);
   }
 
+  private buildPages(): void {
+    for (const page of this.pages) page.destroy(true);
+    const config = this.getConfig();
+    this.pages = MINE_TUTORIAL_PAGES.map((page) => this.buildPage(page.image, config));
+  }
+
   private applyPage(): void {
-    this.pageText.setText(mineTutorialPageText(this.page));
+    this.pageText.setText(mineTutorialPageText(this.page, this.getConfig()));
     this.pages.forEach((container, index) => container.setVisible(index === this.page));
     this.backButton.setVisible(this.page > 0);
     this.nextButton.setLabel(
@@ -267,13 +276,13 @@ export class MineTutorial {
     }
   }
 
-  private buildPage(kind: MineTutorialImage): Phaser.GameObjects.Container {
+  private buildPage(kind: MineTutorialImage, config: MineConfig): Phaser.GameObjects.Container {
     const container = this.scene.add.container(0, 0).setDepth(CONTENT_DEPTH).setVisible(false);
-    if (kind === 'read') this.buildReadPage(container);
-    else if (kind === 'deeper') this.buildDeeperPage(container);
-    else if (kind === 'cracks') this.buildCracksPage(container);
+    if (kind === 'read') this.buildReadPage(container, config);
+    else if (kind === 'deeper') this.buildDeeperPage(container, config);
+    else if (kind === 'cracks') this.buildCracksPage(container, config);
     else if (kind === 'lift') this.buildLiftPage(container);
-    else this.buildGoldPage(container);
+    else this.buildGoldPage(container, config);
     return container;
   }
 
@@ -351,7 +360,7 @@ export class MineTutorial {
   }
 
   /** Strona 1: bohater, kilof, tablica „skarpetki”, skała „socks” i ruda +1. */
-  private buildReadPage(container: Phaser.GameObjects.Container): void {
+  private buildReadPage(container: Phaser.GameObjects.Container, config: MineConfig): void {
     container.add(this.scene.add.image(-230, 10, HERO_TEXTURE).setScale(6));
     container.add(
       this.scene.add.image(-145, 10, TILE_SHEETS.town.key, 115).setScale(5).setAngle(40),
@@ -368,11 +377,11 @@ export class MineTutorial {
 
     this.addArrow(container, 'right', 115, 28, 40);
     container.add(this.scene.add.image(220, 20, TILE_SHEETS.town.key, 93).setScale(5));
-    this.addLabel(container, 220, 70, '+1', TEXT_COLORS.good, 24);
+    this.addLabel(container, 220, 70, `+${String(oreForLevel(1, config))}`, TEXT_COLORS.good, 24);
   }
 
   /** Strona 2: trzy skały jak schody w dół, każda daje więcej rudy. */
-  private buildDeeperPage(container: Phaser.GameObjects.Container): void {
+  private buildDeeperPage(container: Phaser.GameObjects.Container, config: MineConfig): void {
     const spots: Array<[number, number, number]> = [
       [-210, -50, 1],
       [0, 0, 2],
@@ -381,7 +390,7 @@ export class MineTutorial {
     for (let index = 0; index < spots.length; index += 1) {
       const [x, y, level] = spots[index]!;
       this.addRock(container, x, y, 96, 66, false, index);
-      const amount = oreForLevel(level, MINE_DATA);
+      const amount = oreForLevel(level, config);
       this.addPlate(container, x, y, 64, 30, `+${String(amount)}`);
     }
     this.addArrow(container, 'right', -128, -25, 56);
@@ -390,14 +399,21 @@ export class MineTutorial {
     this.addArrow(container, 'down', 136, 28, 44);
   }
 
-  /** Strona 3: belka stropu, 3 rysy i sypiące się kamienie pod trzecią. */
-  private buildCracksPage(container: Phaser.GameObjects.Container): void {
+  /** Strona 3: belka stropu, rysy (tyle, ile w danej chwili) i sypiące się kamienie. */
+  private buildCracksPage(container: Phaser.GameObjects.Container, config: MineConfig): void {
     const g = this.scene.add.graphics();
     g.fillStyle(0x1a1220, 1).fillRect(-280, -85, 560, 16);
     g.fillStyle(0x7d4d33, 1).fillRect(-280, -85, 560, 14);
     g.fillStyle(0xb9764a, 1).fillRect(-280, -85, 560, 3);
     g.lineStyle(4, 0xffb3c0, 0.95);
-    for (const x of [-190, 0, 190]) {
+    const crackCount = Math.max(1, Math.min(5, Math.floor(config.cracksToCollapse)));
+    const crackXs: number[] = [];
+    for (let index = 0; index < crackCount; index += 1) {
+      crackXs.push(
+        crackCount === 1 ? 0 : Math.round(-220 + (index * 440) / (crackCount - 1)),
+      );
+    }
+    for (const x of crackXs) {
       g.beginPath();
       g.moveTo(x, -67);
       g.lineTo(x + 14, -44);
@@ -444,9 +460,9 @@ export class MineTutorial {
   }
 
   /** Strona 5: złota skała +15 i pasek lampy wypełniony w 60%. */
-  private buildGoldPage(container: Phaser.GameObjects.Container): void {
+  private buildGoldPage(container: Phaser.GameObjects.Container, config: MineConfig): void {
     this.addRock(container, -170, 0, 150, 110, true, 2);
-    const goldAmount = oreForLevel(MINE_DATA.goldEvery, MINE_DATA);
+    const goldAmount = oreForLevel(config.goldEvery, config);
     this.addPlate(container, -170, 0, 92, 38, `+${String(goldAmount)}`, TEXT_COLORS.title);
 
     const g = this.scene.add.graphics();

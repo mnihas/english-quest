@@ -189,6 +189,70 @@
       "pl": "Wróć",
       "en": "Back"
     },
+    "mine.workshop.title": {
+      "pl": "Warsztat",
+      "en": "Workshop"
+    },
+    "mine.workshop.close": {
+      "pl": "Zamknij",
+      "en": "Close"
+    },
+    "mine.workshop.oreLabel": {
+      "pl": "Ruda:",
+      "en": "Ore:"
+    },
+    "mine.workshop.pickaxe": {
+      "pl": "Kilof",
+      "en": "Pickaxe"
+    },
+    "mine.workshop.lamp": {
+      "pl": "Lampa",
+      "en": "Lamp"
+    },
+    "mine.workshop.support": {
+      "pl": "Podpora",
+      "en": "Support"
+    },
+    "mine.workshop.pickaxe.desc": {
+      "pl": "Więcej rudy z każdej skały:",
+      "en": "More ore from each rock:"
+    },
+    "mine.workshop.lamp.desc": {
+      "pl": "Czas na wybór skały:",
+      "en": "Time to pick a rock:"
+    },
+    "mine.workshop.support.desc": {
+      "pl": "Pęknięcia do zawalenia:",
+      "en": "Cracks before collapse:"
+    },
+    "mine.workshop.valuePercent": {
+      "pl": "+{n}%",
+      "en": "+{n}%"
+    },
+    "mine.workshop.valueSeconds": {
+      "pl": "{n} s",
+      "en": "{n} s"
+    },
+    "mine.workshop.valueCracks": {
+      "pl": "{n}",
+      "en": "{n}"
+    },
+    "mine.workshop.buy": {
+      "pl": "Kup: {cost}",
+      "en": "Buy: {cost}"
+    },
+    "mine.workshop.needWords": {
+      "pl": "Opanuj {need} słówek (masz {n})",
+      "en": "Master {need} words (have {n})"
+    },
+    "mine.workshop.needOre": {
+      "pl": "Kosztuje {cost}, brakuje {n}",
+      "en": "Costs {cost}, need {n} more"
+    },
+    "mine.workshop.max": {
+      "pl": "Najwyższy poziom!",
+      "en": "Top level!"
+    },
     "mine.tutorial.title": {
       "pl": "Jak grać?",
       "en": "How to play?"
@@ -846,8 +910,8 @@
       "en": "gold"
     },
     "stats.ore": {
-      "pl": "Zebrana ruda",
-      "en": "Ore collected"
+      "pl": "Ruda",
+      "en": "Ore"
     },
     "stats.week": {
       "pl": "Ten tydzień",

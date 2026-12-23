@@ -208,8 +208,8 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 6. Zapis
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
-  (dziś 5): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni, postęp kopalni
-  i dobre odpowiedzi w ostatnich dniach (W-42, W-110).
+  (dziś 6): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni, postęp kopalni
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
@@ -252,8 +252,10 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 85% ok. 17, przy 95%
 ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
 
-**Warsztat [plan] (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
+**Warsztat (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
 i podporę (więcej pęknięć). Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
+Liczby kopalni po ulepszeniach liczy czysta funkcja `mineWithUpgrades` w `systems/workshop.ts`;
+z niej korzystają wyprawa, podpowiedź „Następna skała”, licznik i rysy pęknięć, lampa i samouczek.
 
 ### 8.3 Stopnie słówka (W-96)
 

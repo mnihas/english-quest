@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MINE_DATA } from '../src/systems/gameData';
+import { MINE_DATA, MINE_SENTENCES, MINE_WORDS } from '../src/systems/gameData';
 import {
+  answerMineRock,
   createEmptyMineState,
   oreForLevel,
+  startMineRun,
 } from '../src/systems/mine';
 import { WORKSHOP_ART, workshopArtBuffer } from '../src/systems/workshopArt';
 import {
@@ -20,6 +22,7 @@ import {
   upgradePrice,
 } from '../src/systems/workshop';
 import type { MineUpgrades } from '../src/systems/types';
+import { createRng } from '../src/systems/rng';
 
 const WORKSHOP = MINE_DATA.workshop;
 
@@ -138,6 +141,61 @@ describe('liczby kopalni po ulepszeniach (W-111)', () => {
     expect([0, 1, 2].map((level) => upgradeDisplayValue(MINE_DATA, 'support', level))).toEqual([
       3, 4, 5,
     ]);
+  });
+});
+
+describe('wyprawa z ulepszeniami (W-111)', () => {
+  function context(upgrades: MineUpgrades) {
+    return {
+      config: mineWithUpgrades(MINE_DATA, upgrades),
+      words: MINE_WORDS,
+      sentences: MINE_SENTENCES,
+      progress: {},
+      rng: createRng(31),
+    };
+  }
+
+  function wrongIndex(run: ReturnType<typeof startMineRun>): number {
+    return run.round!.rocks.findIndex((rock) => !rock.correct);
+  }
+
+  it('z podporą 1 strop wali się po 4 pęknięciach, z podporą 2 po 5', () => {
+    const ctx1 = context(upgrades({ support: 1 }));
+    let run = startMineRun(ctx1, 1);
+    for (let hit = 1; hit <= 3; hit += 1) {
+      const result = answerMineRock(run, ctx1, wrongIndex(run));
+      expect(result.collapsed, `pęknięcie ${String(hit)}`).toBe(false);
+      run = result.run;
+    }
+    const fourth = answerMineRock(run, ctx1, wrongIndex(run));
+    expect(fourth.collapsed).toBe(true);
+    expect(fourth.run.cracks).toBe(4);
+
+    const ctx2 = context(upgrades({ support: 2 }));
+    let run2 = startMineRun(ctx2, 1);
+    for (let hit = 1; hit <= 4; hit += 1) {
+      const result = answerMineRock(run2, ctx2, wrongIndex(run2));
+      expect(result.collapsed, `pęknięcie ${String(hit)}`).toBe(false);
+      run2 = result.run;
+    }
+    const fifth = answerMineRock(run2, ctx2, wrongIndex(run2));
+    expect(fifth.collapsed).toBe(true);
+    expect(fifth.run.cracks).toBe(5);
+  });
+
+  it('lampa z ulepszeniem daje 12 s na słowo i 24 s na zdanie', () => {
+    const ctx = context(upgrades({ lamp: 1 }));
+    expect(startMineRun(ctx, 11).round?.timeLimitSeconds).toBe(12);
+    expect(startMineRun(ctx, 22).round?.timeLimitSeconds).toBe(24);
+  });
+
+  it('kilof 1 daje więcej rudy za dobrą skałę', () => {
+    const ctx = context(upgrades({ pickaxe: 1 }));
+    const run = startMineRun(ctx, 4);
+    const index = run.round!.rocks.findIndex((rock) => rock.correct);
+    const result = answerMineRock(run, ctx, index);
+    expect(result.oreGained).toBe(5);
+    expect(result.run.ore).toBe(5);
   });
 });
 

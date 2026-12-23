@@ -4,6 +4,7 @@ import { mineBiome, paintMineBackdrop, paintRock, type MineBiome } from '../syst
 import type { MineLayout } from '../systems/mineLayout';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { ensureArtTexture } from './artTextures';
+import { workshopArtTexture } from './workshopArtTextures';
 
 const BACKDROP_TEXTURE = 'mine-backdrop';
 const BARREL_FRAME = 82;
@@ -43,6 +44,7 @@ export class MineBackdrop {
   private readonly dust: Phaser.GameObjects.Rectangle[] = [];
   private biome: MineBiome = mineBiome(1);
   private paintedKey = '';
+  private pickaxeLevel = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.image = scene.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setScale(ART_SCALE).setDepth(0);
@@ -74,6 +76,18 @@ export class MineBackdrop {
     for (let index = 0; index < DUST_COUNT; index += 1) {
       const mote = scene.add.rectangle(0, 0, 3, 3, 0xffffff).setAlpha(0).setDepth(2);
       this.dust.push(mote);
+    }
+  }
+
+  /** Kolor kilofa kupionego w warsztacie; poziom 0 to dawny kafelek Kenney (W-111). */
+  setPickaxeLevel(level: number): void {
+    const safe = Math.max(0, Math.floor(Number.isFinite(level) ? level : 0));
+    if (safe === this.pickaxeLevel && this.pickaxe.texture.key !== '__DEFAULT') return;
+    this.pickaxeLevel = safe;
+    if (safe <= 0) {
+      this.pickaxe.setTexture(TILE_SHEETS.town.key, PICKAXE_FRAME);
+    } else {
+      this.pickaxe.setTexture(workshopArtTexture(this.scene, 'pickaxe', Math.min(3, safe)));
     }
   }
 

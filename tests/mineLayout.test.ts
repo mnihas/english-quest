@@ -8,6 +8,7 @@ import {
   layoutMineStart,
   layoutMineSummary,
   layoutMineTutorial,
+  layoutMineWorkshop,
   truncateWordList,
   type MineInsets,
 } from '../src/systems/mineLayout';
@@ -169,6 +170,20 @@ describe('layoutMineStart (W-95)', () => {
         expect(right(layout.help)).toBeLessThanOrEqual(right(layout.panel));
         expect(bottom(layout.help)).toBeLessThanOrEqual(bottom(layout.panel));
         expect(intersects(layout.help, layout.stops[layout.stops.length - 1]!)).toBe(false);
+
+        // Trzy przyciski w dolnym rzędzie: Anuluj, Jak grać?, Warsztat (W-111).
+        expect(layout.cancel.width).toBe(216);
+        expect(layout.help.width).toBe(216);
+        expect(layout.workshop.width).toBe(216);
+        expect(layout.workshop.height).toBe(64);
+        expect(layout.workshop.y).toBe(layout.cancel.y);
+        expect(layout.help.x - right(layout.cancel)).toBe(16);
+        expect(layout.workshop.x - right(layout.help)).toBe(16);
+        expect(intersects(layout.cancel, layout.workshop)).toBe(false);
+        expect(intersects(layout.help, layout.workshop)).toBe(false);
+        expect(layout.workshop.x).toBeGreaterThanOrEqual(layout.panel.x);
+        expect(right(layout.workshop)).toBeLessThanOrEqual(right(layout.panel));
+        expect(bottom(layout.workshop)).toBeLessThanOrEqual(bottom(layout.panel));
       });
     }
   }
@@ -252,6 +267,12 @@ describe('layoutMineSummary (W-95, W-96)', () => {
         expect(layout.again.height).toBeGreaterThanOrEqual(72);
         expect(layout.back.height).toBeGreaterThanOrEqual(72);
         expect(intersects(layout.again, layout.back)).toBe(false);
+        expect(layout.workshop.width).toBeGreaterThanOrEqual(200);
+        expect(layout.workshop.height).toBeGreaterThanOrEqual(72);
+        expect(layout.workshop.x).toBeGreaterThan(right(layout.again));
+        expect(layout.back.x).toBeGreaterThan(right(layout.workshop));
+        expect(intersects(layout.again, layout.workshop)).toBe(false);
+        expect(intersects(layout.workshop, layout.back)).toBe(false);
 
         const elements: Array<[string, Rect]> = [
           ['title', layout.title],
@@ -262,6 +283,7 @@ describe('layoutMineSummary (W-95, W-96)', () => {
           ['reviewHeading', layout.reviewHeading],
           ['reviewList', layout.reviewList],
           ['again', layout.again],
+          ['workshop', layout.workshop],
           ['back', layout.back],
         ];
         for (const [, element] of elements) {
@@ -280,6 +302,106 @@ describe('layoutMineSummary (W-95, W-96)', () => {
       });
     }
   }
+});
+
+describe('layoutMineWorkshop (W-111)', () => {
+  for (const width of WIDTHS) {
+    for (const [label, insets] of INSETS) {
+      describe(`${String(width)} px, ${label}`, () => {
+        const layout = layoutMineWorkshop(width, 540, insets);
+
+        it('panel najwyżej 880×444 mieści się w bezpiecznym obszarze', () => {
+          expect(layout.panel.width).toBeLessThanOrEqual(880);
+          expect(layout.panel.height).toBeLessThanOrEqual(444);
+          expect(layout.panel.x).toBeGreaterThanOrEqual(insets.left);
+          expect(layout.panel.y).toBeGreaterThanOrEqual(insets.top);
+          expect(right(layout.panel)).toBeLessThanOrEqual(width - insets.right);
+          expect(bottom(layout.panel)).toBeLessThanOrEqual(540 - insets.bottom);
+        });
+
+        it('ma 3 karty min. 240 px, rysunek 96×96 i przycisk 240×50', () => {
+          expect(layout.cards).toHaveLength(3);
+          for (let index = 0; index < 3; index += 1) {
+            const card = layout.cards[index]!;
+            expect(card.width).toBeGreaterThanOrEqual(240);
+            expect(card.height).toBe(290);
+            expect(layout.cardArt[index]).toEqual({
+              x: card.x + Math.round((card.width - 96) / 2),
+              y: card.y + 10,
+              width: 96,
+              height: 96,
+            });
+            const button = layout.cardButtons[index]!;
+            expect(button.height).toBe(50);
+            expect(button.width).toBeLessThanOrEqual(240);
+            expect(button.width).toBeGreaterThanOrEqual(236);
+            expect(button.y).toBe(card.y + 230);
+            expect(intersects(layout.cardArt[index]!, layout.cardName[index]!)).toBe(false);
+            expect(intersects(layout.cardName[index]!, layout.cardBoxes[index]!)).toBe(false);
+            expect(intersects(layout.cardBoxes[index]!, layout.cardDesc[index]!)).toBe(false);
+            expect(intersects(layout.cardDesc[index]!, layout.cardValues[index]!)).toBe(false);
+            expect(intersects(layout.cardValues[index]!, button)).toBe(false);
+            for (const element of [
+              layout.cardArt[index]!,
+              layout.cardName[index]!,
+              layout.cardBoxes[index]!,
+              layout.cardDesc[index]!,
+              layout.cardValues[index]!,
+              button,
+            ]) {
+              expect(element.x).toBeGreaterThanOrEqual(card.x);
+              expect(right(element)).toBeLessThanOrEqual(right(card));
+              expect(element.y).toBeGreaterThanOrEqual(card.y);
+              expect(bottom(element)).toBeLessThanOrEqual(bottom(card));
+            }
+          }
+          for (let i = 0; i < layout.cards.length; i += 1) {
+            for (let j = i + 1; j < layout.cards.length; j += 1) {
+              expect(intersects(layout.cards[i]!, layout.cards[j]!)).toBe(false);
+            }
+          }
+        });
+
+        it('tytuł, ruda, karty i „Zamknij” mieszczą się w panelu', () => {
+          expect(layout.title.x).toBe(layout.panel.x + 20);
+          expect(layout.title.y).toBe(layout.panel.y + 24);
+          expect(right(layout.ore)).toBe(right(layout.panel) - 20);
+          expect(intersects(layout.title, layout.ore)).toBe(false);
+          expect(layout.close.width).toBe(200);
+          expect(layout.close.height).toBe(64);
+          expect(layout.close.x + layout.close.width / 2).toBe(
+            layout.panel.x + layout.panel.width / 2,
+          );
+          expect(bottom(layout.close)).toBe(bottom(layout.panel) - 14);
+          for (const element of [
+            layout.title,
+            layout.ore,
+            ...layout.cards,
+            layout.close,
+          ]) {
+            expect(element.x).toBeGreaterThanOrEqual(layout.panel.x);
+            expect(right(element)).toBeLessThanOrEqual(right(layout.panel));
+            expect(element.y).toBeGreaterThanOrEqual(layout.panel.y);
+            expect(bottom(element)).toBeLessThanOrEqual(bottom(layout.panel));
+          }
+          expect(intersects(layout.close, layout.cards[0]!)).toBe(false);
+          expect(intersects(layout.close, layout.cards[1]!)).toBe(false);
+          expect(intersects(layout.close, layout.cards[2]!)).toBe(false);
+        });
+      });
+    }
+  }
+
+  it('w 960×540 bez marginesów panel jest 880×444 na środku, karty 264 px', () => {
+    const layout = layoutMineWorkshop(960, 540, NO_MINE_INSETS);
+    expect(layout.panel).toEqual({ x: 40, y: 48, width: 880, height: 444 });
+    expect(layout.cards).toEqual([
+      { x: 60, y: 112, width: 264, height: 290 },
+      { x: 348, y: 112, width: 264, height: 290 },
+      { x: 636, y: 112, width: 264, height: 290 },
+    ]);
+    expect(layout.close).toEqual({ x: 380, y: 414, width: 200, height: 64 });
+  });
 });
 
 describe('truncateWordList (długie listy w podsumowaniu)', () => {

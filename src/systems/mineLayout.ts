@@ -9,7 +9,6 @@
 import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
-  layoutChoiceButtons,
   rect,
   type Rect,
 } from './layout';
@@ -241,6 +240,8 @@ export interface MineStartLayout {
   cancel: Rect;
   /** Przycisk „Jak grać?” w jednym rzędzie z „Anuluj” (W-106). */
   help: Rect;
+  /** Przycisk „Warsztat” obok „Jak grać?” (W-111). */
+  workshop: Rect;
 }
 
 /** Okienko wyboru przystanku windy przed wyprawą (W-95). */
@@ -268,9 +269,7 @@ export function layoutMineStart(
   const titleHeight = 34;
   const hintHeight = 30;
   const buttonHeight = 64;
-  const cancelWidth = 220;
-  const helpWidth = 200;
-  const cancelHeight = 64;
+  const bottomGap = 16;
 
   const panelWidth = Math.min(720, usableWidth);
   const innerWidth = panelWidth - pad * 2;
@@ -279,8 +278,12 @@ export function layoutMineStart(
     Math.min(240, Math.floor((innerWidth - gap * (columns - 1)) / columns)),
   );
   const gridHeight = rows * buttonHeight + (rows - 1) * gap;
+  const bottomButtonWidth = Math.max(
+    120,
+    Math.min(216, Math.floor((innerWidth - bottomGap * 2) / 3)),
+  );
   const panelHeight =
-    pad + titleHeight + 8 + hintHeight + 14 + gridHeight + 18 + cancelHeight + pad;
+    pad + titleHeight + 8 + hintHeight + 14 + gridHeight + 18 + buttonHeight + pad;
   const panelLeft = Math.round((safeLeft + safeRight) / 2 - panelWidth / 2);
   const panelTop = Math.round(safeTop + Math.max(0, (usableHeight - panelHeight) / 2));
   const panel = rect(panelLeft, panelTop, panelWidth, panelHeight);
@@ -308,13 +311,24 @@ export function layoutMineStart(
     }
   }
 
-  const rowWidth = cancelWidth + gap + helpWidth;
+  const rowWidth = bottomButtonWidth * 3 + bottomGap * 2;
   const rowLeft = Math.round(panelLeft + (panelWidth - rowWidth) / 2);
   const rowTop = gridTop + gridHeight + 18;
-  const cancel = rect(rowLeft, rowTop, cancelWidth, cancelHeight);
-  const help = rect(rowLeft + cancelWidth + gap, rowTop, helpWidth, cancelHeight);
+  const cancel = rect(rowLeft, rowTop, bottomButtonWidth, buttonHeight);
+  const help = rect(
+    rowLeft + bottomButtonWidth + bottomGap,
+    rowTop,
+    bottomButtonWidth,
+    buttonHeight,
+  );
+  const workshop = rect(
+    rowLeft + (bottomButtonWidth + bottomGap) * 2,
+    rowTop,
+    bottomButtonWidth,
+    buttonHeight,
+  );
 
-  return { width: w, height: h, panel, title, hint, stops, cancel, help };
+  return { width: w, height: h, panel, title, hint, stops, cancel, help, workshop };
 }
 
 export interface MineTutorialLayout {
@@ -405,6 +419,8 @@ export interface MineSummaryLayout {
   reviewHeading: Rect;
   reviewList: Rect;
   again: Rect;
+  /** Przycisk „Warsztat” między „Jeszcze raz” i „Wróć” (W-111). */
+  workshop: Rect;
   back: Rect;
   listLineHeight: number;
   listFont: number;
@@ -481,12 +497,25 @@ export function layoutMineSummary(
 
   const maxListLines = Math.max(0, Math.floor(listHeight / listLineHeight));
 
-  const [again, back] = layoutChoiceButtons(
-    Math.round(innerLeft + (innerWidth - Math.min(innerWidth, 560)) / 2),
+  const buttonsGap = 16;
+  const bottomButtonWidth = Math.max(
+    180,
+    Math.min(260, Math.floor((innerWidth - buttonsGap * 2) / 3)),
+  );
+  const buttonsWidth = bottomButtonWidth * 3 + buttonsGap * 2;
+  const buttonsLeft = Math.round(innerLeft + (innerWidth - buttonsWidth) / 2);
+  const again = rect(buttonsLeft, buttonsTop, bottomButtonWidth, buttonHeight);
+  const workshop = rect(
+    buttonsLeft + bottomButtonWidth + buttonsGap,
     buttonsTop,
-    Math.min(innerWidth, 560),
+    bottomButtonWidth,
     buttonHeight,
-    16,
+  );
+  const back = rect(
+    buttonsLeft + (bottomButtonWidth + buttonsGap) * 2,
+    buttonsTop,
+    bottomButtonWidth,
+    buttonHeight,
   );
 
   return {
@@ -501,10 +530,121 @@ export function layoutMineSummary(
     reviewHeading,
     reviewList,
     again,
+    workshop,
     back,
     listLineHeight,
     listFont,
     maxListLines,
+  };
+}
+
+export interface MineWorkshopLayout {
+  width: number;
+  height: number;
+  panel: Rect;
+  title: Rect;
+  /** Miejsce na „Ruda: 240” po prawej stronie nagłówka. */
+  ore: Rect;
+  cards: Rect[];
+  cardArt: Rect[];
+  cardName: Rect[];
+  cardBoxes: Rect[];
+  cardDesc: Rect[];
+  cardValues: Rect[];
+  cardButtons: Rect[];
+  close: Rect;
+}
+
+/**
+ * Okienko warsztatu przy kopalni (W-111): panel 880×444 na środku
+ * bezpiecznego obszaru, 3 karty ulepszeń i przycisk „Zamknij”.
+ */
+export function layoutMineWorkshop(
+  width: number,
+  height: number,
+  insets: MineInsets = NO_MINE_INSETS,
+): MineWorkshopLayout {
+  const w = Math.max(LOGICAL_WIDTH, Math.round(width));
+  const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
+  const margin = 16;
+  const safeLeft = insets.left + margin;
+  const safeRight = w - insets.right - margin;
+  const safeTop = insets.top + margin;
+  const safeBottom = h - insets.bottom - margin;
+  const usableWidth = safeRight - safeLeft;
+  const usableHeight = safeBottom - safeTop;
+
+  const panelWidth = Math.min(880, usableWidth);
+  const panelHeight = Math.min(444, usableHeight);
+  const panelLeft = Math.round((safeLeft + safeRight) / 2 - panelWidth / 2);
+  const panelTop = Math.round((safeTop + safeBottom) / 2 - panelHeight / 2);
+  const panel = rect(panelLeft, panelTop, panelWidth, panelHeight);
+
+  const title = rect(panelLeft + 20, panelTop + 24, Math.min(300, panelWidth - 300), 34);
+  const ore = rect(
+    panelLeft + panelWidth - 20 - Math.min(260, panelWidth - 340),
+    panelTop + 22,
+    Math.min(260, panelWidth - 340),
+    40,
+  );
+
+  const innerLeft = panelLeft + 20;
+  const innerWidth = Math.max(0, panelWidth - 40);
+  const scale = Math.min(1, innerWidth / 840);
+  const gap = Math.max(8, Math.round(24 * scale));
+  const cardWidth = Math.max(240, Math.floor((innerWidth - gap * 2) / 3));
+  const rowWidth = cardWidth * 3 + gap * 2;
+  const cardsLeft = Math.round(innerLeft + (innerWidth - rowWidth) / 2);
+  const cardsTop = panelTop + 64;
+  const cardHeight = 290;
+
+  const cards: Rect[] = [];
+  const cardArt: Rect[] = [];
+  const cardName: Rect[] = [];
+  const cardBoxes: Rect[] = [];
+  const cardDesc: Rect[] = [];
+  const cardValues: Rect[] = [];
+  const cardButtons: Rect[] = [];
+  for (let index = 0; index < 3; index += 1) {
+    const card = rect(cardsLeft + index * (cardWidth + gap), cardsTop, cardWidth, cardHeight);
+    cards.push(card);
+    cardArt.push(rect(card.x + Math.round((cardWidth - 96) / 2), card.y + 10, 96, 96));
+    cardName.push(rect(card.x + 4, card.y + 114, cardWidth - 8, 30));
+    cardBoxes.push(rect(card.x + 4, card.y + 148, cardWidth - 8, 16));
+    cardDesc.push(rect(card.x + 4, card.y + 174, cardWidth - 8, 22));
+    cardValues.push(rect(card.x + 4, card.y + 198, cardWidth - 8, 30));
+    const buttonWidth = Math.min(240, cardWidth);
+    cardButtons.push(
+      rect(
+        card.x + Math.round((cardWidth - buttonWidth) / 2),
+        card.y + 230,
+        buttonWidth,
+        50,
+      ),
+    );
+  }
+
+  const close = rect(
+    Math.round(panelLeft + panelWidth / 2 - 100),
+    panelTop + panelHeight - 14 - 64,
+    200,
+    64,
+  );
+
+  return {
+    width: w,
+    height: h,
+    panel,
+    title,
+    ore,
+    cards,
+    cardArt,
+    cardName,
+    cardBoxes,
+    cardDesc,
+    cardValues,
+    cardButtons,
+    close,
   };
 }
 
@@ -520,16 +660,17 @@ export interface TruncatedList {
  * po lewej/prawej stronie lampy, żeby na nią nie nachodzić.
  */
 export function crackMarks(layout: MineLayout, cracks: number): Rect[] {
-  const count = Math.max(0, Math.min(3, Math.floor(cracks)));
+  // Podpora stropu pozwala przetrwać do 5 pęknięć (W-111).
+  const count = Math.max(0, Math.min(5, Math.floor(cracks)));
   const marks: Rect[] = [];
-  const width = 44;
+  const width = 40;
   const height = 28;
   const y = layout.topBar.y + layout.topBar.height - 2;
   const leftStart = layout.prompt.x + 12;
   const rightEnd = layout.prompt.x + layout.prompt.width - 12;
   const lampLeft = layout.lamp.x;
   const lampRight = layout.lamp.x + layout.lamp.width;
-  const gap = 8;
+  const gap = 6;
   let leftSlot = 0;
   let rightSlot = 0;
   for (let index = 0; index < count; index += 1) {
