@@ -87,6 +87,10 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobne
 
 - [x] 2.44 Warsztat przy kopalni, gałąź `kopalnia/2.44`, po scaleniu 2.43. Dwa commity. **(1) Logika:** ceny i poziomy w `mine.json` i `types.ts`, nowy plik `src/systems/workshop.ts` (zakup, powód blokady, liczby kopalni po ulepszeniach), `orePercent` w `oreForLevel`, zapis, testy. Symulacja celności 70/85/95% daje pierwszy zakup po ok. 4, 2 i 1 wyprawie, a komplet po ok. 34, 12 i 7. **(2) Ekran:** okienko warsztatu, przyciski w okienku przystanków i podsumowaniu, kolor kilofa, do 5 rys. W `MineScene.ts` i samouczku zamień `MINE_DATA` na liczby po ulepszeniach wszędzie, gdzie chodzi o rudę, pęknięcia i lampę. Po otwarciu okienka wywołaj jego układ, nie tylko przy zmianie rozmiaru ekranu. → W-111
 
+### Grafika
+
+- [ ] 2.45 Całe drzewa na mapie głównej, gałąź `grafika/2.45`. Układ z gotowego `src/data/worldTrees.json` (nie zmieniaj pozycji) zamiast listy `TREES` w `worldMapArt.ts`; typ w `types.ts`, wczytanie przez `gameData.ts` ze sprawdzeniem rodzaju. `WorldTile` dostaje opcjonalne pola na pierwszy wiersz i liczbę wierszy kafelka, a `drawImage` w `src/ui/worldMap.ts` z nich korzysta (bez nich rysuje cały kafelek). Części drzew: tabela w UI.md 5.1. Test w `tests/artwork.test.ts`: każde drzewo ma koronę i pień oraz stoi w dozwolonym miejscu (warunki w W-112). → W-112
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76
