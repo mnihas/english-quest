@@ -70,6 +70,14 @@ Można zrobić w dowolnej chwili po scaleniu 2.34, na osobnej gałęzi `poprawki
 - [x] 2.37 Dwie poprawki, każda w osobnym commicie. (1) Okno „Talia”: nazwy kart nachodzą na siebie (np. „Podwójny atak”, „Uderzenie” i „Zasłona” obok siebie). Nazwa ma się mieścić w szerokości swojej miniatury: czcionka VT323 (min. rozmiar z `docs/UI.md`), najwyżej 2 linie, pod obrazkiem; w razie potrzeby większe miniatury, bo miejsca jest dużo. Sprawdź najdłuższe nazwy z `deck.json` po polsku i po angielsku. (2) Odmiana przy 5 i więcej: „+6 tarcz”, „+5 serc”, „+5 kart”, „+5 ciosów” zamiast „+6 tarcze” itd., a przy 22–24 znowu „tarcze”. Popraw `popupLabel` i `effectLabel` w `cardText.ts`, korzystając z tej samej reguły co podgląd „Uderz”/„Ryzykuj” (`pluralKey` w `cardChoice.ts`; przenieś ją do wspólnego miejsca, nie kopiuj). Nowe formy w `texts.json` po polsku i angielsku, test dla 1, 2, 5, 12 i 22. Dopisz zmianę okna „Talia” do dziennika w `docs/UI.md`. → W-51, W-83, W-92
 - [x] 2.38 Mapa wyspy na ekranie wyboru i nowa grafika kopalni (W-104, W-105), poprawione pole dotyku skał i pól gier. Zrobione przez Claude.
 
+## Kopalnia przed testem z synem
+
+Kolejność: 2.39 → 2.40 → 2.41, każde na osobnej gałęzi `kopalnia/<nr>` od najnowszego `main`. Potem 2.27 i 2.28.
+
+- [ ] 2.39 Samouczek kopalni „Jak grać?”: nowy plik `src/ui/mineTutorial.ts` (okienko z 5 stronami), układ w `mineLayout.ts`, przycisk „?” na pasku i „Jak grać?” w okienku przystanków, pole `mineTutorialSeen` w `save.ts`, teksty z tabeli w UI.md 5.3 w `texts.json`, testy. Otwarcie w czasie wyprawy nie może zmienić jej stanu ani czasu lampy. → W-106
+- [ ] 2.40 Dźwięk młota: `hit` i `hitDull` w `tools/make-sfx.mjs` (potem `npm run sfx`; istniejące pliki WAV mają zostać bez zmian), `sfx.ts`, CREDITS.md, kolejność dźwięków i mowy w `MineScene.ts`, zamach kilofa także przy złej skale, testy (w `tests/sfx.test.ts` lista ma teraz 10 dźwięków). → W-107
+- [ ] 2.41 Inny wygląd każdego poziomu: komory z gotowego `src/data/mineRooms.json` (nie zmieniaj rysunków), wczytanie przez `gameData.ts` ze sprawdzeniem danych, malowanie w `mineArt.ts`, ustawienie w `src/ui/mineBackdrop.ts`, numer poziomu w szumie ściany i skał, zjazd 300 ms po dobrej skale, testy. → W-108
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76

@@ -28,6 +28,7 @@ Do repozytorium trafiły tylko pliki PNG (kafelki) i tekst licencji; pliki źró
 Mapa wyspy na ekranie wyboru i rekwizyty w kopalni używają arkuszy `Tilemap/tilemap_packed.png`
 z obu paczek (Kenney, CC0). Teren wyspy, góry, ściany kopalni i skały rysuje kod gry
 (`src/systems/worldMapArt.ts`, `src/systems/mineArt.ts`; English Quest, własne, CC0).
+Rysunki komór kopalni są w `src/data/mineRooms.json` (English Quest, własne, CC0).
 
 Tekst licencji dołączony w paczkach: `public/assets/kenney-tiny-dungeon/License.txt`
 oraz `public/assets/kenney-tiny-town/License.txt` (Tiny Dungeon 1.0 z 05.07.2022,
