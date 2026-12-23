@@ -28,6 +28,10 @@ describe('ekran „Postępy” w scenach (W-110)', () => {
     expect(menuScene).toContain("this.progressButton.setLabel(text('stats.title'))");
   });
 
+  it('każde otwarcie ekranu od razu układa elementy (nie tylko przy RESIZE)', () => {
+    expect(statsScene).toMatch(/this\.refreshTexts\(\);\s*this\.layout\(\);/);
+  });
+
   it('scena Stats jest zarejestrowana w grze', () => {
     expect(mainSource).toContain("import { StatsScene } from './scenes/StatsScene'");
     expect(mainSource).toContain('StatsScene');

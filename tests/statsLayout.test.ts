@@ -71,7 +71,7 @@ describe('layoutStats (W-110)', () => {
           expect(layout.tiles).toHaveLength(WORDS);
           for (const tile of layout.tiles) {
             expect(tile.height).toBeGreaterThanOrEqual(44);
-            expect(tile.height).toBeLessThanOrEqual(56);
+            expect(tile.height).toBeLessThanOrEqual(72);
             expect(tile.x).toBeGreaterThanOrEqual(layout.wordsPanel.x);
             expect(right(tile)).toBeLessThanOrEqual(right(layout.wordsPanel));
             expect(tile.y).toBeGreaterThanOrEqual(layout.wordsPanel.y);
@@ -154,6 +154,14 @@ describe('layoutStats (W-110)', () => {
     expect(layout.rows).toBe(6);
     expect(layout.tiles[1]!.x).toBeGreaterThan(layout.tiles[0]!.x);
     expect(layout.tiles[5]!.y).toBeGreaterThan(layout.tiles[0]!.y);
+  });
+
+  it('na szerszym ekranie (1280) kafelki rosną do 72 px', () => {
+    const narrow = layoutStats(960, 540, NO_STATS_INSETS, WORDS);
+    const wide = layoutStats(1280, 540, NO_STATS_INSETS, WORDS);
+    expect(wide.tileHeight).toBeGreaterThan(narrow.tileHeight);
+    expect(wide.tileHeight).toBe(72);
+    expect(wide.rows).toBeLessThan(narrow.rows);
   });
 });
 

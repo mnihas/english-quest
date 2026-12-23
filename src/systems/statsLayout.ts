@@ -26,7 +26,7 @@ export const RECORDS_PANEL_HEIGHT = 206;
 export const TILE_MIN_WIDTH = 106;
 export const TILE_GAP = 5;
 export const TILE_MIN_HEIGHT = 44;
-export const TILE_MAX_HEIGHT = 56;
+export const TILE_MAX_HEIGHT = 72;
 export const HINT_LINE_HEIGHT = 29;
 /** Wysokość słupka dla dnia z największą liczbą dobrych odpowiedzi. */
 export const WEEK_BAR_MAX = 84;

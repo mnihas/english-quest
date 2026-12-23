@@ -203,6 +203,7 @@ export class StatsScene extends Phaser.Scene {
     );
 
     this.refreshTexts();
+    this.layout();
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

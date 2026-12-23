@@ -206,8 +206,9 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 - **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
   kafelka co najmniej 106 px, więc 5 w 960 px. Gdy marginesy bezpieczeństwa zwężają panel
   słówek na iPhonie przy 960 px, kolumn może być więcej (czcionka słówka może wtedy zejść
-  do 20 px), żeby wszystkie kafelki zmieściły się na wysokość. Wysokość 44–56 px, zależnie
-  od miejsca. Najdłuższe słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
+  do 20 px), żeby wszystkie kafelki zmieściły się na wysokość. Wysokość 44–72 px, zależnie
+  od miejsca (na iPadzie kafelki rosną, żeby wykorzystać miejsce pod słówkami). Najdłuższe
+  słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
 - **Kolory** jak w pasku krainy (`STAGE_COLORS`): napis `#14121f` na opanowanych, utrwalonych
   i poznanych, `#f2eeff` na nowych. Dotknięty kafelek ma ramkę 3 px `#ffd166`.
 - **Podpowiedź:** linia 1 „umbrella = parasol” (angielskie słowo `#ffd166`), linia 2 zdanie
