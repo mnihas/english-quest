@@ -3,9 +3,10 @@
  *
  * Czyste funkcje bez Phasera, żeby test sprawdził, że okienko mieści się na
  * ekranie, nic w nim nie nachodzi na siebie, a dolna krawędź okienka nie
- * zasłania napisu z wersją na dole ekranu startowego.
+ * zasłania napisu z wersją na dole ekranu głównego.
  */
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
+import { VERSION_BOTTOM_GAP, VERSION_HEIGHT } from './menuLayout';
 
 export interface SettingsInsets {
   top: number;
@@ -48,16 +49,14 @@ export function layoutSettingsWindow(
 ): SettingsWindowLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
-  const unit = Math.min(w, h);
 
   const safeLeft = insets.left + MARGIN;
   const safeRight = w - insets.right - MARGIN;
   const safeTop = insets.top + MARGIN;
 
-  // Rezerwa na stopkę z wersją: ta sama pozycja i wysokość co w BootScene.
-  const versionHeight = 30;
-  const versionY = Math.round(h - insets.bottom - Math.max(8, Math.round(unit * 0.02)));
-  const versionReserve = rect(safeLeft, versionY - versionHeight, safeRight - safeLeft, versionHeight);
+  // Rezerwa na stopkę z wersją: ta sama pozycja i wysokość co w MenuScene.
+  const versionY = Math.round(h - insets.bottom - VERSION_BOTTOM_GAP - VERSION_HEIGHT);
+  const versionReserve = rect(safeLeft, versionY, safeRight - safeLeft, VERSION_HEIGHT);
 
   const titleFont = 24;
   const titleHeight = Math.round(titleFont * 1.4);

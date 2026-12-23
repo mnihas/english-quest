@@ -50,7 +50,7 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
   i na ekranie nagrody. Dotknięcie otwiera okienko jak w 3.2 (przyciemnione tło, panel z żółtą
   ramką): „Wyjść do ekranu głównego? Ta runa się skończy.” z przyciskami „Zostań” i „Wyjdź”
   (min. 200×72). „Zostań” albo dotknięcie poza okienkiem zamyka je bez zmian w grze. „Wyjdź”
-  zatrzymuje dźwięki i głosy wroga i wraca na ekran startowy (scena Boot).
+  zatrzymuje dźwięki i głosy wroga i wraca na ekran główny (scena Menu).
 - **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
@@ -127,21 +127,19 @@ zamiast „COMBO xN”.
 
 ## 5. Ekran główny (W-109)
 
-[plan, zadanie 2.42] Do czasu wdrożenia działa ekran startowy: „English Quest”,
-„Dotknij, aby zacząć” i wersja na dole, a dotknięcie otwiera ekran wyboru (5.1).
-
 Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 bez marginesów:
 
 | Element | x, y, szerokość × wysokość | Wygląd |
 |---|---|---|
 | Pasek górny | 12, 8, 706×72; na szerszym ekranie rośnie do przycisku „Postępy” | tło `#14121f` 0.88, róg 10 |
-| Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 22 px, `#ffd166` |
+| Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
 | „Opanowane 9 z 29” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
 | Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
 | Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px; dochodzi w 2.43 |
 | Zębatka | 892, 12, 56×56 | bez zmian |
 | Wersja i build | na środku, 4 px nad dolnym marginesem, wysokość 26 | VT323 20 px, `#c9c1f0`, tło `#14121f` 0.88 |
 
+Tytuł ma 24 px, bo czcionka Press Start 2P występuje tylko w wielokrotnościach 8 px (rozdział 2).
 W 2.42 nie ma jeszcze przycisku „Postępy”, więc pasek górny sięga do 12 px przed zębatką.
 Pola gier kończą się co najmniej 4 px nad wersją: `layoutMenu` rezerwuje na nią miejsce na dole
 i pola mogą się przesunąć o kilka pikseli do góry (mapa przesuwa się razem z nimi).
@@ -163,7 +161,7 @@ poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 
 Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY (kafelki Kenney, które są już w repo).
 
-- **Ekran wyboru** (`MenuScene`, `src/systems/menuLayout.ts`): na górze pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem „Opanowane 12 z 29”; niżej dwa pola min. 280×200 „Arena” (najdłuższa seria) i „Kopalnia” (rekord głębokości i medal): góra pola to miejsce na mapie wyspy, dół to tabliczka 168 px z ikoną, napisami i przyciskiem „Graj” (W-104, `src/systems/worldMapArt.ts`, `src/ui/worldMap.ts`); zębatka ustawień w prawym górnym rogu. Lista gier jest w `src/data/games.json` — następna mini gra to wpis w danych. Ekran otwiera się po dotknięciu ekranu startowego.
+- **Ekran wyboru** (`MenuScene`, `src/systems/menuLayout.ts`): to jest ekran główny (5). Pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem „Opanowane X z Y” stoi na górnym pasku razem z tytułem; niżej dwa pola min. 280×200 „Arena” (najdłuższa seria) i „Kopalnia” (rekord głębokości i medal): góra pola to miejsce na mapie wyspy, dół to tabliczka 168 px z ikoną, napisami i przyciskiem „Graj” (W-104, `src/systems/worldMapArt.ts`, `src/ui/worldMap.ts`); zębatka ustawień w prawym górnym rogu. Lista gier jest w `src/data/games.json` — następna mini gra to wpis w danych. Ekran otwiera się od razu po wczytaniu gry.
 - **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: nazwa krainy podziemi (przed wyprawą „KOPALNIA”), rekord, „?” (samouczek, W-106), wyciszenie. Tło, skały i kilof: W-105, `src/systems/mineArt.ts`, `src/ui/mineBackdrop.ts`; jeden piksel grafiki to 3 piksele gry. Po lewej poziom, ruda, pęknięcia (0–3) i bohater 112×112 z kilofem; na górze środka drewniana tablica ze słowem po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) jako bryły z kruszcem, z angielskim napisem na ciemnej tabliczce (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s. Przy każdej wybranej skale bohater robi zamach kilofa (przy złej bez odłamków), stuk młota gra od razu, a `correct`/`wrong` 120 ms później; po dobrej skale słowo czyta się 200 ms po dotknięciu (W-107).
 - **Lampa** (od poziomu 11): pasek, który się skraca (10 s na słowo, 20 s na zdanie); ostatnie 3 s migają. Stoi, gdy widać parę słów po pomyłce albo gra jest w tle. Koniec czasu = zła skała.
 - **Pęknięcie:** ekran krótko drży, na stropie zostaje większa rysa (obok lampy, nie na niej); po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
@@ -260,3 +258,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-23 | Samouczek kopalni „Jak grać?” (5 stron), przycisk „?” na pasku górnym i „Jak grać?” obok „Anuluj” w okienku przystanków | dziecko ma wiedzieć, o co chodzi w kopalni, i móc wrócić do zasad w każdej chwili (W-106) |
 | 2026-12-23 | Samouczek kopalni: „Wstecz” liczy się od nowa po zmianie strony, obrazki 680×170 na całą szerokość okienka, teksty EN bez złamania w środku zdania | „Wstecz” lądowało w lewym górnym rogu, obrazki na siebie nachodziły, a strona 3 EN miała 3 linie i zakrywała kropki (W-106) |
 | 2026-12-23 | Dźwięk młota przy każdej wybranej skale (własne `hit` i `hitDull`), zamach kilofa także przy złej skale, czytanie słowa po dobrej skale 200 ms po dotknięciu | uderzenia w kopalni nie było słychać (W-107) |
+| 2026-12-23 | Jeden ekran główny zamiast ekranu startowego i wyboru: tytuł, „Opanowane” i pasek krainy na górnym pasku mapy, wersja i build na dole; tytuł 24 px zamiast planowanych 22 px | mapa od razu po wczytaniu (W-109); Press Start 2P tylko w wielokrotnościach 8 px |

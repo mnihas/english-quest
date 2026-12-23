@@ -2,7 +2,8 @@
  * Wymowa angielskich słówek przez Web Speech API.
  *
  * Na iPadzie i iPhonie mowa działa dopiero po pierwszym dotknięciu ekranu —
- * gra i tak zaczyna się od „Dotknij, aby zacząć” (BootScene), więc jest OK.
+ * ekran główny (`MenuScene`) woła `unlockSpeechOnPointerDown()` i
+ * `unlockSpeechOnPointerUp()` przy pierwszym dotknięciu mapy (W-109).
  * Czysty TypeScript bez Phaser, żeby dało się testować w Vitest.
  */
 
@@ -230,7 +231,7 @@ export function cancelSpeech(): void {
 /**
  * Odblokowuje mowę na iOS. Safari pozwala na pierwszą wypowiedź tylko
  * w obsłudze dotknięcia; późniejsze wypowiedzi wrogów startują z timera,
- * więc wywołujemy krótką, cichą próbę już przy „Dotknij, aby zacząć”.
+ * więc ekran główny wykonuje krótką, cichą próbę przy pierwszym dotknięciu mapy.
  * Zwraca `false`, gdy przeglądarka nie ma mowy.
  */
 export function unlockSpeech(): boolean {
@@ -249,4 +250,23 @@ export function unlockSpeech(): boolean {
   utterance.rate = 2;
   synth.speak(utterance);
   return true;
+}
+
+/** Odblokowanie raz po wczytaniu strony — pierwszy `POINTER_DOWN` na mapie. */
+let unlockedOnPointerDown = false;
+/** Odblokowanie raz po wczytaniu strony — pierwszy `POINTER_UP` na mapie. */
+let unlockedOnPointerUp = false;
+
+/** Woła `unlockSpeech()` tylko przy pierwszym `POINTER_DOWN` po wczytaniu strony. */
+export function unlockSpeechOnPointerDown(): boolean {
+  if (unlockedOnPointerDown) return false;
+  unlockedOnPointerDown = true;
+  return unlockSpeech();
+}
+
+/** Woła `unlockSpeech()` tylko przy pierwszym `POINTER_UP` po wczytaniu strony. */
+export function unlockSpeechOnPointerUp(): boolean {
+  if (unlockedOnPointerUp) return false;
+  unlockedOnPointerUp = true;
+  return unlockSpeech();
 }

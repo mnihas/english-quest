@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   WORD_RATE_NORMAL,
   WORD_RATE_SLOW,
@@ -321,6 +321,24 @@ describe('speakWord', () => {
 
   it('pusty tekst nic nie robi', () => {
     expect(speakWord('  ')).toBe(false);
+  });
+});
+
+describe('odblokowanie mowy na ekranie głównym (W-109)', () => {
+  it('woła unlockSpeech przy pierwszym POINTER_DOWN i POINTER_UP, potem już nie', async () => {
+    const fake = installFakeSpeech();
+
+    try {
+      vi.resetModules();
+      const speech = await import('../src/systems/speech');
+      expect(speech.unlockSpeechOnPointerDown()).toBe(true);
+      expect(speech.unlockSpeechOnPointerDown()).toBe(false);
+      expect(speech.unlockSpeechOnPointerUp()).toBe(true);
+      expect(speech.unlockSpeechOnPointerUp()).toBe(false);
+      expect(fake.spoken).toHaveLength(2);
+    } finally {
+      removeFakeSpeech();
+    }
   });
 });
 

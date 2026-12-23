@@ -23,11 +23,11 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 
 ## 2. Pętla gry
 
-**Dziś:** ekran „Dotknij, aby zacząć” → runa = kolejka 6 wrogów po kolei → wygrana albo
-przegrana → „Jeszcze raz”.
+**Dziś:** ekran główny z mapą wyspy (W-109) → wybór gry: Arena (walka) albo Kopalnia (W-94, W-97)
+→ wygrana albo przegrana → „Jeszcze raz”. Obie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
-**Najbliższy krok [plan]:** ekran wyboru (W-97): Arena (obecna walka, z poziomami W-88) albo
-Kopalnia (W-94). Obie uczą tych samych słówek i mają wspólny postęp (W-96).
+**Najbliższy krok [plan]:** ekran „Postępy” (W-110) z przyciskiem na ekranie głównym, a na arenie
+poziomy (W-88).
 
 **Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
 historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
@@ -47,7 +47,7 @@ historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
   angielski (słowa i zdania to pary PL–EN).
 - Nazwy i opisy kart, frakcje, podpowiedzi i efekty oraz nazwy wrogów mają osobne ustawienie
   „Karty i wrogowie” (`cardLang` w `settings.ts`, domyślnie polski, W-83).
-- Z walki można wyjść do ekranu startowego (scena Boot) po potwierdzeniu; runa przepada,
+- Z walki można wyjść do ekranu głównego (scena Menu) po potwierdzeniu; runa przepada,
   postęp słówek i rekordy zostają (W-84).
 
 Wrogowie w kolejności walk:
