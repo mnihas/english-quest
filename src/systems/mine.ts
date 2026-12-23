@@ -374,7 +374,7 @@ export function startMineRun(context: MineContext, startLevel = 1): MineRun {
     status: 'active',
     startLevel,
     level: startLevel,
-    deepestLevel: startLevel,
+    deepestLevel: 0,
     ore: 0,
     cracks: 0,
     round: built.round,
@@ -416,7 +416,7 @@ export function answerMineRock(
     const base: MineRun = {
       ...run,
       level: nextLevel,
-      deepestLevel: Math.max(run.deepestLevel, nextLevel),
+      deepestLevel: Math.max(run.deepestLevel, run.level),
       ore: run.ore + gained,
       lastWordId: nextLastWordId,
       lastSentenceId: nextLastSentenceId,
@@ -496,17 +496,17 @@ export function elevatorMineRun(run: MineRun): MineRun {
   return { ...run, status: 'elevator', round: null };
 }
 
-/** Przejście poziomu = najgłębszy przebyty poziom minus 1 (1 = nic jeszcze nie przeszło). */
+/** Liczba przebytych poziomów = najgłębszy przebyty poziom (już bez „stoimy niżej”). */
 export function passedLevelForDeepest(deepestLevel: number): number {
   if (!Number.isFinite(deepestLevel)) return 0;
-  return Math.max(0, Math.floor(deepestLevel) - 1);
+  return Math.max(0, Math.floor(deepestLevel));
 }
 
-/** Przystanki odblokowane przez rekord głębokości (5, 10, … poniżej najgłębszego poziomu). */
+/** Przystanki odblokowane przez rekord głębokości (5, 10, … do najgłębszego przebytego poziomu). */
 export function stopsForDeepest(deepestLevel: number, config: MineData): number[] {
   const deepest = Math.max(0, Math.floor(deepestLevel));
   const stops: number[] = [];
-  for (let stop = config.stopsEvery; stop < deepest; stop += config.stopsEvery) {
+  for (let stop = config.stopsEvery; stop <= deepest; stop += config.stopsEvery) {
     stops.push(stop);
   }
   return stops;

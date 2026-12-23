@@ -70,7 +70,7 @@ describe('ruda i złota żyła (W-94)', () => {
     expect(result.golden).toBe(false);
     expect(result.run.level).toBe(2);
     expect(result.run.ore).toBe(1);
-    expect(result.run.deepestLevel).toBe(2);
+    expect(result.run.deepestLevel).toBe(1);
     expect(result.run.round?.level).toBe(2);
   });
 
@@ -285,9 +285,10 @@ describe('słowa i powtórki (W-94)', () => {
 
 describe('przystanki, rekord, medal i ruda w zapisie (W-95)', () => {
   it('przejście poziomu 5, 10, 15… odblokowuje przystanek', () => {
-    expect(stopsForDeepest(5, MINE_DATA)).toEqual([]);
-    expect(stopsForDeepest(6, MINE_DATA)).toEqual([5]);
-    expect(stopsForDeepest(10, MINE_DATA)).toEqual([5]);
+    expect(stopsForDeepest(4, MINE_DATA)).toEqual([]);
+    expect(stopsForDeepest(5, MINE_DATA)).toEqual([5]);
+    expect(stopsForDeepest(9, MINE_DATA)).toEqual([5]);
+    expect(stopsForDeepest(10, MINE_DATA)).toEqual([5, 10]);
     expect(stopsForDeepest(11, MINE_DATA)).toEqual([5, 10]);
     expect(availableMineStarts(createEmptyMineState(), MINE_DATA)).toEqual([1]);
 
@@ -409,10 +410,11 @@ describe('przystanki, rekord, medal i ruda w zapisie (W-95)', () => {
     expect(settled.newRecord).toBe(false);
   });
 
-  it('poziom przebyty to najgłębszy poziom minus 1, a zawalenie też trafia do zapisu', () => {
+  it('poziom przebyty to najgłębszy przebyty poziom, a zawalenie bez trafionej skały nie daje rekordu', () => {
     expect(passedLevelForDeepest(0)).toBe(0);
-    expect(passedLevelForDeepest(1)).toBe(0);
-    expect(passedLevelForDeepest(11)).toBe(10);
+    expect(passedLevelForDeepest(1)).toBe(1);
+    expect(passedLevelForDeepest(10)).toBe(10);
+    expect(passedLevelForDeepest(11)).toBe(11);
 
     const ctx = context(19);
     const start = startMineRun(ctx, 5);
@@ -421,9 +423,40 @@ describe('przystanki, rekord, medal i ruda w zapisie (W-95)', () => {
     run = answer(run, ctx, false).run;
     run = answer(run, ctx, false).run;
 
+    expect(run.deepestLevel).toBe(0);
     const settled = settleMineRun(run, createEmptyMineState(), MINE_WORDS, {}, MINE_DATA);
     expect(settled.mine.ore).toBe(3);
-    expect(settled.mine.deepestLevel).toBe(5);
+    expect(settled.mine.deepestLevel).toBe(0);
+    expect(settled.newRecord).toBe(false);
+  });
+
+  it('rekord to najgłębszy przebyty poziom: przejście 10 daje rekord 10, przystanki i brązowy medal', () => {
+    const ctx = context(20);
+    const start = startMineRun(ctx, 10);
+    expect(start.deepestLevel).toBe(0);
+    const passedTen = answer(start, ctx, true).run;
+    expect(passedTen.level).toBe(11);
+    expect(passedTen.deepestLevel).toBe(10);
+
+    const settled = settleMineRun(
+      elevatorMineRun(passedTen),
+      createEmptyMineState(),
+      MINE_WORDS,
+      {},
+      MINE_DATA,
+    );
+    expect(settled.mine.deepestLevel).toBe(10);
+    expect(settled.mine.stops).toEqual([5, 10]);
+    expect(settled.mine.bestMedal).toBe('bronze');
     expect(settled.newRecord).toBe(true);
+  });
+
+  it('wyprawa bez rozbitej skały nie ustawia rekordu', () => {
+    const ctx = context(21);
+    const run = elevatorMineRun(startMineRun(ctx, 1));
+    const settled = settleMineRun(run, createEmptyMineState(), MINE_WORDS, {}, MINE_DATA);
+    expect(settled.mine.deepestLevel).toBe(0);
+    expect(settled.newRecord).toBe(false);
+    expect(settled.newStops).toEqual([]);
   });
 });
