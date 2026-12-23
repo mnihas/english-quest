@@ -3,8 +3,8 @@ import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import {
   HERO_SOURCE,
   HERO_TEXTURE,
-  ROCK_SOURCES,
-  ROCK_TEXTURES,
+  TILE_SHEETS,
+  TILE_SIZE,
   assetUrl,
   enemySpriteUrl,
   enemyTextureKey,
@@ -59,13 +59,12 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
 
-    // Kamienne kafelki kopalni i obrazki mini gier na ekranie wyboru (W-94, W-97).
-    for (let index = 0; index < ROCK_TEXTURES.length; index += 1) {
-      const source = ROCK_SOURCES[index];
-      const key = ROCK_TEXTURES[index];
-      if (source !== undefined && key !== undefined) {
-        this.load.image(key, assetUrl(source));
-      }
+    // Arkusze kafelków na mapę wyspy i do kopalni oraz obrazki mini gier (W-97, W-104, W-105).
+    for (const sheet of Object.values(TILE_SHEETS)) {
+      this.load.spritesheet(sheet.key, assetUrl(sheet.source), {
+        frameWidth: TILE_SIZE,
+        frameHeight: TILE_SIZE,
+      });
     }
     for (const game of GAMES) {
       this.load.image(gameIconTextureKey(game.id), assetUrl(game.icon));

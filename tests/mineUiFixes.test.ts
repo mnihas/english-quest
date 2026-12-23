@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import arenaIconUrl from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0103.png?url';
-import rock57Url from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0057.png?url';
-import rock58Url from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0058.png?url';
-import rock59Url from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0059.png?url';
 import mineIconUrl from '../public/assets/kenney-tiny-town/Tiles/tile_0115.png?url';
 import { GAMES } from '../src/systems/gameData';
-import { ROCK_SOURCES } from '../src/systems/assets';
 import { layoutGameCard } from '../src/systems/gameCardLayout';
 import { bottom, intersects, right, type Rect } from '../src/systems/layout';
 import { MINE_DATA } from '../src/systems/gameData';
@@ -74,21 +70,22 @@ describe('3. karta gry: pozycje z wysokości tekstów, medal i obrazek', () => {
   const cases = [
     { width: 280, height: 200 },
     { width: 320, height: 260 },
-    { width: 360, height: 280 },
+    { width: 360, height: 360 },
   ];
 
   for (const card of cases) {
     it(`rekord i medal mieszczą się w karcie ${String(card.width)}×${String(card.height)}`, () => {
       const metrics = {
         ...card,
-        titleHeight: 34,
+        titleWidth: 198,
+        titleHeight: 30,
         detailHeight: 28,
         medalLabelHeight: 26,
         medalLabelWidth: 140,
       };
       const l = layoutGameCard(metrics, true);
       const iconSize = 16 * l.iconScale;
-      const title: Rect = { x: l.titleX - card.width / 2, y: l.titleY, width: card.width, height: 34 };
+      const title: Rect = { x: l.titleX - 99, y: l.titleY, width: 198, height: 30 };
       const icon: Rect = {
         x: l.iconX - iconSize / 2,
         y: l.iconY - iconSize / 2,
@@ -119,6 +116,7 @@ describe('3. karta gry: pozycje z wysokości tekstów, medal i obrazek', () => {
         ['detail', detail],
         ['medalLabel', medalLabel],
         ['circle', circle],
+        ['play', l.play],
       ];
       for (const [name, r] of elements) {
         expect(r.x, name).toBeGreaterThanOrEqual(0);
@@ -134,7 +132,8 @@ describe('3. karta gry: pozycje z wysokości tekstów, medal i obrazek', () => {
           ).toBe(false);
         }
       }
-      expect(iconSize === 48 || iconSize === 64).toBe(true);
+      expect(l.play.height).toBeGreaterThanOrEqual(40);
+      for (const [name, r] of elements) expect(r.y, name).toBeGreaterThanOrEqual(l.sign.y);
     });
   }
 
@@ -147,16 +146,10 @@ describe('3. karta gry: pozycje z wysokości tekstów, medal i obrazek', () => {
     expect(menuScene).toMatch(/return \{ id, label: text\(/);
   });
 
-  it('obrazki Kenney dla kart i kamienne kafelki istnieją w repo', () => {
+  it('obrazki Kenney dla kart istnieją w repo', () => {
     expect(GAMES.length).toBeGreaterThan(0);
     expect(arenaIconUrl).toContain('tile_0103');
     expect(mineIconUrl).toContain('tile_0115');
-    expect(rock57Url).toContain('tile_0057');
-    expect(rock58Url).toContain('tile_0058');
-    expect(rock59Url).toContain('tile_0059');
-    for (const source of ROCK_SOURCES) {
-      expect(source).toMatch(/^assets\/kenney-tiny-dungeon\/Tiles\/tile_005[789]\.png$/);
-    }
     for (const game of GAMES) {
       expect(game.icon).toMatch(/^assets\/kenney-/);
     }
@@ -298,10 +291,9 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
   });
 });
 
-describe('8. skały z kamiennych kafelków Kenney', () => {
-  it('RockView używa TileSprite z kafelkiem z repo, napis zostaje na ciemnym tle', () => {
-    expect(mineScene).toContain('tileSprite');
-    expect(mineScene).toContain('ROCK_TEXTURES');
-    expect(mineScene).toContain('fillStyle(0x14121f, 0.92)');
+describe('8. skały rysowane w kodzie (W-105)', () => {
+  it('RockView używa tekstury skały w dokładnym rozmiarze, napis zostaje na ciemnym tle', () => {
+    expect(mineScene).toContain('rockTexture(this.scene, this.width, this.height');
+    expect(mineScene).toContain('fillStyle(0x14121f, 0.9)');
   });
 });

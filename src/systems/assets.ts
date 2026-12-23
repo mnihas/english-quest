@@ -11,13 +11,15 @@
 export const HERO_TEXTURE = 'hero-boy';
 export const HERO_SOURCE = 'assets/kenney-tiny-dungeon/Tiles/tile_0085.png';
 
-/** Kamienne kafelki kopalni (Kenney Tiny Dungeon, CC0) — ściany ze skał. */
-export const ROCK_TEXTURES = ['rock-stone-1', 'rock-stone-2', 'rock-stone-3'] as const;
-export const ROCK_SOURCES = [
-  'assets/kenney-tiny-dungeon/Tiles/tile_0057.png',
-  'assets/kenney-tiny-dungeon/Tiles/tile_0058.png',
-  'assets/kenney-tiny-dungeon/Tiles/tile_0059.png',
-] as const;
+/** Całe arkusze Kenney 12×11 kafelków 16×16 (CC0): mapa wyspy i rekwizyty kopalni. */
+export const TILE_SIZE = 16;
+export const TILE_SHEETS = {
+  town: { key: 'sheet-town', source: 'assets/kenney-tiny-town/Tilemap/tilemap_packed.png' },
+  dungeon: {
+    key: 'sheet-dungeon',
+    source: 'assets/kenney-tiny-dungeon/Tilemap/tilemap_packed.png',
+  },
+} as const;
 
 /** Klucz tekstury obrazka mini gry na ekranie wyboru (W-97). */
 export function gameIconTextureKey(gameId: string): string {

@@ -1,12 +1,15 @@
 /**
- * Układ karty mini gry na ekranie wyboru (W-97). Liczymy pozycje z wysokości
- * tekstów (`Text.height`), a nie z `getBounds()` (to zwraca współrzędne ekranu,
- * nie karty). Czysta funkcja — test pilnuje, że rekord i medal mieszczą się
- * w karcie i nic na siebie nie nachodzi.
+ * Układ pola mini gry na ekranie wyboru (W-97, W-104). U góry pola widać
+ * miejsce na mapie wyspy, a na dole stoi tabliczka: ikona z tytułem, rekord,
+ * medal i przycisk „Graj”. Pozycje liczymy z wysokości tekstów (`Text.height`).
+ * Czysta funkcja — test pilnuje, że nic na siebie nie nachodzi.
  */
+import { rect, type Rect } from './layout';
+
 export interface GameCardMetrics {
   width: number;
   height: number;
+  titleWidth: number;
   titleHeight: number;
   detailHeight: number;
   medalLabelHeight: number;
@@ -16,6 +19,9 @@ export interface GameCardMetrics {
 export interface GameCardLayout {
   width: number;
   height: number;
+  /** Tabliczka z napisami przy dolnej krawędzi pola. */
+  sign: Rect;
+  /** Napisy mają środek w poziomie (x) i górę (y). */
   titleX: number;
   titleY: number;
   iconScale: number;
@@ -29,67 +35,77 @@ export interface GameCardLayout {
   medalCircleRadius: number;
   medalLabelX: number;
   medalLabelY: number;
+  play: Rect;
 }
 
-/** Rysuje układ od góry karty; `hasMedal` dokłada wiersz z kółkiem i napisem. */
+const PAD = 8;
+const GAP = 2;
+const ICON_SCALE = 2;
+const ICON_SIZE = ICON_SCALE * 16;
+const ICON_GAP = 6;
+const MEDAL_RADIUS = 10;
+const PLAY_HEIGHT = 40;
+const PLAY_WIDTH = 180;
+
+/** Stała wysokość tabliczki, żeby na obu polach stały równo (z medalem i bez). */
+export const SIGN_HEIGHT = 168;
+
+/** `hasMedal` dokłada wiersz z kółkiem i napisem. */
 export function layoutGameCard(metrics: GameCardMetrics, hasMedal: boolean): GameCardLayout {
   const w = Math.max(1, Math.round(metrics.width));
   const h = Math.max(1, Math.round(metrics.height));
-  const pad = h >= 240 ? 12 : 8;
-  const gap = h >= 240 ? 8 : 4;
-  const iconScale = h >= 240 ? 4 : 3;
-  const iconSize = iconScale * 16;
-  const medalRadius = 12;
-  const medalRowHeight = hasMedal
-    ? Math.max(medalRadius * 2, metrics.medalLabelHeight)
-    : 0;
-  const medalGap = hasMedal ? gap : 0;
+  const signHeight = Math.min(h, SIGN_HEIGHT);
+  const sign = rect(0, h - signHeight, w, signHeight);
+  const play = rect(
+    Math.round(w / 2 - PLAY_WIDTH / 2),
+    h - PAD - PLAY_HEIGHT,
+    PLAY_WIDTH,
+    PLAY_HEIGHT,
+  );
 
-  const total =
-    pad +
-    metrics.titleHeight +
-    gap +
-    iconSize +
-    gap +
-    metrics.detailHeight +
-    medalGap +
-    medalRowHeight +
-    pad;
-  let y = Math.max(pad, Math.round((h - total) / 2) + pad);
+  const headHeight = Math.max(ICON_SIZE, metrics.titleHeight);
+  const medalHeight = hasMedal ? Math.max(MEDAL_RADIUS * 2, metrics.medalLabelHeight) : 0;
+  const rows = headHeight + GAP + metrics.detailHeight + (hasMedal ? GAP + medalHeight : 0);
+  const free = play.y - GAP - (sign.y + PAD);
+  let y = Math.round(sign.y + PAD + Math.max(0, (free - rows) / 2));
 
-  const titleY = y;
-  y += metrics.titleHeight + gap;
-  const iconY = y + iconSize / 2;
-  y += iconSize + gap;
+  const headWidth = ICON_SIZE + ICON_GAP + metrics.titleWidth;
+  const headLeft = Math.round(w / 2 - headWidth / 2);
+  const iconX = headLeft + ICON_SIZE / 2;
+  const iconY = Math.round(y + headHeight / 2);
+  const titleX = Math.round(headLeft + ICON_SIZE + ICON_GAP + metrics.titleWidth / 2);
+  const titleY = Math.round(y + (headHeight - metrics.titleHeight) / 2);
+  y += headHeight + GAP;
   const detailY = y;
-  y += metrics.detailHeight + medalGap;
+  y += metrics.detailHeight + GAP;
 
   let medalCircleX: number | null = null;
   let medalCircleY: number | null = null;
   let medalLabelX = w / 2;
-  const medalLabelY = y;
   if (hasMedal) {
-    const rowWidth = medalRadius * 2 + 6 + metrics.medalLabelWidth;
+    const rowWidth = MEDAL_RADIUS * 2 + ICON_GAP + metrics.medalLabelWidth;
     const rowLeft = Math.round(w / 2 - rowWidth / 2);
-    medalCircleX = rowLeft + medalRadius;
-    medalCircleY = y + medalRowHeight / 2;
-    medalLabelX = rowLeft + medalRadius * 2 + 6 + metrics.medalLabelWidth / 2;
+    medalCircleX = rowLeft + MEDAL_RADIUS;
+    medalCircleY = y + medalHeight / 2;
+    medalLabelX = rowLeft + MEDAL_RADIUS * 2 + ICON_GAP + metrics.medalLabelWidth / 2;
   }
 
   return {
     width: w,
     height: h,
-    titleX: w / 2,
+    sign,
+    titleX,
     titleY,
-    iconScale,
-    iconX: w / 2,
+    iconScale: ICON_SCALE,
+    iconX,
     iconY,
     detailX: w / 2,
     detailY,
     medalCircleX,
     medalCircleY,
-    medalCircleRadius: medalRadius,
+    medalCircleRadius: MEDAL_RADIUS,
     medalLabelX,
-    medalLabelY,
+    medalLabelY: y,
+    play,
   };
 }

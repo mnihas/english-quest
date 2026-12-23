@@ -25,6 +25,10 @@ Do repozytorium trafiły tylko pliki PNG (kafelki) i tekst licencji; pliki źró
 | `public/assets/kenney-tiny-dungeon/` | `Tiles/*.png` (132 kafelki 16×16), `Tilemap/tilemap.png`, `Tilemap/tilemap_packed.png` | Kenney | CC0 1.0 | https://kenney.nl/assets/tiny-dungeon |
 | `public/assets/kenney-tiny-town/` | `Tiles/*.png` (132 kafelki 16×16), `Tilemap/tilemap.png`, `Tilemap/tilemap_packed.png` | Kenney | CC0 1.0 | https://kenney.nl/assets/tiny-town |
 
+Mapa wyspy na ekranie wyboru i rekwizyty w kopalni używają arkuszy `Tilemap/tilemap_packed.png`
+z obu paczek (Kenney, CC0). Teren wyspy, góry, ściany kopalni i skały rysuje kod gry
+(`src/systems/worldMapArt.ts`, `src/systems/mineArt.ts`; English Quest, własne, CC0).
+
 Tekst licencji dołączony w paczkach: `public/assets/kenney-tiny-dungeon/License.txt`
 oraz `public/assets/kenney-tiny-town/License.txt` (Tiny Dungeon 1.0 z 05.07.2022,
 Tiny Town 1.1 z 11.01.2023 — „License: (Creative Commons Zero, CC0)”).

@@ -2,11 +2,12 @@ import Phaser from 'phaser';
 import { layoutGameCard } from '../systems/gameCardLayout';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
+import { placeTopLeftHitArea } from './hitArea';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from './textStyles';
 
 const CARD_FILL = 0x1b1730;
-const CARD_ACTIVE_FILL = 0x252044;
+const PLAY_TEXT = '#241a2c';
 const CARD_BORDER = 0xffd166;
 const MEDAL_COLORS: Record<string, number> = {
   bronze: 0xcd7f32,
@@ -28,8 +29,9 @@ export interface GameCardConfig {
 }
 
 /**
- * Duże pole mini gry na ekranie wyboru (W-97): tytuł, obrazek z Kenney,
- * rekord i medal. Wygląd i zachowanie są wspólne dla wszystkich gier
+ * Duże pole mini gry na ekranie wyboru (W-97, W-104): góra jest przezroczysta
+ * i pokazuje miejsce na mapie, na dole stoi tabliczka z tytułem, rekordem,
+ * medalem i przyciskiem „Graj”. Dotknąć można całego pola. Wygląd i zachowanie są wspólne dla wszystkich gier
  * z `games.json`, więc dodanie następnej gry nie wymaga nowego ekranu.
  */
 export class GameCard {
@@ -41,6 +43,7 @@ export class GameCard {
   private readonly detail: Phaser.GameObjects.Text;
   private readonly medalLabel: Phaser.GameObjects.Text;
   private readonly medalGraphics: Phaser.GameObjects.Graphics;
+  private readonly playLabel: Phaser.GameObjects.Text;
   private width = 280;
   private height = 200;
   private pressed = false;
@@ -62,6 +65,10 @@ export class GameCard {
       .setOrigin(0.5, 0)
       .setPadding(2);
 
+    this.playLabel = crispText(scene, 0, 0, text('menu.play'), titleStyle(16, PLAY_TEXT, { align: 'center' }))
+      .setOrigin(0.5)
+      .setPadding(2);
+
     this.root = scene.add.container(0, 0, [
       this.graphics,
       this.title,
@@ -69,12 +76,9 @@ export class GameCard {
       this.detail,
       this.medalGraphics,
       this.medalLabel,
+      this.playLabel,
     ]);
-    this.root.setSize(this.width, this.height);
-    this.root.setInteractive(
-      new Phaser.Geom.Rectangle(0, 0, this.width, this.height),
-      Phaser.Geom.Rectangle.Contains,
-    );
+    placeTopLeftHitArea(this.root, this.width, this.height);
     this.root.on(Phaser.Input.Events.POINTER_DOWN, () => {
       this.pressed = true;
       this.root.setAlpha(0.8);
@@ -99,11 +103,7 @@ export class GameCard {
     this.width = Math.max(1, Math.round(width));
     this.height = Math.max(1, Math.round(height));
     this.root.setPosition(Math.round(x), Math.round(y));
-    const hitArea = this.root.input?.hitArea as Phaser.Geom.Rectangle | undefined;
-    if (hitArea !== undefined) {
-      hitArea.width = this.width;
-      hitArea.height = this.height;
-    }
+    placeTopLeftHitArea(this.root, this.width, this.height);
     this.applyTextWidths();
     this.draw();
   }
@@ -111,6 +111,7 @@ export class GameCard {
   /** Odświeża teksty po zmianie języka gry (W-93). */
   refresh(detail: string, medal: GameCardMedal | null): void {
     this.title.setText(text(this.config.entry.titleKey));
+    this.playLabel.setText(text('menu.play'));
     this.detail.setText(detail);
     this.medal = medal;
     this.medalLabel.setText(medal?.label ?? '');
@@ -124,7 +125,6 @@ export class GameCard {
 
   private applyTextWidths(): void {
     const inner = Math.max(40, this.width - 24);
-    this.title.setWordWrapWidth(inner);
     this.detail.setWordWrapWidth(inner);
     this.medalLabel.setWordWrapWidth(inner);
   }
@@ -132,19 +132,12 @@ export class GameCard {
   private draw(): void {
     const w = this.width;
     const h = this.height;
-    this.graphics.clear();
-    this.graphics.fillStyle(CARD_FILL, 1);
-    this.graphics.fillRoundedRect(0, 0, w, h, 14);
-    this.graphics.fillStyle(CARD_ACTIVE_FILL, 0.35);
-    this.graphics.fillRoundedRect(0, 0, w, h, 14);
-    this.graphics.lineStyle(4, CARD_BORDER, 0.95);
-    this.graphics.strokeRoundedRect(0, 0, w, h, 14);
-
     const hasMedal = this.medalLabel.text !== '';
     const l = layoutGameCard(
       {
         width: w,
         height: h,
+        titleWidth: this.title.width,
         titleHeight: this.title.height,
         detailHeight: this.detail.height,
         medalLabelHeight: this.medalLabel.height,
@@ -152,6 +145,20 @@ export class GameCard {
       },
       hasMedal,
     );
+
+    const { sign, play } = l;
+    this.graphics.clear();
+    this.graphics.fillStyle(0x000000, 0.28);
+    this.graphics.fillRoundedRect(sign.x + 4, sign.y + 6, sign.width - 4, sign.height - 2, 12);
+    this.graphics.fillStyle(CARD_FILL, 0.96);
+    this.graphics.fillRoundedRect(sign.x, sign.y, sign.width, sign.height, 12);
+    this.graphics.lineStyle(4, CARD_BORDER, 1);
+    this.graphics.strokeRoundedRect(sign.x, sign.y, sign.width, sign.height, 12);
+    this.graphics.fillStyle(0xb07a1e, 1);
+    this.graphics.fillRoundedRect(play.x, play.y, play.width, play.height, 8);
+    this.graphics.fillStyle(CARD_BORDER, 1);
+    this.graphics.fillRoundedRect(play.x, play.y, play.width, play.height - 5, 8);
+    this.playLabel.setPosition(play.x + play.width / 2, play.y + (play.height - 5) / 2);
 
     this.title.setPosition(l.titleX, l.titleY);
     this.icon

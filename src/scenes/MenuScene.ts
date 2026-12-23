@@ -4,6 +4,7 @@ import { gameIconTextureKey } from '../systems/assets';
 import { layoutMenu } from '../systems/menuLayout';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { countWordStages } from '../systems/wordStages';
@@ -14,16 +15,21 @@ import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { updateTextResolution } from '../ui/textResolution';
+import { WorldMap } from '../ui/worldMap';
 
-const BACKGROUND = 0x14121f;
 const GEAR_SIZE = 56;
+/** Scena Phasera dla gry z `games.json`. */
+const GAME_SCENES: Readonly<Record<string, string>> = { arena: 'Battle', mine: 'Mine' };
 
 /**
  * Ekran wyboru gry (W-97): Arena albo Kopalnia, z paskiem krainy nad polami
- * i zębatką ustawień w prawym górnym rogu. Pola pochodzą z `games.json`,
+ * i zębatką ustawień w prawym górnym rogu. W tle jest mapa wyspy (W-104),
+ * a pola gier wskazują miejsca na niej. Pola pochodzą z `games.json`,
  * więc dodanie następnej mini gry nie wymaga przebudowy ekranu.
  */
 export class MenuScene extends Phaser.Scene {
+  private worldMap!: WorldMap;
+  private realmPanel!: Phaser.GameObjects.Graphics;
   private realmBar!: RealmBar;
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
@@ -36,11 +42,13 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(BACKGROUND);
+    this.cameras.main.setBackgroundColor(SEA_COLOR);
     updateTextResolution(this);
     this.starting = false;
     this.save = loadSave();
 
+    this.worldMap = new WorldMap(this);
+    this.realmPanel = this.add.graphics().setDepth(9);
     this.realmBar = new RealmBar(this, 10);
 
     this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
@@ -80,6 +88,16 @@ export class MenuScene extends Phaser.Scene {
     }
     const l = layoutMenu(width, height, readSafeAreaInsets(), GAMES.length);
 
+    this.worldMap.layout(width, l.cards[0]?.y ?? height / 2);
+    this.realmPanel.clear();
+    this.realmPanel.fillStyle(0x14121f, 0.88);
+    this.realmPanel.fillRoundedRect(
+      l.realm.x - 8,
+      l.realm.y - 6,
+      l.realm.width + 16,
+      l.realm.height + 14,
+      10,
+    );
     this.realmBar.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
     this.gearButton.setRect(
       l.gear.x + GEAR_SIZE / 2,
@@ -131,14 +149,10 @@ export class MenuScene extends Phaser.Scene {
 
   private chooseGame(entry: GameEntry): void {
     if (this.starting || this.settingsOverlay.isOpen()) return;
+    const scene = GAME_SCENES[entry.id];
+    // Nieznana gra z danych: zostajemy na ekranie, żeby nic nie zablokowało gry.
+    if (scene === undefined) return;
     this.starting = true;
-    if (entry.id === 'mine') {
-      this.scene.start('Mine');
-    } else if (entry.id === 'arena') {
-      this.scene.start('Battle');
-    } else {
-      // Nieznana gra z danych: wracamy do ekranu, żeby nic nie zablokowało gry.
-      this.starting = false;
-    }
+    this.worldMap.walkTo(entry.id, () => this.scene.start(scene));
   }
 }
