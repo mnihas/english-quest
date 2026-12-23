@@ -2,9 +2,6 @@ import Phaser from 'phaser';
 import {
   HERO_TEXTURE,
   enemyTextureKey,
-  voiceAudioKey,
-  voiceFileUrl,
-  voiceManifestUrl,
 } from '../systems/assets';
 import {
   MAX_WORDS_PER_CARD,
@@ -63,15 +60,12 @@ import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
 import {
   cancelSpeech,
-  estimateSpeechMs,
   isSpeechSupported,
-  speakEnglish,
-  speakPolish,
   speakWord,
 } from '../systems/speech';
 import type { WordSpeechMode } from '../systems/speech';
 import { localizedList } from '../systems/i18n';
-import { areEnemyBubblesEnabled, getUiLang } from '../systems/settings';
+import { getUiLang } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import {
   createTauntFlow,
@@ -82,15 +76,6 @@ import {
 import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
 import type { DeckCard, Enemy } from '../systems/types';
-import {
-  createEnemyVoiceMemory,
-  emptyVoiceManifest,
-  getVoiceManifest,
-  pickEnemyTauntLine,
-  pickEnemyVoiceLine,
-  voiceFileFor,
-} from '../systems/voices';
-import type { EnemyVoiceLine, EnemyVoiceMemory, VoiceManifest } from '../systems/voices';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
@@ -107,7 +92,7 @@ import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
 import { playSfx } from '../ui/sfxPlayer';
-import { SpeechBubble } from '../ui/speechBubble';
+import { EnemyVoicePlayer } from '../ui/enemyVoicePlayer';
 import { TableArea } from '../ui/tableArea';
 import {
   CARD_HEIGHT,
@@ -142,33 +127,11 @@ const FEEDBACK_CRIT = TEXT_COLORS.crit;
 /** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
 
-/** Czas trwania odgłosów trafienia (ms) — głos wroga startuje dopiero po nich. */
-const CORRECT_SFX_MS = 190;
-const SPECIAL_SFX_MS = 325;
-/** Chwila ciszy po odgłosie, żeby mowa nie zaczynała się w jego ostatniej nutce. */
-const CRY_AFTER_SFX_MS = 30;
-
-/**
- * Bezpiecznik dla mowy (ms): ile czekamy na sygnał, że mowa naprawdę ruszyła.
- * Na iOS bez polskiego głosu `speak()` kończy się ciszą i nie wysyła zdarzeń,
- * więc po tym czasie pokazujemy następną kartę, zamiast czekać bez końca.
- */
-const SPEECH_START_TIMEOUT_MS = 1200;
-
-/**
- * Ile czekamy na pobranie i zdekodowanie nagrania głosu, zanim wrócimy
- * do mowy przeglądarki. Bez tego wolna sieć zawiesiłaby turę.
- */
-const VOICE_LOAD_TIMEOUT_MS = 4000;
-
 /**
  * Po ilu milisekundach od ciosu wróg się przechwala (kończy się wtedy
  * czerwony błysk i napis „-N” — W-76).
  */
 const TAUNT_AFTER_HURT_MS = 360;
-
-/** Najdłuższy czas przechwałki (ms) — po nim tura gracza rusza mimo wszystko. */
-const TAUNT_MAX_MS = 3000;
 
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
 type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
@@ -227,20 +190,14 @@ export class BattleScene extends Phaser.Scene {
   private questionText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
-  private cryBubble!: SpeechBubble;
   private hitEffects!: HitEffectPlayer;
-  private cryText: string | null = null;
-  private voiceMemory: EnemyVoiceMemory = createEnemyVoiceMemory();
-  private voiceGeneration = 0;
-  private activeVoice: Phaser.Sound.BaseSound | null = null;
-  private tauntFinish: (() => void) | null = null;
+  private voice!: EnemyVoicePlayer;
   /** Kwestie wroga w tej turze: plan dla tury wroga (W-77, W-78). */
   private tauntFlow: TauntFlow = createTauntFlow();
   /** Numer bieżącej kwestii po pudle — stare timery nie zamykają nowej (W-78). */
   private missTauntId = 0;
   private missTauntFinished = true;
   private missTauntWaiters: (() => void)[] = [];
-  private voiceManifest: VoiceManifest | null = null;
   private turnId = 0;
   private turnPauseDone = true;
   private turnSpeechDone = true;
@@ -381,17 +338,17 @@ export class BattleScene extends Phaser.Scene {
     this.status.setValues(this.battle.playerHp, this.battle.shield, this.battle.combo);
     this.status.setEnemiesLeft(enemiesRemaining(this.battle));
 
-    this.cryBubble = new SpeechBubble(this);
-    this.cryText = null;
-    this.voiceMemory = createEnemyVoiceMemory();
-    this.voiceGeneration = 0;
-    this.activeVoice = null;
-    this.tauntFinish = null;
+    this.voice = new EnemyVoicePlayer({
+      scene: this,
+      enemy: this.enemy,
+      rng: this.rng,
+      isTurnCurrent: (turn) => turn === this.turnId,
+      onSpeechDone: (turn) => this.markSpeechDone(turn),
+    });
     this.tauntFlow = createTauntFlow();
     this.missTauntId = 0;
     this.missTauntFinished = true;
     this.missTauntWaiters = [];
-    this.voiceManifest = null;
     this.hitEffects = new HitEffectPlayer(this);
 
     // Zapowiedź akcji wroga (ikona + liczba) i tarcza wroga z akcji „block”.
@@ -406,11 +363,6 @@ export class BattleScene extends Phaser.Scene {
       .setPadding(1)
       .setDepth(200);
 
-    // Manifest nagrań pobieramy w tle, żeby start walki nie czekał na pliki
-    // głosów. Same MP3 wchodzą dopiero przy pierwszym odtworzeniu.
-    void getVoiceManifest(voiceManifestUrl()).then((manifest) => {
-      this.voiceManifest = manifest;
-    });
     this.turnId = 0;
     this.turnPauseDone = true;
     this.turnSpeechDone = true;
@@ -607,10 +559,7 @@ export class BattleScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.tweens.killAll();
       this.hitEffects.clear();
-      if (this.activeVoice !== null) {
-        this.activeVoice.stop();
-        this.activeVoice = null;
-      }
+      this.voice.destroy();
       cancelSpeech();
       this.missPairId += 1;
     });
@@ -651,7 +600,7 @@ export class BattleScene extends Phaser.Scene {
     this.question = null;
     this.activeCard = null;
     this.hideQuestionModal();
-    this.hideCry();
+    this.voice.hideCry();
     this.hideCardTip();
     this.hitEffects.clear();
     this.feedback.setOrigin(0.5, 1).setVisible(false);
@@ -1059,7 +1008,7 @@ export class BattleScene extends Phaser.Scene {
     this.refreshExitButton();
     this.cancelTutorial();
     this.hideCardTip();
-    this.hideCry();
+    this.voice.hideCry();
     this.hideIntent();
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
@@ -1162,42 +1111,7 @@ export class BattleScene extends Phaser.Scene {
    * `onDone` wołane jest po końcu kwestii, przy wyciszeniu albo po 3 s.
    */
   private sayEnemyTaunt(enemy: Enemy, onDone: () => void): void {
-    this.cutEnemyVoice();
-    const generation = this.voiceGeneration;
-    const line = pickEnemyTauntLine(this.voiceMemory, this.rng, enemy);
-    // Angielska kwestia ma w dymku polskie tłumaczenie w nawiasie (W-79).
-    this.cryText =
-      line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
-    this.showCry();
-
-    let settled = false;
-    const finish = (): void => {
-      if (settled) return;
-      settled = true;
-      if (this.tauntFinish === finish) this.tauntFinish = null;
-      if (this.sys.isActive()) onDone();
-    };
-    this.tauntFinish = finish;
-    const isCurrent = (): boolean =>
-      !settled && generation === this.voiceGeneration && this.sys.isActive();
-
-    this.time.delayedCall(TAUNT_MAX_MS, finish);
-
-    if (isMuted()) {
-      finish();
-      return;
-    }
-    const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
-    if (file === null) {
-      this.speakLineFallback(enemy, line, isCurrent, finish);
-      return;
-    }
-    this.playVoiceFile(
-      file,
-      isCurrent,
-      () => this.speakLineFallback(enemy, line, isCurrent, finish),
-      finish,
-    );
+    this.voice.sayTaunt(enemy, onDone);
   }
 
   /** Cios w bohatera: czerwony błysk sylwetki i duży napis „-N” nad głową. */
@@ -1334,7 +1248,7 @@ export class BattleScene extends Phaser.Scene {
     this.turnAdvanced = true;
     this.persistSave();
     cancelSpeech();
-    this.cutEnemyVoice();
+    this.voice.cut();
     this.sound.stopAll();
     this.scene.start('Menu');
   }
@@ -1705,7 +1619,7 @@ export class BattleScene extends Phaser.Scene {
     playSfx(this, 'wrong');
     // Nowa para słów nie może się nakładać na poprzednią kwestię wroga (W-87).
     this.cancelMissTaunt();
-    this.cutEnemyVoice();
+    this.voice.cut();
     this.showMissPair(question);
 
     const token = this.missPairId + 1;
@@ -1874,206 +1788,14 @@ export class BattleScene extends Phaser.Scene {
    * czeka na jego koniec (`markSpeechDone`).
    */
   private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
-    const line = pickEnemyVoiceLine(this.voiceMemory, this.rng, enemy);
-    // Tag emocji (np. "[sad]") to polecenie dla Seed-TTS, nie tekst dla dziecka.
-    this.cryText =
-      line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
-    this.showCry();
-
-    const isCurrent = (): boolean => turn === this.turnId && this.sys.isActive();
-    const onDone = (): void => this.markSpeechDone(turn);
-
-    const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
-    this.time.delayedCall(delay, () => {
-      if (!isCurrent()) return;
-      this.cutEnemyVoice();
-      if (isMuted()) {
-        onDone();
-        return;
-      }
-      // Manifest prawie zawsze jest już pobrany (startuje przy wejściu do walki).
-      // Gdy go jeszcze nie ma, zostaje mowa przeglądarki — nic nie czeka.
-      const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
-      if (file === null) {
-        this.speakLineFallback(enemy, line, isCurrent, onDone);
-        return;
-      }
-      this.playVoiceFile(
-        file,
-        isCurrent,
-        () => this.speakLineFallback(enemy, line, isCurrent, onDone),
-        onDone,
-      );
-    });
-  }
-
-  /**
-   * Leniwe ładowanie nagrania: MP3 wchodzi do pamięci Phasera dopiero, gdy
-   * naprawdę wypadnie, i zostaje tam do końca sesji. `fallback` gra, gdy
-   * plik się nie pobierze albo pobieranie trwa zbyt długo.
-   */
-  private playVoiceFile(
-    file: string,
-    isCurrent: () => boolean,
-    fallback: () => void,
-    onDone: () => void,
-  ): void {
-    // Bez dźwięku w przeglądarce (np. wyłączony Web Audio) plik nigdy się nie odegra.
-    if (this.sound instanceof Phaser.Sound.NoAudioSoundManager) {
-      fallback();
-      return;
-    }
-
-    const key = voiceAudioKey(file);
-    if (this.cache.audio.exists(key)) {
-      this.startVoiceSound(key, onDone);
-      return;
-    }
-
-    let settled = false;
-    const onLoaded = (loadedKey: string): void => {
-      if (loadedKey !== key || settled) return;
-      settled = true;
-      cleanup();
-      timer.remove(false);
-      if (!isCurrent()) return;
-      this.startVoiceSound(key, onDone);
-    };
-    const onError = (failed: { key?: string }): void => {
-      if (failed.key !== key || settled) return;
-      settled = true;
-      cleanup();
-      timer.remove(false);
-      if (!isCurrent()) return;
-      fallback();
-    };
-    const cleanup = (): void => {
-      this.load.off(Phaser.Loader.Events.FILE_KEY_COMPLETE + 'audio-' + key, onLoaded);
-      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-    };
-
-    this.load.on(Phaser.Loader.Events.FILE_KEY_COMPLETE + 'audio-' + key, onLoaded);
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-    this.load.audio(key, voiceFileUrl(file));
-
-    const timer = this.time.delayedCall(VOICE_LOAD_TIMEOUT_MS, () => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      if (!isCurrent()) return;
-      fallback();
-    });
-
-    this.load.start();
-  }
-
-  /** Puszcza nagranie z pamięci i woła `onDone` po jego zakończeniu (albo po bezpieczniku). */
-  private startVoiceSound(key: string, onDone: () => void): void {
-    if (isMuted() || !this.cache.audio.exists(key)) {
-      onDone();
-      return;
-    }
-
-    const sound = this.sound.add(key);
-    this.activeVoice = sound;
-
-    let finished = false;
-    const finish = (): void => {
-      if (finished) return;
-      finished = true;
-      if (this.activeVoice === sound) this.activeVoice = null;
-      sound.destroy();
-      onDone();
-    };
-    sound.once(Phaser.Sound.Events.COMPLETE, finish);
-    sound.once(Phaser.Sound.Events.STOP, finish);
-
-    // Bezpiecznik: gdy przeglądarka nie zgłosi końca nagrania, i tak idziemy dalej.
-    const durationMs =
-      Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration * 1000 + 500 : 8000;
-    this.time.delayedCall(durationMs, finish);
-
-    sound.play();
-  }
-
-  /**
-   * Awaryjna mowa przeglądarki, gdy nagrania nie ma. Angielska kwestia idzie
-   * głosem en-GB, polska — polskim głosem wroga (płeć i tempo z enemies.json).
-   */
-  private speakLineFallback(
-    enemy: Enemy,
-    line: EnemyVoiceLine,
-    isCurrent: () => boolean,
-    onDone: () => void,
-  ): void {
-    if (!isSpeechSupported()) {
-      onDone();
-      return;
-    }
-
-    // `started` mówi, czy iOS naprawdę zaczął czytać. Bez tego zdarzenia
-    // (brak głosu, zablokowana mowa) nie ma na co czekać.
-    let started = false;
-    const options = {
-      pitch: enemy.voicePitch,
-      rate: enemy.voiceRate,
-      onStart: () => {
-        started = true;
-      },
-      onEnd: () => onDone(),
-    };
-    const startedSpeech =
-      line.lang === 'en'
-        ? speakEnglish(line.text, options)
-        : speakPolish(line.text, { ...options, voice: enemy.voice });
-    if (!startedSpeech) {
-      onDone();
-      return;
-    }
-
-    this.time.delayedCall(SPEECH_START_TIMEOUT_MS, () => {
-      if (!started && isCurrent()) onDone();
-    });
-    // Bezpiecznik: jeśli mowa ruszyła, ale nie zgłosi końca, i tak idziemy dalej.
-    this.time.delayedCall(estimateSpeechMs(line.text, enemy.voiceRate), () => {
-      if (isCurrent()) onDone();
-    });
-  }
-
-  /** Ucina poprzednią kwestię wroga — nowa kwestia nie może się nakładać (W-77). */
-  private cutEnemyVoice(): void {
-    this.voiceGeneration += 1;
-    if (this.activeVoice !== null) {
-      const previous = this.activeVoice;
-      this.activeVoice = null;
-      previous.stop();
-    }
-    cancelSpeech();
+    this.voice.sayCry(enemy, special, turn);
   }
 
   /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
   private hushVoices(): void {
-    this.cutEnemyVoice();
+    this.voice.cut();
     this.markSpeechDone(this.turnId);
-    this.tauntFinish?.();
-  }
-
-  /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
-  private showCry(): void {
-    // Dymki można wyłączyć w ustawieniach — wtedy zostaje samo nagranie głosu.
-    if (!areEnemyBubblesEnabled()) {
-      this.cryBubble.hide();
-      return;
-    }
-    if (this.cryText === null) return;
-    const anchorX = this.enemy.x - this.spriteHalf - this.layoutGap;
-    const bottomY = this.enemy.y - Math.round(this.spriteHalf * 0.3);
-    this.cryBubble.show(this.cryText, anchorX, bottomY, this.cryFont, this.cryMaxWidth);
-  }
-
-  private hideCry(): void {
-    this.cryText = null;
-    this.cryBubble.hide();
+    this.voice.finishTaunt();
   }
 
   /** Ekran nagrody: trzy duże karty do wyboru po pokonaniu wroga. */
@@ -2086,7 +1808,7 @@ export class BattleScene extends Phaser.Scene {
     this.cancelTutorial();
     this.hideCardTip();
     this.hideAnswerButtons();
-    this.hideCry();
+    this.voice.hideCry();
     this.deckOverlay.hide();
     this.deckButton.setVisible(false);
     this.endTurnButton.setVisible(false);
@@ -2167,7 +1889,7 @@ export class BattleScene extends Phaser.Scene {
     this.drawPileView.setVisible(false);
     this.discardPileView.setVisible(false);
     this.table = resetTurn(this.table);
-    this.hideCry();
+    this.voice.hideCry();
     this.hitEffects.clear();
     this.hideAnswerButtons();
     this.hideCards();
@@ -2428,7 +2150,7 @@ export class BattleScene extends Phaser.Scene {
     this.layoutGap = 8;
     this.cryFont = bodySize(24);
     this.cryMaxWidth = Math.round(Math.min(320, l.table.x - l.hero.x - 16));
-    if (this.cryText !== null) this.showCry();
+    this.voice.setBubbleLayout(this.spriteHalf, this.layoutGap, this.cryFont, this.cryMaxWidth);
 
     // --- Stosy 90×126 w dolnych rogach, podpis pod stosem ---
     this.drawPileView.setRect(
