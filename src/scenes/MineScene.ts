@@ -52,6 +52,7 @@ import { mineBiome } from '../systems/mineArt';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
+import { MineTutorial } from '../ui/mineTutorial';
 import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
@@ -230,6 +231,7 @@ export class MineScene extends Phaser.Scene {
   private titleText!: Phaser.GameObjects.Text;
   private recordText!: Phaser.GameObjects.Text;
   private muteButton!: PixelButton;
+  private helpButton!: PixelButton;
   private levelText!: Phaser.GameObjects.Text;
   private oreText!: Phaser.GameObjects.Text;
   private cracksText!: Phaser.GameObjects.Text;
@@ -267,8 +269,13 @@ export class MineScene extends Phaser.Scene {
   private startStops: number[] = [];
   private startButtons: PixelButton[] = [];
   private startCancelButton!: PixelButton;
+  private startHelpButton!: PixelButton;
   private startOpen = false;
   private starting = false;
+
+  private tutorial!: MineTutorial;
+  private tutorialOpen = false;
+  private tutorialOrigin: 'start' | 'run' = 'run';
 
   constructor() {
     super('Mine');
@@ -295,6 +302,8 @@ export class MineScene extends Phaser.Scene {
     this.missedWordIds = [];
     this.startOpen = false;
     this.starting = false;
+    this.tutorialOpen = false;
+    this.tutorialOrigin = 'run';
 
     this.rng = createRng(readSeed());
     this.save = loadSave();
@@ -382,6 +391,12 @@ export class MineScene extends Phaser.Scene {
     });
     this.muteButton.root.setDepth(20);
     this.sound.mute = isMuted();
+
+    this.helpButton = new PixelButton(this, {
+      label: '?',
+      onClick: () => this.openTutorial('run'),
+    });
+    this.helpButton.root.setDepth(20);
 
     this.revealModal = new ModalPanel(this);
     this.revealTitle = crispText(this, 0, 0, '', titleStyle(16, TEXT_COLORS.title, {
@@ -478,6 +493,13 @@ export class MineScene extends Phaser.Scene {
     });
     this.startCancelButton.root.setDepth(1503);
     this.startCancelButton.setVisible(false);
+    this.startHelpButton = new PixelButton(this, {
+      label: text('mine.tutorial.button'),
+      onClick: () => this.openTutorial('start'),
+    });
+    this.startHelpButton.root.setDepth(1503);
+    this.startHelpButton.setVisible(false);
+    this.tutorial = new MineTutorial(this, () => this.closeTutorial());
 
     this.openStartModal();
 
@@ -510,6 +532,8 @@ export class MineScene extends Phaser.Scene {
     }
     this.startCancelButton.setEnabled(true);
     this.startCancelButton.setVisible(true);
+    this.startHelpButton.setEnabled(true);
+    this.startHelpButton.setVisible(true);
     this.refreshStatus();
     this.layout();
   }
@@ -522,6 +546,7 @@ export class MineScene extends Phaser.Scene {
     this.startHint.setVisible(false);
     for (const button of this.startButtons) button.setVisible(false);
     this.startCancelButton.setVisible(false);
+    this.startHelpButton.setVisible(false);
   }
 
   private chooseStartStop(stop: number): void {
@@ -530,6 +555,7 @@ export class MineScene extends Phaser.Scene {
     this.starting = true;
     for (const button of this.startButtons) button.setEnabled(false);
     this.startCancelButton.setEnabled(false);
+    this.startHelpButton.setEnabled(false);
     this.closeStartModal();
     this.startRun(stop);
   }
@@ -538,6 +564,59 @@ export class MineScene extends Phaser.Scene {
     if (!this.startOpen || this.starting) return;
     if (!isInputReady(this.time.now, this.startReadyAt)) return;
     this.scene.start('Menu');
+  }
+
+  /** Czy w czasie wyprawy można otworzyć samouczek: gra czeka na wybór skały (W-106). */
+  private canOpenTutorialInRun(): boolean {
+    return (
+      this.phase === 'playing' &&
+      !this.answering &&
+      !this.settled &&
+      this.run !== null &&
+      this.run.round !== null
+    );
+  }
+
+  /** Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106). */
+  private openTutorial(origin: 'start' | 'run'): void {
+    if (this.tutorialOpen) return;
+    if (origin === 'start') {
+      if (!this.startOpen || this.starting) return;
+      if (!isInputReady(this.time.now, this.startReadyAt)) return;
+    } else if (!this.canOpenTutorialInRun()) {
+      return;
+    }
+    this.tutorialOrigin = origin;
+    this.tutorialOpen = true;
+    if (origin === 'run') {
+      this.setRocksEnabled(false);
+      this.elevatorButton.setEnabled(false);
+      this.muteButton.setEnabled(false);
+      this.helpButton.setEnabled(false);
+    }
+    this.tutorial.open();
+    this.layout();
+  }
+
+  /** Zamyka samouczek i wznawia wyprawę w tym samym stanie po 350 ms (W-106). */
+  private closeTutorial(): void {
+    if (!this.tutorialOpen) return;
+    this.tutorialOpen = false;
+    this.tutorial.close();
+    if (!this.save.mineTutorialSeen) {
+      this.save = { ...this.save, mineTutorialSeen: true };
+      writeSave(this.save);
+    }
+    if (this.tutorialOrigin === 'run') {
+      this.setRocksEnabled(true);
+      this.elevatorButton.setEnabled(true);
+      this.muteButton.setEnabled(true);
+      this.helpButton.setEnabled(true);
+      this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
+    } else {
+      this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
+    }
+    this.layout();
   }
 
   private hideGameplay(): void {
@@ -559,6 +638,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
+    if (this.tutorialOpen) return;
     if (this.phase !== 'playing' || this.answering || this.lampRemainingMs === null) return;
     if (typeof document !== 'undefined' && document.hidden) return;
     // Lampa rusza dopiero, gdy nowe skały zaczynają przyjmować dotknięcia.
@@ -590,6 +670,7 @@ export class MineScene extends Phaser.Scene {
     this.hideReveal();
     this.hideSummary();
     this.showRound(this.run.round);
+    if (!this.save.mineTutorialSeen) this.openTutorial('run');
   }
 
   private makeContext(): MineContext {
@@ -684,7 +765,13 @@ export class MineScene extends Phaser.Scene {
   }
 
   private onRock(index: number): void {
-    if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
+    if (
+      this.tutorialOpen ||
+      this.phase !== 'playing' ||
+      this.answering ||
+      this.run === null ||
+      this.run.round === null
+    ) {
       return;
     }
     if (!isInputReady(this.time.now, this.inputReadyAt)) return;
@@ -868,7 +955,15 @@ export class MineScene extends Phaser.Scene {
   }
 
   private onElevator(): void {
-    if (this.phase !== 'playing' || this.answering || this.run === null || this.settled) return;
+    if (
+      this.tutorialOpen ||
+      this.phase !== 'playing' ||
+      this.answering ||
+      this.run === null ||
+      this.settled
+    ) {
+      return;
+    }
     if (!isInputReady(this.time.now, this.inputReadyAt)) return;
     this.answering = true;
     this.setRocksEnabled(false);
@@ -1024,6 +1119,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private toggleMute(): void {
+    if (this.tutorialOpen) return;
     const muted = toggleMuted();
     this.sound.mute = muted;
     this.muteButton.setIcon(muted ? paintMutedIcon : paintSpeakerIcon);
@@ -1104,6 +1200,12 @@ export class MineScene extends Phaser.Scene {
       l.mute.width,
       l.mute.height,
     );
+    this.helpButton.setRect(
+      l.help.x + l.help.width / 2,
+      l.help.y + l.help.height / 2,
+      l.help.width,
+      l.help.height,
+    );
 
     this.levelText.setPosition(l.levelLine.x + 2, l.levelLine.y + l.levelLine.height / 2);
     this.oreText.setPosition(l.oreLine.x + 2, l.oreLine.y + l.oreLine.height / 2);
@@ -1156,6 +1258,12 @@ export class MineScene extends Phaser.Scene {
     this.layoutReveal(width, height);
     this.layoutSummary(width, height);
     this.layoutStart(width, height);
+    this.layoutTutorial(width, height);
+  }
+
+  private layoutTutorial(width: number, height: number): void {
+    if (!this.tutorialOpen) return;
+    this.tutorial.layout(width, height, readSafeAreaInsets());
   }
 
   private layoutStart(width: number, height: number): void {
@@ -1187,6 +1295,13 @@ export class MineScene extends Phaser.Scene {
       l.cancel.y + l.cancel.height / 2,
       l.cancel.width,
       l.cancel.height,
+      24,
+    );
+    this.startHelpButton.setRect(
+      l.help.x + l.help.width / 2,
+      l.help.y + l.help.height / 2,
+      l.help.width,
+      l.help.height,
       24,
     );
   }

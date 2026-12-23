@@ -193,6 +193,50 @@
       "pl": "Wróć",
       "en": "Back"
     },
+    "mine.tutorial.title": {
+      "pl": "Jak grać?",
+      "en": "How to play?"
+    },
+    "mine.tutorial.button": {
+      "pl": "Jak grać?",
+      "en": "How to play?"
+    },
+    "mine.tutorial.close": {
+      "pl": "Zamknij",
+      "en": "Close"
+    },
+    "mine.tutorial.next": {
+      "pl": "Dalej",
+      "en": "Next"
+    },
+    "mine.tutorial.back": {
+      "pl": "Wstecz",
+      "en": "Back"
+    },
+    "mine.tutorial.done": {
+      "pl": "Gram!",
+      "en": "Play!"
+    },
+    "mine.tutorial.page1": {
+      "pl": "Przeczytaj polskie słowo i rozbij skałę z jego angielską nazwą.",
+      "en": "Read the Polish word and smash the rock with its English name."
+    },
+    "mine.tutorial.page2": {
+      "pl": "Dobra skała daje rudę i prowadzi głębiej. Im głębiej, tym więcej rudy!",
+      "en": "The right rock gives you ore and takes you deeper. Deeper means more ore!"
+    },
+    "mine.tutorial.page3": {
+      "pl": "Zła skała to pęknięcie. Po {cracks} pęknięciach strop się wali i tracisz połowę rudy.",
+      "en": "A wrong rock makes a crack. After {cracks} cracks the roof falls and you lose half your ore."
+    },
+    "mine.tutorial.page4": {
+      "pl": "Windą wracasz, kiedy chcesz, z całą rudą. Wracasz czy ryzykujesz?",
+      "en": "Take the lift back any time and keep all your ore. Go back or risk it?"
+    },
+    "mine.tutorial.page5": {
+      "pl": "Co {gold} poziomów jest złota żyła i nowy przystanek. Od poziomu {lamp} pilnuj lampy, bo gaśnie!",
+      "en": "Every {gold} levels there is gold and a new stop. From level {lamp} watch the lamp, it goes out!"
+    },
     "settings.title": {
       "pl": "Ustawienia",
       "en": "Settings"

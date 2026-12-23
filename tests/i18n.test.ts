@@ -232,7 +232,10 @@ describe('długość angielskich napisów (W-93)', () => {
       expect(value.length, `${key}: "${value}"`).toBeLessThanOrEqual(limit);
     }
     // Żaden pojedynczy wiersz EN nie jest dłuższy niż 80 znaków (szerokość 960 px).
+    // Strony samouczka kopalni mają 30 px w polu 680 px i są sprawdzane osobno
+    // w tests/mineTutorial.test.ts (najwyżej 2 linie po zawinięciu do 56 znaków).
     for (const [key, value] of Object.entries(TEXTS)) {
+      if (/^mine\.tutorial\.page\d+$/.test(key)) continue;
       const en = value.en ?? '';
       for (const line of en.split('\n')) {
         expect(line.length, `${key}: "${line}"`).toBeLessThanOrEqual(80);

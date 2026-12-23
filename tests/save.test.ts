@@ -49,6 +49,7 @@ describe('loadSave', () => {
       },
     };
     save.tutorialSeen = true;
+    save.mineTutorialSeen = true;
     save.mine = { deepestLevel: 12, stops: [5, 10], ore: 34, bestMedal: 'bronze' };
     writeSave(save, storage);
 
@@ -103,6 +104,7 @@ describe('loadSave', () => {
       },
     });
     expect(save.tutorialSeen).toBe(false);
+    expect(save.mineTutorialSeen).toBe(false);
     expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
   });
 
@@ -129,6 +131,37 @@ describe('loadSave', () => {
       games: ['arena'],
     });
     expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
+  });
+
+  it('czyta zapis w wersji 3 bez pola samouczka kopalni: postęp zostaje, flaga daje false', () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 3,
+        records: { longestCombo: 5, fastestRunMs: 30000 },
+        words: {
+          shoes: {
+            streak: 2,
+            lastWrong: false,
+            stage: 'consolidated',
+            stageDate: '2026-12-22',
+            games: ['arena', 'mine'],
+            wrongDate: null,
+          },
+        },
+        tutorialSeen: true,
+        mine: { deepestLevel: 15, stops: [5, 10, 15], ore: 42, bestMedal: 'bronze' },
+      }),
+    );
+
+    const save = loadSave(storage);
+    expect(save.version).toBe(SAVE_VERSION);
+    expect(save.records).toEqual({ longestCombo: 5, fastestRunMs: 30000 });
+    expect(save.tutorialSeen).toBe(true);
+    expect(save.mineTutorialSeen).toBe(false);
+    expect(save.words.shoes?.stage).toBe('consolidated');
+    expect(save.mine).toEqual({ deepestLevel: 15, stops: [5, 10, 15], ore: 42, bestMedal: 'bronze' });
   });
 
   it('pomija uszkodzone wpisy słówek i rekordów', () => {

@@ -74,7 +74,7 @@ Można zrobić w dowolnej chwili po scaleniu 2.34, na osobnej gałęzi `poprawki
 
 Kolejność: 2.39 → 2.40 → 2.41, każde na osobnej gałęzi `kopalnia/<nr>` od najnowszego `main`. Potem 2.27 i 2.28.
 
-- [ ] 2.39 Samouczek kopalni „Jak grać?”: nowy plik `src/ui/mineTutorial.ts` (okienko z 5 stronami), układ w `mineLayout.ts`, przycisk „?” na pasku i „Jak grać?” w okienku przystanków, pole `mineTutorialSeen` w `save.ts`, teksty z tabeli w UI.md 5.3 w `texts.json`, testy. Otwarcie w czasie wyprawy nie może zmienić jej stanu ani czasu lampy. → W-106
+- [x] 2.39 Samouczek kopalni „Jak grać?”: nowy plik `src/ui/mineTutorial.ts` (okienko z 5 stronami), układ w `mineLayout.ts`, przycisk „?” na pasku i „Jak grać?” w okienku przystanków, pole `mineTutorialSeen` w `save.ts`, teksty z tabeli w UI.md 5.3 w `texts.json`, testy. Otwarcie w czasie wyprawy nie może zmienić jej stanu ani czasu lampy. → W-106
 - [ ] 2.40 Dźwięk młota: `hit` i `hitDull` w `tools/make-sfx.mjs` (potem `npm run sfx`; istniejące pliki WAV mają zostać bez zmian), `sfx.ts`, CREDITS.md, kolejność dźwięków i mowy w `MineScene.ts`, zamach kilofa także przy złej skale, testy (w `tests/sfx.test.ts` lista ma teraz 10 dźwięków). → W-107
 - [ ] 2.41 Inny wygląd każdego poziomu: komory z gotowego `src/data/mineRooms.json` (nie zmieniaj rysunków), wczytanie przez `gameData.ts` ze sprawdzeniem danych, malowanie w `mineArt.ts`, ustawienie w `src/ui/mineBackdrop.ts`, numer poziomu w szumie ściany i skał, zjazd 300 ms po dobrej skale, testy. → W-108
 

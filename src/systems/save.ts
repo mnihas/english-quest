@@ -16,7 +16,7 @@ import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -36,6 +36,8 @@ export interface SaveData {
   words: WordProgressMap;
   /** Czy dziecko widziało już podpowiedzi do kart w pierwszej walce. */
   tutorialSeen: boolean;
+  /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
+  mineTutorialSeen: boolean;
   /** Trwały postęp kopalni: rekord, przystanki, ruda, medal (W-95). */
   mine: MineSaveState;
 }
@@ -53,6 +55,7 @@ export function createEmptySave(): SaveData {
     records: { longestCombo: 0, fastestRunMs: null },
     words: {},
     tutorialSeen: false,
+    mineTutorialSeen: false,
     mine: createEmptyMineState(),
   };
 }
@@ -168,7 +171,12 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
 
   const value = parsed as Partial<SaveData>;
   // Wersje 1 i 2 czytamy dalej i migrujemy: stopnie słówek (W-96) i postęp kopalni (W-95).
-  if (value.version !== 1 && value.version !== 2 && value.version !== SAVE_VERSION) {
+  if (
+    value.version !== 1 &&
+    value.version !== 2 &&
+    value.version !== 3 &&
+    value.version !== SAVE_VERSION
+  ) {
     return createEmptySave();
   }
   const legacy = value.version < 3;
@@ -194,6 +202,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     records: { longestCombo, fastestRunMs },
     words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
+    mineTutorialSeen: value.mineTutorialSeen === true,
     mine: legacy ? createEmptyMineState() : sanitizeMine(value.mine),
   };
 }
