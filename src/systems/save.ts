@@ -10,10 +10,13 @@
  * dalej z domyślnym zapisem w pamięci.
  */
 
-import type { WordProgress, WordProgressMap } from './difficulty';
+import { createEmptyMineState, isMedal } from './mine';
+import type { MineSaveState } from './mine';
+import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
+import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -33,6 +36,8 @@ export interface SaveData {
   words: WordProgressMap;
   /** Czy dziecko widziało już podpowiedzi do kart w pierwszej walce. */
   tutorialSeen: boolean;
+  /** Trwały postęp kopalni: rekord, przystanki, ruda, medal (W-95). */
+  mine: MineSaveState;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -48,6 +53,7 @@ export function createEmptySave(): SaveData {
     records: { longestCombo: 0, fastestRunMs: null },
     words: {},
     tutorialSeen: false,
+    mine: createEmptyMineState(),
   };
 }
 
@@ -61,26 +67,80 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
-/** Sprawdza pojedynczy wpis postępu słówka; zwraca null, gdy jest zepsuty. */
-function sanitizeWordProgress(value: unknown): WordProgress | null {
+/**
+ * Sprawdza pojedynczy wpis postępu słówka; zwraca null, gdy jest zepsuty.
+ * `legacy` = stary zapis (wersja 1 albo 2) bez stopni: słowo z serią co najmniej 1
+ * zaczyna jako poznane (po starych walkach na arenie), reszta jako nowe (W-96).
+ */
+function sanitizeWordProgress(value: unknown, legacy: boolean): WordProgress | null {
   if (typeof value !== 'object' || value === null) return null;
-  const entry = value as Partial<WordProgress>;
+  const entry = value as Partial<WordProgress> & Record<string, unknown>;
   const streak = entry.streak;
   const lastWrong = entry.lastWrong;
   if (typeof streak !== 'number' || !Number.isInteger(streak) || streak < 0) return null;
   if (typeof lastWrong !== 'boolean') return null;
-  return { streak, lastWrong };
+
+  const fallbackStage = streak >= 1 ? 'known' : 'new';
+  const stage = legacy
+    ? fallbackStage
+    : isWordStage(entry.stage)
+      ? entry.stage
+      : fallbackStage;
+  const stageDate = !legacy && isDateKey(entry.stageDate) ? entry.stageDate : null;
+  const wrongDate = !legacy && isDateKey(entry.wrongDate) ? entry.wrongDate : null;
+
+  let games: GameId[];
+  if (!legacy && Array.isArray(entry.games)) {
+    const set = new Set<GameId>();
+    for (const item of entry.games) {
+      if (isGameId(item)) set.add(item);
+    }
+    games = GAME_IDS.filter((id) => set.has(id));
+  } else if (legacy && streak >= 1) {
+    games = ['arena'];
+  } else {
+    games = [];
+  }
+
+  return { streak, lastWrong, stage, stageDate, games, wrongDate };
 }
 
 /** Czyści mapę postępu słówek, pomijając uszkodzone wpisy. */
-function sanitizeWords(value: unknown): WordProgressMap {
+function sanitizeWords(value: unknown, legacy: boolean): WordProgressMap {
   if (typeof value !== 'object' || value === null) return {};
   const words: WordProgressMap = {};
   for (const [id, entry] of Object.entries(value)) {
-    const clean = sanitizeWordProgress(entry);
+    const clean = sanitizeWordProgress(entry, legacy);
     if (clean !== null) words[id] = clean;
   }
   return words;
+}
+
+/** Sprawdza trwały postęp kopalni; uszkodzone pola dają bezpieczne wartości. */
+function sanitizeMine(value: unknown): MineSaveState {
+  if (typeof value !== 'object' || value === null) return createEmptyMineState();
+  const entry = value as Partial<MineSaveState>;
+  const deepestLevel =
+    typeof entry.deepestLevel === 'number' &&
+    Number.isInteger(entry.deepestLevel) &&
+    entry.deepestLevel >= 0
+      ? entry.deepestLevel
+      : 0;
+  const ore =
+    typeof entry.ore === 'number' && Number.isInteger(entry.ore) && entry.ore >= 0
+      ? entry.ore
+      : 0;
+  const bestMedal = isMedal(entry.bestMedal) ? entry.bestMedal : 'none';
+  const stops = Array.isArray(entry.stops)
+    ? [...new Set(
+        entry.stops.filter(
+          (stop): stop is number =>
+            typeof stop === 'number' && Number.isInteger(stop) && stop > 0,
+        ),
+      )].sort((a, b) => a - b)
+    : [];
+
+  return { deepestLevel, stops, ore, bestMedal };
 }
 
 /**
@@ -107,8 +167,11 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
   if (typeof parsed !== 'object' || parsed === null) return createEmptySave();
 
   const value = parsed as Partial<SaveData>;
-  // Wersja 1 nie miała pola tutorialSeen; czytamy ją dalej bez utraty rekordów.
-  if (value.version !== 1 && value.version !== SAVE_VERSION) return createEmptySave();
+  // Wersje 1 i 2 czytamy dalej i migrujemy: stopnie słówek (W-96) i postęp kopalni (W-95).
+  if (value.version !== 1 && value.version !== 2 && value.version !== SAVE_VERSION) {
+    return createEmptySave();
+  }
+  const legacy = value.version < 3;
 
   const records = value.records as Partial<RunRecords> | undefined;
   const longestCombo =
@@ -129,8 +192,9 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
   return {
     version: SAVE_VERSION,
     records: { longestCombo, fastestRunMs },
-    words: sanitizeWords(value.words),
+    words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
+    mine: legacy ? createEmptyMineState() : sanitizeMine(value.mine),
   };
 }
 

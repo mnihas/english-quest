@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import rawDeck from '../src/data/deck.json';
+import rawMine from '../src/data/mine.json';
 import rawSentences from '../src/data/sentences.json';
 import rawTexts from '../src/data/texts.json';
 import rawWords from '../src/data/words.json';
-import type { DeckData, SentencesData, TextsData, Word, WordsData } from '../src/systems/types';
+import type {
+  DeckData,
+  MineData,
+  SentencesData,
+  TextsData,
+  Word,
+  WordsData,
+} from '../src/systems/types';
 import { rewardPool } from '../src/systems/deck';
 
 // Wczytujemy pliki JSON tak, jak zrobi to gra, i rzutujemy je na typy z types.ts.
@@ -11,6 +19,7 @@ import { rewardPool } from '../src/systems/deck';
 const wordsData = rawWords as unknown as WordsData;
 const sentencesData = rawSentences as unknown as SentencesData;
 const deckData = rawDeck as unknown as DeckData;
+const mineData = rawMine as unknown as MineData;
 const textsData = rawTexts as unknown as TextsData;
 
 describe('words.json', () => {
@@ -38,8 +47,28 @@ describe('words.json', () => {
       if (word.icon !== null && (typeof word.icon !== 'string' || word.icon.trim() === '')) {
         problems.push(`${word.id}: icon musi być nazwą pliku albo null`);
       }
+      if (word.plural !== undefined && typeof word.plural !== 'boolean') {
+        problems.push(`${word.id}: plural musi być true/false albo puste`);
+      }
     }
     expect(problems).toEqual([]);
+  });
+
+  it('słowa w liczbie mnogiej mają pole plural = true (W-94)', () => {
+    const plural = wordsData.words
+      .filter((word) => word.plural === true)
+      .map((word) => word.id)
+      .sort();
+    expect(plural).toEqual([
+      'gloves',
+      'headphones',
+      'jeans',
+      'shoes',
+      'shorts',
+      'socks',
+      'trainers',
+      'trousers',
+    ]);
   });
 
   it('każde słówko ma unikalne id', () => {
@@ -247,5 +276,48 @@ describe('texts.json', () => {
       expect(typeof entry.pl).toBe('string');
       expect(typeof entry.en).toBe('string');
     }
+  });
+});
+
+
+describe('mine.json', () => {
+  it('ma wszystkie liczby i progi kopalni (W-94, W-95)', () => {
+    const numeric: (keyof MineData)[] = [
+      'version',
+      'unit',
+      'rocks',
+      'rocksDeep',
+      'deepFrom',
+      'demonstrativeFrom',
+      'demonstrativeTo',
+      'topicFrom',
+      'lampFrom',
+      'lampSeconds',
+      'sentenceFrom',
+      'sentenceSeconds',
+      'goldEvery',
+      'goldMultiplier',
+      'cracksToCollapse',
+      'collapseDivisor',
+      'missedReturnMin',
+      'missedReturnMax',
+      'wrongFeedbackSeconds',
+      'stopsEvery',
+      'medalBronze',
+      'medalSilver',
+      'medalGold',
+      'goldMasteredWords',
+    ];
+    for (const key of numeric) {
+      const value = mineData[key];
+      if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+        throw new Error(`mine.json: złe pole ${String(key)} = ${String(value)}`);
+      }
+    }
+    expect(mineData.rocks).toBeLessThan(mineData.rocksDeep);
+    expect(mineData.medalBronze).toBeLessThan(mineData.medalSilver);
+    expect(mineData.medalSilver).toBeLessThan(mineData.medalGold);
+    expect(mineData.missedReturnMin).toBeLessThanOrEqual(mineData.missedReturnMax);
+    expect(mineData.wrongFeedbackSeconds).toBeGreaterThanOrEqual(2);
   });
 });

@@ -19,6 +19,7 @@ import {
 import type { BattleState, CardPlayResult } from '../src/systems/battle';
 import { resolveEnemyTurn } from '../src/systems/combat';
 import type { WordProgressMap } from '../src/systems/difficulty';
+import { createEmptyWordProgress } from '../src/systems/wordStages';
 import type { DeckCard, Enemy } from '../src/systems/types';
 
 function enemy(id: string, hp: number, name = id): Enemy {
@@ -107,8 +108,8 @@ describe('createBattle', () => {
 
 describe('KRYTYK (W-85)', () => {
   const progress: WordProgressMap = {
-    known: { streak: 1, lastWrong: false },
-    wrong: { streak: 0, lastWrong: true },
+    known: { ...createEmptyWordProgress(), streak: 1, lastWrong: false },
+    wrong: { ...createEmptyWordProgress(), streak: 0, lastWrong: true },
   };
 
   it('pada tylko na słowo, którego ostatnia odpowiedź była dobra', () => {

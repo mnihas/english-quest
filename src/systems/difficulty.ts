@@ -10,19 +10,13 @@
 
 import type { Rng } from './rng';
 import type { Word } from './types';
+import { createEmptyWordProgress } from './wordStages';
+import type { WordProgress, WordProgressMap } from './wordStages';
+
+export type { WordProgress, WordProgressMap } from './wordStages';
 
 /** Ile dobrych odpowiedzi z rzędu czyni słowo „opanowanym”. */
 export const MASTERY_STREAK = 3;
-
-export interface WordProgress {
-  /** Ile poprawnych odpowiedzi z rzędu (0 po pomyłce). */
-  readonly streak: number;
-  /** Czy ostatnia odpowiedź na to słowo była zła. */
-  readonly lastWrong: boolean;
-}
-
-/** Postęp wszystkich słówek: id słówka → zapis. */
-export type WordProgressMap = Record<string, WordProgress>;
 
 /** Czy słówko jest już opanowane (3 dobre odpowiedzi z rzędu). */
 export function isMastered(progress: WordProgressMap, wordId: string): boolean {
@@ -52,10 +46,12 @@ export function recordAnswer(
   wordId: string,
   correct: boolean,
 ): WordProgressMap {
-  const current = progress[wordId] ?? { streak: 0, lastWrong: false };
-  const next: WordProgress = correct
-    ? { streak: current.streak + 1, lastWrong: false }
-    : { streak: 0, lastWrong: true };
+  const current = progress[wordId] ?? createEmptyWordProgress();
+  const next: WordProgress = {
+    ...current,
+    streak: correct ? current.streak + 1 : 0,
+    lastWrong: !correct,
+  };
 
   return { ...progress, [wordId]: next };
 }

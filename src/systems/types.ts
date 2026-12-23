@@ -21,12 +21,61 @@ export interface Word {
   level: number;
   /** Nazwa pliku ikony w public/assets lub null, gdy ikony nie ma. */
   icon: string | null;
+  /** Liczba mnoga (np. „headphones”); potrzebne w kopalni do this/these (W-94). */
+  plural?: boolean;
 }
 
 /** Zawartość pliku src/data/words.json. */
 export interface WordsData {
   version: number;
   words: Word[];
+}
+
+/**
+ * Liczby i progi kopalni z `src/data/mine.json` (W-94, W-95).
+ * Wszystkie wartości zmienia się tutaj, nie w kodzie scen.
+ */
+export interface MineData {
+  version: number;
+  /** Rozdział podręcznika, którego słówka trafiają do kopalni. */
+  unit: number;
+  /** Liczba skał na poziomach 1–10. */
+  rocks: number;
+  /** Liczba skał od poziomu `deepFrom`. */
+  rocksDeep: number;
+  /** Od tego poziomu są 4 skały. */
+  deepFrom: number;
+  /** Poziomy z this/that/these/those (włącznie). */
+  demonstrativeFrom: number;
+  demonstrativeTo: number;
+  /** Od tego poziomu błędne skały pochodzą z tego samego tematu. */
+  topicFrom: number;
+  /** Od tego poziomu działa lampa z limitem `lampSeconds`. */
+  lampFrom: number;
+  lampSeconds: number;
+  /** Od tego poziomu na zmianę słowa i zdania z luką. */
+  sentenceFrom: number;
+  sentenceSeconds: number;
+  /** Co ile poziomów jest „Złota żyła!”. */
+  goldEvery: number;
+  goldMultiplier: number;
+  /** Po tylu pęknięciach strop się wali. */
+  cracksToCollapse: number;
+  /** Przez ile dzielimy rudę przy zawaleniu (2 = traci połowę). */
+  collapseDivisor: number;
+  /** Pomylone słowo wraca po `missedReturnMin`–`missedReturnMax` poziomach. */
+  missedReturnMin: number;
+  missedReturnMax: number;
+  /** Ile sekund widać poprawną parę po złej skale (min. 2 s, W-94). */
+  wrongFeedbackSeconds: number;
+  /** Co ile poziomów odblokowuje się przystanek windy. */
+  stopsEvery: number;
+  /** Przejście poziomu `medalBronze` daje brązowy medal itd. */
+  medalBronze: number;
+  medalSilver: number;
+  medalGold: number;
+  /** Ile opanowanych słówek krainy potrzeba do złotego medalu. */
+  goldMasteredWords: number;
 }
 
 /** Trzy błędne odpowiedzi zdania, zawsze różne od poprawnej. */

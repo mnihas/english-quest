@@ -37,7 +37,7 @@ import {
   resolveMistakeWord,
 } from '../systems/deck';
 import type { DeckState, HandCard } from '../systems/deck';
-import { pickWord, recordAnswer } from '../systems/difficulty';
+import { pickWord } from '../systems/difficulty';
 import type { WordProgressMap } from '../systems/difficulty';
 import {
   CARD_WORDS,
@@ -57,6 +57,7 @@ import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { localDateKey, recordWordAnswer } from '../systems/wordStages';
 import { createTable, recordPlay, resetTurn } from '../systems/table';
 import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
@@ -1562,8 +1563,8 @@ export class BattleScene extends Phaser.Scene {
     const wordId = this.currentWordId;
     const criticHit = isCorrect && isCriticAnswer(this.progress, wordId, answerMs);
 
-    this.progress = recordAnswer(this.progress, wordId, isCorrect);
-    // Każda odpowiedź zapisuje postęp słowa (W-85).
+    this.progress = recordWordAnswer(this.progress, wordId, isCorrect, 'arena', localDateKey(new Date()));
+    // Każda odpowiedź zapisuje postęp słowa i stopień (W-85, W-96).
     this.persistSave();
     // Słowo znika z kolejki pomylonych dopiero po odpowiedzi (W-86).
     this.deck = resolveMistakeWord(this.deck, wordId);

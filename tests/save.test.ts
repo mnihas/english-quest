@@ -8,6 +8,7 @@ import {
   writeSave,
 } from '../src/systems/save';
 import type { StorageLike } from '../src/systems/save';
+import { createEmptyWordProgress } from '../src/systems/wordStages';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -20,6 +21,8 @@ function memoryStorage(): StorageLike & { data: Map<string, string> } {
   };
 }
 
+const emptyEntry = createEmptyWordProgress();
+
 describe('loadSave', () => {
   it('brak zapisu daje czysty zapis z wersją', () => {
     const save = loadSave(memoryStorage());
@@ -27,14 +30,26 @@ describe('loadSave', () => {
     expect(save.version).toBe(SAVE_VERSION);
     expect(save.records).toEqual({ longestCombo: 0, fastestRunMs: null });
     expect(save.words).toEqual({});
+    expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
   });
 
   it('czyta zapisany stan', () => {
     const storage = memoryStorage();
     const save = createEmptySave();
     save.records = { longestCombo: 7, fastestRunMs: 123456 };
-    save.words = { jacket: { streak: 3, lastWrong: false } };
+    save.words = {
+      jacket: {
+        ...emptyEntry,
+        streak: 3,
+        lastWrong: false,
+        stage: 'consolidated',
+        stageDate: '2026-12-22',
+        games: ['arena', 'mine'],
+        wrongDate: '2026-12-20',
+      },
+    };
     save.tutorialSeen = true;
+    save.mine = { deepestLevel: 12, stops: [5, 10], ore: 34, bestMedal: 'bronze' };
     writeSave(save, storage);
 
     expect(loadSave(storage)).toEqual(save);
@@ -50,22 +65,70 @@ describe('loadSave', () => {
     expect(loadSave(old)).toEqual(createEmptySave());
   });
 
-  it('czyta zapis w wersji 1 i dokłada pole tutorialSeen', () => {
+  it('czyta zapis w wersji 1 i dokłada tutorialSeen oraz stopnie słówek', () => {
     const storage = memoryStorage();
     storage.setItem(
       SAVE_KEY,
       JSON.stringify({
         version: 1,
         records: { longestCombo: 6, fastestRunMs: 42000 },
-        words: { jacket: { streak: 2, lastWrong: false } },
+        words: {
+          jacket: { streak: 2, lastWrong: false },
+          newone: { streak: 0, lastWrong: false },
+        },
       }),
     );
 
     const save = loadSave(storage);
     expect(save.version).toBe(SAVE_VERSION);
     expect(save.records).toEqual({ longestCombo: 6, fastestRunMs: 42000 });
-    expect(save.words).toEqual({ jacket: { streak: 2, lastWrong: false } });
+    expect(save.words).toEqual({
+      jacket: {
+        ...emptyEntry,
+        streak: 2,
+        lastWrong: false,
+        stage: 'known',
+        stageDate: null,
+        games: ['arena'],
+        wrongDate: null,
+      },
+      newone: {
+        ...emptyEntry,
+        streak: 0,
+        lastWrong: false,
+        stage: 'new',
+        stageDate: null,
+        games: [],
+        wrongDate: null,
+      },
+    });
     expect(save.tutorialSeen).toBe(false);
+    expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
+  });
+
+  it('migruje zapis w wersji 2: słowa z serią dostają stopnie, kopalnia startuje pusta', () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 2,
+        records: { longestCombo: 3, fastestRunMs: null },
+        words: { shoes: { streak: 1, lastWrong: false } },
+        tutorialSeen: true,
+      }),
+    );
+
+    const save = loadSave(storage);
+    expect(save.version).toBe(SAVE_VERSION);
+    expect(save.tutorialSeen).toBe(true);
+    expect(save.words.shoes).toEqual({
+      ...emptyEntry,
+      streak: 1,
+      lastWrong: false,
+      stage: 'known',
+      games: ['arena'],
+    });
+    expect(save.mine).toEqual({ deepestLevel: 0, stops: [], ore: 0, bestMedal: 'none' });
   });
 
   it('pomija uszkodzone wpisy słówek i rekordów', () => {
@@ -76,7 +139,14 @@ describe('loadSave', () => {
         version: SAVE_VERSION,
         records: { longestCombo: -3, fastestRunMs: 'szybko' },
         words: {
-          dobre: { streak: 2, lastWrong: false },
+          dobre: {
+            streak: 2,
+            lastWrong: false,
+            stage: 'consolidated',
+            stageDate: '2026-12-22',
+            games: ['arena'],
+            wrongDate: null,
+          },
           zle: { streak: 'duzo', lastWrong: false },
           brak: null,
         },
@@ -85,7 +155,49 @@ describe('loadSave', () => {
 
     const save = loadSave(storage);
     expect(save.records).toEqual({ longestCombo: 0, fastestRunMs: null });
-    expect(save.words).toEqual({ dobre: { streak: 2, lastWrong: false } });
+    expect(save.words).toEqual({
+      dobre: {
+        streak: 2,
+        lastWrong: false,
+        stage: 'consolidated',
+        stageDate: '2026-12-22',
+        games: ['arena'],
+        wrongDate: null,
+      },
+    });
+  });
+
+  it('naprawia uszkodzone dane kopalni i stopni', () => {
+    const storage = memoryStorage();
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: SAVE_VERSION,
+        words: {
+          dobre: {
+            streak: 1,
+            lastWrong: false,
+            stage: 'zly-stopien',
+            stageDate: 'wczoraj',
+            games: ['arena', 'kosmos'],
+            wrongDate: 5,
+          },
+        },
+        mine: { deepestLevel: -2, stops: [10, 'x', 5, 10], ore: 3.5, bestMedal: 'diament' },
+      }),
+    );
+
+    const save = loadSave(storage);
+    expect(save.words.dobre).toEqual({
+      ...emptyEntry,
+      streak: 1,
+      lastWrong: false,
+      stage: 'known',
+      stageDate: null,
+      games: ['arena'],
+      wrongDate: null,
+    });
+    expect(save.mine).toEqual({ deepestLevel: 0, stops: [5, 10], ore: 0, bestMedal: 'none' });
   });
 });
 
