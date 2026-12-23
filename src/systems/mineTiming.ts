@@ -7,6 +7,9 @@ export const NEW_ROUND_INPUT_DELAY_MS = 350;
 export const OVERLAY_INPUT_DELAY_MS = 400;
 export const COLLAPSE_FALL_MS = 1000;
 
+/** Zjazd po dobrej skale: obraz przesuwa się w górę o tej chwili (W-108). */
+export const DESCEND_MS = 300;
+
 /** Po uderzeniu młota `correct` albo `wrong` gra dopiero po tej chwili (W-107). */
 export const HIT_FOLLOWUP_MS = 120;
 

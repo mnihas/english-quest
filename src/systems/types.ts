@@ -119,6 +119,26 @@ export interface MineUpgrades {
   support: number;
 }
 
+/** Jedna komora w kopalni: rysunek 76×58, gdzie znak = kolor (W-108). */
+export interface MineRoom {
+  id: string;
+  /** Ostatnia cyfra poziomu, do której należy komora (0–9). */
+  levelDigit: number;
+  rows: string[];
+}
+
+/** Zawartość pliku `src/data/mineRooms.json` (W-108). */
+export interface MineRoomsData {
+  version: number;
+  width: number;
+  height: number;
+  /** Stałe kolory znaków: `#rrggbb`. */
+  palette: Record<string, string>;
+  /** Znaki kolorowane z krainy, np. `L` → `rock.0`, `n` → `next.ore.0`. */
+  biomePalette: Record<string, string>;
+  rooms: MineRoom[];
+}
+
 /** Rysunki warsztatu z `workshopArt.json` (W-111). */
 export interface WorkshopArtData {
   version: number;
