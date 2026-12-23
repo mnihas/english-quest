@@ -162,7 +162,7 @@ poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY (kafelki Kenney, które są już w repo).
 
 - **Ekran wyboru** (`MenuScene`, `src/systems/menuLayout.ts`): to jest ekran główny (5). Pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem „Opanowane X z Y” stoi na górnym pasku razem z tytułem; niżej dwa pola min. 280×200 „Arena” (najdłuższa seria) i „Kopalnia” (rekord głębokości i medal): góra pola to miejsce na mapie wyspy, dół to tabliczka 168 px z ikoną, napisami i przyciskiem „Graj” (W-104, `src/systems/worldMapArt.ts`, `src/ui/worldMap.ts`); zębatka ustawień w prawym górnym rogu. Lista gier jest w `src/data/games.json` — następna mini gra to wpis w danych. Ekran otwiera się od razu po wczytaniu gry.
-- **Drzewa na mapie** (W-112): z `src/data/worldTrees.json`, rysowane od najmniejszego y stopy. Każde drzewo to 2 kawałki kafelków Tiny Town (kafelek, wiersze od–do włącznie, przesunięcie y względem stopy):
+- **Drzewa na mapie** (W-113): z `src/data/worldTrees.json`, rysowane od najmniejszego y stopy. Każde drzewo to 2 kawałki kafelków Tiny Town (kafelek, wiersze od–do włącznie, przesunięcie y względem stopy):
 
   | Rodzaj | Korona | Dół z pniem |
   |---|---|---|
