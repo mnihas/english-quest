@@ -6,6 +6,10 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Kopalnia przed testem z synem dostaje samouczek, dźwięk młota i 10 różnych komór w każdej krainie**
+  (W-106, W-107, W-108). *Powód:* Michał: poziomy wyglądają tak samo, uderzenia nie słychać i nie
+  wiadomo, o co w kopalni chodzi. Samouczek można otworzyć w każdej chwili.
+- **Kod gry pisze Hermes; Claude projektuje, opisuje zadania i sprawdza.** *Powód:* decyzja Michała.
 - **Ekran wyboru jako żywa mapa wyspy i nowa grafika kopalni** (W-104, W-105). *Powód:* Michał:
   ekran wyboru i kopalnia mają zachęcać do grania. Mapa jest miejscem na przyszłą wioskę (W-98).
 - **Porządki w kodzie na raty** (W-103, zadania 2.34–2.36): wspólne klocki przed ekranami kopalni,

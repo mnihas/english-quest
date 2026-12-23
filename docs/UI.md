@@ -159,6 +159,22 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 - **Drużyna:** 3 duże karty w kolorach frakcji, na każdej dwie karty, które dostanie gracz.
 - **Cecha wroga:** ikona 26 px przy imieniu i słowo przed imieniem, np. „Wściekły Troll”.
 
+### 5.3 Samouczek kopalni [plan, W-106]
+
+- **Okienko:** `ModalPanel`, najwyżej 720×444 na środku, tytuł „Jak grać?” (Press Start 2P 24 px), obrazek ok. 170 px wysokości, zdanie VT323 30 px (najwyżej 2 linie), kropki stron, na dole przyciski 180×64: po lewej „Zamknij”, po prawej „Dalej” (na ostatniej stronie „Gram!”), a między nimi od strony 2 „Wstecz”.
+- **Przycisk „?”:** 44×44, po lewej od wyciszenia, odstęp 8 px. W okienku przystanków „Jak grać?” stoi w jednym rzędzie z „Anuluj”, więc okienko nie rośnie (musi się zmieścić z 9 przystankami).
+- **Obrazki** z rzeczy, które gracz zobaczy w grze (tekstury skał, bohater, kilof, wagonik z `mineRooms.json`), bez nowych plików.
+
+| Strona | Obrazek | Po polsku | Po angielsku |
+|---|---|---|---|
+| 1 | tablica „skarpetki”, skała „socks”, kilof | Przeczytaj polskie słowo i rozbij skałę z jego angielską nazwą. | Read the Polish word and smash the rock with its English name. |
+| 2 | rozbita skała, strzałka w dół, ruda | Dobra skała daje rudę i prowadzi głębiej. Im głębiej, tym więcej rudy! | The right rock gives you ore and takes you deeper. Deeper means more ore! |
+| 3 | 3 rysy na stropie | Zła skała to pęknięcie. Po {cracks} pęknięciach strop się wali i tracisz połowę rudy. | A wrong rock makes a crack. After {cracks} cracks the roof falls and you lose half your ore. |
+| 4 | winda i wagonik z rudą | Windą wracasz, kiedy chcesz, z całą rudą. Wracasz czy ryzykujesz? | Take the lift back any time and keep all your ore. Go back or risk it? |
+| 5 | złota skała i lampa | Co {gold} poziomów jest złota żyła i nowy przystanek. Od poziomu {lamp} pilnuj lampy, bo gaśnie! | Every {gold} levels there is gold and a new stop. From level {lamp} watch the lamp, it goes out! |
+
+`{cracks}` = `cracksToCollapse`, `{gold}` = `goldEvery`, `{lamp}` = `lampFrom` z `mine.json`. „połowa” odpowiada `collapseDivisor` 2.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
