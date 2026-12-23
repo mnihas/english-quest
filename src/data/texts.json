@@ -53,6 +53,82 @@
       "pl": "Wróć",
       "en": "Back"
     },
+    "mine.title": {
+      "pl": "KOPALNIA",
+      "en": "MINE"
+    },
+    "mine.record": {
+      "pl": "Rekord: {n}",
+      "en": "Best: {n}"
+    },
+    "mine.level": {
+      "pl": "Poziom {n}",
+      "en": "Level {n}"
+    },
+    "mine.ore": {
+      "pl": "Ruda: {n}",
+      "en": "Ore: {n}"
+    },
+    "mine.cracks": {
+      "pl": "Pęknięcia: {n}/{max}",
+      "en": "Cracks: {n}/{max}"
+    },
+    "mine.nextRock": {
+      "pl": "Następna skała: +{n}",
+      "en": "Next rock: +{n}"
+    },
+    "mine.nextRockGolden": {
+      "pl": "Następna skała: +{n} (złota żyła!)",
+      "en": "Next rock: +{n} (golden vein!)"
+    },
+    "mine.elevator": {
+      "pl": "Winda: wracam z rudą",
+      "en": "Lift: back with ore"
+    },
+    "mine.proximity.near": {
+      "pl": "tu, blisko",
+      "en": "here, near"
+    },
+    "mine.proximity.far": {
+      "pl": "tam, daleko",
+      "en": "there, far"
+    },
+    "mine.goldenPopup": {
+      "pl": "Złota żyła! +{n}",
+      "en": "Golden vein! +{n}"
+    },
+    "mine.orePopup": {
+      "pl": "+{n} rudy",
+      "en": "+{n} ore"
+    },
+    "mine.lampOut": {
+      "pl": "Zgasła lampa!",
+      "en": "The lamp went out!"
+    },
+    "mine.summary.title": {
+      "pl": "Wyprawa skończona",
+      "en": "Trip finished"
+    },
+    "mine.summary.collapsed": {
+      "pl": "Strop się zawalił! Została połowa rudy.",
+      "en": "The roof collapsed! Half the ore is left."
+    },
+    "mine.summary.level": {
+      "pl": "Poziom: {n}",
+      "en": "Level: {n}"
+    },
+    "mine.summary.ore": {
+      "pl": "Ruda: +{n}",
+      "en": "Ore: +{n}"
+    },
+    "mine.summary.record": {
+      "pl": "Nowy rekord!",
+      "en": "New record!"
+    },
+    "mine.summary.back": {
+      "pl": "Wróć",
+      "en": "Back"
+    },
     "settings.title": {
       "pl": "Ustawienia",
       "en": "Settings"
