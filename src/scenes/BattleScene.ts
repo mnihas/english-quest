@@ -81,6 +81,7 @@ import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { BattleTutorial } from '../ui/battleTutorial';
+import { ArenaBackdrop } from '../ui/arenaBackdrop';
 import { BattleAnimations } from '../ui/battleAnimations';
 import type { HandSlot } from '../ui/battleAnimations';
 import { CardView } from '../ui/cardView';
@@ -232,6 +233,7 @@ export class BattleScene extends Phaser.Scene {
   private questionModal!: QuestionModal;
 
   private tutorial!: BattleTutorial;
+  private backdrop!: ArenaBackdrop;
   private cardTip!: HintBubble;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
@@ -280,6 +282,8 @@ export class BattleScene extends Phaser.Scene {
     this.battle = createBattle({ enemies: ENEMIES });
     this.deck = createDeck(CARDS, STARTING_DECK, this.rng);
     this.runStartedAt = this.time.now;
+
+    this.backdrop = new ArenaBackdrop(this);
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
@@ -473,6 +477,7 @@ export class BattleScene extends Phaser.Scene {
       // Okienek i napisów tu nie ruszamy: Phaser już je zniszczył, a dotknięcie ich
       // rzuca błąd i zatrzymuje całą grę.
       this.voice.destroy();
+      this.backdrop.release();
       cancelSpeech();
       this.sound.stopAll();
       this.missPairId += 1;
@@ -1559,6 +1564,9 @@ export class BattleScene extends Phaser.Scene {
       ? Math.max(1, Math.min(3, this.rewardCards.length))
       : this.deck.hand.length;
     const l = layoutBattle(width, handCount);
+
+    // --- Tło areny pod wszystkimi obiektami sceny (W-114) ---
+    this.backdrop.layout(l, height, this.mode === 'reward' || this.mode === 'end');
 
     // --- Górny pasek y 0–50: serca, tarcza, combo | Talia, dźwięk (44×44) ---
     this.muteButton.setRect(

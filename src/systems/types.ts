@@ -367,6 +367,25 @@ export interface WorldTreesData {
   trees: Array<[WorldTreeKind, number, number]>;
 }
 
+/** Jedna osoba widowni areny: [x w segmencie, y, numer koszuli, numer wyglądu]. */
+export type ArenaCrowdEntry = [number, number, number, number];
+
+/** Zawartość pliku src/data/arenaArt.json (W-114). */
+export interface ArenaArtData {
+  version: number;
+  /** Szerokość segmentu muru w dużych pikselach. */
+  width: number;
+  /** Od którego wiersza powtarza się ciemna podłoga pod kartami. */
+  repeatFromRow: number;
+  palette: Record<string, string>;
+  shirts: string[];
+  /** Pary [skóra, włosy] dla widowni. */
+  looks: Array<[string, string]>;
+  outline: string;
+  crowd: ArenaCrowdEntry[];
+  rows: string[];
+}
+
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */
 export interface TextsData {
   version: number;

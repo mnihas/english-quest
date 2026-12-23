@@ -5,6 +5,7 @@
  * po JSON-y każdy u siebie. Czysty TypeScript bez Phasera — da się testować.
  */
 
+import rawArenaArt from '../data/arenaArt.json';
 import rawDeck from '../data/deck.json';
 import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
@@ -15,10 +16,12 @@ import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
 import rawWorkshopArt from '../data/workshopArt.json';
 import rawWorldTrees from '../data/worldTrees.json';
+import { parseArenaArt } from './arenaArt';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
 import { parseMineRooms } from './mineArt';
 import type {
+  ArenaArtData,
   DeckData,
   EffectsData,
   EnemiesData,
@@ -35,6 +38,9 @@ import type {
 } from './types';
 
 const WORDS_DATA = rawWords as unknown as WordsData;
+
+/** Rysunek areny z `arenaArt.json`, sprawdzony przy starcie (W-114). */
+export const ARENA_ART = parseArenaArt(rawArenaArt as unknown as ArenaArtData);
 
 /** Wrogowie w kolejności walk, sprawdzeni przy starcie. */
 export const ENEMIES = parseEnemies(rawEnemies as unknown as EnemiesData);
