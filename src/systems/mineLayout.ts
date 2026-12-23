@@ -364,7 +364,7 @@ export function layoutMineTutorial(
   const centerX = Math.round(panelLeft + panelWidth / 2);
 
   const title = rect(innerLeft, panelTop + pad, innerWidth, 34);
-  const image = rect(centerX - 120, title.y + title.height + 8, 240, 170);
+  const image = rect(innerLeft, title.y + title.height + 8, innerWidth, 170);
   const text = rect(innerLeft, image.y + image.height + 10, innerWidth, 68);
   const dots = rect(innerLeft, text.y + text.height + 8, innerWidth, 16);
   const buttonsTop = panelTop + panelHeight - pad - buttonHeight;

@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import rawTexts from '../src/data/texts.json';
 import uiSource from '../src/ui/mineTutorial.ts?raw';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 import { MINE_DATA } from '../src/systems/gameData';
+import { text } from '../src/systems/texts';
+import type { TextsData } from '../src/systems/types';
 import {
   MINE_TUTORIAL_PAGES,
   MINE_TUTORIAL_PAGE_COUNT,
@@ -79,6 +82,38 @@ describe('samouczek kopalni — treść (W-106)', () => {
     expect(mineTutorialPageText(5)).toBe('');
     expect(mineTutorialPageText(-1)).toBe('');
   });
+
+  it('każda strona w każdym języku mieści się w 2 liniach przy 56 znakach', () => {
+    const texts = (rawTexts as unknown as TextsData).texts;
+    const vars = {
+      cracks: MINE_DATA.cracksToCollapse,
+      gold: MINE_DATA.goldEvery,
+      lamp: MINE_DATA.lampFrom,
+    };
+    const wrap = (value: string, max: number): string[] => {
+      const lines: string[] = [];
+      let current = '';
+      for (const word of value.trim().split(/\s+/)) {
+        const candidate = current === '' ? word : `${current} ${word}`;
+        if (candidate.length <= max) current = candidate;
+        else {
+          if (current !== '') lines.push(current);
+          current = word;
+        }
+      }
+      if (current !== '') lines.push(current);
+      return lines;
+    };
+    for (let page = 1; page <= MINE_TUTORIAL_PAGE_COUNT; page += 1) {
+      const key = `mine.tutorial.page${String(page)}`;
+      for (const lang of ['pl', 'en'] as const) {
+        const raw = texts[key]?.[lang] ?? '';
+        expect(raw, key).not.toContain('\n');
+        const filled = text(key, vars, lang);
+        expect(wrap(filled, 56).length, `${key}.${lang}: "${filled}"`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
 });
 
 describe('samouczek kopalni — strony (W-106)', () => {
@@ -101,6 +136,9 @@ describe('samouczek kopalni — podpięcie w scenie i okienku (W-106)', () => {
     expect(uiSource).toContain('mine.tutorial.title');
     expect(uiSource).toContain("'mine.tutorial.done'");
     expect(uiSource).toContain('rawMineRooms');
+    expect(uiSource).toMatch(
+      /private changePage[\s\S]*this\.layout\(this\.lastWidth, this\.lastHeight, this\.lastInsets\)/,
+    );
   });
 
   it('scena ma „?” na pasku, „Jak grać?” w okienku przystanków i zapis flagi', () => {

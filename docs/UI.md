@@ -161,7 +161,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 ### 5.3 Samouczek kopalni (W-106)
 
-- **Okienko:** `ModalPanel`, najwyżej 720×444 na środku, tytuł „Jak grać?” (Press Start 2P 24 px), obrazek ok. 170 px wysokości, zdanie VT323 30 px (najwyżej 2 linie), kropki stron, na dole przyciski 180×64: po lewej „Zamknij”, po prawej „Dalej” (na ostatniej stronie „Gram!”), a między nimi od strony 2 „Wstecz”.
+- **Okienko:** `ModalPanel`, najwyżej 720×444 na środku, tytuł „Jak grać?” (Press Start 2P 24 px), obrazek 680×170 na całą szerokość środka okienka, zdanie VT323 30 px (najwyżej 2 linie), kropki stron, na dole przyciski 180×64: po lewej „Zamknij”, po prawej „Dalej” (na ostatniej stronie „Gram!”), a między nimi od strony 2 „Wstecz”.
 - **Przycisk „?”:** 44×44, po lewej od wyciszenia, odstęp 8 px. W okienku przystanków „Jak grać?” stoi w jednym rzędzie z „Anuluj”, więc okienko nie rośnie (musi się zmieścić z 9 przystankami).
 - **Obrazki** z rzeczy, które gracz zobaczy w grze (tekstury skał, bohater, kilof, wagonik z `mineRooms.json`), bez nowych plików.
 
@@ -198,3 +198,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-23 | Karty na ekranie wyboru z obrazkami z Kenney i poprawnym układem rekordu/medalu; skały w kopalni na kamiennych kafelkach; większe rysy poza lampą; listy podsumowania min. 5 wierszy; blokada dotknięć 350/400 ms | poprawki po zadaniu 2.33 (W-94–W-97) |
 | 2026-12-23 | Mapa wyspy na ekranie wyboru, przycisk „Graj”, nowa grafika kopalni; pole dotyku skał i pól gier poprawione (było przesunięte w lewo i do góry) | ekran ma zachęcać do grania (W-104, W-105); dotknięcie prawego brzegu skały wybierało sąsiednią |
 | 2026-12-23 | Samouczek kopalni „Jak grać?” (5 stron), przycisk „?” na pasku górnym i „Jak grać?” obok „Anuluj” w okienku przystanków | dziecko ma wiedzieć, o co chodzi w kopalni, i móc wrócić do zasad w każdej chwili (W-106) |
+| 2026-12-23 | Samouczek kopalni: „Wstecz” liczy się od nowa po zmianie strony, obrazki 680×170 na całą szerokość okienka, teksty EN bez złamania w środku zdania | „Wstecz” lądowało w lewym górnym rogu, obrazki na siebie nachodziły, a strona 3 EN miała 3 linie i zakrywała kropki (W-106) |

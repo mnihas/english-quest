@@ -227,7 +227,7 @@
     },
     "mine.tutorial.page3": {
       "pl": "Zła skała to pęknięcie. Po {cracks} pęknięciach strop się wali i tracisz połowę rudy.",
-      "en": "A wrong rock makes a crack.\nAfter {cracks} cracks the roof falls and you lose half your ore."
+      "en": "A wrong rock makes a crack. After {cracks} cracks the roof falls and you lose half your ore."
     },
     "mine.tutorial.page4": {
       "pl": "Windą wracasz, kiedy chcesz, z całą rudą. Wracasz czy ryzykujesz?",
@@ -235,7 +235,7 @@
     },
     "mine.tutorial.page5": {
       "pl": "Co {gold} poziomów jest złota żyła i nowy przystanek. Od poziomu {lamp} pilnuj lampy, bo gaśnie!",
-      "en": "Every {gold} levels there is gold and a new stop.\nFrom level {lamp} watch the lamp, it goes out!"
+      "en": "Every {gold} levels there is gold and a new stop. From level {lamp} watch the lamp, it goes out!"
     },
     "settings.title": {
       "pl": "Ustawienia",

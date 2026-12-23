@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import rawMineRooms from '../data/mineRooms.json';
-import { TILE_SHEETS } from '../systems/assets';
+import { HERO_TEXTURE, TILE_SHEETS } from '../systems/assets';
+import { MINE_DATA } from '../systems/gameData';
+import { oreForLevel } from '../systems/mine';
 import { mineBiome, type MineBiome } from '../systems/mineArt';
 import {
   MINE_TUTORIAL_PAGE_COUNT,
@@ -95,6 +97,9 @@ export class MineTutorial {
   private page = 0;
   private openState = false;
   private lastLayout: MineTutorialLayout | null = null;
+  private lastWidth = 0;
+  private lastHeight = 0;
+  private lastInsets: SafeAreaInsets | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -179,6 +184,9 @@ export class MineTutorial {
 
   layout(width: number, height: number, insets: SafeAreaInsets): void {
     if (!this.openState) return;
+    this.lastWidth = width;
+    this.lastHeight = height;
+    this.lastInsets = insets;
     const l = layoutMineTutorial(width, height, insets, this.page, MINE_TUTORIAL_PAGE_COUNT);
     this.lastLayout = l;
     this.modal.setBackdropSize(width, height);
@@ -226,8 +234,7 @@ export class MineTutorial {
     if (page === this.page) return;
     this.page = page;
     this.applyPage();
-    this.positionPage();
-    this.drawDots();
+    if (this.lastInsets !== null) this.layout(this.lastWidth, this.lastHeight, this.lastInsets);
   }
 
   private applyPage(): void {
@@ -270,127 +277,182 @@ export class MineTutorial {
     return container;
   }
 
-  /** Strona 1: tablica „skarpetki”, skała „socks” i kilof. */
-  private buildReadPage(container: Phaser.GameObjects.Container): void {
-    const g = this.scene.add.graphics();
-    g.fillStyle(0x1a1220, 1).fillRect(-119, -74, 108, 48);
-    g.fillStyle(0x6b4029, 1).fillRect(-115, -70, 100, 40);
-    g.fillStyle(0x9a5f3a, 1).fillRect(-115, -70, 100, 4);
-    container.add(g);
-    container.add(
-      crispText(this.scene, -65, -50, 'skarpetki', bodyStyle(24, TEXT_COLORS.body, {
-          align: 'center',
-        }))
-        .setOrigin(0.5, 0.5)
-        .setPadding(2),
-    );
+  /** Skała o dokładnym rozmiarze; współrzędne liczone od środka pola obrazka. */
+  private addRock(
+    container: Phaser.GameObjects.Container,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    golden = false,
+    variant = 0,
+  ): void {
     container.add(
       this.scene.add
-        .image(38, -8, rockTexture(this.scene, 156, 114, 1, false, 0))
+        .image(x, y, rockTexture(this.scene, width, height, 1, golden, variant))
         .setScale(ART_SCALE),
     );
+  }
+
+  /** Ciemna tabliczka z napisem na skale (jak w grze). */
+  private addPlate(
+    container: Phaser.GameObjects.Container,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    label: string,
+    color: string = TEXT_COLORS.body,
+  ): void {
+    const g = this.scene.add.graphics();
+    g.fillStyle(0x14121f, 0.9);
+    g.fillRoundedRect(x - width / 2, y - height / 2, width, height, 6);
+    container.add(g);
+    this.addLabel(container, x, y, label, color, 24);
+  }
+
+  private addLabel(
+    container: Phaser.GameObjects.Container,
+    x: number,
+    y: number,
+    label: string,
+    color: string = TEXT_COLORS.body,
+    size = 24,
+  ): void {
     container.add(
-      crispText(this.scene, 38, -8, 'socks', bodyStyle(26, TEXT_COLORS.question, {
-          align: 'center',
-        }))
+      crispText(this.scene, x, y, label, bodyStyle(size, color, { align: 'center' }))
         .setOrigin(0.5, 0.5)
         .setPadding(2),
     );
-    container.add(
-      this.scene.add
-        .image(-78, 48, TILE_SHEETS.town.key, 115)
-        .setScale(4)
-        .setAngle(18),
-    );
   }
 
-  /** Strona 2: rozbita skała, strzałka w dół i ruda. */
-  private buildDeeperPage(container: Phaser.GameObjects.Container): void {
-    container.add(
-      this.scene.add
-        .image(-44, -18, rockTexture(this.scene, 144, 102, 1, false, 1))
-        .setScale(ART_SCALE)
-        .setAngle(-8),
-    );
-    const chips = this.scene.add.graphics();
-    chips.fillStyle(0x7b8496, 1);
-    chips.fillRect(-112, 32, 9, 9);
-    chips.fillRect(-98, 46, 7, 7);
-    chips.fillStyle(0xffd166, 1);
-    chips.fillRect(46, 40, 16, 12);
-    chips.fillRect(66, 28, 12, 12);
-    chips.fillRect(30, 24, 10, 10);
-    chips.fillRect(80, 46, 9, 9);
-    container.add(chips);
-    const arrow = this.scene.add.graphics();
-    arrow.fillStyle(0xffd166, 1);
-    arrow.fillRect(26, -66, 16, 52);
-    arrow.fillTriangle(8, -14, 60, -14, 34, 20);
-    container.add(arrow);
-  }
-
-  /** Strona 3: 3 rysy na stropie. */
-  private buildCracksPage(container: Phaser.GameObjects.Container): void {
+  private addArrow(
+    container: Phaser.GameObjects.Container,
+    direction: 'right' | 'down' | 'up',
+    x: number,
+    y: number,
+    length: number,
+  ): void {
     const g = this.scene.add.graphics();
-    g.fillStyle(0x7d4d33, 1).fillRect(-118, -80, 236, 16);
-    g.fillStyle(0xb9764a, 1).fillRect(-118, -80, 236, 3);
-    g.lineStyle(4, 0xffb3c0, 0.95);
-    for (const offset of [-76, -18, 44]) {
-      const x = offset;
-      const y = -64;
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x + 12, y + 20);
-      g.lineTo(x - 4, y + 42);
-      g.lineTo(x + 10, y + 66);
-      g.lineTo(x, y + 92);
-      g.moveTo(x - 4, y + 42);
-      g.lineTo(x - 20, y + 54);
-      g.moveTo(x + 10, y + 66);
-      g.lineTo(x + 28, y + 78);
-      g.strokePath();
+    g.fillStyle(0xffd166, 1);
+    const shaft = 8;
+    const head = 12;
+    if (direction === 'right') {
+      g.fillRect(x, y - shaft / 2, length - head, shaft);
+      g.fillTriangle(x + length - head, y - head, x + length - head, y + head, x + length, y);
+    } else if (direction === 'down') {
+      g.fillRect(x - shaft / 2, y, shaft, length - head);
+      g.fillTriangle(x - head, y + length - head, x + head, y + length - head, x, y + length);
+    } else {
+      g.fillRect(x - shaft / 2, y + head, shaft, length - head);
+      g.fillTriangle(x - head, y + head, x + head, y + head, x, y);
     }
     container.add(g);
   }
 
-  /** Strona 4: winda i wagonik z rudą z `mineRooms.json`. */
+  /** Strona 1: bohater, kilof, tablica „skarpetki”, skała „socks” i ruda +1. */
+  private buildReadPage(container: Phaser.GameObjects.Container): void {
+    container.add(this.scene.add.image(-230, 10, HERO_TEXTURE).setScale(6));
+    container.add(
+      this.scene.add.image(-145, 10, TILE_SHEETS.town.key, 115).setScale(5).setAngle(40),
+    );
+    this.addRock(container, 20, 28, 150, 110, false, 0);
+    this.addPlate(container, 20, 28, 92, 38, 'socks');
+
+    const board = this.scene.add.graphics();
+    board.fillStyle(0x1a1220, 1).fillRect(20 - 85 - 4, -62 - 19 - 4, 170 + 8, 38 + 8);
+    board.fillStyle(0x6b4029, 1).fillRect(20 - 85, -62 - 19, 170, 38);
+    board.fillStyle(0x9a5f3a, 1).fillRect(20 - 85, -62 - 19, 170, 4);
+    container.add(board);
+    this.addLabel(container, 20, -62, 'skarpetki', TEXT_COLORS.body, 24);
+
+    this.addArrow(container, 'right', 115, 28, 40);
+    container.add(this.scene.add.image(220, 20, TILE_SHEETS.town.key, 93).setScale(5));
+    this.addLabel(container, 220, 70, '+1', TEXT_COLORS.good, 24);
+  }
+
+  /** Strona 2: trzy skały jak schody w dół, każda daje więcej rudy. */
+  private buildDeeperPage(container: Phaser.GameObjects.Container): void {
+    const spots: Array<[number, number, number]> = [
+      [-210, -50, 1],
+      [0, 0, 2],
+      [210, 50, 3],
+    ];
+    for (let index = 0; index < spots.length; index += 1) {
+      const [x, y, level] = spots[index]!;
+      this.addRock(container, x, y, 96, 66, false, index);
+      const amount = oreForLevel(level, MINE_DATA);
+      this.addPlate(container, x, y, 64, 30, `+${String(amount)}`);
+    }
+    this.addArrow(container, 'right', -128, -25, 56);
+    this.addArrow(container, 'down', -62, -15, 42);
+    this.addArrow(container, 'right', 72, 25, 56);
+    this.addArrow(container, 'down', 136, 28, 44);
+  }
+
+  /** Strona 3: belka stropu, 3 rysy i sypiące się kamienie pod trzecią. */
+  private buildCracksPage(container: Phaser.GameObjects.Container): void {
+    const g = this.scene.add.graphics();
+    g.fillStyle(0x1a1220, 1).fillRect(-280, -85, 560, 16);
+    g.fillStyle(0x7d4d33, 1).fillRect(-280, -85, 560, 14);
+    g.fillStyle(0xb9764a, 1).fillRect(-280, -85, 560, 3);
+    g.lineStyle(4, 0xffb3c0, 0.95);
+    for (const x of [-190, 0, 190]) {
+      g.beginPath();
+      g.moveTo(x, -67);
+      g.lineTo(x + 14, -44);
+      g.lineTo(x - 4, -20);
+      g.lineTo(x + 12, 6);
+      g.lineTo(x, 30);
+      g.moveTo(x - 4, -20);
+      g.lineTo(x - 22, -8);
+      g.moveTo(x + 12, 6);
+      g.lineTo(x + 30, 18);
+      g.strokePath();
+    }
+    container.add(g);
+    const stones: Array<[number, number, number, number]> = [
+      [150, 40, 16, 0x7b8496],
+      [178, 60, 20, 0x5c6475],
+      [205, 42, 14, 0x969fb0],
+      [228, 64, 12, 0x7b8496],
+      [190, 72, 12, 0x5c6475],
+    ];
+    const stoneG = this.scene.add.graphics();
+    for (const [x, y, size, color] of stones) {
+      stoneG.fillStyle(color, 1).fillRect(x - size / 2, y - size / 2, size, size);
+    }
+    container.add(stoneG);
+  }
+
+  /** Strona 4: winda z wagonikiem z `mineRooms.json` i strzałka w górę. */
   private buildLiftPage(container: Phaser.GameObjects.Container): void {
     const g = this.scene.add.graphics();
-    g.fillStyle(0x14121f, 1).fillRect(-118, -66, 74, 118);
-    g.lineStyle(4, 0xffd166, 1).strokeRect(-118, -66, 74, 118);
+    g.fillStyle(0x14121f, 1).fillRect(-88, -68, 176, 136);
+    g.lineStyle(4, 0xffd166, 1).strokeRect(-88, -68, 176, 136);
     g.lineStyle(3, 0xb9c2d3, 1);
     g.beginPath();
-    g.moveTo(-81, -84);
-    g.lineTo(-81, -60);
-    g.strokePath();
-    g.fillStyle(0x8b7fd0, 1).fillRect(-112, -22, 62, 6);
-    g.lineStyle(3, 0xffd166, 1);
-    g.beginPath();
-    g.moveTo(-81, -4);
-    g.lineTo(-81, 26);
-    g.moveTo(-96, 12);
-    g.lineTo(-81, 28);
-    g.lineTo(-66, 12);
+    g.moveTo(0, -85);
+    g.lineTo(0, -68);
     g.strokePath();
     container.add(g);
     const biome = mineBiome(1);
     const next = mineBiome(11);
     const key = paintRoomTexture(this.scene, 'cart', biome, next);
-    container.add(this.scene.add.image(48, -2, key).setScale(2));
+    container.add(this.scene.add.image(0, 0, key).setScale(2));
+    this.addArrow(container, 'up', 150, -58, 108);
   }
 
-  /** Strona 5: złota skała i lampa. */
+  /** Strona 5: złota skała +15 i pasek lampy wypełniony w 60%. */
   private buildGoldPage(container: Phaser.GameObjects.Container): void {
-    container.add(
-      this.scene.add
-        .image(-42, 10, rockTexture(this.scene, 150, 110, 1, true, 2))
-        .setScale(ART_SCALE),
-    );
+    this.addRock(container, -170, 0, 150, 110, true, 2);
+    const goldAmount = oreForLevel(MINE_DATA.goldEvery, MINE_DATA);
+    this.addPlate(container, -170, 0, 92, 38, `+${String(goldAmount)}`, TEXT_COLORS.title);
+
     const g = this.scene.add.graphics();
-    g.fillStyle(0x1b1730, 1).fillRoundedRect(26, -50, 88, 20, 6);
-    g.fillStyle(0xffd166, 1).fillRoundedRect(30, -46, 56, 12, 4);
-    g.lineStyle(3, 0x8b7fd0, 0.9).strokeRoundedRect(26, -50, 88, 20, 6);
-    g.fillStyle(0xffd166, 0.35).fillCircle(58, -40, 26);
+    g.fillStyle(0x1b1730, 1).fillRoundedRect(50, -10, 240, 20, 5);
+    g.fillStyle(0xffd166, 1).fillRoundedRect(52, -8, Math.round((240 - 4) * 0.6), 16, 4);
+    g.lineStyle(3, 0x8b7fd0, 0.9).strokeRoundedRect(50, -10, 240, 20, 5);
     container.add(g);
   }
 }

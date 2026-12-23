@@ -179,10 +179,12 @@ describe('layoutMineTutorial (W-106)', () => {
     for (const [label, insets] of INSETS) {
       describe(`${String(width)} px, ${label}`, () => {
         it('okienko najwyżej 720×444 mieści się na ekranie i nic się nie przecina', () => {
-          for (const page of [0, 1, 4]) {
+          for (const page of [0, 1, 2, 3, 4]) {
             const layout = layoutMineTutorial(width, 540, insets, page, 5);
             expect(layout.panel.width).toBeLessThanOrEqual(720);
             expect(layout.panel.height).toBeLessThanOrEqual(444);
+            expect(layout.image.width).toBeGreaterThanOrEqual(680);
+            expect(layout.image.height).toBe(170);
             expect(layout.panel.x).toBeGreaterThanOrEqual(insets.left);
             expect(layout.panel.y).toBeGreaterThanOrEqual(insets.top);
             expect(right(layout.panel)).toBeLessThanOrEqual(width - insets.right);
