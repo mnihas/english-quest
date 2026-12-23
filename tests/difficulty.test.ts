@@ -9,9 +9,15 @@ import {
 import type { WordProgressMap } from '../src/systems/difficulty';
 import { createRng } from '../src/systems/rng';
 import type { Word, WordsData } from '../src/systems/types';
+import { createEmptyWordProgress } from '../src/systems/wordStages';
+import type { WordProgress } from '../src/systems/wordStages';
 import rawWords from '../src/data/words.json';
 
 const wordsData = rawWords as unknown as WordsData;
+
+function entry(streak: number, lastWrong: boolean): WordProgress {
+  return { ...createEmptyWordProgress(), streak, lastWrong };
+}
 
 function word(id: string): Word {
   return {
@@ -28,38 +34,38 @@ function word(id: string): Word {
 describe('wordWeight', () => {
   it('nowe słowo ma wagę 4, opanowane 1, pomylone 6', () => {
     expect(wordWeight({}, 'nowe')).toBe(4);
-    expect(wordWeight({ nowe: { streak: 0, lastWrong: false } }, 'nowe')).toBe(4);
-    expect(wordWeight({ nowe: { streak: 1, lastWrong: false } }, 'nowe')).toBe(3);
-    expect(wordWeight({ nowe: { streak: MASTERY_STREAK, lastWrong: false } }, 'nowe')).toBe(1);
-    expect(wordWeight({ nowe: { streak: 1, lastWrong: true } }, 'nowe')).toBe(6);
+    expect(wordWeight({ nowe: entry(0, false) }, 'nowe')).toBe(4);
+    expect(wordWeight({ nowe: entry(1, false) }, 'nowe')).toBe(3);
+    expect(wordWeight({ nowe: entry(MASTERY_STREAK, false) }, 'nowe')).toBe(1);
+    expect(wordWeight({ nowe: entry(1, true) }, 'nowe')).toBe(6);
   });
 
   it('słowo jest opanowane po trzech dobrych odpowiedziach z rzędu', () => {
     expect(isMastered({}, 'a')).toBe(false);
-    expect(isMastered({ a: { streak: 2, lastWrong: false } }, 'a')).toBe(false);
-    expect(isMastered({ a: { streak: 3, lastWrong: false } }, 'a')).toBe(true);
+    expect(isMastered({ a: entry(2, false) }, 'a')).toBe(false);
+    expect(isMastered({ a: entry(3, false) }, 'a')).toBe(true);
   });
 });
 
 describe('recordAnswer', () => {
   it('poprawna odpowiedź zwiększa serię, zła ją zeruje', () => {
     const once = recordAnswer({}, 'a', true);
-    expect(once.a).toEqual({ streak: 1, lastWrong: false });
+    expect(once.a).toEqual(entry(1, false));
 
     const twice = recordAnswer(once, 'a', true);
-    expect(twice.a).toEqual({ streak: 2, lastWrong: false });
+    expect(twice.a).toEqual(entry(2, false));
 
     const wrong = recordAnswer(twice, 'a', false);
-    expect(wrong.a).toEqual({ streak: 0, lastWrong: true });
+    expect(wrong.a).toEqual(entry(0, true));
   });
 
   it('nie zmienia starej mapy i nie rusza innych słówek', () => {
-    const progress: WordProgressMap = { a: { streak: 2, lastWrong: false } };
+    const progress: WordProgressMap = { a: entry(2, false) };
     const next = recordAnswer(progress, 'b', true);
 
-    expect(progress).toEqual({ a: { streak: 2, lastWrong: false } });
-    expect(next.b).toEqual({ streak: 1, lastWrong: false });
-    expect(next.a).toEqual({ streak: 2, lastWrong: false });
+    expect(progress).toEqual({ a: entry(2, false) });
+    expect(next.b).toEqual(entry(1, false));
+    expect(next.a).toEqual(entry(2, false));
   });
 });
 
@@ -78,7 +84,7 @@ describe('pickWord', () => {
 
   it('nowe słowa wypadają częściej niż opanowane', () => {
     const list = [word('nowe'), word('opanowane')];
-    const progress: WordProgressMap = { opanowane: { streak: 3, lastWrong: false } };
+    const progress: WordProgressMap = { opanowane: entry(3, false) };
     const rng = createRng(3);
 
     let fresh = 0;
@@ -93,7 +99,7 @@ describe('pickWord', () => {
 
   it('pomylone słowo wypada częściej niż nowe', () => {
     const list = [word('pomylone'), word('nowe')];
-    const progress: WordProgressMap = { pomylone: { streak: 0, lastWrong: true } };
+    const progress: WordProgressMap = { pomylone: entry(0, true) };
     const rng = createRng(4);
 
     let wrong = 0;

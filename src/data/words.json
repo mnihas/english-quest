@@ -674,7 +674,8 @@
    "unit": 3,
    "topic": "possessions",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "comic",
@@ -755,7 +756,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "trousers",
@@ -764,7 +766,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "skirt",
@@ -791,7 +794,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "trainers",
@@ -800,7 +804,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "socks",
@@ -809,7 +814,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "hat",
@@ -845,7 +851,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   },
   {
    "id": "scarf",
@@ -863,7 +870,8 @@
    "unit": 3,
    "topic": "clothes",
    "level": 2,
-   "icon": null
+   "icon": null,
+   "plural": true
   }
  ]
 }

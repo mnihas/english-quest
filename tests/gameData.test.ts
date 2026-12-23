@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import rawDeck from '../src/data/deck.json';
 import rawEnemies from '../src/data/enemies.json';
+import rawMine from '../src/data/mine.json';
+import rawSentences from '../src/data/sentences.json';
 import rawWords from '../src/data/words.json';
 import {
   CARD_WORDS,
@@ -8,9 +10,18 @@ import {
   DECK_DATA,
   EFFECTS,
   ENEMIES,
+  MINE_DATA,
+  MINE_SENTENCES,
+  MINE_WORDS,
   STARTING_DECK,
 } from '../src/systems/gameData';
-import type { DeckData, EnemiesData, WordsData } from '../src/systems/types';
+import type {
+  DeckData,
+  EnemiesData,
+  MineData,
+  SentencesData,
+  WordsData,
+} from '../src/systems/types';
 
 const deckData = rawDeck as unknown as DeckData;
 const enemiesData = rawEnemies as unknown as EnemiesData;
@@ -32,5 +43,18 @@ describe('gameData (wspólne dane gry)', () => {
     expect(CARD_WORDS.length).toBeGreaterThan(0);
     expect(CARD_WORDS.every((word) => word.unit === 3)).toBe(true);
     expect(CARD_WORDS).toHaveLength(wordsData.words.filter((word) => word.unit === 3).length);
+  });
+
+  it('wczytuje dane kopalni i jej słówka oraz zdania z rozdziału 3', () => {
+    const mineData = rawMine as unknown as MineData;
+    const sentencesData = rawSentences as unknown as SentencesData;
+    expect(MINE_DATA).toEqual(mineData);
+    expect(MINE_DATA.unit).toBe(3);
+    expect(MINE_WORDS).toHaveLength(wordsData.words.filter((word) => word.unit === MINE_DATA.unit).length);
+    expect(MINE_WORDS.every((word) => word.unit === MINE_DATA.unit)).toBe(true);
+    expect(MINE_SENTENCES).toHaveLength(
+      sentencesData.sentences.filter((sentence) => sentence.unit === MINE_DATA.unit).length,
+    );
+    expect(MINE_SENTENCES.every((sentence) => sentence.unit === MINE_DATA.unit)).toBe(true);
   });
 });

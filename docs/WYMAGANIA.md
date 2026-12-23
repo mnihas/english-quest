@@ -119,7 +119,7 @@ Działająca próba kopalni: https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY
 |---|---|---|---|
 | W-40 | Rekordy: najdłuższe combo i najszybsza wygrana runa, napis „Nowy rekord!” | ✅ | Test: `tests/save.test.ts`. |
 | W-41 | Podpowiedzi w pierwszej walce pierwszej runy (3 dymki), potem już nie | ✅ | Po pokonaniu pierwszego wroga podpowiedzi nie wracają. |
-| W-42 | Cały stan w jednym `SaveData` z polem `version`, tylko przez `save.ts`; zły zapis nie wywala gry | 🟡 | Dziś zmiana wersji kasuje zapis. Docelowo migracja starego zapisu z testem, najpóźniej razem z W-95 (zadanie 2.32). |
+| W-42 | Cały stan w jednym `SaveData` z polem `version`, tylko przez `save.ts`; zły zapis nie wywala gry | ✅ | Migracja starego zapisu (wersje 1 i 2) działa od zadania 2.32; zły lub nieznany zapis daje czysty zapis. Testy: `tests/save.test.ts`. |
 
 ## Ekran i urządzenia
 

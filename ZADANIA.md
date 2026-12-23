@@ -47,7 +47,7 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 Zadania 1.7, 1.8, 2.5–2.10, 2.29 i 2.30 usunięte razem z wycofanymi wymaganiami; 2.14 weszło do 2.32.
 Kolejne mini gry (W-98–W-102, boss W-63) dostaną zadania po teście kopalni z synem Michała.
 
-- [ ] 2.32 Kopalnia i stopnie słówek, logika: `src/systems/mine.ts`, stopnie słówek, rekord, przystanki, medale, pole `plural` w `words.json`, nowa wersja `SaveData` z migracją starego zapisu; tylko `src/systems/` i dane, z testami. → W-94, W-95, W-96, W-42
+- [x] 2.32 Kopalnia i stopnie słówek, logika: `src/systems/mine.ts`, stopnie słówek, rekord, przystanki, medale, pole `plural` w `words.json`, nowa wersja `SaveData` z migracją starego zapisu; tylko `src/systems/` i dane, z testami. → W-94, W-95, W-96, W-42
 - [ ] 2.33 Kopalnia, ekrany: ekran wyboru z `MenuScene`, scena kopalni, wybór startu windy, podsumowanie wyprawy, pasek krainy; test układu. → W-94, W-95, W-96, W-97
 - [ ] 2.27 Arena, logika poziomów i różnych rund: `src/systems/run.ts` (skalowanie, kolejność, cechy, drużyny), zapis odblokowanego poziomu, testy. Po 2.33. → W-88, W-89
 - [ ] 2.28 Arena, ekrany: wybór poziomu i drużyny przed walką, cechy przy imieniu wroga; test układu. → W-88, W-89
