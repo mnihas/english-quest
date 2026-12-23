@@ -29,7 +29,8 @@ export function spawnFloatingText(
       align: 'center',
     }))
     .setOrigin(0.5)
-    .setPadding(2)
+    .setStroke('#14121f', 6)
+    .setPadding(4)
     .setDepth(1500);
 
   const delay = config.delayMs ?? 0;

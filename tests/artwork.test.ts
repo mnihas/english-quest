@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import gameCardSource from '../src/ui/gameCard.ts?raw';
 import hitAreaSource from '../src/ui/hitArea.ts?raw';
 import mineScene from '../src/scenes/MineScene.ts?raw';
-import { GAMES, parseWorldTrees, WORLD_TREES } from '../src/systems/gameData';
+import { GAMES, ARENA_ART, parseWorldTrees, WORLD_TREES } from '../src/systems/gameData';
+import {
+  ARENA_CROWD_GROUPS,
+  paintArenaBackdrop,
+  paintArenaCrowd,
+  parseArenaArt,
+} from '../src/systems/arenaArt';
+import rawArenaArt from '../src/data/arenaArt.json';
+import type { ArenaArtData } from '../src/systems/types';
 import { MINE_BIOMES, mineBiome, paintMineBackdrop, paintRock } from '../src/systems/mineArt';
 import { PixelBuffer } from '../src/systems/pixelBuffer';
 import { SUPPORTED_LANGS } from '../src/systems/i18n';
@@ -104,6 +112,92 @@ describe('pole dotyku skał i pól gier', () => {
     expect(hitAreaSource).toContain('setTo(width / 2, height / 2, width, height)');
     expect(gameCardSource).toContain('placeTopLeftHitArea(');
     expect(mineScene).toContain('placeTopLeftHitArea(');
+  });
+});
+
+describe('tło areny (W-114)', () => {
+  it('wiersze mają szerokość width i tylko znane znaki', () => {
+    const raw = rawArenaArt as unknown as ArenaArtData;
+    for (const row of raw.rows) {
+      expect(row).toHaveLength(raw.width);
+      for (const char of row) {
+        expect(raw.palette[char], char).toBeDefined();
+      }
+    }
+    const badLength = { ...raw, rows: [...raw.rows.slice(0, -1), 'abc'] } as ArenaArtData;
+    expect(() => parseArenaArt(badLength)).toThrow(RangeError);
+    const rows = [...raw.rows];
+    rows[0] = '?'.repeat(raw.width);
+    const badChar = { ...raw, rows } as ArenaArtData;
+    expect(() => parseArenaArt(badChar)).toThrow(RangeError);
+  });
+
+  it('wpisy widowni wskazują istniejące koszule i wyglądy', () => {
+    const raw = rawArenaArt as unknown as ArenaArtData;
+    for (const [x, y, shirt, look] of raw.crowd) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThanOrEqual(raw.width);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(shirt).toBeGreaterThanOrEqual(0);
+      expect(shirt).toBeLessThan(raw.shirts.length);
+      expect(look).toBeGreaterThanOrEqual(0);
+      expect(look).toBeLessThan(raw.looks.length);
+    }
+    const badShirt = {
+      ...raw,
+      crowd: [[15, 12, raw.shirts.length, 0]],
+    } as ArenaArtData;
+    expect(() => parseArenaArt(badShirt)).toThrow(RangeError);
+    const badLook = {
+      ...raw,
+      crowd: [[15, 12, 0, raw.looks.length]],
+    } as ArenaArtData;
+    expect(() => parseArenaArt(badLook)).toThrow(RangeError);
+  });
+
+  it('obraz 960×540, 1168×540 i 960×720 nie ma dziur', () => {
+    expect(ARENA_ART.rows.length).toBeGreaterThan(0);
+    for (const [width, height] of [[960, 540], [1168, 540], [960, 720]] as const) {
+      const image = paintArenaBackdrop(ARENA_ART, width, height);
+      expect(image.width).toBe(Math.ceil(width / 3));
+      expect(image.height).toBe(Math.ceil(height / 3));
+      for (let i = 3; i < image.data.length; i += 4) {
+        if (image.data[i] !== 255) {
+          throw new Error(`dziura w pikselu ${String(i)} (${String(width)}×${String(height)})`);
+        }
+      }
+    }
+  });
+
+  it('widownia ma trzy grupy, a każda rysuje ludzi w swoim kolorze', () => {
+    expect(ARENA_CROWD_GROUPS).toBe(3);
+    const width = 960;
+    const height = 540;
+    const painted = Array.from({ length: ARENA_CROWD_GROUPS }, (_unused, group) =>
+      paintArenaCrowd(ARENA_ART, width, height, group),
+    );
+    // Każda grupa ma czyjś kolor koszuli i puste tło poza ludźmi.
+    for (let group = 0; group < ARENA_CROWD_GROUPS; group += 1) {
+      const image = painted[group]!;
+      const hasShirt = ARENA_ART.shirts.some((color) => {
+        const r = (color >> 16) & 255;
+        const g = (color >> 8) & 255;
+        const b = color & 255;
+        for (let i = 0; i < image.data.length; i += 4) {
+          if (
+            image.data[i + 3] === 255 &&
+            image.data[i] === r &&
+            image.data[i + 1] === g &&
+            image.data[i + 2] === b
+          ) {
+            return true;
+          }
+        }
+        return false;
+      });
+      expect(hasShirt, `grupa ${String(group)}`).toBe(true);
+      expect(image.alphaAt(image.width - 1, image.height - 1)).toBe(0);
+    }
   });
 });
 
