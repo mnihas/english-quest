@@ -82,6 +82,8 @@ describe('grafika kopalni (W-105)', () => {
       ground: 290 / 3,
       lamps: [{ x: 58.3, y: 35.3 }],
       biome: mineBiome(21),
+      level: 21,
+      golden: false,
     });
     expect(wall.width).toBe(389);
     expect(wall.alphaAt(388, 179)).toBe(255);

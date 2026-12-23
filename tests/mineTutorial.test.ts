@@ -145,7 +145,7 @@ describe('samouczek kopalni — podpięcie w scenie i okienku (W-106)', () => {
     expect(uiSource).toContain('layoutMineTutorial(');
     expect(uiSource).toContain('mine.tutorial.title');
     expect(uiSource).toContain("'mine.tutorial.done'");
-    expect(uiSource).toContain('rawMineRooms');
+    expect(uiSource).toContain('roomTexture(this.scene, 7, false)');
     expect(uiSource).toMatch(
       /private changePage[\s\S]*this\.layout\(this\.lastWidth, this\.lastHeight, this\.lastInsets\)/,
     );

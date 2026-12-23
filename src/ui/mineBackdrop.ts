@@ -1,19 +1,62 @@
 import Phaser from 'phaser';
 import { TILE_SHEETS } from '../systems/assets';
-import { mineBiome, paintMineBackdrop, paintRock, type MineBiome } from '../systems/mineArt';
+import { MINE_DATA, MINE_ROOMS } from '../systems/gameData';
+import { isGoldenLevel } from '../systems/mine';
+import {
+  mineBiome,
+  mineRoomForLevel,
+  nextMineBiome,
+  paintMineBackdrop,
+  paintMineRoom,
+  paintRock,
+  type MineBiome,
+} from '../systems/mineArt';
 import type { MineLayout } from '../systems/mineLayout';
+import { DESCEND_MS } from '../systems/mineTiming';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { ensureArtTexture } from './artTextures';
 import { workshopArtTexture } from './workshopArtTextures';
 
-const BACKDROP_TEXTURE = 'mine-backdrop';
-const BARREL_FRAME = 82;
-const CHEST_FRAME = 90;
+const BACKDROP_PREFIX = 'mine-backdrop-';
+const ROOM_PREFIX = 'mine-room-';
 const PICKAXE_FRAME = 115;
 const PICKAXE_REST = 12;
 const DUST_COUNT = 14;
+const DESCEND_SHIFT = 120;
 
-/** Tekstura skały o dokładnym rozmiarze; każdy z czterech kształtów jest inny. */
+/** Tekstury kopalni utworzone dla poziomu — zwalniamy je po zejściu niżej (W-108). */
+const trackedTextures = new WeakMap<Phaser.Scene, Map<number, Set<string>>>();
+
+function safeLevel(level: number): number {
+  return Math.max(1, Math.floor(Number.isFinite(level) ? level : 1));
+}
+
+function trackTexture(scene: Phaser.Scene, level: number, key: string): void {
+  const levelNumber = safeLevel(level);
+  let byLevel = trackedTextures.get(scene);
+  if (byLevel === undefined) {
+    byLevel = new Map();
+    trackedTextures.set(scene, byLevel);
+  }
+  const keys = byLevel.get(levelNumber) ?? new Set<string>();
+  keys.add(key);
+  byLevel.set(levelNumber, keys);
+}
+
+function releaseOtherLevelTextures(scene: Phaser.Scene, keepLevel: number): void {
+  const byLevel = trackedTextures.get(scene);
+  if (byLevel === undefined) return;
+  const keep = safeLevel(keepLevel);
+  for (const [level, keys] of Array.from(byLevel.entries())) {
+    if (level === keep) continue;
+    for (const key of keys) {
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+    }
+    byLevel.delete(level);
+  }
+}
+
+/** Tekstura skały o dokładnym rozmiarze; kształt zależy od poziomu (W-108). */
 export function rockTexture(
   scene: Phaser.Scene,
   width: number,
@@ -21,23 +64,51 @@ export function rockTexture(
   level: number,
   golden: boolean,
   variant: number,
+  track = true,
 ): string {
-  const biome = mineBiome(level);
+  const levelNumber = safeLevel(level);
+  const biome = mineBiome(levelNumber);
   const w = Math.ceil(width / ART_SCALE);
   const h = Math.ceil(height / ART_SCALE);
-  const key = `mine-rock-${biome.id}-${golden ? 'gold' : 'ore'}-${String(variant)}-${String(w)}x${String(h)}`;
-  return ensureArtTexture(scene, key, () => paintRock(w, h, biome, golden, 11 + variant * 7));
+  const key = [
+    'mine-rock',
+    String(levelNumber),
+    biome.id,
+    golden ? 'gold' : 'ore',
+    String(variant),
+    `${String(w)}x${String(h)}`,
+  ].join('-');
+  const result = ensureArtTexture(scene, key, () =>
+    paintRock(w, h, biome, golden, 11 + variant * 7, levelNumber),
+  );
+  if (track) trackTexture(scene, levelNumber, result);
+  return result;
+}
+
+/** Tekstura komory dla poziomu: wybiera ją ostatnia cyfra numeru (W-108). */
+export function roomTexture(scene: Phaser.Scene, level: number, track = true): string {
+  const levelNumber = safeLevel(level);
+  const room = mineRoomForLevel(MINE_ROOMS, levelNumber);
+  const biome = mineBiome(levelNumber);
+  const next = nextMineBiome(levelNumber);
+  const key = `${ROOM_PREFIX}${room.id}-${biome.id}-${next.id}`;
+  const result = ensureArtTexture(scene, key, () =>
+    paintMineRoom(MINE_ROOMS, room, biome, next),
+  );
+  if (track) trackTexture(scene, levelNumber, result);
+  return result;
 }
 
 /**
- * Obraz kopalni za skałami (W-105): ściana z belkami i lampami, rekwizyty,
- * unoszące się iskry, kilof z zamachem i odłamki po dobrej odpowiedzi.
+ * Obraz kopalni za skałami (W-105, W-108): ściana z belkami i lampami,
+ * komora po obu stronach windy (prawa odbita), unoszące się iskry, kilof
+ * z zamachem i odłamki po dobrej odpowiedzi.
  * Losowość jest tylko ozdobna, więc nie używa ziarna gry.
  */
 export class MineBackdrop {
   private readonly image: Phaser.GameObjects.Image;
   private readonly glows: Phaser.GameObjects.Ellipse[] = [];
-  private readonly props: Phaser.GameObjects.Image[];
+  private readonly rooms: Phaser.GameObjects.Image[];
   private readonly pickaxe: Phaser.GameObjects.Image;
   private readonly promptBoard: Phaser.GameObjects.Graphics;
   private readonly statusPanel: Phaser.GameObjects.Graphics;
@@ -45,6 +116,7 @@ export class MineBackdrop {
   private biome: MineBiome = mineBiome(1);
   private paintedKey = '';
   private pickaxeLevel = 0;
+  private roomsBaseY = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.image = scene.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setScale(ART_SCALE).setDepth(0);
@@ -61,9 +133,14 @@ export class MineBackdrop {
         ease: 'Sine.easeInOut',
       });
     }
-    const sheet = TILE_SHEETS.dungeon.key;
-    this.props = [BARREL_FRAME, CHEST_FRAME].map((frame) =>
-      scene.add.image(0, 0, sheet, frame).setOrigin(0.5, 1).setScale(ART_SCALE + 1).setDepth(3),
+    this.rooms = [0, 1].map((index) =>
+      scene.add
+        .image(0, 0, '__DEFAULT')
+        .setOrigin(0.5, 1)
+        .setScale(ART_SCALE)
+        .setDepth(3)
+        .setFlipX(index === 1)
+        .setVisible(false),
     );
     this.pickaxe = scene.add
       .image(0, 0, TILE_SHEETS.town.key, PICKAXE_FRAME)
@@ -91,22 +168,26 @@ export class MineBackdrop {
     }
   }
 
-  /** Dopasowuje obraz do ekranu i krainy; maluje go od nowa tylko po zmianie. */
+  /** Dopasowuje obraz do ekranu i poziomu; maluje go od nowa tylko po zmianie. */
   layout(l: MineLayout, level: number, showStatus: boolean): void {
-    this.biome = mineBiome(level);
+    const levelNumber = safeLevel(level);
+    const golden = isGoldenLevel(levelNumber, MINE_DATA);
+    this.biome = mineBiome(levelNumber);
     const top = l.topBar.height;
     const ground = l.hero.y + l.hero.height - 4;
     const lamps = [
       { x: l.hero.x + l.hero.width + 14, y: top + 62 },
       { x: l.width - 86, y: top + 74 },
     ];
-    const key = [this.biome.id, l.width, l.height, top, ground, l.hero.x].join('-');
+    const key = [levelNumber, this.biome.id, l.width, l.height, top, ground, l.hero.x].join('-');
     if (key !== this.paintedKey) {
       this.paintedKey = key;
-      // Stary obraz zwalniamy, żeby po obracaniu ekranu nie zostawały w pamięci.
-      this.image.setTexture('__DEFAULT');
-      if (this.scene.textures.exists(BACKDROP_TEXTURE)) this.scene.textures.remove(BACKDROP_TEXTURE);
-      ensureArtTexture(this.scene, BACKDROP_TEXTURE, () =>
+      const backdropKey = `${BACKDROP_PREFIX}${String(levelNumber)}`;
+      this.scene.tweens.killTweensOf(this.image);
+      // Stary obraz zwalniamy, żeby po zmianie poziomu i obracaniu ekranu nie został w pamięci.
+      this.image.setTexture('__DEFAULT').setPosition(0, 0);
+      if (this.scene.textures.exists(backdropKey)) this.scene.textures.remove(backdropKey);
+      ensureArtTexture(this.scene, backdropKey, () =>
         paintMineBackdrop({
           width: Math.ceil(l.width / ART_SCALE) + 1,
           height: Math.ceil(l.height / ART_SCALE),
@@ -114,16 +195,52 @@ export class MineBackdrop {
           ground: ground / ART_SCALE,
           lamps: lamps.map((lamp) => ({ x: lamp.x / ART_SCALE, y: lamp.y / ART_SCALE })),
           biome: this.biome,
+          level: levelNumber,
+          golden,
         }),
       );
-      this.image.setTexture(BACKDROP_TEXTURE);
+      trackTexture(this.scene, levelNumber, backdropKey);
+      this.image.setTexture(backdropKey);
+
+      const roomKey = roomTexture(this.scene, levelNumber);
+      for (const room of this.rooms) room.setTexture(roomKey).setVisible(true);
+
+      // Tekstury poprzedniego poziomu znikają, choć nowe są już ustawione na obrazach.
+      releaseOtherLevelTextures(this.scene, levelNumber);
       this.startDust(l.width, top, ground);
     }
     lamps.forEach((lamp, index) => {
       this.glows[index]!.setPosition(lamp.x, lamp.y).setFillStyle(this.biome.light, 0.13);
     });
-    this.props[0]!.setPosition(l.elevator.x - 52, l.height - 14);
-    this.props[1]!.setPosition(l.elevator.x + l.elevator.width + 52, l.height - 14);
+
+    const roomWidth = MINE_ROOMS.width * ART_SCALE;
+    const half = roomWidth / 2;
+    const safeLeft = l.left.x;
+    const safeRight = l.mute.x + l.mute.width;
+    const elevatorLeft = l.elevator.x;
+    const elevatorRight = l.elevator.x + l.elevator.width;
+    const leftCenter =
+      elevatorLeft - safeLeft >= roomWidth
+        ? Math.max(
+            safeLeft + half,
+            Math.min(elevatorLeft - half, Math.round((safeLeft + elevatorLeft) / 2)),
+          )
+        : elevatorLeft - half;
+    const rightCenter =
+      safeRight - elevatorRight >= roomWidth
+        ? Math.min(
+            safeRight - half,
+            Math.max(elevatorRight + half, Math.round((elevatorRight + safeRight) / 2)),
+          )
+        : safeRight - half;
+    this.roomsBaseY = l.height - 8;
+    for (const room of this.rooms) {
+      this.scene.tweens.killTweensOf(room);
+      room.setPosition(0, 0);
+    }
+    this.rooms[0]!.setPosition(Math.round(leftCenter), this.roomsBaseY);
+    this.rooms[1]!.setPosition(Math.round(rightCenter), this.roomsBaseY);
+
     this.pickaxe.setPosition(l.hero.x + l.hero.width - 4, l.hero.y + l.hero.height - 14);
 
     this.statusPanel.clear();
@@ -136,6 +253,39 @@ export class MineBackdrop {
       l.cracksLine.y + l.cracksLine.height - l.levelLine.y + 4,
       8,
     );
+  }
+
+  /** Zjazd po dobrej skale: obraz i komory przesuwają się w górę (W-108). */
+  descend(): void {
+    this.scene.tweens.killTweensOf(this.image);
+    for (const room of this.rooms) this.scene.tweens.killTweensOf(room);
+    this.image.setPosition(0, DESCEND_SHIFT);
+    this.rooms[0]!.setPosition(this.rooms[0]!.x, this.roomsBaseY + DESCEND_SHIFT);
+    this.rooms[1]!.setPosition(this.rooms[1]!.x, this.roomsBaseY + DESCEND_SHIFT);
+    this.scene.tweens.add({
+      targets: this.image,
+      y: 0,
+      duration: DESCEND_MS,
+      ease: 'Quad.easeOut',
+    });
+    this.scene.tweens.add({
+      targets: this.rooms,
+      y: this.roomsBaseY,
+      duration: DESCEND_MS,
+      ease: 'Quad.easeOut',
+    });
+  }
+
+  /** Zwalnia tekstury kopalni po wyjściu ze sceny. */
+  release(): void {
+    const byLevel = trackedTextures.get(this.scene);
+    if (byLevel === undefined) return;
+    for (const keys of byLevel.values()) {
+      for (const key of keys) {
+        if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
+      }
+    }
+    trackedTextures.delete(this.scene);
   }
 
   /** Drewniana tablica za polskim słowem, dopasowana do długości napisu. */

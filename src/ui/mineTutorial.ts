@@ -1,10 +1,8 @@
 import Phaser from 'phaser';
-import rawMineRooms from '../data/mineRooms.json';
 import { HERO_TEXTURE, TILE_SHEETS } from '../systems/assets';
 import { MINE_DATA } from '../systems/gameData';
 import { oreForLevel } from '../systems/mine';
 import type { MineConfig } from '../systems/mine';
-import { mineBiome, type MineBiome } from '../systems/mineArt';
 import {
   MINE_TUTORIAL_PAGE_COUNT,
   MINE_TUTORIAL_PAGES,
@@ -16,13 +14,12 @@ import {
   type MineTutorialImage,
 } from '../systems/mineTutorial';
 import { layoutMineTutorial, type MineTutorialLayout } from '../systems/mineLayout';
-import { ART_SCALE, PixelBuffer } from '../systems/pixelBuffer';
+import { ART_SCALE } from '../systems/pixelBuffer';
 import { text } from '../systems/texts';
 import type { SafeAreaInsets } from './safeArea';
-import { ensureArtTexture } from './artTextures';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
-import { rockTexture } from './mineBackdrop';
+import { roomTexture, rockTexture } from './mineBackdrop';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from './textStyles';
 
@@ -31,55 +28,6 @@ const CONTENT_DEPTH = 1602;
 const BUTTON_DEPTH = 1603;
 const DOT_RADIUS = 6;
 const DOT_GAP = 22;
-const CART_TEXTURE = 'mine-tutorial-cart';
-
-interface TutorialPageEntry {
-  id: string;
-  rows: string[];
-}
-
-interface MineRoomsData {
-  palette: Record<string, string>;
-  rooms: TutorialPageEntry[];
-}
-
-/** Rysuje komórę z `mineRooms.json` jako małą teksturę (W-106, strona 4). */
-function paintRoomTexture(
-  scene: Phaser.Scene,
-  roomId: string,
-  biome: MineBiome,
-  next: MineBiome,
-): string {
-  return ensureArtTexture(scene, CART_TEXTURE, () => {
-    const data = rawMineRooms as unknown as MineRoomsData;
-    const room = data.rooms.find((item) => item.id === roomId);
-    const rows = room?.rows ?? [];
-    const width = rows[0]?.length ?? 1;
-    const buffer = new PixelBuffer(width, Math.max(1, rows.length));
-    const hex = (value: number): string => `#${value.toString(16).padStart(6, '0')}`;
-    const palette: Record<string, string> = {
-      ...data.palette,
-      L: hex(biome.rock[0]),
-      M: hex(biome.rock[1]),
-      D: hex(biome.rock[2]),
-      A: hex(biome.ore[0]),
-      B: hex(biome.ore[1]),
-      n: hex(next.ore[0]),
-      N: hex(next.ore[1]),
-    };
-    for (let y = 0; y < rows.length; y += 1) {
-      const row = rows[y] ?? '';
-      for (let x = 0; x < row.length; x += 1) {
-        const char = row[x] ?? '.';
-        if (char === '.') continue;
-        const color = palette[char];
-        if (color === undefined) continue;
-        buffer.set(x, y, Number.parseInt(color.slice(1), 16));
-      }
-    }
-    return buffer;
-  });
-}
 
 /**
  * Okienko samouczka kopalni „Jak grać?” (W-106): pięć stron z obrazkiem,
@@ -298,7 +246,7 @@ export class MineTutorial {
   ): void {
     container.add(
       this.scene.add
-        .image(x, y, rockTexture(this.scene, width, height, 1, golden, variant))
+        .image(x, y, rockTexture(this.scene, width, height, 1, golden, variant, false))
         .setScale(ART_SCALE),
     );
   }
@@ -452,9 +400,8 @@ export class MineTutorial {
     g.lineTo(0, -68);
     g.strokePath();
     container.add(g);
-    const biome = mineBiome(1);
-    const next = mineBiome(11);
-    const key = paintRoomTexture(this.scene, 'cart', biome, next);
+    // Poziom 7 to wagonik; kolory krainy Starego szybu i następnej (W-108).
+    const key = roomTexture(this.scene, 7, false);
     container.add(this.scene.add.image(0, 0, key).setScale(2));
     this.addArrow(container, 'up', 150, -58, 108);
   }

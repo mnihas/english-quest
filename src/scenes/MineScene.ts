@@ -559,6 +559,7 @@ export class MineScene extends Phaser.Scene {
       this.tweens.killAll();
       for (const stone of this.collapseStones) stone.destroy();
       this.collapseStones = [];
+      this.backdrop.release();
       cancelSpeechSafe();
     });
   }
@@ -915,6 +916,8 @@ export class MineScene extends Phaser.Scene {
         : text('mine.orePopup', { n: result.oreGained });
       this.showFeedback(popup, result.golden ? TEXT_COLORS.title : TEXT_COLORS.good);
       this.showRound(result.run.round);
+      // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
+      if (result.run.round !== null) this.backdrop.descend();
       return;
     }
 

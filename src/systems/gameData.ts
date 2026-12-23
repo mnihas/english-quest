@@ -10,11 +10,13 @@ import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
 import rawGames from '../data/games.json';
 import rawMine from '../data/mine.json';
+import rawMineRooms from '../data/mineRooms.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
 import rawWorkshopArt from '../data/workshopArt.json';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
+import { parseMineRooms } from './mineArt';
 import type {
   DeckData,
   EffectsData,
@@ -22,6 +24,7 @@ import type {
   GameEntry,
   GamesData,
   MineData,
+  MineRoomsData,
   SentencesData,
   WordsData,
   WorkshopArtData,
@@ -45,6 +48,9 @@ export const CARD_WORDS = WORDS_DATA.words.filter((word) => word.unit === 3);
 
 /** Liczby i progi kopalni z `mine.json` (W-94, W-95). */
 export const MINE_DATA = rawMine as unknown as MineData;
+
+/** Komory kopalni z `mineRooms.json`, sprawdzone przy starcie (W-108). */
+export const MINE_ROOMS = parseMineRooms(rawMineRooms as unknown as MineRoomsData);
 
 /** Rysunki ulepszeń warsztatu z `workshopArt.json` (W-111). */
 export const WORKSHOP_ART = rawWorkshopArt as unknown as WorkshopArtData;
