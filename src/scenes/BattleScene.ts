@@ -81,6 +81,7 @@ import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { CardView } from '../ui/cardView';
 import { QuestionModal } from '../ui/questionModal';
+import { ExitConfirm } from '../ui/exitConfirm';
 import { DeckOverlay } from '../ui/deckOverlay';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { factionColor } from '../ui/factions';
@@ -88,7 +89,6 @@ import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
-import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
 import { playSfx } from '../ui/sfxPlayer';
@@ -204,12 +204,7 @@ export class BattleScene extends Phaser.Scene {
   private muteButton!: PixelButton;
   private deckButton!: PixelButton;
   private exitButton!: PixelButton;
-  private exitModal!: ModalPanel;
-  private exitTitle!: Phaser.GameObjects.Text;
-  private exitBody!: Phaser.GameObjects.Text;
-  private exitStayButton!: PixelButton;
-  private exitLeaveButton!: PixelButton;
-  private exitConfirmOpen = false;
+  private exitConfirm!: ExitConfirm;
   private drawAnimating = false;
   private drawAnimToken = 0;
   private restartButton!: PixelButton;
@@ -261,7 +256,6 @@ export class BattleScene extends Phaser.Scene {
     updateTextResolution(this);
     this.answering = false;
     this.mode = 'hand';
-    this.exitConfirmOpen = false;
     this.drawAnimating = false;
     this.drawAnimToken += 1;
     this.question = null;
@@ -448,41 +442,24 @@ export class BattleScene extends Phaser.Scene {
     // Wyjście z walki do ekranu głównego po potwierdzeniu (W-84).
     this.exitButton = new PixelButton(this, {
       icon: paintExitIcon,
-      onClick: () => this.openExitConfirm(),
+      onClick: () => this.exitConfirm.open(),
     });
     this.exitButton.root.setDepth(1100);
 
-    this.exitModal = new ModalPanel(this, {
-      backdropDepth: 1600,
-      panelDepth: 1601,
-      onBackdropDown: () => this.closeExitConfirm(),
+    this.exitConfirm = new ExitConfirm(this, {
+      canOpen: () =>
+        this.mode === 'hand' &&
+        !this.turnEnding &&
+        !this.answering &&
+        !this.drawAnimating &&
+        !this.deckOverlay.isOpen(),
+      onBeforeOpen: () => {
+        this.cancelTutorial();
+        this.hideCardTip();
+      },
+      onLeave: () => this.leaveBattle(),
+      onClose: () => this.refreshExitButton(),
     });
-    this.exitTitle = crispText(this, 0, 0, text('battle.exitTitle'), titleStyle(16, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1602)
-      .setVisible(false);
-    this.exitBody = crispText(this, 0, 0, text('battle.exitBody'), bodyStyle(24, TEXT_COLORS.body, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1602)
-      .setVisible(false);
-    this.exitStayButton = new PixelButton(this, {
-      label: text('battle.exitStay'),
-      onClick: () => this.closeExitConfirm(),
-    });
-    this.exitStayButton.root.setDepth(1603);
-    this.exitStayButton.setVisible(false);
-    this.exitLeaveButton = new PixelButton(this, {
-      label: text('battle.exitLeave'),
-      onClick: () => this.leaveBattle(),
-    });
-    this.exitLeaveButton.root.setDepth(1603);
-    this.exitLeaveButton.setVisible(false);
 
     this.startTurn();
 
@@ -493,6 +470,7 @@ export class BattleScene extends Phaser.Scene {
       this.hitEffects.clear();
       this.voice.destroy();
       this.questionModal.destroy();
+      this.exitConfirm.destroy();
       cancelSpeech();
       this.missPairId += 1;
     });
@@ -1059,53 +1037,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Okienko potwierdzenia wyjścia z walki (W-84). Dostępne tylko w turze gracza,
-   * gdy nie trwa animacja i nie jest otwarta „Talia”.
-   */
-  private openExitConfirm(): void {
-    if (
-      this.mode !== 'hand' ||
-      this.turnEnding ||
-      this.answering ||
-      this.drawAnimating ||
-      this.exitConfirmOpen ||
-      this.deckOverlay.isOpen()
-    ) {
-      return;
-    }
-    this.cancelTutorial();
-    this.hideCardTip();
-    this.exitConfirmOpen = true;
-    this.exitModal.show();
-    this.exitTitle.setVisible(true);
-    this.exitBody.setVisible(true);
-    this.exitStayButton.setEnabled(true);
-    this.exitStayButton.setVisible(true);
-    this.exitLeaveButton.setEnabled(true);
-    this.exitLeaveButton.setVisible(true);
-    this.layout();
-  }
-
-  /** „Zostań” albo dotknięcie poza okienkiem (W-84): okienko znika, gra idzie dalej. */
-  private closeExitConfirm(): void {
-    if (!this.exitConfirmOpen) return;
-    this.exitConfirmOpen = false;
-    this.exitModal.hide();
-    this.exitTitle.setVisible(false);
-    this.exitBody.setVisible(false);
-    this.exitStayButton.setVisible(false);
-    this.exitLeaveButton.setVisible(false);
-    this.refreshExitButton();
-  }
-
-  /**
    * „Wyjdź” (W-84): zatrzymuje dźwięki i głosy wroga, zapisuje postęp słówek
    * i wraca na ekran startowy. Rekordy zostają bez zmian, bo przerwana runa
    * nie jest wygraną ani przegraną.
    */
   private leaveBattle(): void {
-    if (!this.exitConfirmOpen) return;
-    this.closeExitConfirm();
+    if (!this.exitConfirm.isOpen()) return;
+    this.exitConfirm.close();
     this.mode = 'end';
     this.answering = false;
     this.cancelTutorial();
@@ -2103,56 +2041,11 @@ export class BattleScene extends Phaser.Scene {
     );
 
     this.questionModal.layout(centerX, width, height, width - 24, 12, 8);
-    this.layoutExitConfirm(centerX, width, height);
+    this.exitConfirm.layout(centerX, width, height);
     if (this.deckOverlay.isOpen()) this.deckOverlay.layout();
     if (this.tutorialActive) this.refreshTutorialHint();
     if (this.mode === 'hand' || this.mode === 'answer') this.renderEnemyIntent();
     this.refreshExitButton();
-  }
-
-  /** Okienko potwierdzenia wyjścia z walki: panel na środku i dwa duże przyciski (W-84). */
-  private layoutExitConfirm(centerX: number, width: number, height: number): void {
-    if (!this.exitConfirmOpen) return;
-
-    this.exitModal.setBackdropSize(width, height);
-
-    const panelWidth = Math.min(width - 24, 560);
-    const panelHeight = Math.min(Math.round(height * 0.52), 260);
-    const panelLeft = centerX - panelWidth / 2;
-    const panelTop = Math.round((height - panelHeight) / 2);
-    const pad = Math.max(14, Math.round(panelWidth * 0.05));
-
-    this.exitModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
-
-    this.exitTitle
-      .setFontSize(titleSize(16))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(centerX, panelTop + pad);
-    const titleBottom = Math.round(this.exitTitle.getBounds().bottom);
-
-    this.exitBody
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(centerX, titleBottom + 14);
-    const bodyBottom = Math.round(this.exitBody.getBounds().bottom);
-
-    const buttonHeight = 72;
-    const buttonsTop = Math.max(bodyBottom + 14, panelTop + panelHeight - pad - buttonHeight);
-    const [stay, leave] = layoutChoiceButtons(
-      panelLeft + pad,
-      buttonsTop,
-      panelWidth - pad * 2,
-      buttonHeight,
-      16,
-    );
-    this.exitStayButton.setRect(rectCenterX(stay), rectCenterY(stay), stay.width, stay.height, 24);
-    this.exitLeaveButton.setRect(
-      rectCenterX(leave),
-      rectCenterY(leave),
-      leave.width,
-      leave.height,
-      24,
-    );
   }
 
   /**
