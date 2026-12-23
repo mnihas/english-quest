@@ -9,9 +9,6 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 - **Reset postępu w okienku „Ustawienia”, ustawienia zostają** (W-112). *Powód:* prośba
   Michała, żeby dało się zacząć wszystko od początku; język i dźwięk to wybór rodzica, nie
   postęp, więc nie znikają. Osobne okienko potwierdzenia, bo tego nie da się cofnąć.
-
-## 2026-12-23
-
 - **Warsztat przy kopalni przed kuźnią** (W-111): za rudę kupuje się lepszy kilof, lampę i podporę.
   *Powód:* Michał zapytał, po co jest ruda; do tej pory nie dało się jej wydać. Najlepsze ulepszenia
   wymagają też opanowanych słówek, więc samo zbieranie rudy nie wystarczy. Kuźnia (W-101) zostaje na później.
