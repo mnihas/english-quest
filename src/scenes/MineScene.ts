@@ -28,6 +28,8 @@ import {
 import { mineSummaryLines } from '../systems/mineSummary';
 import {
   COLLAPSE_FALL_MS,
+  HIT_FOLLOWUP_MS,
+  HIT_SPEECH_DELAY_MS,
   NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
@@ -828,15 +830,14 @@ export class MineScene extends Phaser.Scene {
     this.refreshStatus();
 
     if (correct) {
-      playSfx(this, 'correct');
+      playSfx(this, 'hit');
+      playSfx(this, 'correct', HIT_FOLLOWUP_MS);
       const rock = this.currentLayout?.rocks[answeredRound.rocks.findIndex((item) => item.correct)];
       if (rock !== undefined) {
         this.backdrop.smash(rock.x + rock.width / 2, rock.y + rock.height / 2, result.golden);
       }
       const spoken = this.answerSpeech(answeredRound, result.correctLabel);
-      if (!isMuted() && isSpeechSupported()) {
-        speakEnglish(spoken, { rate: WORD_RATE_NORMAL });
-      }
+      this.speakAfterHit(spoken);
       const popup = result.golden
         ? text('mine.goldenPopup', { n: result.oreGained })
         : text('mine.orePopup', { n: result.oreGained });
@@ -846,7 +847,13 @@ export class MineScene extends Phaser.Scene {
     }
 
     // Zła skała albo koniec lampy: pęknięcie stropu i para słów przez min. 2 s.
-    playSfx(this, 'wrong');
+    if (timedOut) {
+      playSfx(this, 'wrong');
+    } else {
+      playSfx(this, 'hitDull');
+      this.backdrop.swing();
+      playSfx(this, 'wrong', HIT_FOLLOWUP_MS);
+    }
     this.cameras.main.shake(160, 0.006);
     this.phase = 'reveal';
     this.drawLamp();
@@ -910,6 +917,15 @@ export class MineScene extends Phaser.Scene {
       for (const stone of this.collapseStones) stone.destroy();
       this.collapseStones = [];
       onDone();
+    });
+  }
+
+  /** Czyta słowo po dobrej skale 200 ms po dotknięciu, żeby stuk go nie zagłuszył (W-107). */
+  private speakAfterHit(english: string): void {
+    if (isMuted() || !isSpeechSupported()) return;
+    this.time.delayedCall(HIT_SPEECH_DELAY_MS, () => {
+      if (!this.sys.isActive() || isMuted() || !isSpeechSupported()) return;
+      speakEnglish(english, { rate: WORD_RATE_NORMAL });
     });
   }
 

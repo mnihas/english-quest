@@ -170,7 +170,8 @@ export class MineBackdrop {
     }
   }
 
-  private swing(): void {
+  /** Zamach kilofem bez odłamków (zła skała). */
+  swing(): void {
     this.scene.tweens.killTweensOf(this.pickaxe);
     this.pickaxe.setAngle(-35);
     this.scene.tweens.add({

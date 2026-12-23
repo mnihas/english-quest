@@ -18,7 +18,9 @@ export type SfxName =
   | 'squash'
   | 'stars'
   | 'comic'
-  | 'flight';
+  | 'flight'
+  | 'hit'
+  | 'hitDull';
 
 /** Klucz dźwięku w cache Phasera. */
 export const SFX_KEYS: Record<SfxName, string> = {
@@ -30,6 +32,8 @@ export const SFX_KEYS: Record<SfxName, string> = {
   stars: 'sfx-stars',
   comic: 'sfx-comic',
   flight: 'sfx-flight',
+  hit: 'sfx-hit',
+  hitDull: 'sfx-hitDull',
 };
 
 /** Ścieżki plików względem katalogu `public/`. */
@@ -42,6 +46,8 @@ export const SFX_SOURCES: Record<SfxName, string> = {
   stars: 'assets/sfx/stars.wav',
   comic: 'assets/sfx/comic.wav',
   flight: 'assets/sfx/flight.wav',
+  hit: 'assets/sfx/hit.wav',
+  hitDull: 'assets/sfx/hitDull.wav',
 };
 
 /** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później.
