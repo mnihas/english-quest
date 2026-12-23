@@ -468,11 +468,16 @@ export class BattleScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.tweens.killAll();
       this.hitEffects.clear();
+      this.cancelTutorial();
+      this.hideCardTip();
+      this.deckOverlay.hide();
       this.voice.destroy();
       this.questionModal.destroy();
       this.exitConfirm.destroy();
       cancelSpeech();
+      this.sound.stopAll();
       this.missPairId += 1;
+      this.cancelMissTaunt();
     });
   }
 
