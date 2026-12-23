@@ -72,11 +72,16 @@ Można zrobić w dowolnej chwili po scaleniu 2.34, na osobnej gałęzi `poprawki
 
 ## Kopalnia przed testem z synem
 
-Kolejność: 2.39 → 2.40 → 2.41, każde na osobnej gałęzi `kopalnia/<nr>` od najnowszego `main`. Potem 2.27 i 2.28.
+Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.41, każde na osobnej gałęzi od najnowszego `main`: `kopalnia/<nr>`, a dla 2.42 i 2.43 `ekrany/<nr>`. Potem 2.27 i 2.28.
 
 - [x] 2.39 Samouczek kopalni „Jak grać?”: nowy plik `src/ui/mineTutorial.ts` (okienko z 5 stronami), układ w `mineLayout.ts`, przycisk „?” na pasku i „Jak grać?” w okienku przystanków, pole `mineTutorialSeen` w `save.ts`, teksty z tabeli w UI.md 5.3 w `texts.json`, testy. Otwarcie w czasie wyprawy nie może zmienić jej stanu ani czasu lampy. → W-106
 - [ ] 2.40 Dźwięk młota: `hit` i `hitDull` w `tools/make-sfx.mjs` (potem `npm run sfx`; istniejące pliki WAV mają zostać bez zmian), `sfx.ts`, CREDITS.md, kolejność dźwięków i mowy w `MineScene.ts`, zamach kilofa także przy złej skale, testy (w `tests/sfx.test.ts` lista ma teraz 10 dźwięków). → W-107
 - [ ] 2.41 Inny wygląd każdego poziomu: komory z gotowego `src/data/mineRooms.json` (nie zmieniaj rysunków), wczytanie przez `gameData.ts` ze sprawdzeniem danych, malowanie w `mineArt.ts`, ustawienie w `src/ui/mineBackdrop.ts`, numer poziomu w szumie ściany i skał, zjazd 300 ms po dobrej skale, testy. → W-108
+
+### Ekran główny i postępy
+
+- [ ] 2.42 Jeden ekran główny: `BootScene` tylko wczytuje pliki i sama uruchamia `Menu`; w `MenuScene` tytuł na pasku górnym i wersja na dole; miejsce na nie w `menuLayout.ts`; `unlockSpeech()` przy pierwszym dotknięciu mapy, raz po wczytaniu strony. Usuń nieużywany kod i tekst `boot.tap`. Testy układu. Popraw opis scen w `docs/PRZEWODNIK-PO-KODZIE.md`, AGENTS.md i GDD.md. Układ: UI.md rozdział 5. → W-109
+- [ ] 2.43 Ekran „Postępy”. Najpierw osobny commit: pole `days` w `save.ts` i zliczanie dobrych odpowiedzi w `BattleScene.ts` i `MineScene.ts` (w kopalni także zdania, które nie mają `wordId`, więc dziś nic nie zapisują). Potem nowe pliki `src/systems/stats.ts` (podpowiedź do słowa, dni tygodnia, przycinanie), `src/systems/statsLayout.ts`, `src/scenes/StatsScene.ts`, przycisk „Postępy” na mapie, teksty i testy. Układ i teksty: UI.md rozdziały 5 i 5.4. Po 2.42. → W-110
 
 ## Nowe wymagania
 

@@ -125,10 +125,27 @@ zamiast „COMBO xN”.
   tarczy „zablokowane!”; przy obronie „Wróg się broni!” i „+N tarcza wroga”.
 - Obrażenia bohatera (pudło, cios wroga): napis zaczyna powiększony (skala 1.3) i maleje do 1.
 
-## 5. Ekran startowy
+## 5. Ekran główny (W-109)
 
-„English Quest” (Press Start 2P), „Dotknij, aby zacząć”, na dole wersja i build
-(VT323 20 px, `#c9c1f0`). [plan, W-97] dotknięcie otwiera ekran wyboru (5.1).
+[plan, zadanie 2.42] Do czasu wdrożenia działa ekran startowy: „English Quest”,
+„Dotknij, aby zacząć” i wersja na dole, a dotknięcie otwiera ekran wyboru (5.1).
+
+Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 bez marginesów:
+
+| Element | x, y, szerokość × wysokość | Wygląd |
+|---|---|---|
+| Pasek górny | 12, 8, 706×72; na szerszym ekranie rośnie do przycisku „Postępy” | tło `#14121f` 0.88, róg 10 |
+| Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 22 px, `#ffd166` |
+| „Opanowane 9 z 29” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
+| Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
+| Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px; dochodzi w 2.43 |
+| Zębatka | 892, 12, 56×56 | bez zmian |
+| Wersja i build | na środku, 4 px nad dolnym marginesem, wysokość 26 | VT323 20 px, `#c9c1f0`, tło `#14121f` 0.88 |
+
+W 2.42 nie ma jeszcze przycisku „Postępy”, więc pasek górny sięga do 12 px przed zębatką.
+Pola gier kończą się co najmniej 4 px nad wersją: `layoutMenu` rezerwuje na nią miejsce na dole
+i pola mogą się przesunąć o kilka pikseli do góry (mapa przesuwa się razem z nimi).
+Podczas wczytywania: tło `#14121f` i tytuł na środku (Press Start 2P 48 px).
 
 Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 „Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
@@ -140,7 +157,7 @@ Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów,
 Napisy okienka zmieniają się od razu po zmianie języka gry. Odstęp między wierszami
 6 px, żeby 6 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
-poza okienkiem nie startuje gry ani nie zamyka okienka.
+poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 
 ### 5.1 Kopalnia i ekran wyboru (W-94–W-97)
 
@@ -174,6 +191,49 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 | 5 | złota skała i lampa | Co {gold} poziomów jest złota żyła i nowy przystanek. Od poziomu {lamp} pilnuj lampy, bo gaśnie! | Every {gold} levels there is gold and a new stop. From level {lamp} watch the lamp, it goes out! |
 
 `{cracks}` = `cracksToCollapse`, `{gold}` = `goldEvery`, `{lamp}` = `lampFrom` z `mine.json`. „połowa” odpowiada `collapseDivisor` 2.
+
+### 5.4 Ekran „Postępy” (W-110)
+
+[plan, zadanie 2.43] Nowa scena `Stats` (`StatsScene.ts`), układ w `src/systems/statsLayout.ts`.
+Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położenie w 960×540 bez marginesów:
+
+| Element | x, y, szerokość × wysokość | Zawartość |
+|---|---|---|
+| „Wstecz” | 12, 12, 120×52 | `PixelButton`, VT323 26 px |
+| Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
+| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz „Rozdział 3” i „Opanowane 9 z 29” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
+| Rekordy | 638, 76, 310×206 | 4 wiersze: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
+| Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
+
+- **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
+  kafelka co najmniej 106 px, więc 5 w 960 px. Wysokość 44–56 px, zależnie od miejsca.
+  Najdłuższe słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
+- **Kolory** jak w pasku krainy (`STAGE_COLORS`): napis `#14121f` na opanowanych, utrwalonych
+  i poznanych, `#f2eeff` na nowych. Dotknięty kafelek ma ramkę 3 px `#ffd166`.
+- **Podpowiedź:** linia 1 „umbrella = parasol” (angielskie słowo `#ffd166`), linia 2 zdanie
+  z tabeli. Zanim gracz czegoś dotknie: „Dotknij słowa, żeby je usłyszeć.” / „Tap a word to hear it.”
+- **Legenda:** opanowane, utrwalone, poznane, nowe / mastered, strong, known, new.
+
+Zdanie w linii 2 (pierwszy pasujący wiersz; „dziś” = data lokalna, a data zmiany stopnia
+z przyszłości liczy się jak dzisiejsza):
+
+| Stan słowa | Po polsku | Po angielsku |
+|---|---|---|
+| opanowane | Opanowane! | Mastered! |
+| pomyłka dzisiaj | Dziś była pomyłka. Traf to słowo jutro. | You missed it today. Get it right tomorrow. |
+| nowe | Traf to słowo raz w dowolnej grze. | Get this word right once in any game. |
+| utrwalone, trafione tylko w kopalni, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro na arenie. | To master it, get it right tomorrow in the arena. |
+| utrwalone, trafione tylko w kopalni | Do opanowania: traf to słowo na arenie. | To master it, get it right in the arena. |
+| utrwalone, trafione tylko na arenie, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w kopalni. | To master it, get it right tomorrow in the mine. |
+| utrwalone, trafione tylko na arenie | Do opanowania: traf to słowo w kopalni. | To master it, get it right in the mine. |
+| poznane albo utrwalone, stopień zmieniony dzisiaj | Dziś już awansowało. Traf je jutro. | It moved up today. Get it right tomorrow. |
+| pozostałe | Traf to słowo jeszcze raz. | Get this word right once more. |
+
+Pozostałe napisy: Postępy / Progress, Wstecz / Back, Rozdział {n} / Chapter {n}, Rekordy / Records,
+Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mine medal
+(brak, brązowy, srebrny, złoty / none, bronze, silver, gold), Zebrana ruda / Ore collected,
+Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
+Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
 
 ## 6. Dziennik drobnych zmian UI
 
