@@ -90,6 +90,7 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobne
 ### Grafika
 
 - [ ] 2.46 Całe drzewa na mapie głównej, gałąź `grafika/2.46`. Układ z gotowego `src/data/worldTrees.json` (nie zmieniaj pozycji) zamiast listy `TREES` w `worldMapArt.ts`; typ w `types.ts`, wczytanie przez `gameData.ts` ze sprawdzeniem rodzaju. `WorldTile` dostaje opcjonalne pola na pierwszy wiersz i liczbę wierszy kafelka, a `drawImage` w `src/ui/worldMap.ts` z nich korzysta (bez nich rysuje cały kafelek). Części drzew: tabela w UI.md 5.1. Test w `tests/artwork.test.ts`: każde drzewo ma koronę i pień oraz stoi w dozwolonym miejscu (warunki w W-113). → W-113
+- [ ] 2.47 Arena w środku, gałąź `grafika/2.47`, dwa commity. **(1) Tło areny:** gotowy rysunek `src/data/arenaArt.json` (nie zmieniaj go i nie otwieraj w całości, wystarczy początek do `crowd`), wczytanie przez `gameData.ts` ze sprawdzeniem danych, typ w `types.ts`, malowanie bez Phasera w nowym `src/systems/arenaArt.ts` (`PixelBuffer`), obiekty w nowym `src/ui/arenaBackdrop.ts` (wzór: `mineBackdrop.ts`, `ensureArtTexture`). `BattleScene` tworzy tło przed bohaterem i układa je w `layout()` z `layoutBattle`, wysokością ekranu i informacją, czy trwa nagroda albo koniec runy. Wygląd: UI.md 3.4. → W-114. **(2) Podpowiedź:** `tutorial.maybeStart()` dopiero po animacji dobierania kart. → W-115
 
 ## Nowe wymagania
 
