@@ -43,16 +43,18 @@ export class WorldMap {
     ensureArtTexture(scene, MAP_TEXTURE, paintWorldTerrain, (context) => {
       for (const item of WORLD_TILES) {
         const image = scene.textures.get(TILE_SHEETS[item.sheet].key).getSourceImage();
+        const firstRow = item.firstRow ?? 0;
+        const rowCount = item.rowCount ?? TILE_SIZE;
         context.drawImage(
           image as CanvasImageSource,
           (item.tile % SHEET_COLUMNS) * TILE_SIZE,
-          Math.floor(item.tile / SHEET_COLUMNS) * TILE_SIZE,
+          Math.floor(item.tile / SHEET_COLUMNS) * TILE_SIZE + firstRow,
           TILE_SIZE,
-          TILE_SIZE,
+          rowCount,
           item.x,
           item.y,
           TILE_SIZE,
-          TILE_SIZE,
+          rowCount,
         );
       }
     });

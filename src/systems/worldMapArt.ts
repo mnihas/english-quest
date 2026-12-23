@@ -3,7 +3,9 @@
  * drzewa i postacie to kafelki Kenney (CC0) ułożone według listy `WORLD_TILES`.
  * Wszystkie współrzędne są w „dużych” pikselach grafiki (x3 na ekranie).
  */
+import { WORLD_TREES } from './gameData';
 import { PixelBuffer, hash2, noise2 } from './pixelBuffer';
+import type { WorldTreeKind } from './types';
 
 export const SEA_COLOR = 0x2f6f9f;
 const OUTLINE = 0x3f2631;
@@ -27,6 +29,58 @@ export interface WorldTile {
   tile: number;
   x: number;
   y: number;
+  /** Pierwszy wiersz kafelka (0–15), gdy rysujemy tylko część kafelka (W-113). */
+  firstRow?: number;
+  /** Ile wierszy kafelka rysować (domyślnie cały kafelek: 16). */
+  rowCount?: number;
+}
+
+/** Część drzewa: kafelek Tiny Town, wiersze od–do włącznie i przesunięcie y od stopy. */
+export interface TreePart {
+  tile: number;
+  firstRow: number;
+  rowCount: number;
+  offsetY: number;
+}
+
+/** Korona i dół z pniem dla każdego rodzaju drzewa (tabela w UI.md 5.1, W-113). */
+export const TREE_PARTS: Readonly<Record<WorldTreeKind, { crown: TreePart; trunk: TreePart }>> = {
+  tallGreen: {
+    crown: { tile: 4, firstRow: 0, rowCount: 16, offsetY: -31 },
+    trunk: { tile: 16, firstRow: 0, rowCount: 15, offsetY: -15 },
+  },
+  tallGold: {
+    crown: { tile: 3, firstRow: 0, rowCount: 16, offsetY: -31 },
+    trunk: { tile: 15, firstRow: 0, rowCount: 15, offsetY: -15 },
+  },
+  smallGreen: {
+    crown: { tile: 28, firstRow: 0, rowCount: 16, offsetY: -19 },
+    trunk: { tile: 16, firstRow: 12, rowCount: 3, offsetY: -3 },
+  },
+  smallGold: {
+    crown: { tile: 27, firstRow: 0, rowCount: 16, offsetY: -19 },
+    trunk: { tile: 16, firstRow: 12, rowCount: 3, offsetY: -3 },
+  },
+  round: {
+    crown: { tile: 5, firstRow: 0, rowCount: 16, offsetY: -19 },
+    trunk: { tile: 16, firstRow: 11, rowCount: 4, offsetY: -4 },
+  },
+};
+
+function treeTiles(): WorldTile[] {
+  return [...WORLD_TREES]
+    .sort((a, b) => a.y - b.y)
+    .flatMap(({ kind, x, y }) => {
+      const { crown, trunk } = TREE_PARTS[kind];
+      return ([crown, trunk] as const).map((part) => ({
+        sheet: 'town' as const,
+        tile: part.tile,
+        x,
+        y: y + part.offsetY,
+        firstRow: part.firstRow,
+        rowCount: part.rowCount,
+      }));
+    });
 }
 
 const CROWD_COLORS = [0xe4572e, 0xf2c14e, 0x5aa9e6, 0x8ef0b0] as const;
@@ -82,16 +136,6 @@ function houseTiles(x: number, y: number, red: boolean): WorldTile[] {
   );
 }
 
-/** Drzewa ręcznie rozstawione tak, żeby nie zasłaniały dróg i wejść. */
-const TREES: ReadonlyArray<readonly [number, number, number]> = [
-  [4, 92, 46], [5, 112, 40], [16, 134, 44], [4, 150, 38], [28, 170, 44], [5, 188, 48],
-  [4, 206, 42], [16, 208, 62], [28, 90, 68], [4, 74, 62], [15, 212, 84], [5, 88, 100],
-  [16, 58, 158], [4, 74, 164], [28, 88, 156], [5, 62, 178], [4, 80, 184], [16, 98, 202],
-  [27, 118, 206], [4, 138, 204], [5, 160, 208], [16, 184, 204], [3, 240, 206], [4, 258, 202],
-  [28, 280, 207], [16, 300, 203], [15, 320, 206], [5, 340, 200], [4, 348, 92], [28, 362, 100],
-  [16, 354, 152], [27, 368, 160], [4, 352, 176], [5, 370, 180],
-];
-
 const DETAILS: readonly WorldTile[] = [
   { sheet: 'town', tile: 83, x: 228, y: 120 },
   { sheet: 'town', tile: 104, x: 92, y: 126 },
@@ -106,19 +150,19 @@ export const WORLD_TILES: readonly WorldTile[] = [
   ...arenaTiles(),
   ...houseTiles(44, 88, true),
   ...houseTiles(352, 112, false),
-  ...TREES.map(([tile, x, y]) => ({ sheet: 'town' as const, tile, x, y })).sort((a, b) => a.y - b.y),
+  ...treeTiles(),
   ...DETAILS,
 ];
 
 /** Odległość od brzegu: dodatnia = ląd, ujemna = morze (mniej więcej w pikselach). */
-function shore(x: number, y: number): number {
+export function shore(x: number, y: number): number {
   const dx = Math.abs(x - WORLD_CENTER_X) / 184;
   const dy = Math.abs(y - 130) / 98;
   const round = Math.pow(Math.pow(dx, 3) + Math.pow(dy, 3), 1 / 3);
   return (1 - round) * 98 + (noise2(x, y, 26, 5) - 0.5) * 22 + (noise2(x, y, 7, 6) - 0.5) * 5;
 }
 
-function onPath(x: number, y: number): boolean {
+export function onPath(x: number, y: number): boolean {
   const wobble = Math.round((noise2(x, y, 9, 11) - 0.5) * 4);
   const main = y >= 139 + wobble && y <= 152 + wobble && x > 66 && x < 372;
   const south = Math.abs(x - WORLD_CENTER_X + wobble) <= 6 && y >= 145 && y <= 214;
@@ -133,12 +177,26 @@ const PEAKS: ReadonlyArray<readonly [number, number, number]> = [
 ];
 const MOUNTAIN_BASE = 140;
 
+function peakTop(cx: number, height: number, half: number, x: number): number {
+  const t = Math.abs(x - cx) / half;
+  const rough = (noise2(x, cx, 6, 21) - 0.5) * 9 * Math.min(1, t * 4);
+  return Math.round(MOUNTAIN_BASE - height * (1 - Math.pow(t, 1.15)) + rough);
+}
+
+/** Czy punkt leży na pomalowanej górze (test drzew, W-113). */
+export function onMountain(x: number, y: number): boolean {
+  if (y >= MOUNTAIN_BASE) return false;
+  for (const [cx, height, half] of PEAKS) {
+    if (Math.abs(x - cx) > half) continue;
+    if (y >= peakTop(cx, height, half, x)) return true;
+  }
+  return false;
+}
+
 function paintMountains(b: PixelBuffer): void {
   for (const [cx, height, half] of PEAKS) {
     for (let x = cx - half; x <= cx + half; x += 1) {
-      const t = Math.abs(x - cx) / half;
-      const rough = (noise2(x, cx, 6, 21) - 0.5) * 9 * Math.min(1, t * 4);
-      const top = Math.round(MOUNTAIN_BASE - height * (1 - Math.pow(t, 1.15)) + rough);
+      const top = peakTop(cx, height, half, x);
       const ridge = cx + Math.round((noise2(cx, x, 9, 3) - 0.5) * 4);
       for (let y = top; y < MOUNTAIN_BASE; y += 1) {
         if (y <= top + 1) {
