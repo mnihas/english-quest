@@ -45,8 +45,8 @@ przeglądarka
        └─ src/main.ts       konfiguracja Phasera, czeka na czcionki, tworzy new Phaser.Game(...)
             ├─ src/pwa.ts   rejestruje service worker (tylko w wersji zbudowanej)
             └─ sceny:
-                 BootScene  „Dotknij, aby zacząć”, wczytuje grafiki i dźwięki
-                   └─ MenuScene   ekran wyboru: Arena (walka) albo Kopalnia
+                 BootScene  wczytuje grafiki i dźwięki, pokazuje tytuł i sama otwiera Menu
+                   └─ MenuScene   ekran główny: mapa wyspy, wybór: Arena (walka) albo Kopalnia
                         ├─ BattleScene   cała walka (walka z wrogami na karcie)
                         └─ MineScene     kopalnia słówek
 ```
@@ -58,8 +58,10 @@ na zbudowany plik JS.
 (wysokość zawsze 540, na szerszym ekranie gra się poszerza), `pixelArt: true` (bez rozmywania)
 i listę scen. Pierwsza na liście (`BootScene`) startuje automatycznie.
 
-Dlaczego ekran „Dotknij, aby zacząć”? iPhone i iPad pozwalają włączyć dźwięk i mowę dopiero
-w reakcji na dotknięcie. `BootScene.startGame()` woła `unlockSpeech()` właśnie w tym momencie.
+Dlaczego nie ma już ekranu „Dotknij, aby zacząć”? iPhone i iPad pozwalają włączyć dźwięk i mowę
+dopiero w reakcji na dotknięcie. Ekran główny (`MenuScene`) robi to w tle przy pierwszym dotknięciu
+mapy: `unlockSpeechOnPointerDown()` na pierwszym `POINTER_DOWN` i `unlockSpeechOnPointerUp()` na
+pierwszym `POINTER_UP`, tylko raz po wczytaniu strony (W-109).
 
 ---
 
@@ -188,10 +190,10 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 
 ### `src/scenes/`
 
-- `BootScene.ts` (160 linii): wczytanie plików i ekran startowy. Krótka, dobra na początek.
+- `BootScene.ts`: wczytanie plików i krótki ekran z tytułem; sama przechodzi do `MenuScene`. Krótka, dobra na początek.
 - `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
-- `MenuScene.ts`: ekran wyboru Arena/Kopalnia z paskiem krainy i ustawieniami.
+- `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i polami Arena/Kopalnia.
 - `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań), korzysta z tych samych klocków `ui/`.
 
 ### `src/data/` (dane)
@@ -310,7 +312,7 @@ Po każdej zmianie: `npm test` i `npm run build`. Test `tests/data.test.ts` piln
    Jeśli testy nie przejdą, nowa wersja się nie opublikuje (stara działa dalej).
 3. Telefon: service worker pobiera nową wersję w tle. Gra **nie** przeładowuje się w trakcie
    walki (`src/pwa.ts`); nowa wersja wchodzi przy następnym uruchomieniu.
-4. Która wersja działa? Stopka ekranu startowego: `v 0.1.0 · build 42 · a037b4e · data`.
+4. Która wersja działa? Stopka ekranu głównego: `v 0.1.0 · build 42 · a037b4e · data`.
    `build` to numer uruchomienia Actions, `a037b4e` to początek hasha commita.
 
 `base: '/english-quest/'` w `vite.config.ts` jest potrzebne, bo gra mieszka pod
@@ -333,7 +335,7 @@ Po każdej zmianie: `npm test` i `npm run build`. Test `tests/data.test.ts` piln
 - Zmień kolor wypełnienia w `ui/healthBar.ts` i obejrzyj wynik w `npm run dev`
   (po zapisie pliku strona sama się odświeży).
 - Otwórz grę z `?seed=1`, zagraj dwa razy i porównaj karty w ręce.
-- Dodaj nowy napis w `texts.json` i wstaw go w `BootScene` przez `text('...')`.
+- Dodaj nowy napis w `texts.json` i wstaw go w `MenuScene` przez `text('...')`.
 
 ---
 

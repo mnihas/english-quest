@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
+import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { GAMES, MINE_WORDS } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
 import { layoutMenu } from '../systems/menuLayout';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { unlockSpeechOnPointerDown, unlockSpeechOnPointerUp } from '../systems/speech';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
+import { formatVersionLabel } from '../systems/version';
 import { countWordStages } from '../systems/wordStages';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintGearIcon } from '../ui/icons';
@@ -14,23 +17,34 @@ import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
-import { updateTextResolution } from '../ui/textResolution';
+import { crispText, updateTextResolution } from '../ui/textResolution';
+import { TEXT_COLORS, bodyStyle, titleStyle } from '../ui/textStyles';
 import { WorldMap } from '../ui/worldMap';
 
 const GEAR_SIZE = 56;
+const PANEL_FILL = 0x14121f;
+const PANEL_ALPHA = 0.88;
+const BAR_RADIUS = 10;
+const VERSION_RADIUS = 8;
+/** Szerokość tła pod napisem wersji — tekst + zapas po obu stronach. */
+const VERSION_PAD = 16;
+
 /** Scena Phasera dla gry z `games.json`. */
 const GAME_SCENES: Readonly<Record<string, string>> = { arena: 'Battle', mine: 'Mine' };
 
 /**
- * Ekran wyboru gry (W-97): Arena albo Kopalnia, z paskiem krainy nad polami
- * i zębatką ustawień w prawym górnym rogu. W tle jest mapa wyspy (W-104),
- * a pola gier wskazują miejsca na niej. Pola pochodzą z `games.json`,
- * więc dodanie następnej mini gry nie wymaga przebudowy ekranu.
+ * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
+ * wersją na dole, zębatką ustawień i polami gier z `games.json`
+ * (Arena i Kopalnia). Pola wskazują miejsca na mapie (W-104).
  */
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
-  private realmPanel!: Phaser.GameObjects.Graphics;
+  private topBarPanel!: Phaser.GameObjects.Graphics;
+  private title!: Phaser.GameObjects.Text;
+  private mastered!: Phaser.GameObjects.Text;
   private realmBar!: RealmBar;
+  private versionPanel!: Phaser.GameObjects.Graphics;
+  private version!: Phaser.GameObjects.Text;
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
   private cards: GameCard[] = [];
@@ -48,8 +62,32 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
 
     this.worldMap = new WorldMap(this);
-    this.realmPanel = this.add.graphics().setDepth(9);
-    this.realmBar = new RealmBar(this, 10);
+    this.topBarPanel = this.add.graphics().setDepth(9);
+    this.title = crispText(this, 0, 0, text('app.title'), titleStyle(24, TEXT_COLORS.title, {
+        align: 'left',
+      }))
+      .setOrigin(0, 0)
+      .setPadding(3)
+      .setDepth(10);
+    this.mastered = crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.body, {
+        align: 'right',
+      }))
+      .setOrigin(1, 0)
+      .setPadding(2)
+      .setDepth(10);
+    this.realmBar = new RealmBar(this, 10, { showLabel: false, barHeight: 18 });
+
+    this.versionPanel = this.add.graphics().setDepth(9);
+    this.version = crispText(
+      this,
+      0,
+      0,
+      formatVersionLabel(APP_VERSION, BUILD_NUMBER, COMMIT_SHA, BUILD_ID),
+      bodyStyle(20, TEXT_COLORS.version, { align: 'center' }),
+    )
+      .setOrigin(0.5)
+      .setPadding(2)
+      .setDepth(10);
 
     this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
     this.gearButton = new PixelButton(this, {
@@ -70,9 +108,17 @@ export class MenuScene extends Phaser.Scene {
 
     this.refreshTexts();
 
+    // iOS odblokowuje mowę dopiero po dotknięciu. Robimy to raz po wczytaniu
+    // strony: przy pierwszym POINTER_DOWN i jeszcze raz przy pierwszym POINTER_UP
+    // (dotknięcie od razu pola gry też się liczy).
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+    this.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
+
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
+      this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+      this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
     });
   }
 
@@ -89,16 +135,33 @@ export class MenuScene extends Phaser.Scene {
     const l = layoutMenu(width, height, readSafeAreaInsets(), GAMES.length);
 
     this.worldMap.layout(width, l.cards[0]?.y ?? height / 2);
-    this.realmPanel.clear();
-    this.realmPanel.fillStyle(0x14121f, 0.88);
-    this.realmPanel.fillRoundedRect(
-      l.realm.x - 8,
-      l.realm.y - 6,
-      l.realm.width + 16,
-      l.realm.height + 14,
-      10,
+
+    this.topBarPanel.clear();
+    this.topBarPanel.fillStyle(PANEL_FILL, PANEL_ALPHA);
+    this.topBarPanel.fillRoundedRect(
+      l.topBar.x,
+      l.topBar.y,
+      l.topBar.width,
+      l.topBar.height,
+      BAR_RADIUS,
     );
+    this.title.setPosition(l.title.x, l.title.y);
+    this.mastered.setPosition(l.mastered.x + l.mastered.width, l.mastered.y);
     this.realmBar.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
+
+    const versionBgWidth = Math.min(l.version.width, Math.ceil(this.version.width) + VERSION_PAD);
+    const versionCenterX = Math.round(l.version.x + l.version.width / 2);
+    this.versionPanel.clear();
+    this.versionPanel.fillStyle(PANEL_FILL, PANEL_ALPHA);
+    this.versionPanel.fillRoundedRect(
+      Math.round(versionCenterX - versionBgWidth / 2),
+      l.version.y,
+      versionBgWidth,
+      l.version.height,
+      VERSION_RADIUS,
+    );
+    this.version.setPosition(versionCenterX, l.version.y + l.version.height / 2);
+
     this.gearButton.setRect(
       l.gear.x + GEAR_SIZE / 2,
       l.gear.y + GEAR_SIZE / 2,
@@ -117,7 +180,10 @@ export class MenuScene extends Phaser.Scene {
   /** Odświeża napisy, rekordy i pasek krainy po zmianie języka gry (W-93). */
   private refreshTexts(): void {
     this.save = loadSave();
-    this.realmBar.update(countWordStages(this.save.words, MINE_WORDS));
+    const counts = countWordStages(this.save.words, MINE_WORDS);
+    this.title.setText(text('app.title'));
+    this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
+    this.realmBar.update(counts);
     for (let index = 0; index < this.cards.length; index += 1) {
       const entry = GAMES[index];
       if (entry === undefined) continue;
@@ -140,6 +206,14 @@ export class MenuScene extends Phaser.Scene {
     if (entry.id !== 'mine') return null;
     const id = this.save.mine.bestMedal;
     return { id, label: text(`menu.medal.${id}`) };
+  }
+
+  private onPointerDown(): void {
+    unlockSpeechOnPointerDown();
+  }
+
+  private onPointerUp(): void {
+    unlockSpeechOnPointerUp();
   }
 
   private openSettings(): void {

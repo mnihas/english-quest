@@ -22,7 +22,6 @@ describe('text', () => {
 
   it('ma klucze potrzebne na ekranach', () => {
     for (const key of [
-      'boot.tap',
       'app.title',
       'battle.playHint',
       'battle.critic',

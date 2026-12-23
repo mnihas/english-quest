@@ -16,19 +16,31 @@ export const STAGE_COLORS = {
  * Pasek krainy (W-96): „Opanowane X z Y” i cztery odcienie stopni
  * (nowe, poznane, utrwalone, opanowane). Używany na ekranie wyboru i w podsumowaniu.
  */
+export interface RealmBarOptions {
+  /** Czy rysować swój napis „Opanowane X z Y” (ekran główny ma go osobno po prawej). */
+  showLabel?: boolean;
+  /** Stała wysokość samego paska; domyślnie liczona z wysokości pola. */
+  barHeight?: number;
+}
+
 export class RealmBar {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly label: Phaser.GameObjects.Text;
+  private readonly showLabel: boolean;
+  private readonly fixedBarHeight: number | null;
   private width = 300;
   private height = 64;
   private counts: WordStageCounts | null = null;
 
-  constructor(scene: Phaser.Scene, depth = 10) {
+  constructor(scene: Phaser.Scene, depth = 10, options: RealmBarOptions = {}) {
+    this.showLabel = options.showLabel ?? true;
+    this.fixedBarHeight = options.barHeight ?? null;
     this.graphics = scene.add.graphics().setDepth(depth);
     this.label = crispText(scene, 0, 0, '', bodyStyle(24, TEXT_COLORS.body, { align: 'left' }))
       .setOrigin(0, 0)
       .setPadding(2)
-      .setDepth(depth);
+      .setDepth(depth)
+      .setVisible(this.showLabel);
   }
 
   setRect(x: number, y: number, width: number, height: number): void {
@@ -57,15 +69,19 @@ export class RealmBar {
   private draw(): void {
     const counts = this.counts;
     if (counts === null) return;
-    this.label
-      .setText(text('realm.label', { n: counts.mastered, total: counts.total }))
-      .setFontSize(bodySize(24));
+    if (this.showLabel) {
+      this.label
+        .setText(text('realm.label', { n: counts.mastered, total: counts.total }))
+        .setFontSize(bodySize(24));
+    }
 
     const g = this.graphics;
     g.clear();
     const radius = 8;
-    const barHeight = Math.max(12, Math.min(18, Math.round(this.height * 0.28)));
-    const barTop = Math.max(0, this.height - barHeight);
+    const barHeight =
+      this.fixedBarHeight ??
+      Math.max(12, Math.min(18, Math.round(this.height * 0.28)));
+    const barTop = this.fixedBarHeight !== null ? 0 : Math.max(0, this.height - barHeight);
     const barWidth = this.width;
     const total = Math.max(1, counts.total);
 

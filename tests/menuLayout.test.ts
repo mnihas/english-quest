@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { bottom, intersects, right, type Rect } from '../src/systems/layout';
-import { layoutMenu, NO_MENU_INSETS, type MenuInsets } from '../src/systems/menuLayout';
+import {
+  layoutMenu,
+  NO_MENU_INSETS,
+  VERSION_BOTTOM_GAP,
+  VERSION_HEIGHT,
+  type MenuInsets,
+} from '../src/systems/menuLayout';
 import { createEmptyWordProgress, countWordStages } from '../src/systems/wordStages';
 import type { WordProgressMap } from '../src/systems/wordStages';
 
@@ -11,37 +17,89 @@ const INSETS: Array<[string, MenuInsets]> = [
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
-describe('layoutMenu (W-97)', () => {
+describe('layoutMenu (W-109)', () => {
   for (const width of WIDTHS) {
     for (const [label, insets] of INSETS) {
       describe(`${String(width)} px, ${label}`, () => {
         const layout = layoutMenu(width, 540, insets, 2);
+        const [arena, mine] = layout.cards as [Rect, Rect];
 
-        it('pasek krainy i zębatka u góry, nic się nie przecina', () => {
+        it('pasek górny z tytułem, napisem i paskiem krainy oraz zębatka', () => {
           expect(layout.width).toBe(width);
           expect(layout.height).toBe(540);
-          expect(layout.realm.height).toBeGreaterThan(0);
+          expect(layout.topBar.x).toBe(insets.left + 12);
+          expect(layout.topBar.y).toBe(insets.top + 8);
+          expect(layout.topBar.height).toBe(72);
           expect(layout.gear.width).toBeGreaterThanOrEqual(44);
           expect(layout.gear.height).toBeGreaterThanOrEqual(44);
           expect(right(layout.gear)).toBe(layout.width - insets.right - 12);
           expect(layout.gear.y).toBe(insets.top + 12);
-          expect(intersects(layout.realm, layout.gear)).toBe(false);
+          expect(intersects(layout.topBar, layout.gear)).toBe(false);
+          // Pasek kończy się 12 px przed zębatką (w 2.42 nie ma jeszcze „Postępy”).
+          expect(right(layout.topBar)).toBe(layout.gear.x - 12);
+
+          expect(layout.title.x).toBe(layout.topBar.x + 14);
+          expect(layout.title.y).toBe(layout.topBar.y + 10);
+          expect(right(layout.mastered)).toBe(right(layout.topBar) - 14);
+          expect(layout.mastered.y).toBe(layout.topBar.y + 10);
+          expect(intersects(layout.title, layout.mastered)).toBe(false);
+
+          expect(layout.realm.x).toBe(layout.topBar.x + 14);
+          expect(layout.realm.width).toBe(layout.topBar.width - 28);
+          expect(layout.realm.height).toBe(18);
+          expect(bottom(layout.realm)).toBe(bottom(layout.topBar) - 10);
+          for (const element of [layout.title, layout.mastered, layout.realm]) {
+            expect(element.x).toBeGreaterThanOrEqual(layout.topBar.x);
+            expect(right(element)).toBeLessThanOrEqual(right(layout.topBar));
+            expect(element.y).toBeGreaterThanOrEqual(layout.topBar.y);
+            expect(bottom(element)).toBeLessThanOrEqual(bottom(layout.topBar));
+          }
+          for (const [a, b] of [
+            [layout.title, layout.realm],
+            [layout.mastered, layout.realm],
+          ] as Array<[Rect, Rect]>) {
+            expect(intersects(a, b)).toBe(false);
+          }
         });
 
-        it('dwa pola gier min. 280×200, obok siebie, bez nachodzenia', () => {
+        it('wersja i build na środku na dole, 4 px nad dolnym marginesem', () => {
+          expect(layout.version.height).toBe(VERSION_HEIGHT);
+          expect(bottom(layout.version)).toBe(
+            layout.height - insets.bottom - VERSION_BOTTOM_GAP,
+          );
+          expect(layout.version.x).toBe(insets.left + 12);
+          expect(right(layout.version)).toBe(layout.width - insets.right - 12);
+          expect(layout.version.x + layout.version.width / 2).toBe(layout.width / 2);
+          expect(intersects(layout.version, layout.topBar)).toBe(false);
+          expect(intersects(layout.version, layout.gear)).toBe(false);
+        });
+
+        it('pola gier min. 280×200, obok siebie, nad wersją i bez nachodzenia', () => {
           expect(layout.cards).toHaveLength(2);
-          const [arena, mine] = layout.cards as [Rect, Rect];
           for (const card of [arena, mine]) {
             expect(card.width).toBeGreaterThanOrEqual(280);
             expect(card.height).toBeGreaterThanOrEqual(200);
+            expect(bottom(card)).toBeLessThanOrEqual(layout.version.y - 4);
           }
           expect(intersects(arena, mine)).toBe(false);
           expect(mine.x).toBeGreaterThan(right(arena));
           expect(arena.y).toBe(mine.y);
+          for (const other of [layout.topBar, layout.realm, layout.gear, layout.version]) {
+            expect(intersects(arena, other)).toBe(false);
+            expect(intersects(mine, other)).toBe(false);
+          }
         });
 
         it('wszystko mieści się w ekranie i w bezpiecznym obszarze', () => {
-          const elements: Rect[] = [layout.realm, layout.gear, ...layout.cards];
+          const elements: Rect[] = [
+            layout.topBar,
+            layout.title,
+            layout.mastered,
+            layout.realm,
+            layout.gear,
+            layout.version,
+            ...layout.cards,
+          ];
           for (const element of elements) {
             expect(element.x).toBeGreaterThanOrEqual(insets.left);
             expect(element.y).toBeGreaterThanOrEqual(insets.top);
@@ -53,12 +111,22 @@ describe('layoutMenu (W-97)', () => {
     }
   }
 
+  it('w 960×540 bez marginesów pasek ma 868 px, a wersja stoi 4 px nad dołem', () => {
+    const layout = layoutMenu(960, 540, NO_MENU_INSETS, 2);
+    expect(layout.topBar).toEqual({ x: 12, y: 8, width: 868, height: 72 });
+    expect(layout.gear).toEqual({ x: 892, y: 12, width: 56, height: 56 });
+    expect(layout.title.y).toBe(18);
+    expect(layout.realm.y).toBe(52);
+    expect(layout.version.y).toBe(540 - 4 - 26);
+  });
+
   it('dodanie trzeciej gry mieści się bez przebudowy ekranu', () => {
     const layout = layoutMenu(960, 540, NO_MENU_INSETS, 3);
     expect(layout.cards).toHaveLength(3);
     for (const card of layout.cards) {
       expect(card.width).toBeGreaterThanOrEqual(280);
       expect(card.height).toBeGreaterThanOrEqual(200);
+      expect(bottom(card)).toBeLessThanOrEqual(layout.version.y - 4);
     }
     for (let i = 0; i < layout.cards.length; i += 1) {
       for (let j = i + 1; j < layout.cards.length; j += 1) {

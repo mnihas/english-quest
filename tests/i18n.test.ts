@@ -173,7 +173,8 @@ describe('brak tłumaczenia pokazuje polski tekst (W-92)', () => {
     setUiLang('en');
     expect(text('battle.won')).toBe('You win!');
     expect(text('nie.ma.takiego')).toBe('nie.ma.takiego');
-    expect(hasText('boot.tap')).toBe(true);
+    expect(hasText('app.title')).toBe(true);
+    expect(hasText('boot.tap')).toBe(false);
   });
 });
 
@@ -183,14 +184,14 @@ describe('język gry i język kart osobno (W-93)', () => {
   });
 
   it('domyślnie cały interfejs jest po polsku', () => {
-    expect(text('boot.tap')).toBe('Dotknij, aby zacząć');
+    expect(text('menu.play')).toBe('Graj');
     expect(text('battle.won')).toBe('Wygrana!');
     expect(text('settings.title')).toBe('Ustawienia');
   });
 
   it('po zmianie uiLang na en interfejs jest po angielsku', () => {
     setUiLang('en');
-    expect(text('boot.tap')).toBe('Tap to start');
+    expect(text('menu.play')).toBe('Play');
     expect(text('battle.won')).toBe('You win!');
     expect(text('settings.title')).toBe('Settings');
     expect(text('battle.enemiesLeft', { n: 3 })).toBe('To defeat: 3');
@@ -219,7 +220,6 @@ describe('długość angielskich napisów (W-93)', () => {
       'battle.reward': 40,
       'battle.rewardHint': 32,
       'battle.enemiesLeft': 20,
-      'boot.tap': 30,
       'settings.title': 20,
       'settings.uiLang': 20,
       'settings.bubbles': 20,
