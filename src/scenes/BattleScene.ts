@@ -2,9 +2,6 @@ import Phaser from 'phaser';
 import {
   HERO_TEXTURE,
   enemyTextureKey,
-  voiceAudioKey,
-  voiceFileUrl,
-  voiceManifestUrl,
 } from '../systems/assets';
 import {
   MAX_WORDS_PER_CARD,
@@ -63,15 +60,12 @@ import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
 import {
   cancelSpeech,
-  estimateSpeechMs,
   isSpeechSupported,
-  speakEnglish,
-  speakPolish,
   speakWord,
 } from '../systems/speech';
 import type { WordSpeechMode } from '../systems/speech';
 import { localizedList } from '../systems/i18n';
-import { areEnemyBubblesEnabled, getUiLang } from '../systems/settings';
+import { getUiLang } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import {
   createTauntFlow,
@@ -82,20 +76,12 @@ import {
 import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
 import type { DeckCard, Enemy } from '../systems/types';
-import {
-  createEnemyVoiceMemory,
-  emptyVoiceManifest,
-  getVoiceManifest,
-  pickEnemyTauntLine,
-  pickEnemyVoiceLine,
-  voiceFileFor,
-} from '../systems/voices';
-import type { EnemyVoiceLine, EnemyVoiceMemory, VoiceManifest } from '../systems/voices';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { CardView } from '../ui/cardView';
-import { BattleChoice } from '../ui/choicePanel';
+import { QuestionModal } from '../ui/questionModal';
+import { ExitConfirm } from '../ui/exitConfirm';
 import { DeckOverlay } from '../ui/deckOverlay';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { factionColor } from '../ui/factions';
@@ -103,11 +89,10 @@ import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
-import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { PileView } from '../ui/pileView';
 import { playSfx } from '../ui/sfxPlayer';
-import { SpeechBubble } from '../ui/speechBubble';
+import { EnemyVoicePlayer } from '../ui/enemyVoicePlayer';
 import { TableArea } from '../ui/tableArea';
 import {
   CARD_HEIGHT,
@@ -126,8 +111,6 @@ import {
   TEXT_COLORS,
   bodySize,
   bodyStyle,
-  cardNameStyle,
-  smallStyle,
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
@@ -142,33 +125,11 @@ const FEEDBACK_CRIT = TEXT_COLORS.crit;
 /** Bok kafelka Kenney — grafiki bohatera i wrogów mają 16×16 pikseli. */
 const TILE_SIZE = 16;
 
-/** Czas trwania odgłosów trafienia (ms) — głos wroga startuje dopiero po nich. */
-const CORRECT_SFX_MS = 190;
-const SPECIAL_SFX_MS = 325;
-/** Chwila ciszy po odgłosie, żeby mowa nie zaczynała się w jego ostatniej nutce. */
-const CRY_AFTER_SFX_MS = 30;
-
-/**
- * Bezpiecznik dla mowy (ms): ile czekamy na sygnał, że mowa naprawdę ruszyła.
- * Na iOS bez polskiego głosu `speak()` kończy się ciszą i nie wysyła zdarzeń,
- * więc po tym czasie pokazujemy następną kartę, zamiast czekać bez końca.
- */
-const SPEECH_START_TIMEOUT_MS = 1200;
-
-/**
- * Ile czekamy na pobranie i zdekodowanie nagrania głosu, zanim wrócimy
- * do mowy przeglądarki. Bez tego wolna sieć zawiesiłaby turę.
- */
-const VOICE_LOAD_TIMEOUT_MS = 4000;
-
 /**
  * Po ilu milisekundach od ciosu wróg się przechwala (kończy się wtedy
  * czerwony błysk i napis „-N” — W-76).
  */
 const TAUNT_AFTER_HURT_MS = 360;
-
-/** Najdłuższy czas przechwałki (ms) — po nim tura gracza rusza mimo wszystko. */
-const TAUNT_MAX_MS = 3000;
 
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
 type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
@@ -198,8 +159,6 @@ export class BattleScene extends Phaser.Scene {
   private answering = false;
   private mode: BattleMode = 'hand';
   private questionShownAt = 0;
-  /** Faza okienka odpowiedzi: pytanie, wybór „Uderz/Ryzykuj” albo para po pudle. */
-  private modalPhase: 'question' | 'choice' | 'miss' = 'question';
   /** Aktualnie tłumaczone słowo na karcie (W-85). */
   private currentWordId = '';
   /** Numer słowa na karcie (0, 1, 2) — do kropek postępu. */
@@ -212,8 +171,6 @@ export class BattleScene extends Phaser.Scene {
   private cardCritic = false;
   /** Numer pary po pudle — stare timery nie zamykają nowej (W-87). */
   private missPairId = 0;
-  private dotsX = 0;
-  private dotsY = 0;
   private runStartedAt = 0;
   private rewardCards: readonly DeckCard[] = [];
   private rewardPicked = false;
@@ -227,20 +184,14 @@ export class BattleScene extends Phaser.Scene {
   private questionText!: Phaser.GameObjects.Text;
   private feedback!: Phaser.GameObjects.Text;
   private endText!: Phaser.GameObjects.Text;
-  private cryBubble!: SpeechBubble;
   private hitEffects!: HitEffectPlayer;
-  private cryText: string | null = null;
-  private voiceMemory: EnemyVoiceMemory = createEnemyVoiceMemory();
-  private voiceGeneration = 0;
-  private activeVoice: Phaser.Sound.BaseSound | null = null;
-  private tauntFinish: (() => void) | null = null;
+  private voice!: EnemyVoicePlayer;
   /** Kwestie wroga w tej turze: plan dla tury wroga (W-77, W-78). */
   private tauntFlow: TauntFlow = createTauntFlow();
   /** Numer bieżącej kwestii po pudle — stare timery nie zamykają nowej (W-78). */
   private missTauntId = 0;
   private missTauntFinished = true;
   private missTauntWaiters: (() => void)[] = [];
-  private voiceManifest: VoiceManifest | null = null;
   private turnId = 0;
   private turnPauseDone = true;
   private turnSpeechDone = true;
@@ -253,19 +204,11 @@ export class BattleScene extends Phaser.Scene {
   private muteButton!: PixelButton;
   private deckButton!: PixelButton;
   private exitButton!: PixelButton;
-  private exitModal!: ModalPanel;
-  private exitTitle!: Phaser.GameObjects.Text;
-  private exitBody!: Phaser.GameObjects.Text;
-  private exitStayButton!: PixelButton;
-  private exitLeaveButton!: PixelButton;
-  private exitConfirmOpen = false;
+  private exitConfirm!: ExitConfirm;
   private drawAnimating = false;
   private drawAnimToken = 0;
   private restartButton!: PixelButton;
   private backButton!: PixelButton;
-  private answerButtons: PixelButton[] = [];
-  private pronounceButton!: PixelButton;
-  private slowPronounceButton!: PixelButton;
   private cardViews: CardView[] = [];
   private tableArea!: TableArea;
   private table!: TableState;
@@ -293,12 +236,7 @@ export class BattleScene extends Phaser.Scene {
   private drawPoint = { x: 0, y: 0 };
   private discardPoint = { x: 0, y: 0 };
 
-  private questionModal!: ModalPanel;
-  private modalTitle!: Phaser.GameObjects.Text;
-  private modalWord!: Phaser.GameObjects.Text;
-  private modalHint!: Phaser.GameObjects.Text;
-  private modalDots!: Phaser.GameObjects.Graphics;
-  private choiceButtons!: BattleChoice;
+  private questionModal!: QuestionModal;
 
   private tutorialHint!: HintBubble;
   private cardTip!: HintBubble;
@@ -318,12 +256,10 @@ export class BattleScene extends Phaser.Scene {
     updateTextResolution(this);
     this.answering = false;
     this.mode = 'hand';
-    this.exitConfirmOpen = false;
     this.drawAnimating = false;
     this.drawAnimToken += 1;
     this.question = null;
     this.activeCard = null;
-    this.modalPhase = 'question';
     this.currentWordId = '';
     this.wordIndex = 0;
     this.wordsCorrect = 0;
@@ -381,17 +317,17 @@ export class BattleScene extends Phaser.Scene {
     this.status.setValues(this.battle.playerHp, this.battle.shield, this.battle.combo);
     this.status.setEnemiesLeft(enemiesRemaining(this.battle));
 
-    this.cryBubble = new SpeechBubble(this);
-    this.cryText = null;
-    this.voiceMemory = createEnemyVoiceMemory();
-    this.voiceGeneration = 0;
-    this.activeVoice = null;
-    this.tauntFinish = null;
+    this.voice = new EnemyVoicePlayer({
+      scene: this,
+      enemy: this.enemy,
+      rng: this.rng,
+      isTurnCurrent: (turn) => turn === this.turnId,
+      onSpeechDone: (turn) => this.markSpeechDone(turn),
+    });
     this.tauntFlow = createTauntFlow();
     this.missTauntId = 0;
     this.missTauntFinished = true;
     this.missTauntWaiters = [];
-    this.voiceManifest = null;
     this.hitEffects = new HitEffectPlayer(this);
 
     // Zapowiedź akcji wroga (ikona + liczba) i tarcza wroga z akcji „block”.
@@ -406,11 +342,6 @@ export class BattleScene extends Phaser.Scene {
       .setPadding(1)
       .setDepth(200);
 
-    // Manifest nagrań pobieramy w tle, żeby start walki nie czekał na pliki
-    // głosów. Same MP3 wchodzą dopiero przy pierwszym odtworzeniu.
-    void getVoiceManifest(voiceManifestUrl()).then((manifest) => {
-      this.voiceManifest = manifest;
-    });
     this.turnId = 0;
     this.turnPauseDone = true;
     this.turnSpeechDone = true;
@@ -440,65 +371,12 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(1300)
       .setVisible(false);
 
-    // --- Okno pytania: przyciemnione tło i panel z czterema odpowiedziami ---
-    this.questionModal = new ModalPanel(this);
-    this.modalDots = this.add.graphics().setDepth(1502).setVisible(false);
-
-    this.modalTitle = crispText(this, 0, 0, '', cardNameStyle(16, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-
-    this.modalWord = crispText(this, 0, 0, '', bodyStyle(40, TEXT_COLORS.question, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(4)
-      .setDepth(1502)
-      .setVisible(false);
-
-    this.modalHint = crispText(this, 0, 0, text('battle.questionWord'), smallStyle('#c9c2ff', {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-
-    this.answerButtons = [0, 1, 2, 3].map((index) => {
-      const button = new PixelButton(this, {
-        label: '',
-        onClick: () => this.answer(index),
-      });
-      button.root.setDepth(1503);
-      return button;
+    this.questionModal = new QuestionModal(this, {
+      onAnswer: (index) => this.answer(index),
+      onHit: () => this.onHit(),
+      onRisk: () => this.onRisk(),
+      onPronounce: (mode) => this.pronounceWord(mode),
     });
-
-    this.choiceButtons = new BattleChoice(
-      this,
-      () => this.onHit(),
-      () => this.onRisk(),
-    );
-
-    // Wymowa słówka w okienku odpowiedzi: normalnie i wolno (W-24).
-    this.pronounceButton = new PixelButton(this, {
-      label: text('battle.listen'),
-      icon: paintSpeakerIcon,
-      onClick: () => this.pronounceWord('normal'),
-    });
-    this.pronounceButton.root.setDepth(1503);
-    this.pronounceButton.setVisible(false);
-
-    this.slowPronounceButton = new PixelButton(this, {
-      label: text('battle.listenSlow'),
-      icon: paintSpeakerIcon,
-      onClick: () => this.pronounceWord('slow'),
-    });
-    this.slowPronounceButton.root.setDepth(1503);
-    this.slowPronounceButton.setVisible(false);
 
     // Karty w ręce i karty do wyboru po walce korzystają z tych samych widoków.
     this.cardViews = Array.from({ length: HAND_LIMIT }, (_unused, index) => {
@@ -564,41 +442,24 @@ export class BattleScene extends Phaser.Scene {
     // Wyjście z walki do ekranu głównego po potwierdzeniu (W-84).
     this.exitButton = new PixelButton(this, {
       icon: paintExitIcon,
-      onClick: () => this.openExitConfirm(),
+      onClick: () => this.exitConfirm.open(),
     });
     this.exitButton.root.setDepth(1100);
 
-    this.exitModal = new ModalPanel(this, {
-      backdropDepth: 1600,
-      panelDepth: 1601,
-      onBackdropDown: () => this.closeExitConfirm(),
+    this.exitConfirm = new ExitConfirm(this, {
+      canOpen: () =>
+        this.mode === 'hand' &&
+        !this.turnEnding &&
+        !this.answering &&
+        !this.drawAnimating &&
+        !this.deckOverlay.isOpen(),
+      onBeforeOpen: () => {
+        this.cancelTutorial();
+        this.hideCardTip();
+      },
+      onLeave: () => this.leaveBattle(),
+      onClose: () => this.refreshExitButton(),
     });
-    this.exitTitle = crispText(this, 0, 0, text('battle.exitTitle'), titleStyle(16, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1602)
-      .setVisible(false);
-    this.exitBody = crispText(this, 0, 0, text('battle.exitBody'), bodyStyle(24, TEXT_COLORS.body, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1602)
-      .setVisible(false);
-    this.exitStayButton = new PixelButton(this, {
-      label: text('battle.exitStay'),
-      onClick: () => this.closeExitConfirm(),
-    });
-    this.exitStayButton.root.setDepth(1603);
-    this.exitStayButton.setVisible(false);
-    this.exitLeaveButton = new PixelButton(this, {
-      label: text('battle.exitLeave'),
-      onClick: () => this.leaveBattle(),
-    });
-    this.exitLeaveButton.root.setDepth(1603);
-    this.exitLeaveButton.setVisible(false);
 
     this.startTurn();
 
@@ -607,12 +468,13 @@ export class BattleScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.tweens.killAll();
       this.hitEffects.clear();
-      if (this.activeVoice !== null) {
-        this.activeVoice.stop();
-        this.activeVoice = null;
-      }
+      // Okienek i napisów tu nie ruszamy: Phaser już je zniszczył, a dotknięcie ich
+      // rzuca błąd i zatrzymuje całą grę.
+      this.voice.destroy();
       cancelSpeech();
+      this.sound.stopAll();
       this.missPairId += 1;
+      this.cancelMissTaunt();
     });
   }
 
@@ -651,7 +513,7 @@ export class BattleScene extends Phaser.Scene {
     this.question = null;
     this.activeCard = null;
     this.hideQuestionModal();
-    this.hideCry();
+    this.voice.hideCry();
     this.hideCardTip();
     this.hitEffects.clear();
     this.feedback.setOrigin(0.5, 1).setVisible(false);
@@ -681,7 +543,6 @@ export class BattleScene extends Phaser.Scene {
   private showQuestion(question: Question, handCard: HandCard): void {
     this.mode = 'answer';
     this.answering = false;
-    this.modalPhase = 'question';
     this.question = question;
     this.activeCard = handCard;
     this.questionShownAt = this.time.now;
@@ -694,31 +555,16 @@ export class BattleScene extends Phaser.Scene {
 
     for (const view of this.cardViews) view.setEnabled(false);
 
-    this.modalTitle.setText(cardName(handCard.card));
-    this.modalWord.setText(question.prompt);
-    this.questionModal.show();
-    this.modalTitle.setVisible(true);
-    this.modalWord.setVisible(true);
-    this.modalDots.setVisible(true);
-    this.modalHint.setText(text('battle.questionWord')).setVisible(true);
-    this.choiceButtons.hide();
-    this.choiceButtons.setEnabled(false);
-
-    for (let index = 0; index < this.answerButtons.length; index += 1) {
-      const button = this.answerButtons[index]!;
-      button.setVisible(true);
-      button.setLabel(question.choices[index]!);
-      button.setTone('normal');
-      button.setEnabled(true);
-    }
-
-    // W-85: przy 1. słowie można słuchać przed odpowiedzią; przy 2. i 3.
-    // przyciski wymowy pojawiają się dopiero po odpowiedzi (w fazie wyboru).
-    const canListen = isSpeechSupported() && this.wordIndex === 0;
-    this.pronounceButton.setVisible(canListen);
-    this.pronounceButton.setEnabled(canListen);
-    this.slowPronounceButton.setVisible(canListen);
-    this.slowPronounceButton.setEnabled(canListen);
+    this.questionModal.showQuestion({
+      title: cardName(handCard.card),
+      prompt: question.prompt,
+      choices: question.choices,
+      // W-85: przy 1. słowie można słuchać przed odpowiedzią; przy 2. i 3.
+      // przyciski wymowy pojawiają się dopiero po odpowiedzi (w fazie wyboru).
+      canListen: isSpeechSupported() && this.wordIndex === 0,
+      wordIndex: this.wordIndex,
+      wordsCorrect: this.wordsCorrect,
+    });
 
     this.updateStatus();
     this.layout();
@@ -728,11 +574,7 @@ export class BattleScene extends Phaser.Scene {
   private showChoice(): void {
     const handCard = this.activeCard;
     if (handCard === null) return;
-    this.modalPhase = 'choice';
     this.answering = false;
-    this.hideAnswerButtons();
-    this.modalHint.setVisible(false);
-    this.choiceButtons.setEnabled(true);
 
     const hitPreview = cardChoicePreview(
       this.battle,
@@ -747,13 +589,13 @@ export class BattleScene extends Phaser.Scene {
       this.cardCritic,
     );
     const dealsDamage = cardDealsDamage(handCard.card);
-    this.choiceButtons.show(
-      {
+    this.questionModal.showChoice({
+      hit: {
         title: text(dealsDamage ? 'battle.hit' : 'battle.playCard'),
         effect: hitPreview.effect,
         detail: hitPreview.lethal ? text('battle.lethal') : '',
       },
-      {
+      risk: {
         title: text('battle.risk'),
         effect: riskPreview.effect,
         detail: [
@@ -761,78 +603,34 @@ export class BattleScene extends Phaser.Scene {
           text('battle.riskMiss'),
         ].filter((line) => line !== '').join('\n'),
       },
-    );
+      canListen: isSpeechSupported(),
+      wordIndex: this.wordIndex,
+      wordsCorrect: this.wordsCorrect,
+    });
 
-    const canListen = isSpeechSupported();
-    this.pronounceButton.setVisible(canListen);
-    this.pronounceButton.setEnabled(canListen);
-    this.slowPronounceButton.setVisible(canListen);
-    this.slowPronounceButton.setEnabled(canListen);
-
-    this.updateDots();
     this.layout();
   }
 
   /** Po pudle: w okienku para „kurtka = jacket” przez min. 2 s (W-87). */
   private showMissPair(question: Question): void {
-    this.modalPhase = 'miss';
-    this.modalWord.setText(text('battle.missPair', { pl: question.pl, en: question.en }));
-    this.modalHint.setVisible(false);
-    this.hideAnswerButtons();
-    this.choiceButtons.hide();
-    this.choiceButtons.setEnabled(false);
-    this.pronounceButton.setVisible(false);
-    this.slowPronounceButton.setVisible(false);
-    this.updateDots();
+    this.questionModal.showMissPair({
+      text: text('battle.missPair', { pl: question.pl, en: question.en }),
+      wordIndex: this.wordIndex,
+      wordsCorrect: this.wordsCorrect,
+    });
     this.layout();
-  }
-
-  /** Rysuje trzy kropki postępu słów pod nazwą karty. */
-  private updateDots(): void {
-    this.drawModalDots();
-  }
-
-  private drawModalDots(): void {
-    const graphics = this.modalDots;
-    graphics.clear();
-    if (this.mode !== 'answer') return;
-    const dim = 0x4a4270;
-    for (let index = 0; index < MAX_WORDS_PER_CARD; index += 1) {
-      let color = dim;
-      if (index < this.wordsCorrect) color = 0x8ef0b0;
-      else if (
-        (this.modalPhase === 'question' || this.modalPhase === 'miss') &&
-        index === this.wordIndex
-      ) {
-        color = 0xffd166;
-      }
-      graphics.fillStyle(color, 1);
-      graphics.fillCircle(this.dotsX + (index - 1) * 22, this.dotsY, 6);
-    }
-    graphics.setVisible(this.mode === 'answer');
   }
 
   /** Czyta angielskie słówko z okienka odpowiedzi (normalnie albo wolno). */
   private pronounceWord(mode: WordSpeechMode): void {
     if (this.mode !== 'answer' || this.question === null || this.answering) return;
-    if (this.modalPhase === 'miss') return;
+    if (this.questionModal.phase === 'miss') return;
     if (isMuted() || !isSpeechSupported()) return;
     speakWord(this.question.en, mode);
   }
 
   private hideQuestionModal(): void {
-    cancelSpeech();
     this.questionModal.hide();
-    this.modalTitle.setVisible(false);
-    this.modalWord.setVisible(false);
-    this.modalHint.setVisible(false);
-    this.modalDots.setVisible(false).clear();
-    this.pronounceButton.setVisible(false);
-    this.slowPronounceButton.setVisible(false);
-    this.choiceButtons.hide();
-    this.choiceButtons.setEnabled(false);
-    this.hideAnswerButtons();
-    this.modalPhase = 'question';
   }
 
   /** Ustawia grafikę, nazwę i pasek życia bieżącego wroga. */
@@ -1059,7 +857,7 @@ export class BattleScene extends Phaser.Scene {
     this.refreshExitButton();
     this.cancelTutorial();
     this.hideCardTip();
-    this.hideCry();
+    this.voice.hideCry();
     this.hideIntent();
     this.questionText.setVisible(false);
     this.feedback.setVisible(false);
@@ -1162,42 +960,7 @@ export class BattleScene extends Phaser.Scene {
    * `onDone` wołane jest po końcu kwestii, przy wyciszeniu albo po 3 s.
    */
   private sayEnemyTaunt(enemy: Enemy, onDone: () => void): void {
-    this.cutEnemyVoice();
-    const generation = this.voiceGeneration;
-    const line = pickEnemyTauntLine(this.voiceMemory, this.rng, enemy);
-    // Angielska kwestia ma w dymku polskie tłumaczenie w nawiasie (W-79).
-    this.cryText =
-      line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
-    this.showCry();
-
-    let settled = false;
-    const finish = (): void => {
-      if (settled) return;
-      settled = true;
-      if (this.tauntFinish === finish) this.tauntFinish = null;
-      if (this.sys.isActive()) onDone();
-    };
-    this.tauntFinish = finish;
-    const isCurrent = (): boolean =>
-      !settled && generation === this.voiceGeneration && this.sys.isActive();
-
-    this.time.delayedCall(TAUNT_MAX_MS, finish);
-
-    if (isMuted()) {
-      finish();
-      return;
-    }
-    const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
-    if (file === null) {
-      this.speakLineFallback(enemy, line, isCurrent, finish);
-      return;
-    }
-    this.playVoiceFile(
-      file,
-      isCurrent,
-      () => this.speakLineFallback(enemy, line, isCurrent, finish),
-      finish,
-    );
+    this.voice.sayTaunt(enemy, onDone);
   }
 
   /** Cios w bohatera: czerwony błysk sylwetki i duży napis „-N” nad głową. */
@@ -1276,53 +1039,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Okienko potwierdzenia wyjścia z walki (W-84). Dostępne tylko w turze gracza,
-   * gdy nie trwa animacja i nie jest otwarta „Talia”.
-   */
-  private openExitConfirm(): void {
-    if (
-      this.mode !== 'hand' ||
-      this.turnEnding ||
-      this.answering ||
-      this.drawAnimating ||
-      this.exitConfirmOpen ||
-      this.deckOverlay.isOpen()
-    ) {
-      return;
-    }
-    this.cancelTutorial();
-    this.hideCardTip();
-    this.exitConfirmOpen = true;
-    this.exitModal.show();
-    this.exitTitle.setVisible(true);
-    this.exitBody.setVisible(true);
-    this.exitStayButton.setEnabled(true);
-    this.exitStayButton.setVisible(true);
-    this.exitLeaveButton.setEnabled(true);
-    this.exitLeaveButton.setVisible(true);
-    this.layout();
-  }
-
-  /** „Zostań” albo dotknięcie poza okienkiem (W-84): okienko znika, gra idzie dalej. */
-  private closeExitConfirm(): void {
-    if (!this.exitConfirmOpen) return;
-    this.exitConfirmOpen = false;
-    this.exitModal.hide();
-    this.exitTitle.setVisible(false);
-    this.exitBody.setVisible(false);
-    this.exitStayButton.setVisible(false);
-    this.exitLeaveButton.setVisible(false);
-    this.refreshExitButton();
-  }
-
-  /**
    * „Wyjdź” (W-84): zatrzymuje dźwięki i głosy wroga, zapisuje postęp słówek
    * i wraca na ekran startowy. Rekordy zostają bez zmian, bo przerwana runa
    * nie jest wygraną ani przegraną.
    */
   private leaveBattle(): void {
-    if (!this.exitConfirmOpen) return;
-    this.closeExitConfirm();
+    if (!this.exitConfirm.isOpen()) return;
+    this.exitConfirm.close();
     this.mode = 'end';
     this.answering = false;
     this.cancelTutorial();
@@ -1334,7 +1057,7 @@ export class BattleScene extends Phaser.Scene {
     this.turnAdvanced = true;
     this.persistSave();
     cancelSpeech();
-    this.cutEnemyVoice();
+    this.voice.cut();
     this.sound.stopAll();
     this.scene.start('Menu');
   }
@@ -1462,9 +1185,6 @@ export class BattleScene extends Phaser.Scene {
     writeSave(this.save);
   }
 
-  private hideAnswerButtons(): void {
-    for (const button of this.answerButtons) button.setVisible(false);
-  }
 
   /** Dotknięcie karty: w walce zagrywa kartę, po walce bierze nagrodę. */
   private onCardButton(index: number): void {
@@ -1506,20 +1226,20 @@ export class BattleScene extends Phaser.Scene {
 
   /** „Uderz”/„Zagraj” po trafionym słowie: karta działa z obecną siłą (W-85). */
   private onHit(): void {
-    if (this.mode !== 'answer' || this.modalPhase !== 'choice' || this.answering) return;
+    if (this.mode !== 'answer' || this.questionModal.phase !== 'choice' || this.answering) return;
     this.answering = true;
-    this.choiceButtons.setEnabled(false);
+    this.questionModal.setChoiceEnabled(false);
     this.playCorrectCard();
   }
 
   /** „Ryzykuj” po trafionym słowie: kolejne słowo za mocniejszą kartę (W-85). */
   private onRisk(): void {
-    if (this.mode !== 'answer' || this.modalPhase !== 'choice' || this.answering) return;
+    if (this.mode !== 'answer' || this.questionModal.phase !== 'choice' || this.answering) return;
     const handCard = this.activeCard;
     if (handCard === null) return;
     if (this.wordsCorrect >= MAX_WORDS_PER_CARD) return;
 
-    this.choiceButtons.setEnabled(false);
+    this.questionModal.setChoiceEnabled(false);
     this.cancelSpeechSafe();
     const excluded = [
       ...this.deck.hand.map((card) => card.wordId),
@@ -1557,7 +1277,7 @@ export class BattleScene extends Phaser.Scene {
       handCard === null ||
       this.answering ||
       this.mode !== 'answer' ||
-      this.modalPhase !== 'question' ||
+      this.questionModal.phase !== 'question' ||
       this.battle.status !== 'ongoing'
     ) {
       return;
@@ -1577,7 +1297,7 @@ export class BattleScene extends Phaser.Scene {
     // Słowo znika z kolejki pomylonych dopiero po odpowiedzi (W-86).
     this.deck = resolveMistakeWord(this.deck, wordId);
 
-    for (const button of this.answerButtons) button.setEnabled(false);
+    this.questionModal.disableAnswers();
 
     if (isCorrect) {
       if (criticHit) this.cardCritic = true;
@@ -1705,7 +1425,7 @@ export class BattleScene extends Phaser.Scene {
     playSfx(this, 'wrong');
     // Nowa para słów nie może się nakładać na poprzednią kwestię wroga (W-87).
     this.cancelMissTaunt();
-    this.cutEnemyVoice();
+    this.voice.cut();
     this.showMissPair(question);
 
     const token = this.missPairId + 1;
@@ -1874,206 +1594,14 @@ export class BattleScene extends Phaser.Scene {
    * czeka na jego koniec (`markSpeechDone`).
    */
   private sayEnemyCry(enemy: Enemy, special: boolean, turn: number): void {
-    const line = pickEnemyVoiceLine(this.voiceMemory, this.rng, enemy);
-    // Tag emocji (np. "[sad]") to polecenie dla Seed-TTS, nie tekst dla dziecka.
-    this.cryText =
-      line.translation === null ? line.text : `${line.text}\n(${line.translation})`;
-    this.showCry();
-
-    const isCurrent = (): boolean => turn === this.turnId && this.sys.isActive();
-    const onDone = (): void => this.markSpeechDone(turn);
-
-    const delay = (special ? SPECIAL_SFX_MS : CORRECT_SFX_MS) + CRY_AFTER_SFX_MS;
-    this.time.delayedCall(delay, () => {
-      if (!isCurrent()) return;
-      this.cutEnemyVoice();
-      if (isMuted()) {
-        onDone();
-        return;
-      }
-      // Manifest prawie zawsze jest już pobrany (startuje przy wejściu do walki).
-      // Gdy go jeszcze nie ma, zostaje mowa przeglądarki — nic nie czeka.
-      const file = voiceFileFor(this.voiceManifest ?? emptyVoiceManifest(), line);
-      if (file === null) {
-        this.speakLineFallback(enemy, line, isCurrent, onDone);
-        return;
-      }
-      this.playVoiceFile(
-        file,
-        isCurrent,
-        () => this.speakLineFallback(enemy, line, isCurrent, onDone),
-        onDone,
-      );
-    });
-  }
-
-  /**
-   * Leniwe ładowanie nagrania: MP3 wchodzi do pamięci Phasera dopiero, gdy
-   * naprawdę wypadnie, i zostaje tam do końca sesji. `fallback` gra, gdy
-   * plik się nie pobierze albo pobieranie trwa zbyt długo.
-   */
-  private playVoiceFile(
-    file: string,
-    isCurrent: () => boolean,
-    fallback: () => void,
-    onDone: () => void,
-  ): void {
-    // Bez dźwięku w przeglądarce (np. wyłączony Web Audio) plik nigdy się nie odegra.
-    if (this.sound instanceof Phaser.Sound.NoAudioSoundManager) {
-      fallback();
-      return;
-    }
-
-    const key = voiceAudioKey(file);
-    if (this.cache.audio.exists(key)) {
-      this.startVoiceSound(key, onDone);
-      return;
-    }
-
-    let settled = false;
-    const onLoaded = (loadedKey: string): void => {
-      if (loadedKey !== key || settled) return;
-      settled = true;
-      cleanup();
-      timer.remove(false);
-      if (!isCurrent()) return;
-      this.startVoiceSound(key, onDone);
-    };
-    const onError = (failed: { key?: string }): void => {
-      if (failed.key !== key || settled) return;
-      settled = true;
-      cleanup();
-      timer.remove(false);
-      if (!isCurrent()) return;
-      fallback();
-    };
-    const cleanup = (): void => {
-      this.load.off(Phaser.Loader.Events.FILE_KEY_COMPLETE + 'audio-' + key, onLoaded);
-      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-    };
-
-    this.load.on(Phaser.Loader.Events.FILE_KEY_COMPLETE + 'audio-' + key, onLoaded);
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-    this.load.audio(key, voiceFileUrl(file));
-
-    const timer = this.time.delayedCall(VOICE_LOAD_TIMEOUT_MS, () => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      if (!isCurrent()) return;
-      fallback();
-    });
-
-    this.load.start();
-  }
-
-  /** Puszcza nagranie z pamięci i woła `onDone` po jego zakończeniu (albo po bezpieczniku). */
-  private startVoiceSound(key: string, onDone: () => void): void {
-    if (isMuted() || !this.cache.audio.exists(key)) {
-      onDone();
-      return;
-    }
-
-    const sound = this.sound.add(key);
-    this.activeVoice = sound;
-
-    let finished = false;
-    const finish = (): void => {
-      if (finished) return;
-      finished = true;
-      if (this.activeVoice === sound) this.activeVoice = null;
-      sound.destroy();
-      onDone();
-    };
-    sound.once(Phaser.Sound.Events.COMPLETE, finish);
-    sound.once(Phaser.Sound.Events.STOP, finish);
-
-    // Bezpiecznik: gdy przeglądarka nie zgłosi końca nagrania, i tak idziemy dalej.
-    const durationMs =
-      Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration * 1000 + 500 : 8000;
-    this.time.delayedCall(durationMs, finish);
-
-    sound.play();
-  }
-
-  /**
-   * Awaryjna mowa przeglądarki, gdy nagrania nie ma. Angielska kwestia idzie
-   * głosem en-GB, polska — polskim głosem wroga (płeć i tempo z enemies.json).
-   */
-  private speakLineFallback(
-    enemy: Enemy,
-    line: EnemyVoiceLine,
-    isCurrent: () => boolean,
-    onDone: () => void,
-  ): void {
-    if (!isSpeechSupported()) {
-      onDone();
-      return;
-    }
-
-    // `started` mówi, czy iOS naprawdę zaczął czytać. Bez tego zdarzenia
-    // (brak głosu, zablokowana mowa) nie ma na co czekać.
-    let started = false;
-    const options = {
-      pitch: enemy.voicePitch,
-      rate: enemy.voiceRate,
-      onStart: () => {
-        started = true;
-      },
-      onEnd: () => onDone(),
-    };
-    const startedSpeech =
-      line.lang === 'en'
-        ? speakEnglish(line.text, options)
-        : speakPolish(line.text, { ...options, voice: enemy.voice });
-    if (!startedSpeech) {
-      onDone();
-      return;
-    }
-
-    this.time.delayedCall(SPEECH_START_TIMEOUT_MS, () => {
-      if (!started && isCurrent()) onDone();
-    });
-    // Bezpiecznik: jeśli mowa ruszyła, ale nie zgłosi końca, i tak idziemy dalej.
-    this.time.delayedCall(estimateSpeechMs(line.text, enemy.voiceRate), () => {
-      if (isCurrent()) onDone();
-    });
-  }
-
-  /** Ucina poprzednią kwestię wroga — nowa kwestia nie może się nakładać (W-77). */
-  private cutEnemyVoice(): void {
-    this.voiceGeneration += 1;
-    if (this.activeVoice !== null) {
-      const previous = this.activeVoice;
-      this.activeVoice = null;
-      previous.stop();
-    }
-    cancelSpeech();
+    this.voice.sayCry(enemy, special, turn);
   }
 
   /** Cisza od przycisku wyciszenia: ucina nagranie i mowę, żeby tura szła dalej. */
   private hushVoices(): void {
-    this.cutEnemyVoice();
+    this.voice.cut();
     this.markSpeechDone(this.turnId);
-    this.tauntFinish?.();
-  }
-
-  /** Rysuje dymek przy pysku wroga, na wysokości jego głowy. */
-  private showCry(): void {
-    // Dymki można wyłączyć w ustawieniach — wtedy zostaje samo nagranie głosu.
-    if (!areEnemyBubblesEnabled()) {
-      this.cryBubble.hide();
-      return;
-    }
-    if (this.cryText === null) return;
-    const anchorX = this.enemy.x - this.spriteHalf - this.layoutGap;
-    const bottomY = this.enemy.y - Math.round(this.spriteHalf * 0.3);
-    this.cryBubble.show(this.cryText, anchorX, bottomY, this.cryFont, this.cryMaxWidth);
-  }
-
-  private hideCry(): void {
-    this.cryText = null;
-    this.cryBubble.hide();
+    this.voice.finishTaunt();
   }
 
   /** Ekran nagrody: trzy duże karty do wyboru po pokonaniu wroga. */
@@ -2085,8 +1613,8 @@ export class BattleScene extends Phaser.Scene {
     this.rewardPicked = false;
     this.cancelTutorial();
     this.hideCardTip();
-    this.hideAnswerButtons();
-    this.hideCry();
+    this.questionModal.hideAnswerButtons();
+    this.voice.hideCry();
     this.deckOverlay.hide();
     this.deckButton.setVisible(false);
     this.endTurnButton.setVisible(false);
@@ -2167,9 +1695,9 @@ export class BattleScene extends Phaser.Scene {
     this.drawPileView.setVisible(false);
     this.discardPileView.setVisible(false);
     this.table = resetTurn(this.table);
-    this.hideCry();
+    this.voice.hideCry();
     this.hitEffects.clear();
-    this.hideAnswerButtons();
+    this.questionModal.hideAnswerButtons();
     this.hideCards();
     this.enemy.setVisible(false);
     this.enemyName.setVisible(false);
@@ -2428,7 +1956,7 @@ export class BattleScene extends Phaser.Scene {
     this.layoutGap = 8;
     this.cryFont = bodySize(24);
     this.cryMaxWidth = Math.round(Math.min(320, l.table.x - l.hero.x - 16));
-    if (this.cryText !== null) this.showCry();
+    this.voice.setBubbleLayout(this.spriteHalf, this.layoutGap, this.cryFont, this.cryMaxWidth);
 
     // --- Stosy 90×126 w dolnych rogach, podpis pod stosem ---
     this.drawPileView.setRect(
@@ -2514,161 +2042,12 @@ export class BattleScene extends Phaser.Scene {
       bodySize(24),
     );
 
-    this.layoutModal(centerX, width, height, width - 24, 12, 8);
-    this.layoutExitConfirm(centerX, width, height);
+    this.questionModal.layout(centerX, width, height, width - 24, 12, 8);
+    this.exitConfirm.layout(centerX, width, height);
     if (this.deckOverlay.isOpen()) this.deckOverlay.layout();
     if (this.tutorialActive) this.refreshTutorialHint();
     if (this.mode === 'hand' || this.mode === 'answer') this.renderEnemyIntent();
     this.refreshExitButton();
-  }
-
-  /** Okno pytania: panel na środku, odpowiedzi 2×2. */
-  private layoutModal(
-    centerX: number,
-    width: number,
-    height: number,
-    usable: number,
-    margin: number,
-    gap: number,
-  ): void {
-    this.questionModal.setBackdropSize(width, height);
-
-    const panelWidth = Math.min(usable - margin, 720);
-    const panelHeight = Math.min(Math.round(height * 0.76), 470);
-    const panelLeft = centerX - panelWidth / 2;
-    const panelTop = Math.round((height - panelHeight) / 2);
-
-    this.questionModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
-
-    const pad = Math.max(12, Math.round(panelWidth * 0.04));
-    const titleFont = titleSize(Phaser.Math.Clamp(Math.round(panelHeight * 0.055), 16, 24));
-    this.modalTitle
-      .setFontSize(titleFont)
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(centerX, panelTop + pad);
-
-    const titleHeight = Math.round(titleFont * 1.4);
-    // Kropki postępu słów pod nazwą karty (W-85).
-    this.dotsX = centerX;
-    this.dotsY = panelTop + pad + titleHeight + 10;
-    this.drawModalDots();
-
-    const wordFont = this.modalPhase === 'miss'
-      ? bodySize(36)
-      : bodySize(Phaser.Math.Clamp(Math.round(panelHeight * 0.12), 28, 52));
-    const wordTop = this.dotsY + 12 + Math.round(gap * 0.4);
-    this.modalWord
-      .setFontSize(wordFont)
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPadding(Math.max(3, Math.round(wordFont * 0.1)))
-      .setPosition(centerX, wordTop);
-
-    const wordBottom = Math.round(this.modalWord.getBounds().bottom);
-    const hintFont = MIN_BODY_SIZE;
-    this.modalHint
-      .setFontSize(hintFont)
-      .setPosition(centerX, wordBottom + Math.round(gap * 0.4));
-
-    const hintBottom = Math.round(this.modalHint.getBounds().bottom);
-    const buttonGap = Math.max(8, Math.round(gap * 0.8));
-    const buttonsTop = panelTop + panelHeight - pad - Math.round(panelHeight * 0.32);
-
-    // Dwa przyciski „Uderz”/„Ryzykuj” obok siebie (W-85).
-    const choiceRects = layoutChoiceButtons(
-      panelLeft + pad,
-      buttonsTop,
-      panelWidth - pad * 2,
-      panelTop + panelHeight - pad - buttonsTop,
-      16,
-    );
-    this.choiceButtons.setRects(choiceRects[0], choiceRects[1]);
-
-    // Wymowa: dwa przyciski (normalnie i wolno) między podpowiedzią a odpowiedziami.
-    const listenTop = hintBottom + 4;
-    const listenHeight = Math.max(44, Math.min(48, buttonsTop - listenTop - 8));
-    const listenY = Math.round(listenTop + Math.max(0, buttonsTop - listenTop - listenHeight) / 2 + listenHeight / 2);
-    const listenWidth = Math.min(210, Math.round((panelWidth - pad * 2 - buttonGap) / 2));
-    const listenTotal = listenWidth * 2 + buttonGap;
-    const listenLeft = centerX - listenTotal / 2;
-    this.pronounceButton.setRect(
-      Math.round(listenLeft + listenWidth / 2),
-      listenY,
-      listenWidth,
-      listenHeight,
-      MIN_BODY_SIZE,
-    );
-    this.slowPronounceButton.setRect(
-      Math.round(listenLeft + listenWidth + buttonGap + listenWidth / 2),
-      listenY,
-      listenWidth,
-      listenHeight,
-      MIN_BODY_SIZE,
-    );
-    const cellHeight = Math.max(
-      44,
-      Math.round((panelTop + panelHeight - pad - buttonsTop - buttonGap) / 2),
-    );
-    const cellWidth = Math.round((panelWidth - pad * 2 - buttonGap) / 2);
-    const buttonFont = bodySize(
-      Phaser.Math.Clamp(
-        Math.round(Math.min(cellHeight * 0.34, cellWidth * 0.14)),
-        20,
-        28,
-      ),
-    );
-
-    for (let index = 0; index < this.answerButtons.length; index += 1) {
-      const column = index % 2;
-      const row = Math.floor(index / 2);
-      const x = panelLeft + pad + column * (cellWidth + buttonGap) + cellWidth / 2;
-      const y = buttonsTop + row * (cellHeight + buttonGap) + cellHeight / 2;
-      this.answerButtons[index]!.setRect(x, y, cellWidth, cellHeight, buttonFont);
-    }
-  }
-
-  /** Okienko potwierdzenia wyjścia z walki: panel na środku i dwa duże przyciski (W-84). */
-  private layoutExitConfirm(centerX: number, width: number, height: number): void {
-    if (!this.exitConfirmOpen) return;
-
-    this.exitModal.setBackdropSize(width, height);
-
-    const panelWidth = Math.min(width - 24, 560);
-    const panelHeight = Math.min(Math.round(height * 0.52), 260);
-    const panelLeft = centerX - panelWidth / 2;
-    const panelTop = Math.round((height - panelHeight) / 2);
-    const pad = Math.max(14, Math.round(panelWidth * 0.05));
-
-    this.exitModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
-
-    this.exitTitle
-      .setFontSize(titleSize(16))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(centerX, panelTop + pad);
-    const titleBottom = Math.round(this.exitTitle.getBounds().bottom);
-
-    this.exitBody
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(centerX, titleBottom + 14);
-    const bodyBottom = Math.round(this.exitBody.getBounds().bottom);
-
-    const buttonHeight = 72;
-    const buttonsTop = Math.max(bodyBottom + 14, panelTop + panelHeight - pad - buttonHeight);
-    const [stay, leave] = layoutChoiceButtons(
-      panelLeft + pad,
-      buttonsTop,
-      panelWidth - pad * 2,
-      buttonHeight,
-      16,
-    );
-    this.exitStayButton.setRect(rectCenterX(stay), rectCenterY(stay), stay.width, stay.height, 24);
-    this.exitLeaveButton.setRect(
-      rectCenterX(leave),
-      rectCenterY(leave),
-      leave.width,
-      leave.height,
-      24,
-    );
   }
 
   /**
