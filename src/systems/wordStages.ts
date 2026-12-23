@@ -137,6 +137,33 @@ export function recordWordAnswer(
   };
 }
 
+export interface WordStageCounts {
+  new: number;
+  known: number;
+  consolidated: number;
+  mastered: number;
+  total: number;
+}
+
+/** Liczba słówek w każdym stopniu (pasek krainy, W-96). Brak wpisu = nowe. */
+export function countWordStages(
+  progress: WordProgressMap,
+  words: readonly { id: string }[],
+): WordStageCounts {
+  const counts: WordStageCounts = {
+    new: 0,
+    known: 0,
+    consolidated: 0,
+    mastered: 0,
+    total: words.length,
+  };
+  for (const word of words) {
+    const stage = progress[word.id]?.stage ?? 'new';
+    counts[stage] += 1;
+  }
+  return counts;
+}
+
 /** Ile słówek z podanej listy ma stopień „opanowane” (W-96). */
 export function countMasteredWords(
   progress: WordProgressMap,

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "games": [
+    {
+      "id": "arena",
+      "titleKey": "menu.arena",
+      "detailKey": "menu.arenaDetail",
+      "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0103.png"
+    },
+    {
+      "id": "mine",
+      "titleKey": "menu.mine",
+      "detailKey": "menu.mineDetail",
+      "icon": "assets/kenney-tiny-town/Tiles/tile_0115.png"
+    }
+  ]
+}

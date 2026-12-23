@@ -1,0 +1,1267 @@
+import Phaser from 'phaser';
+import {
+  MINE_DATA,
+  MINE_SENTENCES,
+  MINE_WORDS,
+} from '../systems/gameData';
+import {
+  answerMineRock,
+  availableMineStarts,
+  elevatorMineRun,
+  isGoldenLevel,
+  limitMineStarts,
+  oreForLevel,
+  settleMineRun,
+  startMineRun,
+} from '../systems/mine';
+import type { MineAnswerResult, MineContext, MineRound, MineRun, MineSettlement } from '../systems/mine';
+import {
+  layoutMine,
+  layoutMineStart,
+  layoutMineSummary,
+  crackMarks,
+  truncateWordList,
+  type MineLayout,
+  type MineSummaryLayout,
+} from '../systems/mineLayout';
+import { mineSummaryLines } from '../systems/mineSummary';
+import {
+  COLLAPSE_FALL_MS,
+  NEW_ROUND_INPUT_DELAY_MS,
+  OVERLAY_INPUT_DELAY_MS,
+  inputReadyAt,
+  isInputReady,
+} from '../systems/mineTiming';
+import { createRng } from '../systems/rng';
+import type { Rng } from '../systems/rng';
+import { loadSave, writeSave } from '../systems/save';
+import type { SaveData } from '../systems/save';
+import { isMuted, toggleMuted } from '../systems/sfx';
+import {
+  isSpeechSupported,
+  speakEnglish,
+  cancelSpeech,
+  WORD_RATE_NORMAL,
+} from '../systems/speech';
+import { text } from '../systems/texts';
+import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages } from '../systems/wordStages';
+import type { WordProgressMap } from '../systems/wordStages';
+import { HERO_TEXTURE, ROCK_TEXTURES } from '../systems/assets';
+import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
+import { ModalPanel } from '../ui/modalPanel';
+import { PixelButton } from '../ui/pixelButton';
+import { RealmBar } from '../ui/realmBar';
+import { readSafeAreaInsets } from '../ui/safeArea';
+import { playSfx } from '../ui/sfxPlayer';
+import { crispText, updateTextResolution } from '../ui/textResolution';
+import {
+  TEXT_COLORS,
+  bodySize,
+  bodyStyle,
+  titleStyle,
+} from '../ui/textStyles';
+import { waitForWordPairReveal } from '../ui/wordPairReveal';
+
+const BACKGROUND = 0x14121f;
+const ROCK_ACTIVE_BORDER = 0xffd166;
+const STONE_COLORS = [0x7b8496, 0x5c6475, 0x969fb0, 0x4a5263];
+const HERO_SCALE = 8;
+const LAMP_WARN_MS = 3000;
+
+/** Jedna skała na ekranie kopalni: kamienny kafelek Kenney i ciemne tło z napisem. */
+class RockView {
+  readonly root: Phaser.GameObjects.Container;
+
+  private readonly stone: Phaser.GameObjects.TileSprite;
+  private readonly panel: Phaser.GameObjects.Graphics;
+  private readonly label: Phaser.GameObjects.Text;
+  private width = 150;
+  private height = 110;
+  private enabled = true;
+  private available = true;
+  private pressed = false;
+
+  constructor(scene: Phaser.Scene, stoneTexture: string, private readonly onClick: () => void) {
+    this.stone = scene.add.tileSprite(0, 0, this.width, this.height, stoneTexture).setOrigin(0, 0);
+    this.panel = scene.add.graphics();
+    this.label = crispText(scene, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0.5)
+      .setPadding(2);
+    this.root = scene.add.container(0, 0, [this.stone, this.panel, this.label]);
+    this.root.setSize(this.width, this.height);
+    this.root.setInteractive(
+      new Phaser.Geom.Rectangle(0, 0, this.width, this.height),
+      Phaser.Geom.Rectangle.Contains,
+    );
+    this.root.on(Phaser.Input.Events.POINTER_DOWN, () => {
+      if (!this.enabled || !this.available) return;
+      this.pressed = true;
+      this.draw();
+    });
+    this.root.on(Phaser.Input.Events.POINTER_UP, () => {
+      if (!this.pressed) return;
+      this.pressed = false;
+      this.draw();
+      if (!this.enabled || !this.available) return;
+      this.onClick();
+    });
+    this.root.on(Phaser.Input.Events.POINTER_OUT, () => {
+      if (!this.pressed) return;
+      this.pressed = false;
+      this.draw();
+    });
+  }
+
+  setDepth(depth: number): void {
+    this.root.setDepth(depth);
+  }
+
+  setRect(x: number, y: number, width: number, height: number): void {
+    this.width = Math.max(1, Math.round(width));
+    this.height = Math.max(1, Math.round(height));
+    this.root.setPosition(Math.round(x), Math.round(y));
+    this.stone.setPosition(0, 0).setSize(this.width, this.height);
+    const hitArea = this.root.input?.hitArea as Phaser.Geom.Rectangle | undefined;
+    if (hitArea !== undefined) {
+      hitArea.width = this.width;
+      hitArea.height = this.height;
+    }
+    const labelWidth = Math.max(60, this.width - 28);
+    this.label
+      .setFontSize(bodySize(26))
+      .setWordWrapWidth(labelWidth)
+      .setPosition(this.width / 2, this.height / 2);
+    this.draw();
+  }
+
+  setLabel(label: string, available: boolean): void {
+    this.available = available;
+    this.label
+      .setText(label)
+      .setFontSize(bodySize(26))
+      .setWordWrapWidth(Math.max(60, this.width - 28))
+      .setPosition(this.width / 2, this.height / 2)
+      .setAlpha(available ? 1 : 0.35);
+    this.draw();
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    this.pressed = false;
+    this.root.setAlpha(enabled ? 1 : 0.9);
+    this.draw();
+  }
+
+  setVisible(visible: boolean): void {
+    this.root.setVisible(visible);
+    if (this.root.input !== null) this.root.input.enabled = visible;
+  }
+
+  private draw(): void {
+    const w = this.width;
+    const h = this.height;
+    const inset = Math.max(7, Math.round(Math.min(w, h) * 0.07));
+    this.panel.clear();
+    this.panel.fillStyle(0x14121f, 0.92);
+    this.panel.fillRoundedRect(inset, inset, w - inset * 2, h - inset * 2, 8);
+    this.panel.lineStyle(3, this.pressed ? ROCK_ACTIVE_BORDER : 0x2a2545, 0.95);
+    this.panel.strokeRoundedRect(inset, inset, w - inset * 2, h - inset * 2, 8);
+  }
+}
+
+/**
+ * Mini gra Kopalnia (W-94, W-95, W-96): gracz rozbija skałę z dobrym
+ * angielskim słowem, schodzi coraz głębiej i windą wraca z rudą.
+ * Cała logika siedzi w `systems/mine.ts`, a wspólne klocki (dane, dźwięki,
+ * okienka, czekanie po pudle) w modułach z zadania 2.34.
+ */
+export class MineScene extends Phaser.Scene {
+  private rng!: Rng;
+  private save!: SaveData;
+  private progress: WordProgressMap = {};
+  private run: MineRun | null = null;
+  private phase: 'playing' | 'reveal' | 'collapse' | 'summary' = 'playing';
+  private answering = false;
+  private settled = false;
+  private revealToken = 0;
+  private inputReadyAt = 0;
+  private startReadyAt = 0;
+  private summaryReadyAt = 0;
+  private collapseStones: Phaser.GameObjects.Rectangle[] = [];
+  private advancedWordIds: string[] = [];
+  private missedWordIds: string[] = [];
+  private settlement: MineSettlement | null = null;
+  private collapsed = false;
+  private currentLayout: MineLayout | null = null;
+
+  private lampRemainingMs: number | null = null;
+  private lampTotalMs: number | null = null;
+
+  private titleText!: Phaser.GameObjects.Text;
+  private recordText!: Phaser.GameObjects.Text;
+  private muteButton!: PixelButton;
+  private levelText!: Phaser.GameObjects.Text;
+  private oreText!: Phaser.GameObjects.Text;
+  private cracksText!: Phaser.GameObjects.Text;
+  private hero!: Phaser.GameObjects.Image;
+  private pickaxe!: Phaser.GameObjects.Graphics;
+  private cracksGraphics!: Phaser.GameObjects.Graphics;
+  private lampGraphics!: Phaser.GameObjects.Graphics;
+  private promptText!: Phaser.GameObjects.Text;
+  private proximityText!: Phaser.GameObjects.Text;
+  private rockViews: RockView[] = [];
+  private nextRockText!: Phaser.GameObjects.Text;
+  private elevatorButton!: PixelButton;
+  private feedbackText!: Phaser.GameObjects.Text;
+
+  private revealModal!: ModalPanel;
+  private revealTitle!: Phaser.GameObjects.Text;
+  private revealText!: Phaser.GameObjects.Text;
+  private revealSubText!: Phaser.GameObjects.Text;
+
+  private summaryModal!: ModalPanel;
+  private summaryTitle!: Phaser.GameObjects.Text;
+  private summaryBody!: Phaser.GameObjects.Text;
+  private summaryRealm!: RealmBar;
+  private advancedHeading!: Phaser.GameObjects.Text;
+  private advancedList!: Phaser.GameObjects.Text;
+  private reviewHeading!: Phaser.GameObjects.Text;
+  private reviewList!: Phaser.GameObjects.Text;
+  private againButton!: PixelButton;
+  private backButton!: PixelButton;
+  private summaryOpen = false;
+
+  private startModal!: ModalPanel;
+  private startTitle!: Phaser.GameObjects.Text;
+  private startHint!: Phaser.GameObjects.Text;
+  private startStops: number[] = [];
+  private startButtons: PixelButton[] = [];
+  private startCancelButton!: PixelButton;
+  private startOpen = false;
+  private starting = false;
+
+  constructor() {
+    super('Mine');
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor(BACKGROUND);
+    updateTextResolution(this);
+    this.phase = 'playing';
+    this.answering = false;
+    this.settled = false;
+    this.revealToken = 0;
+    this.inputReadyAt = 0;
+    this.startReadyAt = 0;
+    this.summaryReadyAt = 0;
+    this.collapseStones = [];
+    this.run = null;
+    this.settlement = null;
+    this.collapsed = false;
+    this.currentLayout = null;
+    this.lampRemainingMs = null;
+    this.lampTotalMs = null;
+    this.advancedWordIds = [];
+    this.missedWordIds = [];
+    this.startOpen = false;
+    this.starting = false;
+
+    this.rng = createRng(readSeed());
+    this.save = loadSave();
+    this.progress = this.save.words;
+
+    if (this.textures.exists(HERO_TEXTURE)) {
+      this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    for (const key of ROCK_TEXTURES) {
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      }
+    }
+
+    this.titleText = crispText(this, 0, 0, text('mine.title'), titleStyle(24, TEXT_COLORS.title, {
+        align: 'left',
+      }))
+      .setOrigin(0, 0.5)
+      .setPadding(3)
+      .setDepth(10);
+    this.recordText = crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.title, { align: 'center' }))
+      .setOrigin(0.5, 0.5)
+      .setPadding(2)
+      .setDepth(10);
+
+    this.levelText = crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.body))
+      .setOrigin(0, 0.5)
+      .setPadding(2)
+      .setDepth(10);
+    this.oreText = crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.title))
+      .setOrigin(0, 0.5)
+      .setPadding(2)
+      .setDepth(10);
+    this.cracksText = crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.bad))
+      .setOrigin(0, 0.5)
+      .setPadding(2)
+      .setDepth(10);
+
+    this.hero = this.add.image(0, 0, HERO_TEXTURE).setDepth(5);
+    this.pickaxe = this.add.graphics().setDepth(6);
+    this.drawPickaxe();
+    this.cracksGraphics = this.add.graphics().setDepth(7);
+    this.lampGraphics = this.add.graphics().setDepth(8);
+
+    this.promptText = crispText(this, 0, 0, '', bodyStyle(34, TEXT_COLORS.question, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(4)
+      .setDepth(10);
+    this.proximityText = crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.version, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(10);
+
+    this.rockViews = [0, 1, 2, 3].map((index) => {
+      const texture = ROCK_TEXTURES[index % ROCK_TEXTURES.length] ?? ROCK_TEXTURES[0];
+      return new RockView(this, texture, () => this.onRock(index));
+    });
+    for (const rock of this.rockViews) {
+      rock.setDepth(10);
+      rock.setVisible(false);
+    }
+
+    this.nextRockText = crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.good, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0.5)
+      .setPadding(2)
+      .setDepth(10);
+
+    this.elevatorButton = new PixelButton(this, {
+      label: text('mine.elevator'),
+      onClick: () => this.onElevator(),
+    });
+    this.elevatorButton.root.setDepth(20);
+
+    this.feedbackText = crispText(this, 0, 0, '', bodyStyle(34, TEXT_COLORS.good, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0.5)
+      .setPadding(4)
+      .setDepth(1200)
+      .setVisible(false);
+
+    this.muteButton = new PixelButton(this, {
+      icon: isMuted() ? paintMutedIcon : paintSpeakerIcon,
+      onClick: () => this.toggleMute(),
+    });
+    this.muteButton.root.setDepth(20);
+    this.sound.mute = isMuted();
+
+    this.revealModal = new ModalPanel(this);
+    this.revealTitle = crispText(this, 0, 0, '', titleStyle(16, TEXT_COLORS.title, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+    this.revealText = crispText(this, 0, 0, '', bodyStyle(34, TEXT_COLORS.question, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(4)
+      .setDepth(1502)
+      .setVisible(false);
+    this.revealSubText = crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.version, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+
+    this.summaryModal = new ModalPanel(this);
+    this.summaryTitle = crispText(this, 0, 0, '', titleStyle(24, TEXT_COLORS.title, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(3)
+      .setDepth(1502)
+      .setVisible(false);
+    this.summaryBody = crispText(this, 0, 0, '', bodyStyle(20, TEXT_COLORS.body, {
+        align: 'center',
+        lineSpacing: 1,
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+
+    this.summaryRealm = new RealmBar(this, 1502);
+    this.summaryRealm.setVisible(false);
+
+    this.advancedHeading = this.makeSummaryHeading();
+    this.reviewHeading = this.makeSummaryHeading();
+    this.advancedList = this.makeSummaryList();
+    this.reviewList = this.makeSummaryList();
+
+    this.againButton = new PixelButton(this, {
+      label: text('mine.summary.again'),
+      onClick: () => this.playAgain(),
+    });
+    this.againButton.root.setDepth(1503);
+    this.againButton.setVisible(false);
+
+    this.backButton = new PixelButton(this, {
+      label: text('mine.summary.back'),
+      onClick: () => this.backToMenu(),
+    });
+    this.backButton.root.setDepth(1503);
+    this.backButton.setVisible(false);
+
+    // Okienko wyboru przystanku windy (W-95).
+    this.startModal = new ModalPanel(this);
+    this.startTitle = crispText(this, 0, 0, text('mine.start.title'), titleStyle(24, TEXT_COLORS.title, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(3)
+      .setDepth(1502)
+      .setVisible(false);
+    this.startHint = crispText(this, 0, 0, text('mine.start.hint'), bodyStyle(24, TEXT_COLORS.body, {
+        align: 'center',
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+
+    this.startStops = limitMineStarts(availableMineStarts(this.save.mine, MINE_DATA));
+    this.startButtons = this.startStops.map((stop) => {
+      const button = new PixelButton(this, {
+        label: text('mine.start.level', { n: stop }),
+        onClick: () => this.chooseStartStop(stop),
+      });
+      button.root.setDepth(1503);
+      button.setVisible(false);
+      return button;
+    });
+    this.startCancelButton = new PixelButton(this, {
+      label: text('mine.start.cancel'),
+      onClick: () => this.cancelStart(),
+    });
+    this.startCancelButton.root.setDepth(1503);
+    this.startCancelButton.setVisible(false);
+
+    this.openStartModal();
+
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
+      this.revealToken += 1;
+      this.tweens.killAll();
+      for (const stone of this.collapseStones) stone.destroy();
+      this.collapseStones = [];
+      cancelSpeechSafe();
+    });
+  }
+
+  private openStartModal(): void {
+    this.startOpen = true;
+    this.starting = false;
+    this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
+    this.phase = 'summary';
+    this.answering = false;
+    this.hideReveal();
+    this.hideSummary();
+    this.hideGameplay();
+    this.startModal.show();
+    this.startTitle.setVisible(true);
+    this.startHint.setVisible(true);
+    for (const button of this.startButtons) {
+      button.setEnabled(true);
+      button.setVisible(true);
+    }
+    this.startCancelButton.setEnabled(true);
+    this.startCancelButton.setVisible(true);
+    this.refreshStatus();
+    this.layout();
+  }
+
+  private closeStartModal(): void {
+    if (!this.startOpen) return;
+    this.startOpen = false;
+    this.startModal.hide();
+    this.startTitle.setVisible(false);
+    this.startHint.setVisible(false);
+    for (const button of this.startButtons) button.setVisible(false);
+    this.startCancelButton.setVisible(false);
+  }
+
+  private chooseStartStop(stop: number): void {
+    if (!this.startOpen || this.starting) return;
+    if (!isInputReady(this.time.now, this.startReadyAt)) return;
+    this.starting = true;
+    for (const button of this.startButtons) button.setEnabled(false);
+    this.startCancelButton.setEnabled(false);
+    this.closeStartModal();
+    this.startRun(stop);
+  }
+
+  private cancelStart(): void {
+    if (!this.startOpen || this.starting) return;
+    if (!isInputReady(this.time.now, this.startReadyAt)) return;
+    this.scene.start('Menu');
+  }
+
+  private hideGameplay(): void {
+    this.promptText.setVisible(false);
+    this.proximityText.setVisible(false);
+    this.nextRockText.setVisible(false);
+    this.elevatorButton.setVisible(false);
+    for (const rock of this.rockViews) rock.setVisible(false);
+    this.lampGraphics.clear();
+    this.lampGraphics.setVisible(false);
+  }
+
+  private showGameplay(): void {
+    this.promptText.setVisible(true);
+    this.nextRockText.setVisible(true);
+    this.elevatorButton.setVisible(true);
+  }
+
+  override update(_time: number, delta: number): void {
+    if (this.phase !== 'playing' || this.answering || this.lampRemainingMs === null) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    // Lampa rusza dopiero, gdy nowe skały zaczynają przyjmować dotknięcia.
+    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
+
+    // Po powrocie z tła przeglądarka potrafi podać ogromne delta — liczymy najwyżej 100 ms.
+    const step = Math.min(Math.max(0, delta), 100);
+    this.lampRemainingMs = Math.max(0, this.lampRemainingMs - step);
+    this.drawLamp();
+
+    if (this.lampRemainingMs <= 0) {
+      this.onTimeout();
+    }
+  }
+
+  private startRun(startLevel: number): void {
+    for (const stone of this.collapseStones) stone.destroy();
+    this.collapseStones = [];
+    const context = this.makeContext();
+    this.run = startMineRun(context, startLevel);
+    this.settled = false;
+    this.collapsed = false;
+    this.settlement = null;
+    this.phase = 'playing';
+    this.answering = false;
+    this.revealToken += 1;
+    this.advancedWordIds = [];
+    this.missedWordIds = [];
+    this.hideReveal();
+    this.hideSummary();
+    this.showRound(this.run.round);
+  }
+
+  private makeContext(): MineContext {
+    return {
+      config: MINE_DATA,
+      words: MINE_WORDS,
+      sentences: MINE_SENTENCES,
+      progress: this.progress,
+      rng: this.rng,
+    };
+  }
+
+  private showRound(round: MineRound | null): void {
+    if (round === null || this.run === null) return;
+    this.phase = 'playing';
+    this.answering = false;
+    this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
+    this.hideReveal();
+    this.showGameplay();
+
+    this.promptText.setText(round.prompt);
+    this.proximityText
+      .setText(round.proximity !== null ? text(`mine.proximity.${round.proximity}`) : '')
+      .setVisible(round.proximity !== null);
+
+    for (let index = 0; index < this.rockViews.length; index += 1) {
+      const rock = round.rocks[index];
+      const view = this.rockViews[index]!;
+      if (rock === undefined) {
+        view.setVisible(false);
+        continue;
+      }
+      view.setVisible(true);
+      view.setEnabled(true);
+      view.setLabel(rock.label, true);
+    }
+
+    const timeLimit = round.timeLimitSeconds;
+    this.lampTotalMs = timeLimit === null ? null : timeLimit * 1000;
+    this.lampRemainingMs = this.lampTotalMs;
+
+    const ore = oreForLevel(this.run.level, MINE_DATA);
+    this.nextRockText.setText(
+      isGoldenLevel(this.run.level, MINE_DATA)
+        ? text('mine.nextRockGolden', { n: ore })
+        : text('mine.nextRock', { n: ore }),
+    );
+
+    this.refreshStatus();
+    this.layout();
+    this.drawLamp();
+  }
+
+  private refreshStatus(): void {
+    const run = this.run;
+    const deepest = Math.max(this.save.mine.deepestLevel, run?.deepestLevel ?? 0);
+    this.recordText.setText(text('mine.record', { n: deepest }));
+    if (run === null) return;
+    this.levelText.setText(text('mine.level', { n: run.level }));
+    this.oreText.setText(text('mine.ore', { n: run.ore }));
+    this.cracksText.setText(text('mine.cracks', { n: run.cracks, max: MINE_DATA.cracksToCollapse }));
+    this.drawCracks(run.cracks);
+  }
+
+  private drawCracks(cracks: number): void {
+    const g = this.cracksGraphics;
+    g.clear();
+    if (this.currentLayout === null) return;
+    const marks = crackMarks(this.currentLayout, cracks);
+    for (const mark of marks) {
+      const x = mark.x;
+      const y = mark.y;
+      const w = mark.width;
+      const h = mark.height;
+      g.lineStyle(4, 0xffb3c0, 0.95);
+      g.beginPath();
+      g.moveTo(x + w * 0.5, y);
+      g.lineTo(x + w * 0.62, y + h * 0.25);
+      g.lineTo(x + w * 0.42, y + h * 0.5);
+      g.lineTo(x + w * 0.58, y + h * 0.78);
+      g.lineTo(x + w * 0.5, y + h);
+      g.moveTo(x + w * 0.42, y + h * 0.5);
+      g.lineTo(x + w * 0.2, y + h * 0.62);
+      g.moveTo(x + w * 0.58, y + h * 0.78);
+      g.lineTo(x + w * 0.82, y + h * 0.88);
+      g.strokePath();
+    }
+  }
+
+  private onRock(index: number): void {
+    if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
+      return;
+    }
+    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
+    this.answering = true;
+    this.setRocksEnabled(false);
+    const round = this.run.round;
+    const result = answerMineRock(this.run, this.makeContext(), index);
+    this.handleAnswer(result, round, false);
+  }
+
+  private onTimeout(): void {
+    if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
+      return;
+    }
+    this.answering = true;
+    this.setRocksEnabled(false);
+    const round = this.run.round;
+    const wrongIndex = Math.max(
+      0,
+      round.rocks.findIndex((rock) => !rock.correct),
+    );
+    const result = answerMineRock(this.run, this.makeContext(), wrongIndex);
+    this.handleAnswer(result, round, true);
+  }
+
+  private handleAnswer(
+    result: MineAnswerResult,
+    answeredRound: MineRound,
+    timedOut: boolean,
+  ): void {
+    const correct = result.correct;
+    const wordId = answeredRound.kind === 'word' ? answeredRound.wordId : null;
+
+    if (wordId !== null) {
+      const beforeStage = this.progress[wordId]?.stage ?? 'new';
+      this.progress = recordWordAnswer(
+        this.progress,
+        wordId,
+        correct,
+        'mine',
+        localDateKey(new Date()),
+      );
+      const afterStage = this.progress[wordId]?.stage ?? 'new';
+      if (WORD_STAGES.indexOf(afterStage) > WORD_STAGES.indexOf(beforeStage)) {
+        if (!this.advancedWordIds.includes(wordId)) this.advancedWordIds.push(wordId);
+      }
+      if (!correct && !this.missedWordIds.includes(wordId)) this.missedWordIds.push(wordId);
+      // Postęp słówka zapisujemy od razu po każdej odpowiedzi (W-96).
+      this.save = { ...this.save, words: this.progress };
+      writeSave(this.save);
+    }
+
+    this.run = result.run;
+    this.refreshStatus();
+
+    if (correct) {
+      playSfx(this, 'correct');
+      const spoken = this.answerSpeech(answeredRound, result.correctLabel);
+      if (!isMuted() && isSpeechSupported()) {
+        speakEnglish(spoken, { rate: WORD_RATE_NORMAL });
+      }
+      const popup = result.golden
+        ? text('mine.goldenPopup', { n: result.oreGained })
+        : text('mine.orePopup', { n: result.oreGained });
+      this.showFeedback(popup, result.golden ? TEXT_COLORS.title : TEXT_COLORS.good);
+      this.showRound(result.run.round);
+      return;
+    }
+
+    // Zła skała albo koniec lampy: pęknięcie stropu i para słów przez min. 2 s.
+    playSfx(this, 'wrong');
+    this.cameras.main.shake(160, 0.006);
+    this.phase = 'reveal';
+    this.drawLamp();
+
+    const token = this.revealToken + 1;
+    this.revealToken = token;
+    const { display, sub, speech } = this.revealContent(answeredRound, result.correctLabel);
+    this.openReveal(timedOut ? text('mine.lampOut') : '', display, sub);
+
+    waitForWordPairReveal(this, speech, () => {
+      if (!this.sys.isActive() || token !== this.revealToken) return;
+      this.finishReveal(result);
+    });
+  }
+
+  private finishReveal(result: MineAnswerResult): void {
+    if (result.collapsed) {
+      this.hideReveal();
+      this.phase = 'collapse';
+      this.animateCollapse(() => {
+        if (this.sys.isActive()) this.finishRun(true);
+      });
+      return;
+    }
+    this.showRound(result.run.round);
+  }
+
+  /** Trzecie pęknięcie: przez ok. 1 s spadają kamienie, potem podsumowanie. */
+  private animateCollapse(onDone: () => void): void {
+    this.cameras.main.shake(260, 0.008);
+    const width = this.scale.width;
+    const height = this.scale.height;
+    const count = 18;
+    for (let index = 0; index < count; index += 1) {
+      const size = this.rng.int(10, 22);
+      const color = STONE_COLORS[index % STONE_COLORS.length] ?? 0x7b8496;
+      const stone = this.add
+        .rectangle(
+          this.rng.int(16, Math.max(17, width - 16)),
+          this.rng.int(-20, 40),
+          size,
+          size,
+          color,
+        )
+        .setDepth(1400)
+        .setAngle(this.rng.int(0, 360));
+      this.collapseStones.push(stone);
+      this.tweens.add({
+        targets: stone,
+        y: height + 40,
+        angle: stone.angle + this.rng.int(120, 420),
+        duration: this.rng.int(650, 900),
+        delay: this.rng.int(0, 140),
+        ease: 'Quad.easeIn',
+        onComplete: () => {
+          stone.setVisible(false);
+        },
+      });
+    }
+    this.time.delayedCall(COLLAPSE_FALL_MS, () => {
+      for (const stone of this.collapseStones) stone.destroy();
+      this.collapseStones = [];
+      onDone();
+    });
+  }
+
+  private answerSpeech(round: MineRound, answer: string): string {
+    if (round.kind === 'sentence') {
+      return round.prompt.replace('___', answer);
+    }
+    return answer;
+  }
+
+  private revealContent(
+    round: MineRound,
+    answer: string,
+  ): { display: string; sub: string; speech: string } {
+    if (round.kind === 'sentence') {
+      const full = round.prompt.replace('___', answer);
+      const sentence = MINE_SENTENCES.find((item) => item.id === round.sentenceId);
+      return { display: full, sub: sentence?.pl ?? '', speech: full };
+    }
+    return {
+      display: text('battle.missPair', { pl: round.prompt, en: answer }),
+      sub: '',
+      speech: answer,
+    };
+  }
+
+  private openReveal(title: string, display: string, sub: string): void {
+    this.revealTitle.setText(title).setVisible(title !== '');
+    this.revealText.setText(display);
+    this.revealSubText.setText(sub).setVisible(sub !== '');
+    this.revealModal.show();
+    this.layout();
+    this.revealTitle.setVisible(title !== '');
+    this.revealText.setVisible(true);
+    this.revealSubText.setVisible(sub !== '');
+  }
+
+  private hideReveal(): void {
+    this.revealModal.hide();
+    this.revealTitle.setVisible(false);
+    this.revealText.setVisible(false);
+    this.revealSubText.setVisible(false);
+  }
+
+  private onElevator(): void {
+    if (this.phase !== 'playing' || this.answering || this.run === null || this.settled) return;
+    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
+    this.answering = true;
+    this.setRocksEnabled(false);
+    this.run = elevatorMineRun(this.run);
+    this.finishRun(false);
+  }
+
+  private finishRun(collapsed: boolean): void {
+    if (this.settled || this.run === null) return;
+    this.settled = true;
+    this.answering = true;
+    this.phase = 'summary';
+    this.collapsed = collapsed;
+    cancelSpeechSafe();
+    this.hideReveal();
+
+    const settlement = settleMineRun(
+      this.run,
+      this.save.mine,
+      MINE_WORDS,
+      this.progress,
+      MINE_DATA,
+    );
+    this.settlement = settlement;
+    this.save = { ...this.save, mine: settlement.mine, words: this.progress };
+    writeSave(this.save);
+
+    this.openSummary();
+  }
+
+  private makeSummaryHeading(): Phaser.GameObjects.Text {
+    return crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.title, { align: 'center' }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+  }
+
+  private makeSummaryList(): Phaser.GameObjects.Text {
+    return crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.body, {
+        align: 'center',
+        lineSpacing: 0,
+      }))
+      .setOrigin(0.5, 0)
+      .setPadding(2)
+      .setDepth(1502)
+      .setVisible(false);
+  }
+
+  private openSummary(): void {
+    const run = this.run;
+    const settlement = this.settlement;
+    if (run === null || settlement === null) return;
+    this.summaryOpen = true;
+    this.phase = 'summary';
+    this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
+
+    const reached = run.deepestLevel > 0 ? run.deepestLevel : null;
+    const lines = mineSummaryLines({
+      collapsed: this.collapsed,
+      reachedLevel: reached,
+      oreBanked: settlement.oreBanked,
+      newRecord: settlement.newRecord,
+      medalLabel: text(`menu.medal.${settlement.medal}`),
+      goldWordsMissing: settlement.goldWordsMissing,
+    });
+
+    this.summaryTitle.setText(text('mine.summary.title'));
+    this.summaryBody.setText(lines.join('\n'));
+    this.advancedHeading.setText(text('mine.summary.advanced'));
+    this.reviewHeading.setText(text('mine.summary.review'));
+    this.summaryRealm.update(countWordStages(this.progress, MINE_WORDS));
+
+    const layout = layoutMineSummary(
+      this.scale.width,
+      this.scale.height,
+      readSafeAreaInsets(),
+    );
+    this.advancedList.setText(
+      this.summaryListText(this.wordPairs(this.advancedWordIds), layout),
+    );
+    this.reviewList.setText(
+      this.summaryListText(this.wordPairs(this.missedWordIds), layout),
+    );
+
+    this.summaryModal.show();
+    this.summaryTitle.setVisible(true);
+    this.summaryBody.setVisible(true);
+    this.summaryRealm.setVisible(true);
+    this.advancedHeading.setVisible(true);
+    this.advancedList.setVisible(true);
+    this.reviewHeading.setVisible(true);
+    this.reviewList.setVisible(true);
+    this.againButton.setLabel(text('mine.summary.again'));
+    this.againButton.setEnabled(true);
+    this.againButton.setVisible(true);
+    this.backButton.setLabel(text('mine.summary.back'));
+    this.backButton.setEnabled(true);
+    this.backButton.setVisible(true);
+    this.layout();
+  }
+
+  private wordPairs(ids: readonly string[]): string[] {
+    const pairs: string[] = [];
+    for (const id of ids) {
+      const word = MINE_WORDS.find((item) => item.id === id);
+      if (word !== undefined) pairs.push(`${word.en} = ${word.pl}`);
+    }
+    return pairs;
+  }
+
+  private summaryListText(items: string[], layout: MineSummaryLayout): string {
+    if (items.length === 0) return text('mine.summary.none');
+    const result = truncateWordList(items, layout.maxListLines, (hidden) =>
+      text('mine.summary.more', { n: hidden }),
+    );
+    return result.lines.join('\n');
+  }
+
+  private playAgain(): void {
+    if (!this.summaryOpen || this.phase !== 'summary') return;
+    if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
+    this.summaryOpen = false;
+    const startLevel = this.run?.startLevel ?? 1;
+    this.hideSummary();
+    this.startRun(startLevel);
+  }
+
+  private backToMenu(): void {
+    if (!this.summaryOpen) return;
+    if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
+    this.summaryOpen = false;
+    this.scene.start('Menu');
+  }
+
+  private hideSummary(): void {
+    this.summaryOpen = false;
+    this.summaryReadyAt = 0;
+    this.summaryModal.hide();
+    this.summaryTitle.setVisible(false);
+    this.summaryBody.setVisible(false);
+    this.summaryRealm.setVisible(false);
+    this.advancedHeading.setVisible(false);
+    this.advancedList.setVisible(false);
+    this.reviewHeading.setVisible(false);
+    this.reviewList.setVisible(false);
+    this.againButton.setVisible(false);
+    this.backButton.setVisible(false);
+  }
+
+  private setRocksEnabled(enabled: boolean): void {
+    for (const rock of this.rockViews) rock.setEnabled(enabled);
+  }
+
+  private toggleMute(): void {
+    const muted = toggleMuted();
+    this.sound.mute = muted;
+    this.muteButton.setIcon(muted ? paintMutedIcon : paintSpeakerIcon);
+    if (muted) cancelSpeechSafe();
+  }
+
+  private showFeedback(value: string, color: string): void {
+    this.tweens.killTweensOf(this.feedbackText);
+    this.feedbackText
+      .setText(value)
+      .setColor(color)
+      .setAlpha(1)
+      .setVisible(true);
+    if (this.currentLayout !== null) {
+      this.feedbackText.setPosition(
+        Math.round(this.scale.width / 2),
+        Math.round(this.currentLayout.prompt.y + 20),
+      );
+    }
+    this.tweens.add({
+      targets: this.feedbackText,
+      alpha: 0,
+      y: this.feedbackText.y - 28,
+      duration: 700,
+      ease: 'Quad.easeOut',
+      onComplete: () => this.feedbackText.setVisible(false),
+    });
+  }
+
+  private drawPickaxe(): void {
+    const g = this.pickaxe;
+    g.clear();
+    // Kilof rysowany pikselami: drewniany trzonek i stalowe ostrze.
+    g.fillStyle(0x8b5a2b, 1);
+    g.fillRect(-4, -34, 8, 56);
+    g.fillStyle(0xc0c0c8, 1);
+    g.fillRect(-26, -44, 52, 12);
+    g.fillRect(-34, -32, 12, 16);
+    g.fillRect(22, -32, 12, 16);
+    g.fillStyle(0xe8e3ff, 0.6);
+    g.fillRect(-26, -44, 52, 4);
+  }
+
+  private drawLamp(): void {
+    const g = this.lampGraphics;
+    g.clear();
+    if (this.currentLayout === null) return;
+    const l = this.currentLayout.lamp;
+    if (this.lampRemainingMs === null || this.lampTotalMs === null || this.lampTotalMs <= 0) {
+      g.setVisible(false);
+      return;
+    }
+    const ratio = Math.max(0, Math.min(1, this.lampRemainingMs / this.lampTotalMs));
+    const now = this.time.now;
+    const warning = this.lampRemainingMs <= LAMP_WARN_MS;
+    const blinkOff = warning && Math.floor(now / 250) % 2 === 1;
+
+    g.setVisible(!blinkOff);
+    g.fillStyle(0x1b1730, 1);
+    g.fillRoundedRect(l.x, l.y, l.width, l.height, 5);
+    g.fillStyle(warning ? 0xffb3c0 : 0xffd166, 1);
+    const innerWidth = Math.max(0, (l.width - 4) * ratio);
+    if (innerWidth > 0) {
+      g.fillRoundedRect(l.x + 2, l.y + 2, innerWidth, Math.max(2, l.height - 4), 4);
+    }
+    g.lineStyle(2, 0x8b7fd0, 0.8);
+    g.strokeRoundedRect(l.x, l.y, l.width, l.height, 5);
+  }
+
+  private layout(): void {
+    updateTextResolution(this);
+    const width = this.scale.width;
+    const height = this.scale.height;
+    const insets = readSafeAreaInsets();
+    const round = this.run?.round ?? null;
+    const l = layoutMine(width, height, insets, {
+      rockCount: round?.rocks.length ?? MINE_DATA.rocks,
+      hasTimeLimit: round?.timeLimitSeconds !== null && round?.timeLimitSeconds !== undefined,
+      hasProximity: round?.proximity !== null && round?.proximity !== undefined,
+      prompt: round?.prompt ?? '',
+    });
+    this.currentLayout = l;
+
+    this.titleText.setPosition(l.title.x, l.title.y + l.title.height / 2);
+    this.recordText
+      .setPosition(l.record.x + l.record.width / 2, l.record.y + l.record.height / 2);
+    this.muteButton.setRect(
+      l.mute.x + l.mute.width / 2,
+      l.mute.y + l.mute.height / 2,
+      l.mute.width,
+      l.mute.height,
+    );
+
+    this.levelText.setPosition(l.levelLine.x + 2, l.levelLine.y + l.levelLine.height / 2);
+    this.oreText.setPosition(l.oreLine.x + 2, l.oreLine.y + l.oreLine.height / 2);
+    this.cracksText.setPosition(l.cracksLine.x + 2, l.cracksLine.y + l.cracksLine.height / 2);
+
+    this.hero
+      .setScale(HERO_SCALE)
+      .setPosition(l.hero.x + l.hero.width / 2, l.hero.y + l.hero.height / 2);
+    this.pickaxe.setPosition(l.hero.x + l.hero.width - 18, l.hero.y + l.hero.height - 46);
+
+    const promptFont = bodySize(l.promptFont);
+    this.promptText
+      .setFontSize(promptFont)
+      .setPadding(Math.max(3, Math.round(promptFont * 0.12)))
+      .setWordWrapWidth(l.prompt.width - 12)
+      .setPosition(l.prompt.x + l.prompt.width / 2, l.prompt.y);
+
+    this.proximityText
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.proximity.width)
+      .setPosition(l.proximity.x + l.proximity.width / 2, l.proximity.y + 3);
+
+    for (let index = 0; index < this.rockViews.length; index += 1) {
+      const rect = l.rocks[index];
+      const rock = round?.rocks[index];
+      const view = this.rockViews[index]!;
+      if (rect === undefined || rock === undefined) continue;
+      view.setRect(rect.x, rect.y, rect.width, rect.height);
+      view.setLabel(rock.label, true);
+    }
+
+    this.nextRockText
+      .setPosition(l.nextRock.x + l.nextRock.width / 2, l.nextRock.y + l.nextRock.height / 2);
+    this.elevatorButton.setRect(
+      l.elevator.x + l.elevator.width / 2,
+      l.elevator.y + l.elevator.height / 2,
+      l.elevator.width,
+      l.elevator.height,
+      24,
+    );
+
+    this.drawCracks(this.run?.cracks ?? 0);
+    this.drawLamp();
+
+    this.layoutReveal(width, height);
+    this.layoutSummary(width, height);
+    this.layoutStart(width, height);
+  }
+
+  private layoutStart(width: number, height: number): void {
+    if (!this.startOpen) return;
+    const l = layoutMineStart(width, height, readSafeAreaInsets(), this.startStops.length);
+    this.startModal.setBackdropSize(width, height);
+    this.startModal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
+    this.startTitle
+      .setFontSize(24)
+      .setWordWrapWidth(l.title.width)
+      .setPosition(l.title.x + l.title.width / 2, l.title.y);
+    this.startHint
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.hint.width)
+      .setPosition(l.hint.x + l.hint.width / 2, l.hint.y);
+    for (let index = 0; index < this.startButtons.length; index += 1) {
+      const rect = l.stops[index];
+      if (rect === undefined) continue;
+      this.startButtons[index]!.setRect(
+        rect.x + rect.width / 2,
+        rect.y + rect.height / 2,
+        rect.width,
+        rect.height,
+        24,
+      );
+    }
+    this.startCancelButton.setRect(
+      l.cancel.x + l.cancel.width / 2,
+      l.cancel.y + l.cancel.height / 2,
+      l.cancel.width,
+      l.cancel.height,
+      24,
+    );
+  }
+
+  private layoutReveal(width: number, height: number): void {
+    if (!this.revealModal.backdrop.visible) return;
+    const panelWidth = Math.min(width - 48, 760);
+    const panelHeight = Math.min(Math.round(height * 0.52), 270);
+    const panelLeft = Math.round((width - panelWidth) / 2);
+    const panelTop = Math.round((height - panelHeight) / 2);
+    const pad = 20;
+    this.revealModal.setBackdropSize(width, height);
+    this.revealModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
+
+    let y = panelTop + pad;
+    const titleVisible = this.revealTitle.visible;
+    if (titleVisible) {
+      this.revealTitle
+        .setFontSize(16)
+        .setWordWrapWidth(panelWidth - pad * 2)
+        .setPosition(width / 2, y);
+      y += Math.round(this.revealTitle.getBounds().height) + 8;
+    }
+    this.revealText
+      .setFontSize(bodySize(34))
+      .setWordWrapWidth(panelWidth - pad * 2)
+      .setPosition(width / 2, y);
+    y += Math.round(this.revealText.getBounds().height) + 8;
+    this.revealSubText
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(panelWidth - pad * 2)
+      .setPosition(width / 2, y);
+  }
+
+  private layoutSummary(width: number, height: number): void {
+    if (!this.summaryOpen) return;
+    const l = layoutMineSummary(width, height, readSafeAreaInsets());
+    this.summaryModal.setBackdropSize(width, height);
+    this.summaryModal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
+
+    this.summaryTitle
+      .setFontSize(24)
+      .setWordWrapWidth(l.title.width)
+      .setPosition(l.title.x + l.title.width / 2, l.title.y);
+    this.summaryBody
+      .setFontSize(bodySize(20))
+      .setWordWrapWidth(l.stats.width)
+      .setPosition(l.stats.x + l.stats.width / 2, l.stats.y);
+
+    this.summaryRealm.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
+
+    this.advancedHeading
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.advancedHeading.width)
+      .setPosition(
+        l.advancedHeading.x + l.advancedHeading.width / 2,
+        l.advancedHeading.y,
+      );
+    this.reviewHeading
+      .setFontSize(bodySize(24))
+      .setWordWrapWidth(l.reviewHeading.width)
+      .setPosition(l.reviewHeading.x + l.reviewHeading.width / 2, l.reviewHeading.y);
+
+    this.advancedList
+      .setFontSize(bodySize(l.listFont))
+      .setWordWrapWidth(l.advancedList.width - 4)
+      .setPosition(l.advancedList.x + l.advancedList.width / 2, l.advancedList.y);
+    this.reviewList
+      .setFontSize(bodySize(l.listFont))
+      .setWordWrapWidth(l.reviewList.width - 4)
+      .setPosition(l.reviewList.x + l.reviewList.width / 2, l.reviewList.y);
+
+    this.againButton.setRect(
+      l.again.x + l.again.width / 2,
+      l.again.y + l.again.height / 2,
+      l.again.width,
+      l.again.height,
+      24,
+    );
+    this.backButton.setRect(
+      l.back.x + l.back.width / 2,
+      l.back.y + l.back.height / 2,
+      l.back.width,
+      l.back.height,
+      24,
+    );
+  }
+}
+
+/** Bezpieczne przerwanie mowy (przeglądarka może jej nie wspierać). */
+function cancelSpeechSafe(): void {
+  if (isSpeechSupported()) cancelSpeech();
+}
+
+/** Ziarno losowania z adresu (`?seed=123`) albo z czasu. */
+function readSeed(): number {
+  const fromUrl = new URLSearchParams(window.location.search).get('seed');
+  if (fromUrl !== null) {
+    const parsed = Number(fromUrl);
+    if (Number.isFinite(parsed)) return Math.floor(parsed) >>> 0;
+  }
+  return Date.now() >>> 0;
+}

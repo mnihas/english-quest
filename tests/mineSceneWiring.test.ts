@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import mineScene from '../src/scenes/MineScene.ts?raw';
+
+describe('podpięcie kopalni w scenie (W-94, W-95, W-96)', () => {
+  it('każdą odpowiedź na słowo zapisuje od razu z grą mine i datą lokalną', () => {
+    expect(mineScene).toContain('recordWordAnswer(');
+    expect(mineScene).toContain("'mine'");
+    expect(mineScene).toContain('localDateKey(new Date())');
+    expect(mineScene).toContain('writeSave(this.save)');
+  });
+
+  it('używa wspólnych klocków z 2.34', () => {
+    expect(mineScene).toContain("from '../systems/gameData'");
+    expect(mineScene).toContain("from '../ui/sfxPlayer'");
+    expect(mineScene).toContain('new ModalPanel(this)');
+    expect(mineScene).toContain('waitForWordPairReveal(this');
+  });
+
+  it('blokuje podwójne dotknięcie skały i windy oraz jednorazowy zapis wyprawy', () => {
+    expect(mineScene).toContain("this.phase !== 'playing' || this.answering");
+    expect(mineScene).toContain('if (this.settled || this.run === null) return;');
+    expect(mineScene).toContain('this.settled = true;');
+  });
+
+  it('podsumowanie i wybór startu korzystają z układów z mineLayout', () => {
+    expect(mineScene).toContain('layoutMine(');
+    expect(mineScene).toContain('layoutMineStart(');
+    expect(mineScene).toContain('layoutMineSummary(');
+    expect(mineScene).toContain('truncateWordList(');
+  });
+
+  it('lampa stoi, gdy gra jest w tle, i kończy się złą skałą', () => {
+    expect(mineScene).toContain('document.hidden');
+    expect(mineScene).toContain('this.onTimeout()');
+  });
+});

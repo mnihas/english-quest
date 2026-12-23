@@ -44,6 +44,7 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 - **Pasek górny** (0–50): serca, tarcza z liczbą, „Seria: N” po lewej; na środku
   „Do pokonania: N” (VT323 22 px, `#ffd166`), po pokonaniu wroga liczba miga (250 ms);
   po prawej przyciski „Talia”, wyciszenie i wyjście (ikona drzwi), wszystkie 44×44 (W-81, W-84).
+  Wyjście z walki i koniec runy wracają na ekran wyboru (5.1).
 - **Przycisk wyjścia** (W-84): 44×44 za wyciszeniem. Aktywny tylko w turze gracza (także bez
   trwającej animacji dobierania); nieaktywny w okienku odpowiedzi, turze wroga, animacjach
   i na ekranie nagrody. Dotknięcie otwiera okienko jak w 3.2 (przyciemnione tło, panel z żółtą
@@ -111,7 +112,7 @@ zamiast „COMBO xN”.
   i mieści się w szerokości swojej miniatury.
 - **Nagroda**: „Wybierz jedną kartę do talii”, 3 duże karty jak w ręce. Pokonany wróg
   i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najdłuższa seria.
-- **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przycisk „Jeszcze raz”.
+- **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przyciski „Jeszcze raz” (ta sama gra) i „Wróć” (ekran wyboru).
 
 ## 4. Animacje (200–300 ms)
 
@@ -141,21 +142,16 @@ Napisy okienka zmieniają się od razu po zmianie języka gry. Odstęp między w
 na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie startuje gry ani nie zamyka okienka.
 
-### 5.1 Kopalnia i ekran wyboru [plan, W-94–W-97]
+### 5.1 Kopalnia i ekran wyboru (W-94–W-97)
 
 Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY (kafelki Kenney, które są już w repo).
 
-- **Ekran wyboru:** na górze pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem
-  „Opanowane 12 z 29”; niżej dwa pola min. 280×200 „Arena” i „Kopalnia” z rekordem i medalem;
-  zębatka w prawym górnym rogu.
-- **Kopalnia:** pasek górny 0–44: „KOPALNIA”, rekord, wyciszenie. Po lewej poziom, ruda, pęknięcia
-  (0–3) i bohater 128×128 z kilofem; na górze środka słowo po polsku (VT323 min. 34 px); pod nim
-  3 albo 4 skały (min. 150×110, odstęp min. 16) z angielskim napisem na ciemnym tle
-  (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64).
-- **Lampa** (od poziomu 11): pasek, który się skraca; ostatnie 3 s migają.
-- **Pęknięcie:** ekran krótko drży, na stropie zostaje rysa; po trzecim spadają kamienie (bez krwi i straszenia).
-- **Podsumowanie wyprawy:** poziom, ruda, „Nowy rekord!”, słówka, które awansowały, słówka do powtórki,
-  przyciski „Jeszcze raz” i „Wróć”.
+- **Ekran wyboru** (`MenuScene`, `src/systems/menuLayout.ts`): na górze pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem „Opanowane 12 z 29”; niżej dwa pola min. 280×200 „Arena” (najdłuższa seria) i „Kopalnia” (rekord głębokości i medal) z obrazkiem z Kenney; zębatka ustawień w prawym górnym rogu. Lista gier jest w `src/data/games.json` — następna mini gra to wpis w danych. Ekran otwiera się po dotknięciu ekranu startowego.
+- **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: „KOPALNIA”, rekord, wyciszenie. Po lewej poziom, ruda, pęknięcia (0–3) i bohater 128×128 z kilofem; na górze środka słowo po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) na kamiennym kafelku Kenney z angielskim napisem na ciemnym tle (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s.
+- **Lampa** (od poziomu 11): pasek, który się skraca (10 s na słowo, 20 s na zdanie); ostatnie 3 s migają. Stoi, gdy widać parę słów po pomyłce albo gra jest w tle. Koniec czasu = zła skała.
+- **Pęknięcie:** ekran krótko drży, na stropie zostaje większa rysa (obok lampy, nie na niej); po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
+- **Wybór startu windy:** okienko przed wyprawą z przyciskami przystanków (1 oraz odblokowane 5, 10, 15…), „Anuluj” wraca na ekran wyboru.
+- **Podsumowanie wyprawy:** poziom, ruda, „Nowy rekord!”, medal (albo ile opanowanych słówek brakuje do złota), pasek krainy, słówka które awansowały i słówka do powtórki (długie listy przycięte do miejsca z „+N”), przyciski „Jeszcze raz” (ta sama gra od tego samego przystanku) i „Wróć”.
 
 ### 5.2 Wybór poziomu i drużyny na arenie [plan, W-88, W-89]
 
@@ -183,3 +179,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-22 | Piąty wiersz „Karty i wrogowie” (polski/angielski) w okienku „Ustawienia” | wybór angielskich tekstów kart i nazw wrogów (W-83) |
 | 2026-12-23 | Pierwszy wiersz „Język gry” w okienku „Ustawienia”, 6 wierszy (odstęp 6 px), napisy ekranu startowego i okienka zmieniają się od razu | cała gra po polsku albo angielsku (W-92, W-93) |
 | 2026-12-23 | W oknie „Talia” nazwy kart pod obrazkiem czcionką VT323 (min. 20 px, najwyżej 2 linie) i większe miniatury (84–120 px zamiast 78 px) | nazwy „Podwójny atak”, „Uderzenie” i „Zasłona” nachodziły na sąsiednie miniatury (W-51) |
+| 2026-12-23 | Karty na ekranie wyboru z obrazkami z Kenney i poprawnym układem rekordu/medalu; skały w kopalni na kamiennych kafelkach; większe rysy poza lampą; listy podsumowania min. 5 wierszy; blokada dotknięć 350/400 ms | poprawki po zadaniu 2.33 (W-94–W-97) |

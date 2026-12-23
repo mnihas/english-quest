@@ -9,9 +9,169 @@
       "pl": "Dotknij, aby zacząć",
       "en": "Tap to start"
     },
-    "menu.info": {
-      "pl": "Tu wkrótce pojawi się mapa przygody.\nDotknij, aby wrócić na start.",
-      "en": "The adventure map will appear here soon.\nTap to go back to the start."
+    "menu.arena": {
+      "pl": "Arena",
+      "en": "Arena"
+    },
+    "menu.arenaDetail": {
+      "pl": "Najdłuższa seria: {n}",
+      "en": "Best streak: {n}"
+    },
+    "menu.mine": {
+      "pl": "Kopalnia",
+      "en": "Mine"
+    },
+    "menu.mineDetail": {
+      "pl": "Rekord: poziom {n}",
+      "en": "Best: level {n}"
+    },
+    "menu.mineNoRecord": {
+      "pl": "Rekord: brak",
+      "en": "Best: none"
+    },
+    "menu.medal.none": {
+      "pl": "Brak medalu",
+      "en": "No medal"
+    },
+    "menu.medal.bronze": {
+      "pl": "Brązowy medal",
+      "en": "Bronze medal"
+    },
+    "menu.medal.silver": {
+      "pl": "Srebrny medal",
+      "en": "Silver medal"
+    },
+    "menu.medal.gold": {
+      "pl": "Złoty medal",
+      "en": "Gold medal"
+    },
+    "realm.label": {
+      "pl": "Opanowane {n} z {total}",
+      "en": "Mastered {n} of {total}"
+    },
+    "battle.back": {
+      "pl": "Wróć",
+      "en": "Back"
+    },
+    "mine.title": {
+      "pl": "KOPALNIA",
+      "en": "MINE"
+    },
+    "mine.record": {
+      "pl": "Rekord: {n}",
+      "en": "Best: {n}"
+    },
+    "mine.level": {
+      "pl": "Poziom {n}",
+      "en": "Level {n}"
+    },
+    "mine.ore": {
+      "pl": "Ruda: {n}",
+      "en": "Ore: {n}"
+    },
+    "mine.cracks": {
+      "pl": "Pęknięcia: {n}/{max}",
+      "en": "Cracks: {n}/{max}"
+    },
+    "mine.nextRock": {
+      "pl": "Następna skała: +{n}",
+      "en": "Next rock: +{n}"
+    },
+    "mine.nextRockGolden": {
+      "pl": "Następna skała: +{n} (złota żyła!)",
+      "en": "Next rock: +{n} (golden vein!)"
+    },
+    "mine.elevator": {
+      "pl": "Winda: wracam z rudą",
+      "en": "Lift: back with ore"
+    },
+    "mine.proximity.near": {
+      "pl": "tu, blisko",
+      "en": "here, near"
+    },
+    "mine.proximity.far": {
+      "pl": "tam, daleko",
+      "en": "there, far"
+    },
+    "mine.goldenPopup": {
+      "pl": "Złota żyła! +{n}",
+      "en": "Golden vein! +{n}"
+    },
+    "mine.orePopup": {
+      "pl": "+{n} rudy",
+      "en": "+{n} ore"
+    },
+    "mine.lampOut": {
+      "pl": "Zgasła lampa!",
+      "en": "The lamp went out!"
+    },
+    "mine.start.title": {
+      "pl": "Wybierz przystanek windy",
+      "en": "Choose lift stop"
+    },
+    "mine.start.hint": {
+      "pl": "Od którego poziomu zjeżdżasz?",
+      "en": "Which level do you start from?"
+    },
+    "mine.start.level": {
+      "pl": "Poziom {n}",
+      "en": "Level {n}"
+    },
+    "mine.start.cancel": {
+      "pl": "Anuluj",
+      "en": "Cancel"
+    },
+    "mine.summary.title": {
+      "pl": "Wyprawa skończona",
+      "en": "Trip finished"
+    },
+    "mine.summary.collapsed": {
+      "pl": "Strop się zawalił! Została połowa rudy.",
+      "en": "The roof collapsed! Half the ore is left."
+    },
+    "mine.summary.level": {
+      "pl": "Poziom: {n}",
+      "en": "Level: {n}"
+    },
+    "mine.summary.ore": {
+      "pl": "Ruda: +{n}",
+      "en": "Ore: +{n}"
+    },
+    "mine.summary.record": {
+      "pl": "Nowy rekord!",
+      "en": "New record!"
+    },
+    "mine.summary.medal": {
+      "pl": "Medal: {medal}",
+      "en": "Medal: {medal}"
+    },
+    "mine.summary.goldMissing": {
+      "pl": "Do złotego medalu brakuje {n} opanowanych słówek.",
+      "en": "{n} more mastered words for the gold medal."
+    },
+    "mine.summary.advanced": {
+      "pl": "Słówka, które awansowały:",
+      "en": "Words that advanced:"
+    },
+    "mine.summary.review": {
+      "pl": "Do powtórki:",
+      "en": "To review:"
+    },
+    "mine.summary.none": {
+      "pl": "—",
+      "en": "—"
+    },
+    "mine.summary.more": {
+      "pl": "+{n}",
+      "en": "+{n}"
+    },
+    "mine.summary.again": {
+      "pl": "Jeszcze raz",
+      "en": "Play again"
+    },
+    "mine.summary.back": {
+      "pl": "Wróć",
+      "en": "Back"
     },
     "settings.title": {
       "pl": "Ustawienia",

@@ -1,8 +1,17 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import { HERO_SOURCE, HERO_TEXTURE, assetUrl, enemySpriteUrl, enemyTextureKey } from '../systems/assets';
+import {
+  HERO_SOURCE,
+  HERO_TEXTURE,
+  ROCK_SOURCES,
+  ROCK_TEXTURES,
+  assetUrl,
+  enemySpriteUrl,
+  enemyTextureKey,
+  gameIconTextureKey,
+} from '../systems/assets';
 import { cardArtTextureKey, cardArtUrl, uniqueCardArt } from '../systems/cardArt';
-import { DECK_DATA, ENEMIES } from '../systems/gameData';
+import { DECK_DATA, ENEMIES, GAMES } from '../systems/gameData';
 import { unlockSpeech } from '../systems/speech';
 import { text } from '../systems/texts';
 import { formatVersionLabel } from '../systems/version';
@@ -49,6 +58,18 @@ export class BootScene extends Phaser.Scene {
    */
   preload(): void {
     this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
+
+    // Kamienne kafelki kopalni i obrazki mini gier na ekranie wyboru (W-94, W-97).
+    for (let index = 0; index < ROCK_TEXTURES.length; index += 1) {
+      const source = ROCK_SOURCES[index];
+      const key = ROCK_TEXTURES[index];
+      if (source !== undefined && key !== undefined) {
+        this.load.image(key, assetUrl(source));
+      }
+    }
+    for (const game of GAMES) {
+      this.load.image(gameIconTextureKey(game.id), assetUrl(game.icon));
+    }
 
     // Wszyscy wrogowie z enemies.json — pliki są malutkie (16×16), więc ładujemy od razu.
     for (const enemy of ENEMIES) {
@@ -195,7 +216,7 @@ export class BootScene extends Phaser.Scene {
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start('Battle');
+      this.scene.start('Menu');
     });
   }
 }
