@@ -118,6 +118,14 @@ Nie zmieniaj ich i nie otwieraj `forgeSentences.json` w całości, wystarczy poc
 - [x] 2.60 Samouczek i dźwięki: strony z UI.md 5.7 na wspólnym kodzie z samouczkiem kopalni, `bellows` i `quench` w `tools/make-sfx.mjs` (istniejące WAV bez zmian), CREDITS.md, testy. → W-132
 - [ ] 2.61 Zamówienia. Najpierw Michał i Claude dopisują szczegóły po próbie. → W-134
 
+## Osiągnięcia
+
+Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeście.
+
+- [x] 2.62 Logika i zapis: `src/data/achievements.json`, `src/systems/achievements.ts`, pole `achievements` w `save.ts`, testy. → W-135
+- [x] 2.63 Ekran `AchievementsScene.ts` z układem w `achievementsLayout.ts` i przycisk w `StatsScene.ts`. → W-136
+- [x] 2.64 Komunikat `src/ui/achievementBanner.ts` na podsumowaniu areny, kopalni i kuźni. → W-137
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76

@@ -42,7 +42,7 @@ export function bodySize(px: number): number {
 }
 
 /** Szerokość znaku VT323 względem rozmiaru czcionki (wszystkie znaki są równe). */
-const BODY_CHAR_WIDTH = 0.4;
+export const BODY_CHAR_WIDTH = 0.4;
 
 /**
  * Rozmiar VT323, przy którym najdłuższe słowo napisu mieści się w szerokości (W-117).

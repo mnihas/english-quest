@@ -241,8 +241,9 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 |---|---|---|
 | „Wstecz” | 12, 12, 120×52 | `PixelButton`, VT323 26 px |
 | Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
+| „Osiągnięcia” | 700, 9, 248×58 | przycisk z monetą i liczbą zdobytych (5.9) |
 | Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz z nazwą zestawu między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
-| Rekordy | 638, 76, 310×206 | 4 wiersze: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
+| Rekordy | 638, 76, 310×206 | 6 wierszy: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
 
 - **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
@@ -486,6 +487,21 @@ Liczby sprawdzone w próbnej wersji: wszystkie testy mapy przechodzą. Pliki `wo
     ["smallGold", 146, 216], ["smallGold", 378, 78]
 ```
 
+### 5.9 Osiągnięcia (W-135–W-137)
+
+Scena `Achievements`, układ w `src/systems/achievementsLayout.ts`, tło `#14121f`. Wymiary dla 960×540:
+
+- **Wejście:** w „Postępach” przycisk 248×58 w prawym górnym rogu: moneta (miasteczko 93, ×3) i „Osiągnięcia 7/24”.
+- **Góra:** „Wstecz” 120×54 (wraca do „Postępów”), tytuł 24 px na środku, „Zdobyte: 7 z 24” po prawej (26 px).
+- **Kafelki:** 4 wiersze po 6, od y = 74, najmniej 120×86; nazwa grupy po lewej 28 px (arena `#ff7a55`,
+  kopalnia `#8ef0b0`, kuźnia `#ffd166`, nauka `#5aa9e6`). Obrazek 16×16 ×3, nazwa 20 px, pasek postępu 9 px.
+  Zdobyty: tło `#241f3d`, ramka `#ffd166`, pasek `#8ef0b0`. Niezdobyty: tło `#1b1730`, ramka `#4a4270`,
+  szary obrazek, pasek `#8b7fd0`. Wybrany ma białą obwódkę.
+- **Opis na dole:** pasek 60 px: obrazek, nazwa i warunek, po prawej postęp i nagroda. Zanim gracz coś
+  wybierze: podpowiedź albo suma zaległych nagród.
+- **Komunikat po grze:** `src/ui/achievementBanner.ts`, 420×84, ramka 4 px `#ffd166`, obrazek ×4, dźwięk `stars`,
+  znika po 6 s. Arena: pod przyciskami. Kopalnia: nad przyciskami. Kuźnia: obok karty.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
@@ -518,3 +534,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Nazwy zestawów („Jedzenie”) zamiast „Rozdział 6” na mapie, w okienku wyboru i w „Postępach”; w kopalni rysy obok siebie, kupione ulepszenia pod bohaterem, dobra odpowiedź w zielonej ramce do końca wymowy | numer nic nie mówi graczowi, rysy były rozrzucone po belce, następne słowo zagłuszało wymowę (W-116, W-120) |
 | 2026-12-24 | Animowana lekcja this / that / these / those przed pierwszym takim pytaniem w kopalni i pod przyciskiem w „Jak grać?” | ruch pokazuje różnicę blisko i daleko, jeden i kilka, lepiej niż opis (W-122) |
 | 2026-12-24 | Kuźnia na mapie między areną i kopalnią, bez dwóch domów; w „Postępach” 6 rekordów (album i medal kuźni), wiersze po 25 px | nowa mini gra (W-101, W-133) |
+| 2026-12-24 | Ekran „Osiągnięcia” z przyciskiem w „Postępach”, komunikat na podsumowaniu trzech gier | cele na dłużej niż jedna gra (W-135–W-137) |

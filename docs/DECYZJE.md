@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **24 osiągnięcia z nagrodą w rudzie na osobnym ekranie; koduje Claude** (W-135–W-137). *Powód:* decyzja Michała
+  po projektach ekranów. Komunikat tylko na podsumowaniu, żeby nie zasłaniał słówek.
 - **Kuźnia teraz, bez czekania na test kopalni z graczem** (W-101, W-123–W-134). *Powód:* zlecenie Michała:
   projekt kuźni z rozbudową jak w warsztacie i nowymi mechanikami. Zmienia zapis „nie wdrażać przed testem”
   tylko dla kuźni; przystań, stragan i wioska dalej czekają.

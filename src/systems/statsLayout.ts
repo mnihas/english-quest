@@ -51,6 +51,8 @@ export interface StatsLayout {
   back: Rect;
   /** Miejsce na tytuł „Postępy” na środku (środek w y = 38). */
   title: Rect;
+  /** Przycisk „Osiągnięcia 7/24” w prawym górnym rogu (W-136). */
+  achievements: Rect;
   /** Panel słówek (12, 76, 614×452 w 960×540). */
   wordsPanel: Rect;
   /** Panel „Rekordy” (638, 76, 310×206 w 960×540). */
@@ -109,7 +111,8 @@ export function layoutStats(
 
   const back = rect(safeLeft, top + 12, 120, 52);
   const titleCenterY = top + 38;
-  const title = rect(Math.round(w / 2 - 180), Math.round(titleCenterY - 20), 360, 40);
+  const title = rect(Math.round(w / 2 - 150), Math.round(titleCenterY - 20), 300, 40);
+  const achievements = rect(safeRight - 248, top + 9, 248, 58);
 
   const panelsTop = top + STATS_PANELS_TOP;
   const panelHeight = Math.max(0, h - insets.bottom - STATS_MARGIN - panelsTop);
@@ -248,6 +251,7 @@ export function layoutStats(
     height: h,
     back,
     title,
+    achievements,
     wordsPanel,
     recordsPanel,
     weekPanel,

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { awardAchievements, withAchievementFlag } from '../systems/achievements';
 import {
   createForgeRound,
   createQuench,
@@ -53,6 +54,7 @@ import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { addRightAnswer } from '../systems/stats';
 import type { DeckCard, ForgeQualityData, ForgeSentence, SentenceForm } from '../systems/types';
 import { countMasteredWords, localDateKey, recordWordAnswer } from '../systems/wordStages';
+import { AchievementBanner, BANNER_HEIGHT } from '../ui/achievementBanner';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { drawForgeAlbum, forgeCardById } from '../ui/forgeAlbumView';
 import { ForgeBackdrop } from '../ui/forgeBackdrop';
@@ -118,6 +120,7 @@ export class ForgeScene extends Phaser.Scene {
   private tutorial!: ForgeTutorial;
   private workshop!: ForgeWorkshop;
   private exitConfirm!: ExitConfirm;
+  private achievementBanner!: AchievementBanner;
 
   private dirty = true;
   private effects: ForgeEffects = NO_EFFECTS;
@@ -161,6 +164,7 @@ export class ForgeScene extends Phaser.Scene {
       onBuy: (id) => this.buyUpgrade(id),
       onClose: () => this.closeWorkshop(),
     });
+    this.achievementBanner = new AchievementBanner(this);
     this.exitConfirm = new ExitConfirm(this, {
       texts: {
         title: 'forge.exit.title',
@@ -236,6 +240,7 @@ export class ForgeScene extends Phaser.Scene {
   // --- Album ---
 
   private showAlbum(): void {
+    this.achievementBanner.hide();
     this.token += 1;
     cancelSpeech();
     this.phase = 'album';
@@ -328,6 +333,7 @@ export class ForgeScene extends Phaser.Scene {
       rng: this.rng,
     });
     this.token += 1;
+    this.achievementBanner.hide();
     this.selectedId = cardId;
     this.result = null;
     this.busy = false;
@@ -490,6 +496,10 @@ export class ForgeScene extends Phaser.Scene {
         mine: { ...this.save.mine, ore: this.save.mine.ore - target.cost },
       });
     }
+    const earnedSave = hot === results.length ? withAchievementFlag(this.save, 'allHot') : this.save;
+    const award = awardAchievements(earnedSave, localDateKey(new Date()));
+    this.setSave(award.save);
+    this.achievementBanner.show(award);
     playSfx(this, success ? 'win' : 'hitDull');
     this.result = {
       success,
@@ -542,6 +552,11 @@ export class ForgeScene extends Phaser.Scene {
       this.drawAlbum(sketch, frame);
     }
 
+    // Obok karty, nad przyciskami wyniku kucia.
+    this.achievementBanner.setPosition(
+      frame.centerX + 112,
+      frame.middleTop + 398 - BANNER_HEIGHT,
+    );
     this.tutorial.layout(width, height, insets);
     this.workshop.layout(width, height, insets);
     this.exitConfirm.layout(Math.round(width / 2), width, height);

@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { chapterName } from '../systems/chapterText';
+import { countAchievements } from '../systems/achievements';
+import { TILE_SHEETS } from '../systems/assets';
 import { stepChapter } from '../systems/chapters';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
 import { FORGE_DATA, chapterWords } from '../systems/gameData';
@@ -58,6 +60,9 @@ interface TileView {
   readonly label: Phaser.GameObjects.Text;
 }
 
+/** Moneta z miasteczka na przycisku „Osiągnięcia”. */
+const COIN_FRAME = 93;
+
 /**
  * Ekran „Postępy” (W-110): kafelki słówek rozdziału z legendą i podpowiedzią,
  * rekordy areny i kopalni oraz dobre odpowiedzi w tym tygodniu. Dotknięcie
@@ -81,6 +86,9 @@ export class StatsScene extends Phaser.Scene {
   private previousButton!: PixelButton;
   private nextButton!: PixelButton;
   private pagerButton!: PixelButton;
+  private achievementsButton!: PixelButton;
+  private achievementsIcon!: Phaser.GameObjects.Image;
+  private achievementsLabel!: Phaser.GameObjects.Text;
   private titleText!: Phaser.GameObjects.Text;
   private headerLeft!: Phaser.GameObjects.Text;
   private headerRight!: Phaser.GameObjects.Text;
@@ -134,6 +142,17 @@ export class StatsScene extends Phaser.Scene {
     this.nextButton.root.setDepth(20);
     this.pagerButton = new PixelButton(this, { onClick: () => this.showNextPage() });
     this.pagerButton.root.setDepth(20);
+
+    this.achievementsButton = new PixelButton(this, { onClick: () => this.openAchievements() });
+    this.achievementsButton.root.setDepth(30);
+    this.achievementsIcon = this.add
+      .image(0, 0, TILE_SHEETS.town.key, COIN_FRAME)
+      .setScale(3)
+      .setDepth(31);
+    this.achievementsLabel = crispText(this, 0, 0, '', bodyStyle(25, TEXT_COLORS.body))
+      .setOrigin(0.5)
+      .setPadding(2)
+      .setDepth(31);
 
     this.titleText = crispText(this, 0, 0, text('stats.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'center',
@@ -274,6 +293,7 @@ export class StatsScene extends Phaser.Scene {
   /** Ustawia napisy zależne od języka gry, zapisu i tygodnia (W-92, W-110). */
   private refreshTexts(): void {
     this.titleText.setText(text('stats.title'));
+    this.achievementsLabel.setText(text('achievements.button', countAchievements(this.save)));
     this.backButton.setLabel(text('stats.back'));
     this.headerRight.setText(
       text('realm.label', { n: this.counts.mastered, total: this.counts.total }),
@@ -330,6 +350,16 @@ export class StatsScene extends Phaser.Scene {
       l.back.height,
       26,
     );
+    const awards = l.achievements;
+    const awardsY = Math.round(awards.y + awards.height / 2);
+    this.achievementsButton.setRect(
+      awards.x + awards.width / 2,
+      awardsY,
+      awards.width,
+      awards.height,
+    );
+    this.achievementsIcon.setPosition(awards.x + 30, awardsY);
+    this.achievementsLabel.setPosition(Math.round(awards.x + 50 + (awards.width - 56) / 2), awardsY);
     this.titleText.setPosition(
       Math.round(l.width / 2),
       Math.round(l.title.y + l.title.height / 2),
@@ -499,6 +529,13 @@ export class StatsScene extends Phaser.Scene {
         if (r !== undefined) this.drawTile(view, r.width, r.height);
       }
     }
+  }
+
+  private openAchievements(): void {
+    if (this.starting) return;
+    this.starting = true;
+    cancelSpeech();
+    this.scene.start('Achievements');
   }
 
   private backToMenu(): void {

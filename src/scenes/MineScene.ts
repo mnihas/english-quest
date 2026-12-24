@@ -48,6 +48,8 @@ import {
   inputReadyAt,
   isInputReady,
 } from '../systems/mineTiming';
+import { awardAchievements } from '../systems/achievements';
+import { AchievementBanner, BANNER_HEIGHT } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
@@ -338,6 +340,7 @@ export class MineScene extends Phaser.Scene {
 
   private workshop!: MineWorkshop;
   private workshopOpen = false;
+  private achievementBanner!: AchievementBanner;
   private workshopOrigin: 'start' | 'summary' = 'start';
 
   constructor() {
@@ -530,6 +533,7 @@ export class MineScene extends Phaser.Scene {
     this.backButton.root.setDepth(1503);
     this.backButton.setVisible(false);
 
+    this.achievementBanner = new AchievementBanner(this);
     this.summaryWorkshopButton = new PixelButton(this, {
       label: text('mine.workshop.title'),
       onClick: () => this.openWorkshop('summary'),
@@ -1191,10 +1195,15 @@ export class MineScene extends Phaser.Scene {
     );
     this.settlement = settlement;
     this.setMine(settlement.mine);
-    this.save = { ...this.save, words: this.progress };
+    const award = awardAchievements(
+      { ...this.save, words: this.progress },
+      localDateKey(new Date()),
+    );
+    this.save = award.save;
     writeSave(this.save);
 
     this.openSummary();
+    this.achievementBanner.show(award);
   }
 
   private makeSummaryHeading(): Phaser.GameObjects.Text {
@@ -1307,6 +1316,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private hideSummary(): void {
+    this.achievementBanner.hide();
     this.summaryOpen = false;
     this.summaryReadyAt = 0;
     this.summaryModal.hide();
@@ -1658,6 +1668,7 @@ export class MineScene extends Phaser.Scene {
       .setWordWrapWidth(l.reviewList.width - 4)
       .setPosition(l.reviewList.x + l.reviewList.width / 2, l.reviewList.y);
 
+    this.achievementBanner.setPosition(width / 2, l.again.y - BANNER_HEIGHT - 10);
     this.againButton.setRect(
       l.again.x + l.again.width / 2,
       l.again.y + l.again.height / 2,

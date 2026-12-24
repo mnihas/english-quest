@@ -49,6 +49,7 @@ przeglądarka
                    └─ MenuScene   ekran główny: mapa wyspy, wybór: Arena (walka) albo Kopalnia
                         ├─ BattleScene   cała walka (walka z wrogami na karcie)
                         ├─ ForgeScene    kuźnia zdań
+                        ├─ AchievementsScene  osiągnięcia (z „Postępów”)
                         └─ MineScene     kopalnia słówek
 ```
 
@@ -196,6 +197,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
 - `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i polami Arena/Kopalnia.
 - `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
+- `AchievementsScene.ts`: osiągnięcia (W-136); lista w `data/achievements.json`, zasady w `systems/achievements.ts`, komunikat po grze w `ui/achievementBanner.ts`.
 - `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań), korzysta z tych samych klocków `ui/`.
 
 ### `src/data/` (dane)

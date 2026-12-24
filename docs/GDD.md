@@ -214,7 +214,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
   (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
-  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111).
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia i osiągnięcia (W-131, W-135).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
@@ -301,3 +301,36 @@ stały cel, a wykute karty pomagają na wyższych poziomach areny (W-88).
 95% (brąz), 47% (srebro) i 2% (złoto), z pełną rozbudową 96–100%; dla dobrego gracza od razu ok. 98%.
 Pełny album kosztuje ok. 2390 rudy i ok. 1,5 godziny kucia, rozbudowa 1900 rudy. Trzy złote karty na stojaku
 podnoszą szansę wygranej na poziomie 7 areny z 27% do 43% przy celności 80%.
+
+### 8.6 Osiągnięcia (W-135–W-137)
+
+Cel na kilka dni obok krótkich mini gier. Każde osiągnięcie zdobywa się raz i na zawsze, a ruda z nagrody
+idzie do tej samej puli co ruda z kopalni. Razem jest do zdobycia 785 rudy. Kilka celów mierzy naukę,
+a nie szczęście: opanowane słówka, cały zestaw i liczbę dni, które nie muszą być z rzędu.
+
+| Grupa | Osiągnięcie | Warunek | Ruda |
+|---|---|---|---|
+| Arena | Zwycięzca | Pokonaj wszystkich wrogów na arenie. | 10 |
+| Arena | Seria 5 | Traf 5 razy z rzędu na arenie. | 10 |
+| Arena | Seria 15 | Traf 15 razy z rzędu na arenie. | 25 |
+| Arena | Seria 30 | Traf 30 razy z rzędu na arenie. | 50 |
+| Arena | Bez draśnięcia | Wygraj na arenie bez straty serca. | 50 |
+| Arena | Kuta talia | Wygraj z 3 kartami na stojaku. | 50 |
+| Kopalnia | Poziom 5 | Przejdź poziom 5 w kopalni. | 10 |
+| Kopalnia | Poziom 10 | Przejdź poziom 10 w kopalni. | 25 |
+| Kopalnia | Poziom 20 | Przejdź poziom 20 w kopalni. | 50 |
+| Kopalnia | Poziom 30 | Przejdź poziom 30 w kopalni. | 50 |
+| Kopalnia | Odkrywca | Przejdź poziom 5 w 3 zestawach słówek. | 25 |
+| Kopalnia | Pełny warsztat | Kup wszystkie ulepszenia kopalni. | 50 |
+| Kuźnia | Kowal | Wykuj swoją pierwszą kartę. | 10 |
+| Kuźnia | Srebro | Wykuj srebrną kartę. | 25 |
+| Kuźnia | Złoto | Wykuj złotą kartę. | 50 |
+| Kuźnia | Gorąca robota | Zrób całe kucie bez ostygnięcia. | 25 |
+| Kuźnia | Cały album | Wykuj każdą kartę z albumu. | 50 |
+| Kuźnia | Złoty album | Wykuj wszystkie karty ze złota. | 50 |
+| Nauka | Rozgrzewka | Poznaj 25 słówek. | 10 |
+| Nauka | 10 słówek | Opanuj 10 słówek. | 10 |
+| Nauka | 50 słówek | Opanuj 50 słówek. | 25 |
+| Nauka | 150 słówek | Opanuj 150 słówek. | 50 |
+| Nauka | Mistrz zestawu | Opanuj wszystkie słówka z jednego zestawu. | 50 |
+| Nauka | 10 dni nauki | Traf coś w 10 różnych dniach. | 25 |

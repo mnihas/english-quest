@@ -50,6 +50,12 @@ import {
 } from '../systems/effects';
 import { questionById } from '../systems/questions';
 import type { Question } from '../systems/questions';
+import {
+  FORGED_DECK_CARDS,
+  awardAchievements,
+  withAchievementFlag,
+} from '../systems/achievements';
+import { AchievementBanner } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
@@ -176,6 +182,9 @@ export class BattleScene extends Phaser.Scene {
   /** Numer pary po pudle — stare timery nie zamykają nowej (W-87). */
   private missPairId = 0;
   private runStartedAt = 0;
+  /** Czy w tej rundzie gracz stracił choć jedno serce (W-135). */
+  private heartLost = false;
+  private achievementBanner!: AchievementBanner;
   private rewardCards: readonly DeckCard[] = [];
   private rewardPicked = false;
   private pendingReward = false;
@@ -295,6 +304,7 @@ export class BattleScene extends Phaser.Scene {
       rackCards(this.save.forge, CARDS),
     );
     this.runStartedAt = this.time.now;
+    this.heartLost = false;
 
     this.backdrop = new ArenaBackdrop(this);
 
@@ -421,6 +431,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.deckOverlay = new DeckOverlay(this);
 
+    this.achievementBanner = new AchievementBanner(this);
     this.restartButton = new PixelButton(this, {
       label: text('battle.restart'),
       onClick: () => this.scene.restart(),
@@ -808,6 +819,7 @@ export class BattleScene extends Phaser.Scene {
 
     const result = resolveEnemyTurn(this.battle);
     this.battle = result.battle;
+    this.heartLost ||= result.heartsLost > 0;
     const strong = result.action.type === 'strong';
 
     this.updateStatus();
@@ -1157,6 +1169,7 @@ export class BattleScene extends Phaser.Scene {
       critic: false,
     });
     this.battle = result.battle;
+    this.heartLost ||= result.heartsLost > 0;
     this.beginMissFlow(question, enemy, enemiesBefore, result, handCard, missedOnFirst);
   }
 
@@ -1525,12 +1538,15 @@ export class BattleScene extends Phaser.Scene {
       combo: this.battle.maxCombo,
       runMs,
     });
-    this.save = {
-      ...this.save,
-      records: update.records,
-      words: this.progress,
-    };
+    let finished: SaveData = { ...this.save, records: update.records, words: this.progress };
+    if (won && !this.heartLost) finished = withAchievementFlag(finished, 'cleanWin');
+    if (won && finished.forge.rack.length >= FORGED_DECK_CARDS) {
+      finished = withAchievementFlag(finished, 'forgedWin');
+    }
+    const award = awardAchievements(finished, localDateKey(new Date()));
+    this.save = award.save;
     writeSave(this.save);
+    this.achievementBanner.show(award);
 
     const lines = [
       text(won ? 'battle.won' : 'battle.lost'),
@@ -1728,6 +1744,8 @@ export class BattleScene extends Phaser.Scene {
       .setFontSize(titleSize(32))
       .setWordWrapWidth(width - 24)
       .setPosition(centerX, Math.round(height * 0.4));
+
+    this.achievementBanner.setPosition(centerX, Math.round(height * 0.6) + 84);
 
     const endButtonWidth = Math.min(width - 24, 560);
     const endButtons = layoutChoiceButtons(

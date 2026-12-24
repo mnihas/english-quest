@@ -10,6 +10,8 @@
  * dalej z domyślnym zapisem w pamięci.
  */
 
+import { createEmptyAchievements, sanitizeAchievements } from './achievements';
+import type { AchievementsSave } from './achievements';
 import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
 import { createEmptyMineSave, isMedal } from './mine';
 import type { MineChapterState, MineSave } from './mine';
@@ -58,6 +60,8 @@ export interface SaveData {
   forgeTutorialSeen: boolean;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
   days: DaysMap;
+  /** Zdobyte osiągnięcia i znaczniki do nich (W-135). */
+  achievements: AchievementsSave;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -79,6 +83,7 @@ export function createEmptySave(): SaveData {
     forge: createEmptyForgeSave(FORGE_DATA),
     forgeTutorialSeen: false,
     days: {},
+    achievements: createEmptyAchievements(),
   };
 }
 
@@ -266,6 +271,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     forge: sanitizeForgeSave(value.forge, FORGE_DATA),
     forgeTutorialSeen: value.forgeTutorialSeen === true,
     days: sanitizeDays(value.days),
+    achievements: sanitizeAchievements(value.achievements),
   };
 }
 

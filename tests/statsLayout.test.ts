@@ -39,6 +39,13 @@ describe('layoutStats (W-110)', () => {
             width: 120,
             height: 52,
           });
+          expect(layout.achievements.x).toBeGreaterThanOrEqual(layout.title.x + layout.title.width);
+          expect(layout.achievements.x + layout.achievements.width).toBe(
+            width - insets.right - 12,
+          );
+          expect(layout.achievements.y + layout.achievements.height).toBeLessThan(
+            layout.recordsPanel.y,
+          );
           expect(layout.title.x + layout.title.width / 2).toBe(width / 2);
           expect(layout.title.y + layout.title.height / 2).toBe(insets.top + 38);
         });
