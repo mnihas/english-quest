@@ -211,7 +211,8 @@ Zasady i liczby: [GDD.md](GDD.md#88-bazar-w-100-w-145w-150), wygląd: [UI.md](UI
 | W-52 | Ostre, czytelne napisy: czcionki Press Start 2P i VT323, minimalne rozmiary i kontrast z [UI.md](UI.md) | ✅ | |
 | W-53 | PWA: działa offline, sama się aktualizuje, numer wersji na ekranie startowym | ✅ | |
 | W-54 | Dźwięk dopiero po pierwszym dotknięciu (iOS); przycisk wyciszenia | ✅ | |
-| W-153 | Muzyka tylko na ekranie głównym, z osobnym wyłącznikiem w „Ustawieniach” | ✅ | Własny utwór w pętli bez słyszalnego szwu (`tools/make-music.mjs`, wpis w CREDITS.md). Rusza po pierwszym dotknięciu (iOS), cichnie po wejściu do gry albo „Postępów”, a po powrocie gra dalej od tego samego miejsca. Wiersz „Muzyka” (`musicEnabled`, domyślnie wł.) działa od razu i zapisuje się (W-80); wyłączony „Dźwięk” wycisza także muzykę. Plik wczytuje się w tle, mapa na niego nie czeka. Testy: `music`, `settings`, `settingsLayout`. |
+| W-153 | Muzyka tylko na ekranie głównym, z osobnym wyłącznikiem w „Ustawieniach” | ✅ | Własny utwór w pętli bez słyszalnego szwu (`tools/make-music.mjs`, wpis w CREDITS.md). Rusza po pierwszym dotknięciu (iOS), cichnie po wejściu do gry albo „Postępów”, a po powrocie gra dalej od tego samego miejsca. Wiersz „Głośność muzyki” (`musicEnabled`, domyślnie wł.) działa od razu i zapisuje się (W-80); wyłączony „Dźwięk” wycisza także muzykę. Plik wczytuje się w tle, mapa na niego nie czeka. Testy: `music`, `settings`, `settingsLayout`. |
+| W-154 | Głośność muzyki od 0 do 10 w „Ustawieniach” | ✅ | W wierszu muzyki przyciski „-” i „+”, między nimi liczba od 0 do 10 (domyślnie 7), 0 to cisza. Dotknięcie liczby wycisza muzykę i przywraca poprzednią głośność. Zmianę słychać od razu, zapisuje się jako `musicLevel` (W-80). Testy: `music`, `settings`, `settingsLayout`. |
 | W-55 | Bezpieczny obszar ekranu iPhone'a (notch) | ✅ | Test: `tests/safeArea.test.ts`. |
 | W-56 | Przyciski min. 44×44, nic nie wymaga hover ani klawiatury | ✅ | |
 

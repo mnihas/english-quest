@@ -41,6 +41,17 @@ const ROW_GAP = 4;
 const ROW_COUNT = 7;
 const PAD = 14;
 
+/** Dzieli miejsce przełącznika na „ciszej”, poziom i „głośniej” (W-154). */
+export function splitStepper(toggle: Rect): { minus: Rect; value: Rect; plus: Rect } {
+  const side = 56;
+  const gap = 4;
+  return {
+    minus: rect(toggle.x, toggle.y, side, toggle.height),
+    value: rect(toggle.x + side + gap, toggle.y, toggle.width - 2 * (side + gap), toggle.height),
+    plus: rect(toggle.x + toggle.width - side, toggle.y, side, toggle.height),
+  };
+}
+
 /** Układa okienko ustawień. `insets` to marginesy bezpiecznego obszaru ekranu. */
 export function layoutSettingsWindow(
   width: number,

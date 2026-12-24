@@ -378,8 +378,8 @@
       "en": "Sound"
     },
     "settings.music": {
-      "pl": "Muzyka",
-      "en": "Music"
+      "pl": "Głośność muzyki",
+      "en": "Music volume"
     },
     "settings.bubbles": {
       "pl": "Dymki wrogów",

@@ -29,6 +29,8 @@ export interface GameSettings {
   soundEnabled: boolean;
   /** Czy gra muzyka na ekranie głównym (W-153); wyłączony dźwięk wycisza także ją. */
   musicEnabled: boolean;
+  /** Głośność muzyki od 1 do `MUSIC_LEVELS` (W-154); wyłączona muzyka (0 na ekranie) pamięta poziom. */
+  musicLevel: number;
   /**
    * Czy pokazywać dymki z okrzykami wrogów nad ich głowami.
    *
@@ -70,10 +72,14 @@ export const SETTINGS_VERSION = 1;
 /** Klucz w localStorage — osobny od zapisu postępu (`english-quest/save`). */
 export const SETTINGS_KEY = 'english-quest/settings';
 
+/** Najwyższy poziom głośności muzyki; 0 to cisza (W-154). */
+export const MUSIC_LEVELS = 10;
+
 export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
   uiLang: DEFAULT_LANG,
   soundEnabled: true,
   musicEnabled: true,
+  musicLevel: 7,
   showEnemyBubbles: false,
   enemyCryLang: 'pl',
   enemyLineLang: 'pl',
@@ -101,6 +107,10 @@ function defaultStorage(): SettingsStorage | null {
 
 function isEnemyLang(value: unknown): value is EnemyLang {
   return isSupportedLang(value);
+}
+
+function isMusicLevel(value: unknown): value is number {
+  return Number.isInteger(value) && Number(value) >= 1 && Number(value) <= MUSIC_LEVELS;
 }
 
 function isCardLang(value: unknown): value is CardLang {
@@ -138,6 +148,9 @@ export function parseSettings(raw: string | null): GameSettings {
       typeof value.musicEnabled === 'boolean'
         ? value.musicEnabled
         : DEFAULT_SETTINGS.musicEnabled,
+    musicLevel: isMusicLevel(value.musicLevel)
+      ? value.musicLevel
+      : DEFAULT_SETTINGS.musicLevel,
     showEnemyBubbles:
       typeof value.showEnemyBubbles === 'boolean'
         ? value.showEnemyBubbles
@@ -220,6 +233,24 @@ export function isMusicEnabled(): boolean {
 /** Włącza albo wyłącza muzykę (od razu zapisuje). */
 export function setMusicEnabled(value: boolean, storage: SettingsStorage | null = defaultStorage()): void {
   settings.musicEnabled = value;
+  saveSettings(storage);
+}
+
+/** Poziom głośności muzyki od 0 (cisza) do `MUSIC_LEVELS` (W-154). */
+export function getMusicLevel(): number {
+  return settings.musicEnabled ? settings.musicLevel : 0;
+}
+
+/**
+ * Zmienia głośność muzyki o jeden poziom, od 0 do `MUSIC_LEVELS` (od razu zapisuje).
+ */
+export function stepMusicLevel(
+  direction: 1 | -1,
+  storage: SettingsStorage | null = defaultStorage(),
+): void {
+  const level = Math.min(MUSIC_LEVELS, Math.max(0, getMusicLevel() + direction));
+  settings.musicEnabled = level > 0;
+  settings.musicLevel = Math.max(1, level);
   saveSettings(storage);
 }
 

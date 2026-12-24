@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MUSIC_LOOP, MUSIC_SOURCE, MUSIC_VOLUME, shouldPlayMusic } from '../src/systems/music';
-import { SFX_VOLUME } from '../src/systems/sfx';
-import { resetSettings, setMusicEnabled, setSoundEnabled } from '../src/systems/settings';
+import { MUSIC_LOOP, MUSIC_SOURCE, musicGain, shouldPlayMusic } from '../src/systems/music';
+import { MUSIC_LEVELS, resetSettings, setMusicEnabled, setSoundEnabled } from '../src/systems/settings';
 
 const files = import.meta.glob('../public/assets/music/*.mp3', {
   eager: true,
@@ -30,8 +29,12 @@ describe('muzyka ekranu głównego (W-153)', () => {
     expect(bytes / 10_000).toBeLessThan(MUSIC_LOOP.duration + 1);
   });
 
-  it('nie jest ustawiona dużo głośniej niż efekty', () => {
-    expect(MUSIC_VOLUME).toBeGreaterThan(0);
-    expect(MUSIC_VOLUME).toBeLessThanOrEqual(SFX_VOLUME + 0.05);
+  it('poziom 0 to cisza, 10 pełna głośność, a każdy następny jest głośniejszy (W-154)', () => {
+    expect(musicGain(0)).toBe(0);
+    expect(musicGain(MUSIC_LEVELS)).toBe(1);
+    for (let level = 1; level <= MUSIC_LEVELS; level += 1) {
+      expect(musicGain(level)).toBeGreaterThan(musicGain(level - 1));
+    }
+    expect(musicGain()).toBeCloseTo(0.35, 1);
   });
 });
