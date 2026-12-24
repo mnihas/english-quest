@@ -4,6 +4,11 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-24
+
+- **Bez nazw podręczników i wydawnictw w kodzie i dokumentacji** (W-75). Rozdział to rozdział gry.
+  *Powód:* decyzja Michała; gra ma stać na własnej treści. Wyjątkowo poprawiono też starsze wpisy.
+
 ## 2026-12-23
 
 - **Walka na arenie z widownią zamiast ciemnego tła** (W-114). *Powód:* Michał: poprawiamy grafikę;
@@ -33,7 +38,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   stary stragan i ekran startowy (W-60–W-62, W-64–W-67), przebrania i złoty wróg (W-33, W-34),
   śledztwo „Kto okradł Targ?” z aktami (W-90, W-91). Zostają poziomy i różne rundy areny (W-88, W-89).
   *Powód:* Michał: historii ze śledztwem nie da się powtarzać więcej niż kilka razy, lepsze są mini
-  gry jak w Stardew Valley, dobrane do ilości materiału w podręczniku. Najpierw sama kopalnia i test
+  gry jak w Stardew Valley, dobrane do ilości materiału do nauki. Najpierw sama kopalnia i test
   z synem, dopiero potem reszta.
 - **Stopnie słówek zależą od różnych dni i różnych gier, bez ekranu dla rodzica** (W-96). *Powód:*
   samo klikanie nie ma dawać medali; Michał: ekran rodzica w PWA nie ma sensu, bo postęp jest tylko
@@ -141,9 +146,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 - **Stack: Phaser 4 + TypeScript + Vite, PWA, GitHub Pages** (publiczne repo `english-quest`).
   *Powód:* jeden kod na iPhone/iPad i komputer, zero kosztów hostingu.
-- **Treść według Stay Brainy 4; kraina = rozdział; PoC = rozdział 3 (Targ)** z powtórką
-  Welcome–2 (W-22, W-75). Z podręcznika tylko tematy i słówka. *Powód:* syn przerabia
-  rozdział 3; gra może być kiedyś publiczna (prawa autorskie).
+- **Treść według tematów na poziomie A1; kraina = rozdział; PoC = rozdział 3 (Targ)** z powtórką
+  rozdziałów 0–2 (W-22, W-75). *Powód:* tematy rozdziału 3 syn ma teraz w szkole; gra może być
+  kiedyś publiczna (prawa autorskie).
 - **Hermes Agent w osobnym profilu `english-quest`, tani model na co dzień, mocniejszy
   tylko do planów** trudnych zadań. *Powód:* budżet ok. 60 zł/mies.
 - **Zapis w `localStorage`, jeden `SaveData` z wersją, tylko przez `save.ts`** (W-42).

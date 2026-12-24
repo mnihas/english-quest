@@ -53,7 +53,7 @@ export const DECK_DATA = rawDeck as unknown as DeckData;
 export const CARDS = DECK_DATA.cards;
 export const STARTING_DECK = DECK_DATA.startingDeck;
 
-/** Słowa do kart: rozdział 3 podręcznika; powtórki pilnuje difficulty.ts. */
+/** Słowa do kart: rozdział 3; powtórki pilnuje difficulty.ts. */
 export const CARD_WORDS = WORDS_DATA.words.filter((word) => word.unit === 3);
 
 /** Liczby i progi kopalni z `mine.json` (W-94, W-95). */

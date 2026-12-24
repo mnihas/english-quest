@@ -13,7 +13,7 @@ export interface Word {
   en: string;
   /** Tłumaczenie po polsku, np. "kurtka". */
   pl: string;
-  /** Rozdział podręcznika Stay Brainy 4 (0 = Welcome). */
+  /** Numer rozdziału gry (0 = Wstęp). */
   unit: number;
   /** Temat słownictwa, np. "clothes". */
   topic: string;
@@ -37,7 +37,7 @@ export interface WordsData {
  */
 export interface MineData {
   version: number;
-  /** Rozdział podręcznika, którego słówka trafiają do kopalni. */
+  /** Rozdział gry, którego słówka trafiają do kopalni. */
   unit: number;
   /** Liczba skał na poziomach 1–10. */
   rocks: number;
@@ -171,7 +171,7 @@ export interface Sentence {
   wrong: WrongAnswers;
   /** Tłumaczenie zdania po polsku. */
   pl: string;
-  /** Rozdział podręcznika Stay Brainy 4 (0 = Welcome). */
+  /** Numer rozdziału gry (0 = Wstęp). */
   unit: number;
   /** Zagadnienie gramatyczne, np. "possessive adjectives". */
   grammar: string;
