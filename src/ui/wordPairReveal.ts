@@ -1,12 +1,6 @@
 import Phaser from 'phaser';
 import { WRONG_ANSWER_VIEW_MS } from '../systems/battle';
-import { isMuted } from '../systems/sfx';
-import {
-  WORD_RATE_NORMAL,
-  estimateSpeechMs,
-  isSpeechSupported,
-  speakEnglish,
-} from '../systems/speech';
+import { speakThen } from './speakThen';
 
 /**
  * Czekanie po pudle: okienko pokazuje i czyta parę „kurtka = jacket” przez
@@ -36,27 +30,7 @@ export function waitForWordPairReveal(
     tryComplete();
   });
 
-  if (isMuted() || !isSpeechSupported()) {
-    speechDone = true;
-    tryComplete();
-    return;
-  }
-
-  const started = speakEnglish(english, {
-    rate: WORD_RATE_NORMAL,
-    onEnd: () => {
-      speechDone = true;
-      tryComplete();
-    },
-  });
-  if (!started) {
-    speechDone = true;
-    tryComplete();
-    return;
-  }
-
-  // Bezpiecznik, gdy przeglądarka nie zgłosi końca mowy.
-  scene.time.delayedCall(estimateSpeechMs(english, WORD_RATE_NORMAL) + 500, () => {
+  speakThen(scene, english, () => {
     speechDone = true;
     tryComplete();
   });

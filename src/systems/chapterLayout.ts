@@ -1,5 +1,5 @@
 /**
- * Układ okienka „Wybierz rozdział” (W-116) w stałej rozdzielczości logicznej 960×540.
+ * Układ okienka „Wybierz zestaw” (W-116) w stałej rozdzielczości logicznej 960×540.
  *
  * Czyste funkcje bez Phasera, liczby z docs/UI.md 5.6. Położenie kafli jest
  * względem ekranu, a wnętrze kafla względem jego lewego górnego rogu.
@@ -20,7 +20,6 @@ const TILE_GAP = 12;
 const TILE_TOP = 64;
 const TILE_ROW_STEP = 116;
 const TILE_PAD = 12;
-const NUMBER_WIDTH = 34;
 const MEDAL_SIZE = 22;
 
 export interface ChapterPickerLayout {
@@ -31,7 +30,6 @@ export interface ChapterPickerLayout {
   tiles: Rect[];
   close: Rect;
   /** Wnętrze kafla (takie samo w każdym), od jego lewego górnego rogu. */
-  tileNumber: Rect;
   tileName: Rect;
   tileBar: Rect;
   tileMastered: Rect;
@@ -81,8 +79,7 @@ export function layoutChapterPicker(
     hint: rect(panel.x + SIDE_PAD + titleWidth, panel.y + 24, inner - titleWidth, 28),
     tiles,
     close: rect(panel.x + Math.round((panelWidth - 200) / 2), panel.y + 420, 200, 60),
-    tileNumber: rect(TILE_PAD, 10, NUMBER_WIDTH, 28),
-    tileName: rect(TILE_PAD + NUMBER_WIDTH, 10, tileInner - NUMBER_WIDTH, 28),
+    tileName: rect(TILE_PAD, 10, tileInner, 28),
     tileBar: rect(TILE_PAD, 46, tileInner, 14),
     tileMastered: rect(TILE_PAD, 70, tileInner - MEDAL_SIZE - 8, 26),
     tileMedal: rect(tileWidth - TILE_PAD - MEDAL_SIZE, 72, MEDAL_SIZE, MEDAL_SIZE),

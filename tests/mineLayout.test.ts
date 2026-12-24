@@ -35,6 +35,7 @@ describe('layoutMine (W-94, W-95)', () => {
           hasTimeLimit: true,
           hasProximity: true,
           prompt: longestSentence,
+          maxCracks: 5,
         });
 
         it('górny pasek 0–44, wyciszenie i „?” 44×44, nic się nie przecina', () => {
@@ -97,6 +98,8 @@ describe('layoutMine (W-94, W-95)', () => {
             ['ore', layout.oreLine],
             ['cracks', layout.cracksLine],
             ['hero', layout.hero],
+            ...layout.upgrades.map((slot, index) => [`upgrade${String(index)}`, slot] as [string, Rect]),
+            ...layout.cracks.map((slot, index) => [`crack${String(index)}`, slot] as [string, Rect]),
             ...layout.rocks.map((rock, index) => [`rock${String(index)}`, rock] as [string, Rect]),
           ];
           for (const [, element] of elements) {

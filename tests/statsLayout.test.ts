@@ -134,7 +134,7 @@ describe('layoutStats (W-110)', () => {
           }
           expect(chapterTitle.x).toBe(right(previousChapter));
           expect(nextChapter.x).toBe(right(chapterTitle));
-          // „Rozdział 3” i „Opanowane 52 z 52” (VT323 26 px) mieszczą się obok siebie.
+          // Nazwa zestawu i „Opanowane 52 z 52” (VT323 26 px) mieszczą się obok siebie.
           expect(chapterTitle.width).toBeGreaterThanOrEqual(10 * 26 * 0.4 + 4);
           expect(right(layout.wordsHeader) - right(nextChapter)).toBeGreaterThanOrEqual(
             17 * 26 * 0.4 + 4,

@@ -19,6 +19,9 @@ export const WORKSHOP_BUY_DELAY_MS = 350;
 /** Czytanie słowa po dobrej skale zaczyna się po tej chwili od dotknięcia (W-107). */
 export const HIT_SPEECH_DELAY_MS = 200;
 
+/** Oddech między końcem wymowy a następnym słowem (W-120). */
+export const AFTER_SPEECH_PAUSE_MS = 150;
+
 /** Chwila, od której można przyjmować dotknięcia (teraz + opóźnienie). */
 export function inputReadyAt(nowMs: number, delayMs: number): number {
   return nowMs + Math.max(0, Math.round(delayMs));

@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Gracz widzi nazwy zestawów („Jedzenie”), nie numery rozdziałów** (W-116). *Powód:* decyzja Michała.
+- **Kopalnia czeka na koniec wymowy dobrej odpowiedzi** (W-120, zastępuje „nie zatrzymując zabawy”
+  z W-94). *Powód:* Michał: następne słowo pojawiało się, zanim skończyła się wypowiedź.
 - **Rozdział wybiera się na ekranie głównym i wszystkie są otwarte** (W-116–W-119,
   propozycja Claude do zatwierdzenia przez Michała w PR). *Powód:* tempo wyznacza szkoła, więc gra
   nie może zamykać tematu, który syn ma teraz w szkole. Zmienia zapis z W-102: scena historii nie

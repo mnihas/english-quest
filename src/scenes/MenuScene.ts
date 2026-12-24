@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { GAMES, chapterWords } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
-import { chapterLabel } from '../systems/chapterText';
+import { chapterName } from '../systems/chapterText';
 import { layoutMenu } from '../systems/menuLayout';
 import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
@@ -22,7 +22,7 @@ import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
-import { TEXT_COLORS, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
+import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
 import { WorldMap } from '../ui/worldMap';
 
 const GEAR_SIZE = 56;
@@ -181,12 +181,14 @@ export class MenuScene extends Phaser.Scene {
     );
     this.version.setPosition(versionCenterX, l.version.y + l.version.height / 2);
 
+    const chapterLabel = fitTileLabel(chapterName(getChapter()), l.chapter.width - 16, 26);
+    this.chapterButton.setLabel(chapterLabel.text);
     this.chapterButton.setRect(
       l.chapter.x + l.chapter.width / 2,
       l.chapter.y + l.chapter.height / 2,
       l.chapter.width,
       l.chapter.height,
-      26,
+      chapterLabel.size,
     );
     this.progressButton.setRect(
       l.progress.x + l.progress.width / 2,
@@ -216,7 +218,6 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
     const counts = countWordStages(this.save.words, chapterWords(getChapter()));
     this.title.setText(text('app.title'));
-    this.chapterButton.setLabel(chapterLabel(getChapter()));
     this.progressButton.setLabel(text('stats.title'));
     this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
     this.realmBar.update(counts);

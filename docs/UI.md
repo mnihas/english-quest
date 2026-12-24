@@ -158,7 +158,7 @@ Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 be
 | Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
 | „Opanowane 9 z 39” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
 | Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
-| Przycisk rozdziału | 568, 12, 150×56 | „Rozdział 3”, ramka 3 px `#ffd166`, otwiera okienko wyboru (5.6) |
+| Przycisk rozdziału | 568, 12, 150×56 | nazwa zestawu, np. „Jedzenie” (dłuższa w 2 liniach), ramka 3 px `#ffd166`, otwiera okienko wyboru (5.6) |
 | Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px |
 | Zębatka | 892, 12, 56×56 | bez zmian |
 | Wersja i build | na środku, 4 px nad dolnym marginesem, wysokość 26 | VT323 20 px, `#c9c1f0`, tło `#14121f` 0.88 |
@@ -196,9 +196,9 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
   | `smallGold` | 27, wiersze 0–15, y −19 | 16, wiersze 12–14, y −3 |
   | `round` | 5, wiersze 0–15, y −19 | 16, wiersze 11–14, y −4 |
 
-- **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: nazwa krainy podziemi (przed wyprawą „KOPALNIA”), rekord, „?” (samouczek, W-106), wyciszenie. Tło, skały i kilof: W-105, `src/systems/mineArt.ts`, `src/ui/mineBackdrop.ts`; jeden piksel grafiki to 3 piksele gry. Komora po obu stronach przycisku windy (prawa odbita w poziomie, za skałami i napisami) zależy od ostatniej cyfry poziomu (`src/data/mineRooms.json`, barwy z krainy, a kryształy i brama z następnej; w Skarbcu z tej samej); na poziomach 5, 10, 15… w ścianie jest trzy razy więcej złotego kruszcu (W-108). Po lewej poziom, ruda, pęknięcia (0–3) i bohater 112×112 z kilofem; na górze środka drewniana tablica ze słowem po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) jako bryły z kruszcem, z angielskim napisem na ciemnej tabliczce (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Ściana, kruszec w niej i kształt skał zależą od numeru poziomu; ten sam poziom wygląda zawsze tak samo, a skały nadal nie podpowiadają odpowiedzi. Po dobrej skale obraz i komory przesuwają się w górę przez 300 ms (w blokadzie 350 ms), skały z napisami zostają, tekstury poprzedniego poziomu są zwalniane. Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s. Przy każdej wybranej skale bohater robi zamach kilofa (przy złej bez odłamków), stuk młota gra od razu, a `correct`/`wrong` 120 ms później; po dobrej skale słowo czyta się 200 ms po dotknięciu (W-107).
+- **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: nazwa krainy podziemi (przed wyprawą „KOPALNIA”), rekord, „?” (samouczek, W-106), wyciszenie. Tło, skały i kilof: W-105, `src/systems/mineArt.ts`, `src/ui/mineBackdrop.ts`; jeden piksel grafiki to 3 piksele gry. Komora po obu stronach przycisku windy (prawa odbita w poziomie, za skałami i napisami) zależy od ostatniej cyfry poziomu (`src/data/mineRooms.json`, barwy z krainy, a kryształy i brama z następnej; w Skarbcu z tej samej); na poziomach 5, 10, 15… w ścianie jest trzy razy więcej złotego kruszcu (W-108). Po lewej poziom, ruda, pęknięcia (0–3) i bohater 112×112 z kilofem; na górze środka drewniana tablica ze słowem po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) jako bryły z kruszcem, z angielskim napisem na ciemnej tabliczce (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Ściana, kruszec w niej i kształt skał zależą od numeru poziomu; ten sam poziom wygląda zawsze tak samo, a skały nadal nie podpowiadają odpowiedzi. Po dobrej skale obraz i komory przesuwają się w górę przez 300 ms (w blokadzie 350 ms), skały z napisami zostają, tekstury poprzedniego poziomu są zwalniane. Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s. Przy każdej wybranej skale bohater robi zamach kilofa (przy złej bez odłamków), stuk młota gra od razu, a `correct`/`wrong` 120 ms później; po dobrej skale słowo czyta się 200 ms po dotknięciu (W-107). Do końca wymowy bryła znika, słowo stoi w ramce `#8ef0b0`, pozostałe skały mają przezroczystość 0.4 (W-120). Pod bohaterem, 32 px niżej, kupione ulepszenia: do 3 pól 48×60, rysunek z warsztatu 32×32 i zysk VT323 20 px (W-120).
 - **Lampa** (od poziomu 11): pasek, który się skraca (10 s na słowo, 20 s na zdanie); ostatnie 3 s migają. Stoi, gdy widać parę słów po pomyłce albo gra jest w tle. Koniec czasu = zła skała.
-- **Pęknięcie:** ekran krótko drży, na stropie zostaje większa rysa (obok lampy, nie na niej); po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
+- **Pęknięcie:** ekran krótko drży, na stropie zostaje rysa 40×28; rysy stoją jedna obok drugiej co 6 px po lewej od lampy (W-120), a gdy brakuje miejsca, lampa odsuwa się w prawo; po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
 - **Wybór startu windy:** okienko przed wyprawą z przyciskami przystanków (1 oraz odblokowane 5, 10, 15…), „Anuluj” wraca na ekran wyboru.
 - **Podsumowanie wyprawy:** poziom, ruda, „Nowy rekord!”, medal (albo ile opanowanych słówek brakuje do złota), pasek krainy, słówka które awansowały i słówka do powtórki (długie listy przycięte do miejsca z „+N”), przyciski „Jeszcze raz” (ta sama gra od tego samego przystanku) i „Wróć”.
 
@@ -233,7 +233,7 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 |---|---|---|
 | „Wstecz” | 12, 12, 120×52 | `PixelButton`, VT323 26 px |
 | Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
-| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz „Rozdział 3” między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
+| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz z nazwą zestawu między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
 | Rekordy | 638, 76, 310×206 | 4 wiersze: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
 
@@ -263,13 +263,13 @@ z przyszłości liczy się jak dzisiejsza):
 | poznane albo utrwalone, stopień zmieniony dzisiaj | Dziś już awansowało. Traf je jutro. | It moved up today. Get it right tomorrow. |
 | pozostałe | Traf to słowo jeszcze raz. | Get this word right once more. |
 
-Pozostałe napisy: Postępy / Progress, Wstecz / Back, Rozdział {n} / Chapter {n}, Rekordy / Records,
+Pozostałe napisy: Postępy / Progress, Wstecz / Back, Rekordy / Records,
 Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mine medal
 (brak, brązowy, srebrny, złoty / none, bronze, silver, gold), Ruda / Ore,
 Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
 Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
 
-**Rozdziały i strony (W-119):** w wierszu nagłówka panelu słówek „Rozdział 3” stoi między
+**Rozdziały i strony (W-119):** w wierszu nagłówka panelu słówek nazwa zestawu (26 px, dłuższa w 2 liniach po 20 px) stoi między
 strzałkami w lewo i w prawo (44×44, trójkąt rysowany w kodzie), a „Opanowane 9 z 39” po prawej.
 Najwyżej 30 kafelków na stronie w 960 px (5 kolumn × 6 rzędów, wysokość min. 44); na szerszym
 ekranie więcej kolumn. Gdy stron jest kilka, w prawym dolnym rogu panelu, w miejscu podpowiedzi,
@@ -321,25 +321,27 @@ Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie wid
 
 ### 5.6 Wybór rozdziału (W-116)
 
+Gracz widzi nazwy zestawów, nigdy numery rozdziałów.
+
 **Przycisk** 150×56 między górnym paskiem a „Postępy”, odstępy 12 px: w 960×540 pasek ma x 12
-i szerokość 544, przycisk x 568. Tło `#2a2545`, ramka 3 px `#ffd166`, „Rozdział 3” / „Chapter 3”
-VT323 26 px (dla rozdziału 0 „Wstęp” / „Intro”). Gdy przy marginesach iPhone'a tytuł i „Opanowane X z Y”
+i szerokość 544, przycisk x 568. Tło `#2a2545`, ramka 3 px `#ffd166`, nazwa zestawu
+VT323 26 px, a gdy się nie mieści, w 2 liniach po 20 px. Gdy przy marginesach iPhone'a tytuł i „Opanowane X z Y”
 nie mieszczą się obok siebie, tytuł ma 16 px.
 
 **Okienko** (`ModalPanel`) 880×496 na środku bezpiecznego obszaru; położenie od rogu panelu:
 
 | Element | x, y, szerokość × wysokość | Wygląd |
 |---|---|---|
-| Tytuł „Wybierz rozdział” / „Choose a chapter” | 20, 22 | Press Start 2P 24 px, `#ffd166` |
+| Tytuł „Wybierz zestaw” / „Choose a word set” | 20, 22 | Press Start 2P 24 px, `#ffd166` |
 | „Ten, który masz teraz w szkole” / „The one you have at school now” | do prawej, 20 od brzegu, 24 | VT323 24 px, `#c9c1f0` |
 | 9 kafli, 3×3 | 20 + 284 × kolumna, 64 + 116 × rząd, 272×106 | tło `#241f3d`, ramka 2 px `#4a4270`, róg 10; wybrany: tło `#3a3163`, ramka 4 px `#ffd166` |
 | „Zamknij” / „Close” | środek, 420, 200×60 | `PixelButton` |
 
-Kafel: numer (0–8, Press Start 2P 24 px) i nazwa VT323 25 px w y 10, pasek krainy bez
+Kafel: nazwa VT323 25 px w y 10, pasek krainy bez
 napisu 14 px w y 46, „Opanowane X z Y” 22 px w y 70, medal kopalni (koło 22 px) w prawym dolnym rogu,
 gdy jest zdobyty. Węższy panel: kafle i odstępy zmniejszają się równo (kafel min. 232).
 
-| Rozdział | Po polsku | Po angielsku |
+| Rozdział (w danych) | Po polsku | Po angielsku |
 |---|---|---|
 | 0 | Kolory i zwierzęta | Colours and animals |
 | 1 | Liczby i szkoła | Numbers and school |
@@ -380,3 +382,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-23 | Inny wygląd każdego poziomu kopalni: komora po obu stronach windy według ostatniej cyfry poziomu (barwy krainy i następnej), ściana i skały zależne od numeru poziomu, na złotej żyle 3× więcej złota w ścianie, zjazd obrazu w górę w 300 ms | poziomy wyglądały tak samo (W-108) |
 | 2026-12-24 | Bez ekranu z tytułem przy uruchamianiu; do pojawienia się mapy widać tylko kolor morza | ciemny ekran z tytułem mignął na chwilę i nic nie wnosił, tytuł jest na mapie (W-109) |
 | 2026-12-24 | Przycisk „Rozdział 3” i okienko „Wybierz rozdział” na ekranie głównym; w „Postępach” strzałki rozdziałów, strony kafelków i napisy w 2 liniach | gracz ćwiczy temat, który ma teraz w szkole (W-116, W-119) |
+| 2026-12-24 | Nazwy zestawów („Jedzenie”) zamiast „Rozdział 6” na mapie, w okienku wyboru i w „Postępach”; w kopalni rysy obok siebie, kupione ulepszenia pod bohaterem, dobra odpowiedź w zielonej ramce do końca wymowy | numer nic nie mówi dziecku, rysy były rozrzucone po belce, następne słowo zagłuszało wymowę (W-116, W-120) |

@@ -89,6 +89,18 @@
       "pl": "Pęknięcia: {n}/{max}",
       "en": "Cracks: {n}/{max}"
     },
+    "mine.upgrade.pickaxe": {
+      "pl": "+{n}%",
+      "en": "+{n}%"
+    },
+    "mine.upgrade.lamp": {
+      "pl": "+{n} s",
+      "en": "+{n} s"
+    },
+    "mine.upgrade.support": {
+      "pl": "+{n}",
+      "en": "+{n}"
+    },
     "mine.nextRock": {
       "pl": "Następna skała: +{n}",
       "en": "Next rock: +{n}"
@@ -865,13 +877,9 @@
       "pl": "Angielski",
       "en": "English"
     },
-    "chapter.intro": {
-      "pl": "Wstęp",
-      "en": "Intro"
-    },
     "chapter.choose": {
-      "pl": "Wybierz rozdział",
-      "en": "Choose a chapter"
+      "pl": "Wybierz zestaw",
+      "en": "Choose a word set"
     },
     "chapter.hint": {
       "pl": "Ten, który masz teraz w szkole",
@@ -924,10 +932,6 @@
     "stats.back": {
       "pl": "Wstecz",
       "en": "Back"
-    },
-    "stats.chapter": {
-      "pl": "Rozdział {n}",
-      "en": "Chapter {n}"
     },
     "stats.records": {
       "pl": "Rekordy",
