@@ -1471,6 +1471,108 @@
    "thing": true
   },
   {
+   "id": "hairbrush",
+   "en": "hairbrush",
+   "pl": "szczotka do włosów",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "comb",
+   "en": "comb",
+   "pl": "grzebień",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "purse",
+   "en": "purse",
+   "pl": "portmonetka",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "tissue",
+   "en": "tissue",
+   "pl": "chusteczka",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "charger",
+   "en": "charger",
+   "pl": "ładowarka",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "memory-stick",
+   "en": "memory stick",
+   "pl": "pendrive",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "remote",
+   "en": "remote",
+   "pl": "pilot",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "scissors",
+   "en": "scissors",
+   "pl": "nożyczki",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "plural": true,
+   "thing": true
+  },
+  {
+   "id": "shirt",
+   "en": "shirt",
+   "pl": "koszula",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "sandals",
+   "en": "sandals",
+   "pl": "sandały",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 1,
+   "icon": null,
+   "plural": true,
+   "thing": true
+  },
+  {
    "id": "mother",
    "en": "mother",
    "pl": "matka",

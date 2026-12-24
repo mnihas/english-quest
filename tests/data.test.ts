@@ -67,6 +67,8 @@ describe('words.json', () => {
       'headphones',
       'jeans',
       'peas',
+      'sandals',
+      'scissors',
       'shoes',
       'shorts',
       'socks',

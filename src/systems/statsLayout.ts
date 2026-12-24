@@ -28,6 +28,13 @@ export const TILE_GAP = 5;
 export const TILE_MIN_HEIGHT = 44;
 export const TILE_MAX_HEIGHT = 72;
 export const HINT_LINE_HEIGHT = 29;
+/** Strzałki zmiany rozdziału i miejsce na „Rozdział 3” między nimi (W-119). */
+const ARROW_SIZE = 44;
+const CHAPTER_TITLE_WIDTH = 124;
+/** Przycisk zmiany strony kafelków. */
+const PAGER_WIDTH = 72;
+const PAGER_HEIGHT = 44;
+const PAGER_GAP = 4;
 /** Wysokość słupka dla dnia z największą liczbą dobrych odpowiedzi. */
 export const WEEK_BAR_MAX = 84;
 /** Wysokość słupka pustego dnia. */
@@ -48,12 +55,22 @@ export interface StatsLayout {
   recordsPanel: Rect;
   /** Panel „Ten tydzień” (638, 294, 310×234 w 960×540). */
   weekPanel: Rect;
-  /** Wiersz „Rozdział 3” i „Opanowane X z Y” na górze panelu słówek. */
+  /** Wiersz ze strzałkami, „Rozdział 3” i „Opanowane X z Y” na górze panelu słówek. */
   wordsHeader: Rect;
   /** Legenda z liczbą przy każdym stopniu. */
   legend: Rect;
-  /** Kafelki słówek w kolejności `words.json`. */
+  /** Kafelki pokazanej strony, w kolejności `words.json`. */
   tiles: Rect[];
+  /** Strzałki zmiany oglądanego rozdziału i napis między nimi (W-119). */
+  previousChapter: Rect;
+  chapterTitle: Rect;
+  nextChapter: Rect;
+  /** Pokazana strona kafelków (od 0), liczba stron i numer pierwszego słówka. */
+  page: number;
+  pageCount: number;
+  firstTile: number;
+  /** Przycisk „1/2”, gdy stron jest kilka. */
+  pager: Rect | null;
   columns: number;
   rows: number;
   tileWidth: number;
@@ -80,6 +97,7 @@ export function layoutStats(
   height: number,
   insets: StatsInsets = NO_STATS_INSETS,
   wordCount = 0,
+  wordPage = 0,
 ): StatsLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
@@ -113,43 +131,53 @@ export function layoutStats(
   // --- Panel słówek: wiersz z rozdziałem, legenda, kafelki, dwie linie podpowiedzi ---
   const wordsInnerX = wordsPanel.x + 14;
   const wordsInnerWidth = Math.max(0, wordsPanel.width - 28);
-  const headerY = wordsPanel.y + 10;
-  const wordsHeader = rect(wordsInnerX, headerY, wordsInnerWidth, 28);
-  const legend = rect(wordsInnerX, headerY + 28 + 2, wordsInnerWidth, 24);
-  const hint = rect(
-    wordsInnerX,
-    bottom(wordsPanel) - 8 - HINT_LINE_HEIGHT * 2,
-    wordsInnerWidth,
-    HINT_LINE_HEIGHT * 2,
+  const wordsHeader = rect(wordsInnerX, wordsPanel.y + 5, wordsInnerWidth, ARROW_SIZE);
+  const previousChapter = rect(wordsInnerX, wordsHeader.y, ARROW_SIZE, ARROW_SIZE);
+  const chapterTitle = rect(
+    previousChapter.x + ARROW_SIZE,
+    wordsHeader.y,
+    CHAPTER_TITLE_WIDTH,
+    ARROW_SIZE,
   );
-  const tilesTop = legend.y + legend.height + 4;
-  const tilesBottom = hint.y - 6;
-  const tileAreaHeight = Math.max(0, tilesBottom - tilesTop);
+  const nextChapter = rect(
+    chapterTitle.x + CHAPTER_TITLE_WIDTH,
+    wordsHeader.y,
+    ARROW_SIZE,
+    ARROW_SIZE,
+  );
+  const legend = rect(wordsInnerX, bottom(wordsHeader) + 1, wordsInnerWidth, 24);
+  const tilesTop = legend.y + legend.height + 2;
+  const hintTop = bottom(wordsPanel) - 8 - HINT_LINE_HEIGHT * 2;
+  const tileAreaHeight = Math.max(0, hintTop - 6 - tilesTop);
   const count = Math.max(0, Math.floor(wordCount));
-  // W 960 px mieści się 5 kolumn. Gdy bezpieczny obszar zwęża panel (iPhone),
-  // kolumn może być więcej, żeby wszystkie kafelki zmieściły się na wysokość.
-  let columns = Math.max(
+
+  // Kolumn i rzędów jest tyle, ile się mieści; reszta słówek idzie na kolejne strony (W-119).
+  const columns = Math.max(
     1,
     Math.floor((wordsInnerWidth + TILE_GAP) / (TILE_MIN_WIDTH + TILE_GAP)),
   );
-  const fitsRows = (cols: number): boolean => {
-    const rowsNeeded = Math.ceil(count / cols);
-    if (rowsNeeded === 0) return true;
-    return rowsNeeded * TILE_MIN_HEIGHT + (rowsNeeded - 1) * TILE_GAP <= tileAreaHeight;
-  };
-  while (count > 0 && !fitsRows(columns) && columns < count) columns += 1;
+  const maxRows = Math.max(
+    1,
+    Math.floor((tileAreaHeight + TILE_GAP) / (TILE_MIN_HEIGHT + TILE_GAP)),
+  );
+  const pageSize = columns * maxRows;
+  const pageCount = Math.max(1, Math.ceil(count / pageSize));
+  const page = Math.min(pageCount - 1, Math.max(0, Math.floor(wordPage)));
+  const firstTile = page * pageSize;
+  const tileCount = Math.min(pageSize, count - firstTile);
 
   const tileWidth = Math.max(
     1,
     Math.floor((wordsInnerWidth - (columns - 1) * TILE_GAP) / columns),
   );
-  const rows = count === 0 ? 0 : Math.ceil(count / columns);
+  // Wysokość z pierwszej strony, żeby kafelki nie rosły na niepełnej ostatniej.
+  const rows = Math.min(maxRows, Math.ceil(count / columns));
   const fittedHeight =
     rows > 0 ? Math.floor((tileAreaHeight - (rows - 1) * TILE_GAP) / rows) : TILE_MAX_HEIGHT;
   const tileHeight = Math.max(TILE_MIN_HEIGHT, Math.min(TILE_MAX_HEIGHT, fittedHeight));
 
   const tiles: Rect[] = [];
-  for (let index = 0; index < count; index += 1) {
+  for (let index = 0; index < tileCount; index += 1) {
     const column = index % columns;
     const row = Math.floor(index / columns);
     tiles.push(
@@ -161,6 +189,22 @@ export function layoutStats(
       ),
     );
   }
+
+  const pager =
+    pageCount > 1
+      ? rect(
+          wordsInnerX + wordsInnerWidth - PAGER_WIDTH,
+          hintTop + Math.round((HINT_LINE_HEIGHT * 2 - PAGER_HEIGHT) / 2),
+          PAGER_WIDTH,
+          PAGER_HEIGHT,
+        )
+      : null;
+  const hint = rect(
+    wordsInnerX,
+    hintTop,
+    wordsInnerWidth - (pager === null ? 0 : PAGER_WIDTH + PAGER_GAP),
+    HINT_LINE_HEIGHT * 2,
+  );
 
   // --- Rekordy: nagłówek i 4 wiersze rozłożone równo w panelu ---
   const recordsTitle = rect(recordsPanel.x + 14, recordsPanel.y + 10, recordsPanel.width - 28, 28);
@@ -208,6 +252,13 @@ export function layoutStats(
     wordsHeader,
     legend,
     tiles,
+    previousChapter,
+    chapterTitle,
+    nextChapter,
+    page,
+    pageCount,
+    firstTile,
+    pager,
     columns,
     rows,
     tileWidth,

@@ -15,7 +15,7 @@ import { PixelButton } from './pixelButton';
 import { RealmBar } from './realmBar';
 import { readSafeAreaInsets } from './safeArea';
 import { crispText } from './textResolution';
-import { TEXT_COLORS, bodyStyle, fitBodySize, titleStyle } from './textStyles';
+import { TEXT_COLORS, bodyStyle, fitLineSize, titleStyle } from './textStyles';
 
 const DEPTH = 1500;
 const TILE_FILL = 0x241f3d;
@@ -114,10 +114,9 @@ export class ChapterPicker {
       tile.root.setPosition(r.x, r.y);
       placeTopLeftHitArea(tile.root, r.width, r.height);
       tile.number.setPosition(l.tileNumber.x, l.tileNumber.y);
-      // Cała nazwa w jednej linii: spacje liczą się tu jak litery.
       tile.name
         .setText(name)
-        .setFontSize(fitBodySize(name.replaceAll(' ', '_'), l.tileName.width - 4, 25))
+        .setFontSize(fitLineSize(name, l.tileName.width - 4, 25))
         .setPosition(l.tileName.x, l.tileName.y);
       tile.bar.setRect(r.x + l.tileBar.x, r.y + l.tileBar.y, l.tileBar.width, l.tileBar.height);
       tile.bar.update(counts);
