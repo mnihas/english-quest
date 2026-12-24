@@ -200,7 +200,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 
 | Plik | Zawartość |
 |---|---|
-| `words.json` | Słówka: `en`, `pl`, `unit` (rozdział Stay Brainy 4), `topic`, `level`. |
+| `words.json` | Słówka: `en`, `pl`, `unit` (rozdział Stay Brainy 4), `topic`, `level`, `thing` (pasuje do this/that). |
 | `sentences.json` | Zdania z luką `___`, poprawna odpowiedź i 3 błędne. |
 | `enemies.json` | Wrogowie w kolejności walk: życie, grafika, głos, okrzyki EN + PL, akcje. |
 | `deck.json` | Karty (`cards`) i talia startowa (`startingDeck`, lista id). |

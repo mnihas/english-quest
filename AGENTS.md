@@ -97,7 +97,7 @@ tests/               testy Vitest dla src/systems
 ## Format danych słówek (`src/data/words.json`)
 
 ```json
-{ "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null }
+{ "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null, "thing": true }
 ```
 
 `unit` = rozdział Stay Brainy 4 (0 = Welcome). Pytania są generowane z tych danych w `questions.ts`.

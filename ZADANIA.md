@@ -38,7 +38,7 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 
 - [x] 2.11 Tura wroga: przycisk „Koniec tury”, atak wroga przez tarczę na serca, zerowanie tarczy, zapowiedź akcji nad wrogiem, lista akcji w `enemies.json`; pudło zabiera 1 punkt ciosu. Logika w `src/systems/combat.ts` z testami. → W-12, W-13, W-14, W-15, W-19 (balans W-18 do sprawdzenia w grze)
 - [x] 2.12 Wymowa słowa w okienku odpowiedzi: przycisk głośnika (normalnie i wolno), działa offline. → W-24
-- [ ] 2.13 Więcej rodzajów pytań w walce: powtórka rozdziałów 0–2 obok rozdziału 3 oraz EN→PL i „uzupełnij zdanie”. → W-22, W-23
+- [ ] 2.13 Więcej rodzajów pytań w walce: EN→PL i „uzupełnij zdanie” (powtórka rozdziałów jest w 2.48). → W-23
 - [ ] 2.15 Sprawdzenie układu na iPhonie w poziomie i na iPadzie (robi Michał; agent poprawia zgłoszone usterki i dopisuje je do `docs/UI.md`). → W-51
 - [ ] 2.16 Przycisk „Koniec tury” w `layout.ts` i w teście układu (dziś liczony w scenie). → W-12
 
@@ -91,6 +91,14 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobne
 
 - [x] 2.46 Całe drzewa na mapie głównej, gałąź `grafika/2.46`. Układ z gotowego `src/data/worldTrees.json` (nie zmieniaj pozycji) zamiast listy `TREES` w `worldMapArt.ts`; typ w `types.ts`, wczytanie przez `gameData.ts` ze sprawdzeniem rodzaju. `WorldTile` dostaje opcjonalne pola na pierwszy wiersz i liczbę wierszy kafelka, a `drawImage` w `src/ui/worldMap.ts` z nich korzysta (bez nich rysuje cały kafelek). Części drzew: tabela w UI.md 5.1. Test w `tests/artwork.test.ts`: każde drzewo ma koronę i pień oraz stoi w dozwolonym miejscu (warunki w W-113). → W-113
 - [x] 2.47 Arena w środku, gałąź `grafika/2.47`, dwa commity. **(1) Tło areny:** gotowy rysunek `src/data/arenaArt.json` (nie zmieniaj go i nie otwieraj w całości, wystarczy początek do `crowd`), wczytanie przez `gameData.ts` ze sprawdzeniem danych, typ w `types.ts`, malowanie bez Phasera w nowym `src/systems/arenaArt.ts` (`PixelBuffer`), obiekty w nowym `src/ui/arenaBackdrop.ts` (wzór: `mineBackdrop.ts`, `ensureArtTexture`). `BattleScene` tworzy tło przed bohaterem i układa je w `layout()` z `layoutBattle`, wysokością ekranu i informacją, czy trwa nagroda albo koniec runy. Wygląd: UI.md 3.4. → W-114. **(2) Podpowiedź:** `tutorial.maybeStart()` dopiero po animacji dobierania kart. → W-115
+
+## Rozdziały podręcznika
+
+Kolejność: 2.48 → 2.49 → 2.50, każde na osobnej gałęzi `rozdzialy/<nr>` od najnowszego `main`.
+
+- [ ] 2.48 Rozdziały, logika bez nowych ekranów, dwa commity. **(1)** Pole `chapter` w `settings.ts`, funkcje słówek i zdań według rozdziału w `gameData.ts` zamiast stałych, wspólne losowanie 3:1 dla `BattleScene.ts` i `mine.ts`, pole `thing` w `types.ts`, poziomy 6–10, długie napisy. → W-116 (zapis), W-117. **(2)** Postęp kopalni osobno dla rozdziałów, migracja zapisu, warunek warsztatu. → W-118. Bez wyboru na ekranie gra dalej jest w rozdziale 3, ale dochodzą powtórki z Welcome–2.
+- [ ] 2.49 Wybór rozdziału: przycisk na górnym pasku w `menuLayout.ts` i `MenuScene.ts`, okienko `src/ui/chapterPicker.ts` (`ModalPanel`) z układem w `src/systems/chapterLayout.ts`, nazwy w `texts.json`, testy. Po 2.48. → W-116
+- [ ] 2.50 „Postępy” według rozdziału: strzałki, strony, kafelki z 2 liniami w `statsLayout.ts` i `StatsScene.ts`, potem 10 nowych słówek w `words.json` (popraw listę `plural` w `tests/data.test.ts`), testy. Po 2.49. → W-119
 
 ## Nowe wymagania
 

@@ -269,6 +269,14 @@ Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mi
 Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
 Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
 
+**Rozdziały i strony [plan, W-119]:** w wierszu nagłówka panelu słówek „Rozdział 3” stoi między
+strzałkami w lewo i w prawo (44×44, trójkąt rysowany w kodzie), a „Opanowane 9 z 39” po prawej.
+Najwyżej 30 kafelków na stronie w 960 px (5 kolumn × 6 rzędów, wysokość min. 44); na szerszym
+ekranie więcej kolumn. Gdy stron jest kilka, w prawym dolnym rogu panelu, w miejscu podpowiedzi,
+stoi przycisk „1/2” (72×44), który pokazuje następną stronę, a po ostatniej pierwszą. Podpowiedź
+zwęża się o ten przycisk. Napis ze spacją, który nie mieści się w linii, ma 2 linie po 20 px.
+Zmiana rozdziału wraca na stronę 1 i czyści podpowiedź.
+
 ### 5.5 Warsztat (W-111)
 
 Okienko `src/ui/mineWorkshop.ts` nad kopalnią, układ w `mineLayout.ts` (`layoutMineWorkshop`).
@@ -309,6 +317,38 @@ Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie wid
 - **Podsumowanie:** trzy przyciski w rzędzie: „Jeszcze raz”, „Warsztat”, „Wróć”. „Zamknij” wraca do okienka, z którego gracz przyszedł.
 - **Po zakupie:** nowy kolor rysunku, kwadracik się wypełnia, rysunek na chwilę rośnie (skala 1.15, 200 ms) i gra dźwięk `stars`.
 - **Ekran „Postępy”:** wiersz „Zebrana ruda” zmienia się na „Ruda” / „Ore”, bo liczba może teraz maleć.
+
+### 5.6 Wybór rozdziału [plan] (W-116)
+
+**Przycisk** 150×56 między górnym paskiem a „Postępy”, odstępy 12 px: w 960×540 pasek ma x 12
+i szerokość 544, przycisk x 568. Tło `#2a2545`, ramka 3 px `#ffd166`, „Rozdział 3” / „Chapter 3”
+VT323 26 px (dla rozdziału 0 „Welcome”). Gdy przy marginesach iPhone'a tytuł i „Opanowane X z Y”
+nie mieszczą się obok siebie, tytuł ma 16 px.
+
+**Okienko** (`ModalPanel`) 880×496 na środku bezpiecznego obszaru; położenie od rogu panelu:
+
+| Element | x, y, szerokość × wysokość | Wygląd |
+|---|---|---|
+| Tytuł „Wybierz rozdział” / „Choose a chapter” | 20, 22 | Press Start 2P 24 px, `#ffd166` |
+| „Ten, który masz teraz w szkole” / „The one you have at school now” | do prawej, 20 od brzegu, 24 | VT323 24 px, `#c9c1f0` |
+| 9 kafli, 3×3 | 20 + 284 × kolumna, 64 + 116 × rząd, 272×106 | tło `#241f3d`, ramka 2 px `#4a4270`, róg 10; wybrany: tło `#3a3163`, ramka 4 px `#ffd166` |
+| „Zamknij” / „Close” | środek, 420, 200×60 | `PixelButton` |
+
+Kafel: numer (Press Start 2P 24 px, dla Welcome „W”) i nazwa VT323 25 px w y 10, pasek krainy bez
+napisu 14 px w y 46, „Opanowane X z Y” 22 px w y 70, medal kopalni (koło 22 px) w prawym dolnym rogu,
+gdy jest zdobyty. Węższy panel: kafle i odstępy zmniejszają się równo (kafel min. 232).
+
+| Rozdział | Po polsku | Po angielsku |
+|---|---|---|
+| W | Kolory i zwierzęta | Colours and animals |
+| 1 | Liczby i szkoła | Numbers and school |
+| 2 | Ludzie i kraje | People and countries |
+| 3 | Rzeczy i ubrania | Things and clothes |
+| 4 | Rodzina i zamek | Family and a castle |
+| 5 | Co umiem robić | What I can do |
+| 6 | Jedzenie | Food |
+| 7 | Mój dzień | My day |
+| 8 | Miasto i przygody | Town and adventures |
 
 ## 6. Dziennik drobnych zmian UI
 

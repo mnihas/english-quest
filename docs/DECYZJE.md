@@ -4,6 +4,17 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-24
+
+- **Rozdział podręcznika wybiera się na ekranie głównym i wszystkie są otwarte** (W-116–W-119,
+  propozycja Claude do zatwierdzenia przez Michała w PR). *Powód:* tempo wyznacza szkoła, więc gra
+  nie może zamykać rozdziału, który syn właśnie przerabia. Zmienia zapis z W-102: scena historii nie
+  otwiera następnej krainy, tylko należy do swojego rozdziału. Rekord i medal kopalni osobno dla
+  rozdziału, bo nowe słówka wymagają łatwych poziomów; ruda i warsztat wspólne, żeby nic nie przepadło.
+- **Słówka rozdziałów 4–8 według tematów podręcznika, zdania własne** (W-75, W-117). Dobór słówek
+  sprawdzony z nieoficjalną listą fiszek serwisu Odrabiamy, bo oficjalnej listy
+  słówek nie udało się odczytać. *Do sprawdzenia:* porównanie z książką syna.
+
 ## 2026-12-23
 
 - **Walka na arenie z widownią zamiast ciemnego tła** (W-114). *Powód:* Michał: poprawiamy grafikę;

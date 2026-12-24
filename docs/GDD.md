@@ -164,11 +164,15 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 ## 4. Słówka i trudność
 
-- Dane: `src/data/words.json` (96 słów, rozdziały 0–3) i `sentences.json` (18 zdań z luką).
+- Dane: `src/data/words.json` (295 słów) i `sentences.json` (90 zdań z luką), rozdziały 0–8.
+  Pole `thing: true` mają rzeczy i osoby, które pasują do this/that/these/those.
+- [plan] Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116). Arena i kopalnia
+  biorą 3/4 słów z wybranego rozdziału i 1/4 z wcześniejszych (W-117). Rekord, przystanki i medal
+  kopalni są osobne dla rozdziału, a ruda i warsztat wspólne (W-118).
 - Losowanie słowa ma wagi (W-20): ostatnio pomylone 6, nowe 4, w trakcie nauki 3,
   opanowane (3 dobre z rzędu) 1. Postęp zapisuje się między sesjami (W-21).
 - **Dziś** karty losują tylko słowa z rozdziału 3 i tylko kierunek PL→EN.
-  `questions.ts` umie też EN→PL i „uzupełnij zdanie”, ale walka ich nie używa (W-22, W-23).
+  `questions.ts` umie też EN→PL i „uzupełnij zdanie”, ale walka ich nie używa (W-23).
 - W okienku odpowiedzi są przyciski wymowy „Słuchaj” i „Słuchaj wolno” (W-24). Czytają
   angielskie słówko po brytyjsku (głos lokalny, więc działa offline; tempo 0,85 albo 0,5).
   Wyciszenie dźwięku wycisza też wymowę.
