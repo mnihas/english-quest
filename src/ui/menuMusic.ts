@@ -42,7 +42,7 @@ export function pauseMenuMusic(): void {
 }
 
 /**
- * Włącza albo zatrzymuje muzykę zgodnie z ustawieniami (W-152). Plik wczytuje się
+ * Włącza albo zatrzymuje muzykę zgodnie z ustawieniami (W-154). Plik wczytuje się
  * dopiero tutaj, w tle, żeby mapa nie czekała na muzykę. Na iOS dźwięk rusza po
  * pierwszym dotknięciu, tego pilnuje Phaser.
  */

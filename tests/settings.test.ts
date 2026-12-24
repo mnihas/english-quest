@@ -242,7 +242,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     });
   });
 
-  it('muzyka jest domyślnie włączona i zapisuje się osobno od dźwięku (W-152)', () => {
+  it('muzyka jest domyślnie włączona i zapisuje się osobno od dźwięku (W-154)', () => {
     const storage = makeStorage();
     expect(DEFAULT_SETTINGS.musicEnabled).toBe(true);
     setMusicEnabled(false, storage);

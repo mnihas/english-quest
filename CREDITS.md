@@ -91,7 +91,7 @@ nagrań i próbek. Można ją odtworzyć komendą `npm run music`.
 
 | Plik | Zastosowanie | Autor | Licencja |
 | --- | --- | --- | --- |
-| `public/assets/music/map.mp3` | „Spokojna wyspa”, ekran główny | English Quest (własne) | CC0 |
+| `public/assets/music/menu.mp3` | „Wesoły targ”, ekran główny | English Quest (własne) | CC0 |
 
 ## Głosy wrogów (`public/assets/voices/`)
 

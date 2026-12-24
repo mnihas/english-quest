@@ -1,5 +1,5 @@
 /**
- * Generator muzyki w stylu 16-bit (W-152): własna synteza i własna melodia, CC0,
+ * Generator muzyki w stylu 16-bit (W-154): własna synteza i własna melodia, CC0,
  * bez bibliotek i bez cudzych nagrań. Utwór jest pętlą: ogony nut i echo z końca
  * przechodzą na początek, a plik ma po 0,25 s zapasu z obu stron (patrz `music.ts`).
  *
@@ -156,17 +156,16 @@ const eighths = (idx, len = 2) => idx.map((i, k) => [k * 2, i, len]);
 const A = (...x) => x.join('|');
 
 const SONGS = [
-  { id: 'map', bpm: 96, bar: 16, swing: .35,
-    chords: ['G', 'Em7', 'C', 'D', 'G', 'Em7', 'C D', 'G', 'C', 'D', 'Bm', 'Em', 'Am', 'D', 'C', 'D', 'G', 'Em7', 'C', 'D', 'G', 'Em7', 'C D', 'G'],
+  { id: 'menu', bpm: 116, bar: 16,
+    chords: ['Gm', 'Gm', 'F', 'Gm', 'Gm', 'Bb', 'C', 'D', 'Eb', 'F', 'Gm', 'D', 'Eb', 'F', 'D', 'Gm', 'Gm', 'Gm', 'F', 'Gm', 'Gm', 'Bb', 'C', 'D'],
     play({ melody, arp, pad, bass, drums }) {
-      const a1 = 'D5:4 B4:2 D5:2 G5:6 F#5:2|E5:4 D5:2 B4:2 G4:6 r:2|C5:4 E5:2 D5:2 C5:4 E5:4|D5:10 r:2 A4:2 B4:2';
-      const a2 = 'D5:4 B4:2 D5:2 G5:6 A5:2|B5:4 G5:2 E5:2 B4:6 D5:2|E5:4 D5:2 C5:2 A4:4 F#4:4|G4:12 r:4';
-      melody('flute', 0, A(a1, a2), .3);
-      melody('ocarina', 8, 'E5:6 G5:2 E5:4 C5:4|D5:6 F#5:2 A5:8|F#5:6 A5:2 F#5:4 D5:4|E5:6 F#5:2 G5:8|C5:4 E5:4 A5:4 G5:4|F#5:6 E5:2 D5:8|E5:4 D5:4 C5:4 E5:4|D5:12 r:4', .3);
-      melody('kalimba', 16, a1, .34, { send: .5 }); melody('flute', 20, a2, .28); melody('kalimba', 20, a2, .16, { up: 12, pan: .4, send: .5 });
-      arp('lute', 0, 24, 55, eighths([0, 2, 1, 2, 3, 2, 1, 2]), .13, -.35);
-      pad('strings', 8, 24, 55, .035); bass(0, 24, [[0, 0, 6], [8, 7, 4], [12, 0, 4]], .3);
-      drums(4, 24, 'shaker', [2, 6, 10, 14], .09, .3); drums(8, 24, 'frame', [0, 10], .13);
+      const a = 'G4:2 A4:2 Bb4:2 G4:2 D5:4 D5:2 C5:2|Bb4:2 A4:2 G4:2 Bb4:2 G4:2 F4:2 G4:4|A4:2 C5:2 F5:2 C5:2 A4:4 C5:4|Bb4:2 A4:2 G4:2 F4:2 G4:6 r:2|G4:2 A4:2 Bb4:2 G4:2 D5:4 F5:2 D5:2|F5:2 D5:2 Bb4:2 D5:2 F5:4 r:2 F5:2|E5:2 G5:2 E5:2 C5:2 E5:4 G4:4|F#4:2 A4:2 D5:2 C5:2 A4:4 D5:4';
+      melody('clarinet', 0, a, .24, { legato: .72 });
+      melody('flute', 8, 'G5:4 Eb5:2 G5:2 Bb5:6 r:2|A5:4 F5:2 A5:2 C5:6 r:2|Bb5:4 G5:2 D5:2 G5:4 Bb5:4|A5:6 G5:2 F#5:4 D5:4|G5:4 Eb5:2 F5:2 G5:4 Bb4:4|A4:2 C5:2 F5:4 A5:4 G5:4|F#5:4 D5:2 E5:2 F#5:4 A5:4|G5:10 r:6', .26);
+      melody('clarinet', 16, a, .2, { legato: .72 }); melody('pizz', 16, a, .2, { up: 12, pan: .35 });
+      arp('pizz', 0, 24, 55, [[2, 0, 1], [2, 1, 1], [2, 2, 1], [6, 0, 1], [6, 1, 1], [6, 2, 1], [10, 0, 1], [10, 1, 1], [10, 2, 1], [14, 0, 1], [14, 1, 1], [14, 2, 1]], .1, -.35);
+      pad('strings', 8, 16, 55, .035); bass(0, 24, [[0, 0, 3], [4, 7, 3], [8, 0, 3], [12, 7, 3]], .32);
+      drums(0, 24, 'frame', [0, 3, 6, 8, 12], .24); drums(0, 24, 'shaker', [2, 4, 6, 10, 12, 14], .08, .35);
     } },
 ];
 

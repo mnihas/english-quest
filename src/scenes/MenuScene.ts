@@ -166,7 +166,7 @@ export class MenuScene extends Phaser.Scene {
     const last = GAMES.findIndex((entry) => entry.id === lastGameId);
     this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
 
-    // Muzyka gra tylko na tym ekranie (W-152).
+    // Muzyka gra tylko na tym ekranie (W-154).
     updateMenuMusic(this);
 
     // iOS odblokowuje mowę dopiero po dotknięciu. Robimy to raz po wczytaniu
