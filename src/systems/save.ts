@@ -12,12 +12,14 @@
 
 import { createEmptyAchievements, sanitizeAchievements } from './achievements';
 import type { AchievementsSave } from './achievements';
+import { createEmptyBazaarSave, sanitizeBazaarSave } from './bazaarSave';
+import type { BazaarSave } from './bazaarSave';
 import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
 import { createEmptyMineSave, isMedal } from './mine';
 import type { MineChapterState, MineSave } from './mine';
 import { createEmptyForgeSave, sanitizeForgeSave } from './forgeAlbum';
 import type { ForgeSave } from './forgeAlbum';
-import { FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
+import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
 import { createEmptyHarbourSave, sanitizeHarbourSave } from './harbourSave';
 import type { HarbourSave } from './harbourSave';
 import { trimDays } from './stats';
@@ -65,6 +67,10 @@ export interface SaveData {
   harbour: HarbourSave;
   /** Czy gracz widział już samouczek przystani. */
   harbourTutorialSeen: boolean;
+  /** Gwiazdki, stali klienci i rozbudowa bazaru (W-147–W-149). */
+  bazaar: BazaarSave;
+  /** Czy gracz widział już samouczek bazaru. */
+  bazaarTutorialSeen: boolean;
   /** Monety wspólne dla całej wioski. */
   coins: number;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
@@ -93,6 +99,8 @@ export function createEmptySave(): SaveData {
     forgeTutorialSeen: false,
     harbour: createEmptyHarbourSave(),
     harbourTutorialSeen: false,
+    bazaar: createEmptyBazaarSave(),
+    bazaarTutorialSeen: false,
     coins: 0,
     days: {},
     achievements: createEmptyAchievements(),
@@ -284,6 +292,8 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     forgeTutorialSeen: value.forgeTutorialSeen === true,
     harbour: sanitizeHarbourSave(value.harbour, HARBOUR_DATA),
     harbourTutorialSeen: value.harbourTutorialSeen === true,
+    bazaar: sanitizeBazaarSave(value.bazaar, BAZAAR_DATA),
+    bazaarTutorialSeen: value.bazaarTutorialSeen === true,
     coins: safeCount(value.coins),
     days: sanitizeDays(value.days),
     achievements: sanitizeAchievements(value.achievements),

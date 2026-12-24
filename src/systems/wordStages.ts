@@ -14,7 +14,7 @@ export const WORD_STAGES = ['new', 'known', 'consolidated', 'mastered'] as const
 export type WordStage = (typeof WORD_STAGES)[number];
 
 /** Gry, w których można trafić słowo (W-96; później dojdą kolejne mini gry). */
-export const GAME_IDS = ['arena', 'mine', 'forge', 'harbour'] as const;
+export const GAME_IDS = ['arena', 'mine', 'forge', 'harbour', 'bazaar'] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
 export interface WordProgress {

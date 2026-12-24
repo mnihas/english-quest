@@ -4,6 +4,7 @@ import { ART_SCALE } from '../systems/pixelBuffer';
 import {
   ARENA_CROWD,
   ARENA_SAND,
+  BAZAAR_STALLS,
   HARBOUR_PIER,
   ORE_SPOTS,
   WORLD_ANCHOR_Y,
@@ -23,15 +24,15 @@ const HERO_HOME = { x: 169, y: WORLD_GROUND_Y - 2 };
 
 /** Fale i chmury: miejsce startu w pikselach grafiki. */
 const WAVES: ReadonlyArray<readonly [number, number]> = [
-  [18, 70], [30, 150], [12, 200], [48, 30], [404, 60], [520, 118], [410, 206], [396, 24],
-  [120, 24], [330, 26], [60, 226], [380, 226], [470, 84], [512, 170], [446, 190], [540, 60],
-  [490, 222], [550, 200], [500, 30], [556, 140],
+  [18, 70], [30, 150], [12, 200], [48, 30], [510, 60], [626, 118], [516, 206], [502, 24],
+  [120, 24], [436, 26], [60, 226], [486, 226], [576, 84], [618, 170], [552, 190], [646, 60],
+  [596, 222], [656, 200], [606, 30], [662, 140],
 ];
 const CLOUDS: ReadonlyArray<readonly [number, number, number]> = [
   [20, 62, 46000],
   [210, 50, 60000],
-  [330, 78, 52000],
-  [450, 56, 56000],
+  [436, 78, 52000],
+  [556, 56, 56000],
 ];
 
 /**
@@ -70,6 +71,7 @@ export class WorldMap {
     this.addMine();
     this.root.add(scene.add.image(180, 65, FORGE_ART.house.key).setOrigin(0, 0));
     this.addSmoke(233, 64);
+    this.addBazaar();
     this.addHarbour();
 
     this.root.add(this.shadow(HERO_HOME.x, HERO_HOME.y));
@@ -226,6 +228,36 @@ export class WorldMap {
         yoyo: true,
         repeat: -1,
         repeatDelay: 2600,
+      });
+    });
+  }
+
+  /** Klienci drepczą przy straganach (W-150). */
+  private addBazaar(): void {
+    const sheet = TILE_SHEETS.dungeon.key;
+    const [x, y] = BAZAAR_STALLS[2]!;
+    const shoppers: Array<readonly [number, number, number, number]> = [
+      [99, x - 12, y + 6, 6],
+      [112, x + 54, y + 4, -8],
+      [98, x + 18, y - 20, 9],
+    ];
+    shoppers.forEach(([frame, startX, footY, step], index) => {
+      const shopper = this.scene.add
+        .image(startX, footY, sheet, frame)
+        .setOrigin(0.5, 1)
+        .setFlipX(step < 0);
+      const shadow = this.shadow(startX, footY);
+      this.root.add([shadow, shopper]);
+      this.scene.tweens.add({
+        targets: [shopper, shadow],
+        x: startX + step,
+        duration: 1100,
+        delay: index * 700,
+        hold: 900,
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: 1500,
+        ease: 'Sine.easeInOut',
       });
     });
   }

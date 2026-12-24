@@ -24,10 +24,10 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 ## 2. Pętla gry
 
 **Dziś:** ekran główny z mapą wyspy (W-109), z niego ekran „Postępy” (W-110) → wybór gry:
-Arena (walka), Kuźnia, Kopalnia albo Przystań → wygrana albo przegrana → „Jeszcze raz”.
+Arena (walka), Kuźnia, Bazar, Kopalnia albo Przystań → wygrana albo przegrana → „Jeszcze raz”.
 Wszystkie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
-**Najbliższy krok [plan]:** stragan (W-100) i poziomy na arenie (W-88).
+**Najbliższy krok [plan]:** poziomy na arenie (W-88).
 
 **Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
 historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
@@ -214,7 +214,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
   (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
-  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań i monety (W-131, W-135, W-139).
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar i monety (W-131, W-135, W-139, W-149).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
@@ -274,7 +274,7 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 | Gra | Ćwiczy | Zarobek |
 |---|---|---|
 | Przystań (W-99) | rozumienie ze słuchu | ryby, monety, posiłki (8.7) |
-| Stragan (W-100) | wyrażenia i pytania | monety |
+| Bazar (W-100) | prośby, kolory, liczby i ceny | monety, stali klienci (8.8) |
 | Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii (8.5) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
 
@@ -356,3 +356,28 @@ przystań z areną i kopalnią.
 **Ryby:** 18 gatunków, po 6 na odległość. Niektóre pływają tylko rano albo wieczorem; ryba, której nie ma
 jeszcze w albumie, trafia się 3 razy częściej. Wszystkie liczby są w `src/data/harbour.json`.
 Ceny i trudność holu pochodzą z wyliczeń, do sprawdzenia w grze.
+
+### 8.8 Bazar (W-100, W-145–W-150)
+
+1. Rano gracz czyta 3 karteczki („I can't open my door!”) i pakuje na stragan 6 z 10 towarów.
+2. Przychodzi 8 klientów. Każdy prosi po angielsku, a gracz podaje towar z lady.
+3. Gdy towaru nie ma, trzeba powiedzieć „Sorry, I haven't.”. Klient nic nie kupi, ale da napiwek za uprzejmość.
+4. Po zapłacie gracz wybiera: „Goodbye!” albo „Anything else?”, czyli podwójny napiwek albo żaden.
+5. Dzień kończy podsumowanie: monety, seria bez pomyłki, gwiazdka, serca i prezenty klientów.
+
+| Gwiazdki | Przykład prośby |
+|---|---|
+| 1 | „Hello! Can I have a bag, please?” |
+| 2 | „Have you got a green umbrella?”, a obok leży niebieska |
+| 3 | „Three purple T-shirts, please.” i pytanie „How much are they?” |
+| 4 | „Can I have a red jacket and a purple hat, please?” |
+| 5 | „What's the word? You can take photos with it. It's blue.” |
+
+**Monety:** zapłata to 5 i po 1 za każdą gwiazdkę powyżej pierwszej, napiwek do 5 monet zależnie od cierpliwości, a szyld go podnosi.
+Z symulacji: dzień daje ok. 72–108 monet przy 70–95% dobrych odpowiedzi, wszystkie ulepszenia kosztują 11–16 dni,
+a komplet stałych klientów 16–43 dni. To wyliczenia, do sprawdzenia w grze.
+
+**Po co:** jedyna gra z rozmową: prośby, kolory, liczby i grzeczne odpowiedzi. Stali klienci i prezenty na straganie
+dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy bazar z innymi grami.
+
+**Towary:** 54, każdy to słówko z `words.json`. Wszystkie liczby, towary i klienci są w `src/data/bazaar.json`.

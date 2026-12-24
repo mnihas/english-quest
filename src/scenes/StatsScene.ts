@@ -4,7 +4,8 @@ import { countAchievements } from '../systems/achievements';
 import { TILE_SHEETS } from '../systems/assets';
 import { stepChapter } from '../systems/chapters';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
-import { FORGE_DATA, HARBOUR_DATA, chapterWords } from '../systems/gameData';
+import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, chapterWords } from '../systems/gameData';
+import { regularsProgress } from '../systems/bazaarSave';
 import { fishAlbumProgress } from '../systems/harbourSave';
 import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
@@ -209,15 +210,16 @@ export class StatsScene extends Phaser.Scene {
       'stats.forgeAlbum',
       'stats.forgeMedal',
       'stats.harbourAlbum',
+      'stats.bazaarRegulars',
     ];
     this.recordLabels = recordKeys.map((key) =>
-      crispText(this, 0, 0, text(key), bodyStyle(22, RECORD_LABEL, { align: 'left' }))
+      crispText(this, 0, 0, text(key), bodyStyle(20, RECORD_LABEL, { align: 'left' }))
         .setOrigin(0, 0.5)
         .setPadding(2)
         .setDepth(10),
     );
     this.recordValues = recordKeys.map(() =>
-      crispText(this, 0, 0, '', bodyStyle(22, RECORD_VALUE, { align: 'right' }))
+      crispText(this, 0, 0, '', bodyStyle(20, RECORD_VALUE, { align: 'right' }))
         .setOrigin(1, 0.5)
         .setPadding(2)
         .setDepth(10),
@@ -317,6 +319,7 @@ export class StatsScene extends Phaser.Scene {
       text('stats.albumValue', albumProgress(this.save.forge, FORGE_DATA)),
       text(`stats.medal.${forgeMedal(this.save.forge, FORGE_DATA)}`),
       text('stats.albumValue', fishAlbumProgress(this.save.harbour, HARBOUR_DATA)),
+      text('stats.albumValue', regularsProgress(this.save.bazaar, BAZAAR_DATA)),
     ];
     for (let index = 0; index < this.recordValues.length; index += 1) {
       this.recordValues[index]!.setText(values[index] ?? '');
