@@ -373,6 +373,10 @@
       "pl": "Dźwięk",
       "en": "Sound"
     },
+    "settings.music": {
+      "pl": "Muzyka",
+      "en": "Music"
+    },
     "settings.bubbles": {
       "pl": "Dymki wrogów",
       "en": "Enemy bubbles"

@@ -21,6 +21,7 @@ import { ChapterPicker } from '../ui/chapterPicker';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
+import { pauseMenuMusic, updateMenuMusic } from '../ui/menuMusic';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
@@ -118,7 +119,10 @@ export class MenuScene extends Phaser.Scene {
       .setPadding(2)
       .setDepth(10);
 
-    this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
+    this.settingsOverlay = new SettingsOverlay(this, () => {
+      this.refreshTexts();
+      updateMenuMusic(this);
+    });
     this.chapterPicker = new ChapterPicker(this, () => this.refreshTexts());
     this.chapterButton = new PixelButton(this, { onClick: () => this.openChapterPicker() });
     this.chapterButton.setTone('accent');
@@ -162,6 +166,9 @@ export class MenuScene extends Phaser.Scene {
     const last = GAMES.findIndex((entry) => entry.id === lastGameId);
     this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
 
+    // Muzyka gra tylko na tym ekranie (W-153).
+    updateMenuMusic(this);
+
     // iOS odblokowuje mowę dopiero po dotknięciu. Robimy to raz po wczytaniu
     // strony: przy pierwszym POINTER_DOWN i jeszcze raz przy pierwszym POINTER_UP
     // (dotknięcie od razu pola gry też się liczy).
@@ -172,6 +179,7 @@ export class MenuScene extends Phaser.Scene {
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      pauseMenuMusic();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
       this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove, this);
@@ -402,6 +410,7 @@ export class MenuScene extends Phaser.Scene {
     if (scene === undefined) return;
     this.starting = true;
     lastGameId = entry.id;
+    pauseMenuMusic();
     this.worldMap.walkTo(entry.id, () => this.scene.start(scene));
   }
 }

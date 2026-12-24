@@ -15,11 +15,13 @@ import {
   getEnemyCryLang,
   getEnemyLineLang,
   getUiLang,
+  isMusicEnabled,
   isSoundEnabled,
   setCardLang,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
+  setMusicEnabled,
   setSoundEnabled,
   setUiLang,
 } from '../systems/settings';
@@ -46,8 +48,8 @@ interface ToggleRow {
  * Okienko „Ustawienia” (W-80, W-93) otwierane zębatką na ekranie startowym.
  *
  * Wygląd jak okienko odpowiedzi (UI.md 3.2): przyciemnione tło, panel
- * z żółtą ramką, sześć wierszy i „Gotowe” na dole. Pierwszy wiersz to język
- * całej gry (W-92, W-93); kolejne to dźwięk, dymki i języki wrogów oraz kart.
+ * z żółtą ramką, siedem wierszy i „Gotowe” na dole. Pierwszy wiersz to język
+ * całej gry (W-92, W-93); kolejne to dźwięk, muzyka, dymki i języki wrogów oraz kart.
  * Każda zmiana działa od razu i od razu zapisuje się w `localStorage`.
  */
 export class SettingsOverlay {
@@ -88,6 +90,12 @@ export class SettingsOverlay {
         () => isSoundEnabled(),
         () => setSoundEnabled(!isSoundEnabled()),
         () => text(isSoundEnabled() ? 'settings.on' : 'settings.off'),
+      ),
+      this.makeRow(
+        'settings.music',
+        () => isMusicEnabled(),
+        () => setMusicEnabled(!isMusicEnabled()),
+        () => text(isMusicEnabled() ? 'settings.on' : 'settings.off'),
       ),
       this.makeRow(
         'settings.bubbles',

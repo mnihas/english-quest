@@ -10,6 +10,7 @@ import {
   getEnemyLineLang,
   getSettings,
   getUiLang,
+  isMusicEnabled,
   isSoundEnabled,
   loadSettings,
   parseSettings,
@@ -20,6 +21,7 @@ import {
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
+  setMusicEnabled,
   setSoundEnabled,
   setUiLang,
   type SettingsStorage,
@@ -181,6 +183,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(loaded).toEqual({
       uiLang: 'en',
       soundEnabled: false,
+      musicEnabled: true,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
@@ -230,12 +233,24 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(parsed).toEqual({
       uiLang: 'pl',
       soundEnabled: false,
+      musicEnabled: true,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'en',
       cardLang: 'pl',
       chapter: 3,
     });
+  });
+
+  it('muzyka jest domyślnie włączona i zapisuje się osobno od dźwięku (W-153)', () => {
+    const storage = makeStorage();
+    expect(DEFAULT_SETTINGS.musicEnabled).toBe(true);
+    setMusicEnabled(false, storage);
+    resetSettings(null);
+    expect(loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, musicEnabled: false });
+    expect(isMusicEnabled()).toBe(false);
+    expect(isSoundEnabled()).toBe(true);
+    expect(parseSettings('{"version":1,"musicEnabled":"nie"}').musicEnabled).toBe(true);
   });
 
   it('uszkodzony JSON daje wartości domyślne', () => {
@@ -263,6 +278,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(parsed).toEqual({
       uiLang: 'pl',
       soundEnabled: false,
+      musicEnabled: true,
       showEnemyBubbles: false,
       enemyCryLang: 'pl',
       enemyLineLang: 'en',

@@ -84,6 +84,15 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | English Quest (własne) | CC0 |
 | `public/assets/sfx/splash.wav` | plusk spławika i ryby w przystani | English Quest (własne) | CC0 |
 
+## Muzyka (`public/assets/music/`)
+
+Własna melodia i własna synteza ze skryptu `tools/make-music.mjs` (napisane z pomocą AI, Claude), bez cudzych
+nagrań i próbek. Można ją odtworzyć komendą `npm run music`.
+
+| Plik | Zastosowanie | Autor | Licencja |
+| --- | --- | --- | --- |
+| `public/assets/music/menu.mp3` | „Wesoły targ”, ekran główny | English Quest (własne) | CC0 |
+
 ## Głosy wrogów (`public/assets/voices/`)
 
 Nagrania wygenerowane AI: Seed-TTS 3.0 (ByteDance) przez OpenRouter,
