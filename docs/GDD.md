@@ -18,8 +18,8 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
   frakcji (Star Realms), surowce i crafting (Minecraft), baza rosnąca między runami
   (Stardew Valley), bicie własnych rekordów (Forza Horizon).
 - Runa trwa 5–7 minut. Lepiej skończyć z niedosytem niż ze zmęczeniem.
-- Treść: słówka z rozdziałów podręcznika Stay Brainy 4 (tylko tematy i słówka,
-  nigdy teksty ani ćwiczenia). Kraina = rozdział. PoC: rozdział 3 (Targ).
+- Treść: słówka i własne zdania na poziomie A1, ułożone w rozdziały według tematów
+  (W-75). Kraina = rozdział. PoC: rozdział 3 (Targ).
 
 ## 2. Pętla gry
 
@@ -229,7 +229,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 ### 8.1 Dlaczego mini gry
 
-Cały podręcznik to ok. 350 słówek, ok. 50 wyrażeń i 22 tematy gramatyczne. Szacunek: ok. 24 godziny
+Cały materiał to ok. 350 słówek, ok. 50 wyrażeń i 22 tematy gramatyczne. Szacunek: ok. 24 godziny
 grania, czyli 20 tygodni po 15 minut przez 5 dni w tygodniu. Żadna historia nie wystarczy na tyle
 powtórek, więc powtarzają się krótkie gry (2–4 minuty), a historia tylko je łączy. Angielski jest
 ruchem gracza, nie pytaniem, które przerywa zabawę.
