@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "sfx": "node tools/make-sfx.mjs",
+    "music": "node tools/make-music.mjs",
     "tts:test": "node --env-file=.env.local scripts/tts-test.mjs",
     "voices": "node --env-file-if-exists=.env.local scripts/generate-voices.mjs",
     "test": "vitest run"

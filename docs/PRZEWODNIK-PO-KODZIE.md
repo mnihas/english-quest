@@ -130,7 +130,7 @@ src/
 tests/       testy Vitest, głównie dla src/systems
 public/      pliki kopiowane bez zmian: grafiki Kenney, dźwięki, głosy MP3, czcionki, ikony
 scripts/     skrypty Node uruchamiane ręcznie (nagrania głosów przez OpenRouter)
-tools/       generator efektów dźwiękowych (make-sfx.mjs)
+tools/       generatory efektów dźwiękowych (make-sfx.mjs) i muzyki (make-music.mjs)
 docs/        dokumentacja: GDD, WYMAGANIA, UI, DECYZJE, KWESTIE_OTWARTE, ten przewodnik
 .github/workflows/deploy.yml   testy + build + publikacja na Pages
 ```
@@ -166,6 +166,7 @@ Kiedy chcesz zrozumieć **wygląd albo animację**, czytaj `scenes/` i `ui/`.
 | `speech.ts` | Mowa przeglądarki (Web Speech API): wymowa słówek i awaryjne głosy wrogów. |
 | `voices.ts` | Nagrania MP3 głosów wrogów (manifest z `public/assets/voices/voices.json`). |
 | `sfx.ts` | Nazwy i ścieżki efektów dźwiękowych, wyciszenie. |
+| `music.ts` | Plik, pętla i głośność muzyki ekranu głównego (odtwarza `src/ui/menuMusic.ts`). |
 | `settings.ts` | Ustawienia w pamięci (np. dymki wrogów). |
 | `layout.ts` | Prostokąty układu walki 960×540 (gdzie ręka, stół, arena). Liczby z `UI.md`. |
 | `assets.ts`, `cardArt.ts` | Ścieżki i klucze grafik. |

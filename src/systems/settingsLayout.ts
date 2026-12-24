@@ -36,10 +36,10 @@ export interface SettingsWindowLayout {
 const MARGIN = 12;
 const CONTROL_SIZE = 48;
 const PANEL_MAX_WIDTH = 620;
-const ROW_HEIGHT = 48;
-const ROW_GAP = 6;
-const ROW_COUNT = 6;
-const PAD = 16;
+const ROW_HEIGHT = 44;
+const ROW_GAP = 4;
+const ROW_COUNT = 7;
+const PAD = 14;
 
 /** Układa okienko ustawień. `insets` to marginesy bezpiecznego obszaru ekranu. */
 export function layoutSettingsWindow(

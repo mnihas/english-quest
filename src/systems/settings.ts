@@ -27,6 +27,8 @@ export interface GameSettings {
   uiLang: Lang;
   /** Czy dźwięk jest włączony (to samo co przycisk wyciszenia w walce). */
   soundEnabled: boolean;
+  /** Czy gra muzyka na ekranie głównym (W-152); wyłączony dźwięk wycisza także ją. */
+  musicEnabled: boolean;
   /**
    * Czy pokazywać dymki z okrzykami wrogów nad ich głowami.
    *
@@ -71,6 +73,7 @@ export const SETTINGS_KEY = 'english-quest/settings';
 export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
   uiLang: DEFAULT_LANG,
   soundEnabled: true,
+  musicEnabled: true,
   showEnemyBubbles: false,
   enemyCryLang: 'pl',
   enemyLineLang: 'pl',
@@ -131,6 +134,10 @@ export function parseSettings(raw: string | null): GameSettings {
       typeof value.soundEnabled === 'boolean'
         ? value.soundEnabled
         : DEFAULT_SETTINGS.soundEnabled,
+    musicEnabled:
+      typeof value.musicEnabled === 'boolean'
+        ? value.musicEnabled
+        : DEFAULT_SETTINGS.musicEnabled,
     showEnemyBubbles:
       typeof value.showEnemyBubbles === 'boolean'
         ? value.showEnemyBubbles
@@ -202,6 +209,17 @@ export function isSoundEnabled(): boolean {
 /** Włącza albo wyłącza dźwięk (od razu zapisuje). */
 export function setSoundEnabled(value: boolean, storage: SettingsStorage | null = defaultStorage()): void {
   settings.soundEnabled = value;
+  saveSettings(storage);
+}
+
+/** Czy muzyka na ekranie głównym jest włączona (W-152). */
+export function isMusicEnabled(): boolean {
+  return settings.musicEnabled;
+}
+
+/** Włącza albo wyłącza muzykę (od razu zapisuje). */
+export function setMusicEnabled(value: boolean, storage: SettingsStorage | null = defaultStorage()): void {
+  settings.musicEnabled = value;
   saveSettings(storage);
 }
 

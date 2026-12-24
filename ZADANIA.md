@@ -144,6 +144,12 @@ Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeś
 - [x] 2.71 Bazar na mapie i w „Postępach”: `worldMapArt.ts`, `worldMap.ts`, `MenuScene.ts`, `StatsScene.ts`. → W-147, W-150
 - [x] 2.72 Poprawka: głos na iPhonie po przesunięciu mapy, `installSpeechUnlock` w `speech.ts`. → W-151
 
+## Muzyka
+
+Zrobił Claude na prośbę Michała (2026-12-25).
+
+- [x] 2.73 Muzyka na ekranie głównym: `tools/make-music.mjs`, `music.ts`, `menuMusic.ts`, wiersz „Muzyka” w ustawieniach, testy. → W-152
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76

@@ -4,6 +4,13 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-25
+
+- **Muzyka na razie tylko na ekranie głównym, z wyłącznikiem w ustawieniach** (W-152). *Powód:* decyzja Michała;
+  w mini grach nie zagłusza wymowy.
+- **Muzyka z własnego skryptu, nie z gotowych paczek** (W-152). *Powód:* zero kosztów i czysta licencja, gdyby gra
+  była publiczna.
+
 ## 2026-12-24
 
 - **Bazar teraz, koduje Claude** (W-100, W-145–W-150). *Powód:* decyzja Michała po projekcie ekranów i zasad.
