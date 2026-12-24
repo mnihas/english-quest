@@ -22,6 +22,8 @@ import type { ForgeSave } from './forgeAlbum';
 import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
 import { createEmptyHarbourSave, sanitizeHarbourSave } from './harbourSave';
 import type { HarbourSave } from './harbourSave';
+import { createEmptySchoolSave, sanitizeSchoolSave } from './school';
+import type { SchoolSave } from './school';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
 import { safeCount } from './upgrades';
@@ -57,6 +59,8 @@ export interface SaveData {
   mineTutorialSeen: boolean;
   /** Czy gracz widział już lekcję this / that / these / those (W-122). */
   demonstrativesSeen: boolean;
+  /** Gwiazdki lekcji i pomyłki do powtórki w Szkole (W-155–W-157). */
+  school: SchoolSave;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
   /** Album kart, stojak, rozbudowa i powtórki kuźni (W-131). */
@@ -94,6 +98,7 @@ export function createEmptySave(): SaveData {
     tutorialSeen: false,
     mineTutorialSeen: false,
     demonstrativesSeen: false,
+    school: createEmptySchoolSave(),
     mine: createEmptyMineSave(),
     forge: createEmptyForgeSave(FORGE_DATA),
     forgeTutorialSeen: false,
@@ -286,6 +291,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
     demonstrativesSeen: value.demonstrativesSeen === true,
+    school: sanitizeSchoolSave(value.school),
     mine: legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7),
     // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.
     forge: sanitizeForgeSave(value.forge, FORGE_DATA),

@@ -1,0 +1,145 @@
+import Phaser from 'phaser';
+import { localizedText } from '../systems/i18n';
+import type { Rect } from '../systems/layout';
+import { loadSave, writeSave, type SaveData } from '../systems/save';
+import {
+  LESSONS,
+  MAX_STARS,
+  finishLesson,
+  isLessonReady,
+  lessonStars,
+  recommendedLesson,
+  schoolProgress,
+  type Lesson,
+  type Stars,
+} from '../systems/school';
+import { layoutSchool } from '../systems/schoolLayout';
+import { getChapter, getUiLang } from '../systems/settings';
+import { cancelSpeech, isSpeechSupported } from '../systems/speech';
+import { text } from '../systems/texts';
+import { localDateKey } from '../systems/wordStages';
+import { GrammarLesson } from '../ui/grammarLesson';
+import { readSafeAreaInsets } from '../ui/safeArea';
+import { playSfx } from '../ui/sfxPlayer';
+import { Sketch } from '../ui/sketch';
+import { updateTextResolution } from '../ui/textResolution';
+
+const BACKGROUND = 0x14121f;
+const STAR_ON = 0xffd166;
+const STAR_OFF = 0x5a5180;
+
+/**
+ * Szkoła (W-155): siatka lekcji gramatyki z gwiazdkami. Dotknięcie otwiera
+ * animowaną lekcję, a lekcje bez treści mają napis „Wkrótce”.
+ */
+export class SchoolScene extends Phaser.Scene {
+  private save!: SaveData;
+  private view!: Phaser.GameObjects.Container;
+  private lesson!: GrammarLesson;
+
+  constructor() {
+    super('School');
+  }
+
+  create(): void {
+    this.cameras.main.setBackgroundColor(BACKGROUND);
+    this.save = loadSave();
+    this.view = this.add.container(0, 0);
+    this.lesson = new GrammarLesson(this, {
+      onFinish: (id, clean) => this.finish(id, clean),
+      onClose: () => {
+        this.lesson.close();
+        this.redraw();
+      },
+    });
+    this.redraw();
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.redraw, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.redraw, this);
+      if (isSpeechSupported()) cancelSpeech();
+    });
+  }
+
+  private finish(id: string, clean: boolean): Stars {
+    const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
+    this.save = { ...this.save, school };
+    writeSave(this.save);
+    playSfx(this, 'stars');
+    return lessonStars(school, id);
+  }
+
+  private openLesson(lesson: Lesson): void {
+    if (this.lesson.isOpen()) return;
+    this.lesson.open(lesson.id);
+    this.lesson.layout(this.scale.width, this.scale.height, readSafeAreaInsets());
+  }
+
+  private redraw(): void {
+    updateTextResolution(this);
+    const { width, height } = this.scale;
+    const insets = readSafeAreaInsets();
+    this.view.removeAll(true);
+    const sketch = new Sketch(this, this.view);
+    const l = layoutSchool(width, height, insets, LESSONS.length);
+    const { back, title, count } = l;
+    sketch.button(back.x, back.y, back.width, back.height, text('achievements.back'), () =>
+      this.scene.start('Menu'),
+    );
+    sketch.text(title.x, title.y, title.width, title.height, text('menu.school'), {
+      size: 24,
+      color: '#ffd166',
+      align: 'center',
+      title: true,
+    });
+    const progress = schoolProgress(this.save.school);
+    sketch.text(count.x, count.y, count.width, count.height, text('school.stars', progress), {
+      size: 26,
+      align: 'right',
+    });
+    const recommended = recommendedLesson(this.save.school, getChapter());
+    LESSONS.forEach((lesson, index) => {
+      this.drawTile(sketch, l.tiles[index]!, lesson, lesson.id === recommended);
+    });
+    this.lesson.layout(width, height, insets);
+  }
+
+  private drawTile(sketch: Sketch, tile: Rect, lesson: Lesson, recommended: boolean): void {
+    const { x, y, width, height } = tile;
+    const ready = isLessonReady(lesson);
+    sketch.box(x, y, width, height, {
+      fill: recommended ? 0x3a3060 : ready ? 0x2a2545 : 0x1b1730,
+      stroke: recommended ? STAR_ON : ready ? 0x8b7fd0 : 0x4a4270,
+      radius: 8,
+    });
+    const inner = width - 24;
+    sketch.text(x + 12, y + 8, inner, 28, localizedText(lesson.title, getUiLang()) ?? '', {
+      size: 26,
+      color: ready ? '#ffffff' : '#b4abd8',
+    });
+    sketch.text(x + 12, y + 36, inner, 24, lesson.sample, {
+      size: 21,
+      color: ready ? '#c9c1f0' : '#a59ad6',
+    });
+    const footY = y + height - 22;
+    if (!ready) {
+      sketch.text(x + 12, footY - 12, inner, 24, text('school.soon'), {
+        size: 21,
+        color: '#a59ad6',
+      });
+      return;
+    }
+    const stars = lessonStars(this.save.school, lesson.id);
+    for (let index = 0; index < MAX_STARS; index += 1) {
+      const color = index < stars ? STAR_ON : STAR_OFF;
+      sketch.add(this.add.star(x + 22 + index * 26, footY, 5, 5, 11, color));
+    }
+    if (recommended) {
+      sketch.text(x + 100, footY - 12, width - 112, 24, text('school.recommended'), {
+        size: 21,
+        color: '#ffd166',
+        align: 'right',
+      });
+    }
+    sketch.tap(x, y, width, height, () => this.openLesson(lesson));
+  }
+}

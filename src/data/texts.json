@@ -273,49 +273,53 @@
       "pl": "Jeszcze raz",
       "en": "Again"
     },
-    "mine.lesson.button": {
-      "pl": "this / that",
-      "en": "this / that"
-    },
-    "mine.lesson.this": {
-      "pl": "Blisko, jeden: this",
-      "en": "Near, one: this"
-    },
-    "mine.lesson.that": {
-      "pl": "Daleko, jeden: that",
-      "en": "Far, one: that"
-    },
-    "mine.lesson.these": {
-      "pl": "Blisko, kilka: these",
-      "en": "Near, more than one: these"
-    },
-    "mine.lesson.those": {
-      "pl": "Daleko, kilka: those",
-      "en": "Far, more than one: those"
-    },
     "mine.lesson.question": {
       "pl": "Które słowo pasuje? ({n} z {max})",
       "en": "Which word fits? ({n} of {max})"
     },
-    "mine.lesson.hintMany": {
-      "pl": "Policz: jest ich kilka.",
-      "en": "Count them: there is more than one."
+    "mine.lesson.done": {
+      "pl": "Gotowe",
+      "en": "Done"
     },
-    "mine.lesson.hintOne": {
-      "pl": "Policz: jest tylko jeden.",
-      "en": "Count: there is only one."
+    "mine.lesson.good": {
+      "pl": "Dobrze!",
+      "en": "Good!"
     },
-    "mine.lesson.hintFar": {
-      "pl": "Popatrz: to jest daleko.",
-      "en": "Look: it is far away."
+    "mine.lesson.stars1": {
+      "pl": "Gwiazdka! Druga czeka za przejście bez pomyłki.",
+      "en": "One star! Get the second with no mistakes."
     },
-    "mine.lesson.hintNear": {
-      "pl": "Popatrz: to jest blisko.",
-      "en": "Look: it is near."
+    "mine.lesson.stars2": {
+      "pl": "Trzecia gwiazdka: powtórz bez pomyłki innego dnia.",
+      "en": "Third star: no mistakes again on another day."
     },
-    "mine.lesson.end": {
-      "pl": "Teraz użyj tych słów na skałach.",
-      "en": "Now use these words on the rocks."
+    "mine.lesson.stars3": {
+      "pl": "Trzy gwiazdki! Umiesz to na dobre.",
+      "en": "Three stars! You really know it."
+    },
+    "menu.school": {
+      "pl": "Szkoła",
+      "en": "School"
+    },
+    "menu.schoolDetail": {
+      "pl": "Lekcje: {n} z {total}",
+      "en": "Lessons: {n} of {total}"
+    },
+    "menu.learn": {
+      "pl": "Ucz się",
+      "en": "Learn"
+    },
+    "school.stars": {
+      "pl": "Gwiazdki: {stars} z {maxStars}",
+      "en": "Stars: {stars} of {maxStars}"
+    },
+    "school.soon": {
+      "pl": "Wkrótce",
+      "en": "Coming soon"
+    },
+    "school.recommended": {
+      "pl": "Polecana",
+      "en": "Try this"
     },
     "mine.tutorial.title": {
       "pl": "Jak grać?",

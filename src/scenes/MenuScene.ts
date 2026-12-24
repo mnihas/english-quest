@@ -11,6 +11,7 @@ import { mineForChapter } from '../systems/mine';
 import type { Medal } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { schoolProgress } from '../systems/school';
 import { getChapter } from '../systems/settings';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
@@ -49,12 +50,13 @@ const GAME_SCENES: Readonly<Record<string, string>> = {
   forge: 'Forge',
   harbour: 'Harbour',
   mine: 'Mine',
+  school: 'School',
 };
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
  * wyborem rozdziału (W-116), wersją na dole, zębatką ustawień i polami gier z `games.json`
- * (Arena, Kuźnia, Bazar, Kopalnia i Przystań). Pola wskazują miejsca na mapie (W-104), a mapę
+ * (Arena, Szkoła, Kuźnia, Bazar, Kopalnia i Przystań). Pola wskazują miejsca na mapie (W-104), a mapę
  * z polami przesuwa się palcem albo strzałką (W-144).
  */
 export class MenuScene extends Phaser.Scene {
@@ -297,6 +299,7 @@ export class MenuScene extends Phaser.Scene {
     if (entry.id === 'forge') {
       return text(entry.detailKey, albumProgress(this.save.forge, FORGE_DATA));
     }
+    if (entry.id === 'school') return text(entry.detailKey, schoolProgress(this.save.school));
     if (entry.id === 'mine') {
       const deepest = mineForChapter(this.save.mine, getChapter()).deepestLevel;
       return deepest > 0
@@ -307,6 +310,10 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private medalFor(entry: GameEntry): GameCardMedal | null {
+    // Szkoła zamiast medalu ma gwiazdki lekcji (W-155).
+    if (entry.id === 'school') {
+      return { id: 'stars', label: text('school.stars', schoolProgress(this.save.school)) };
+    }
     let id: Medal;
     if (entry.id === 'forge') id = forgeMedal(this.save.forge, FORGE_DATA);
     else if (entry.id === 'mine') id = mineForChapter(this.save.mine, getChapter()).bestMedal;
@@ -326,6 +333,7 @@ export class MenuScene extends Phaser.Scene {
       GAMES.map((game) => game.id),
       centers,
       l.cards[0]?.y ?? l.height / 2,
+      (l.safeLeft + l.safeRight) / 2,
     );
     this.cards.forEach((card, index) => {
       const place = l.cards[index]!;

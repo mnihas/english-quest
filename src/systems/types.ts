@@ -347,6 +347,8 @@ export interface GameEntry {
   detailKey: string;
   /** Ścieżka obrazka karty względem `public/assets/` (kafelek Kenney). */
   icon: string;
+  /** Klucz napisu na przycisku; domyślnie „Graj”. */
+  playKey: string;
 }
 
 /** Zawartość pliku src/data/games.json. */

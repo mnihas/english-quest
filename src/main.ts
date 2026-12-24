@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { AchievementsScene } from './scenes/AchievementsScene';
+import { SchoolScene } from './scenes/SchoolScene';
 import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -42,6 +43,7 @@ const config: Phaser.Types.Core.GameConfig = {
     HarbourScene,
     StatsScene,
     AchievementsScene,
+    SchoolScene,
   ],
 };
 

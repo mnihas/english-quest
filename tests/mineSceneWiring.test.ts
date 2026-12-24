@@ -12,7 +12,8 @@ describe('podpięcie kopalni w scenie (W-94, W-95, W-96)', () => {
 
   it('dobra odpowiedź, także na zdanie, liczy się do dni tygodnia (W-110)', () => {
     expect(mineScene).toContain('addRightAnswer(this.save.days, today)');
-    expect(mineScene).toContain('} else if (correct) {');
+    expect(mineScene).toContain('const days = correct ? addRightAnswer(');
+    expect(mineScene).toContain('this.save = { ...this.save, days };');
   });
 
   it('używa wspólnych klocków z 2.34', () => {
