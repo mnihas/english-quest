@@ -20,7 +20,10 @@ import { sanitizeUpgrades } from './workshop';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
-/** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
+/**
+ * Wersja formatu zapisu. Podnosimy ją, gdy stary zapis trzeba przerobić. Nowe pole,
+ * którego brak daje bezpieczną wartość (np. `demonstrativesSeen`), jej nie zmienia.
+ */
 export const SAVE_VERSION = 7;
 
 /** Klucz w localStorage. */
@@ -43,6 +46,8 @@ export interface SaveData {
   tutorialSeen: boolean;
   /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
   mineTutorialSeen: boolean;
+  /** Czy gracz widział już lekcję this / that / these / those (W-122). */
+  demonstrativesSeen: boolean;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
@@ -63,6 +68,7 @@ export function createEmptySave(): SaveData {
     words: {},
     tutorialSeen: false,
     mineTutorialSeen: false,
+    demonstrativesSeen: false,
     mine: createEmptyMineSave(),
     days: {},
   };
@@ -245,6 +251,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
+    demonstrativesSeen: value.demonstrativesSeen === true,
     mine: legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7),
     days: sanitizeDays(value.days),
   };

@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Gramatykę tłumaczą krótkie animowane lekcje, pierwsza: this / that / these / those** (W-122). *Powód:*
+  decyzja Michała po podglądzie; lekcja stoi tuż przed miejscem, gdzie gra o to pyta.
 - **Słówka w grze są takie same jak w `SLOWNICTWO.md`** (W-121). *Powód:* decyzja Michała; test pilnuje,
   żeby obie listy się nie rozjechały.
 - **Gracz widzi nazwy zestawów („Jedzenie”), nie numery rozdziałów** (W-116). *Powód:* decyzja Michała.

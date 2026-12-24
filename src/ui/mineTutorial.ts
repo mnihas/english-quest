@@ -43,6 +43,7 @@ export class MineTutorial {
   private readonly closeButton: PixelButton;
   private readonly backButton: PixelButton;
   private readonly nextButton: PixelButton;
+  private readonly lessonButton: PixelButton;
   private page = 0;
   private openState = false;
   private lastLayout: MineTutorialLayout | null = null;
@@ -53,6 +54,7 @@ export class MineTutorial {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly onClose: () => void,
+    private readonly onLesson: () => void,
     private readonly getConfig: () => MineConfig = () => MINE_DATA,
   ) {
     this.modal = new ModalPanel(scene, { backdropDepth: BACKDROP_DEPTH });
@@ -95,6 +97,12 @@ export class MineTutorial {
       },
     });
     this.nextButton.root.setDepth(BUTTON_DEPTH).setVisible(false);
+
+    this.lessonButton = new PixelButton(scene, {
+      label: text('mine.lesson.button'),
+      onClick: () => this.onLesson(),
+    });
+    this.lessonButton.root.setDepth(BUTTON_DEPTH).setVisible(false);
   }
 
   isOpen(): boolean {
@@ -113,6 +121,7 @@ export class MineTutorial {
     this.dots.setVisible(true);
     this.closeButton.setVisible(true);
     this.closeButton.setEnabled(true);
+    this.lessonButton.setVisible(true);
     this.nextButton.setVisible(true);
     this.nextButton.setEnabled(true);
     this.backButton.setEnabled(true);
@@ -131,6 +140,7 @@ export class MineTutorial {
     this.closeButton.setVisible(false);
     this.backButton.setVisible(false);
     this.nextButton.setVisible(false);
+    this.lessonButton.setVisible(false);
   }
 
   layout(width: number, height: number, insets: SafeAreaInsets): void {
@@ -158,6 +168,13 @@ export class MineTutorial {
       l.close.y + l.close.height / 2,
       l.close.width,
       l.close.height,
+      24,
+    );
+    this.lessonButton.setRect(
+      l.lesson.x + l.lesson.width / 2,
+      l.lesson.y + l.lesson.height / 2,
+      l.lesson.width,
+      l.lesson.height,
       24,
     );
     this.nextButton.setRect(

@@ -73,6 +73,7 @@ import { mineBiome } from '../systems/mineArt';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
+import { GrammarLesson } from '../ui/grammarLesson';
 import { MineTutorial } from '../ui/mineTutorial';
 import { MineWorkshop } from '../ui/mineWorkshop';
 import { MineUpgradeBadges } from '../ui/mineUpgradeBadges';
@@ -329,7 +330,10 @@ export class MineScene extends Phaser.Scene {
   private starting = false;
 
   private tutorial!: MineTutorial;
+  /** Otwarty samouczek albo lekcja gramatyki: gra stoi, lampa nie gaśnie. */
   private tutorialOpen = false;
+  private lesson!: GrammarLesson;
+  private lessonOpen = false;
   private tutorialOrigin: 'start' | 'run' = 'run';
 
   private workshop!: MineWorkshop;
@@ -362,6 +366,7 @@ export class MineScene extends Phaser.Scene {
     this.startOpen = false;
     this.starting = false;
     this.tutorialOpen = false;
+    this.lessonOpen = false;
     this.tutorialOrigin = 'run';
     this.workshopOpen = false;
     this.workshopOrigin = 'start';
@@ -580,8 +585,10 @@ export class MineScene extends Phaser.Scene {
     this.tutorial = new MineTutorial(
       this,
       () => this.closeTutorial(),
+      () => this.openLessonFromTutorial(),
       () => this.mineConfig(),
     );
+    this.lesson = new GrammarLesson(this, () => this.closeTutorial());
     this.workshop = new MineWorkshop(this, {
       getConfig: () => MINE_DATA,
       getMine: () => this.mine,
@@ -673,8 +680,11 @@ export class MineScene extends Phaser.Scene {
     );
   }
 
-  /** Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106). */
-  private openTutorial(origin: 'start' | 'run'): void {
+  /**
+   * Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106)
+   * lub od razu lekcję gramatyki (W-122). Oba okienka tak samo zatrzymują grę.
+   */
+  private openTutorial(origin: 'start' | 'run', view: 'help' | 'lesson' = 'help'): void {
     if (this.tutorialOpen || this.workshopOpen) return;
     if (origin === 'start') {
       if (!this.startOpen || this.starting) return;
@@ -690,17 +700,42 @@ export class MineScene extends Phaser.Scene {
       this.muteButton.setEnabled(false);
       this.helpButton.setEnabled(false);
     }
-    this.tutorial.open();
+    if (view === 'lesson') this.showLesson();
+    else this.tutorial.open();
     this.layout();
   }
 
-  /** Zamyka samouczek i wznawia wyprawę w tym samym stanie po 350 ms (W-106). */
+  private showLesson(): void {
+    this.lessonOpen = true;
+    this.lesson.open();
+  }
+
+  /** Lekcja na żądanie: zastępuje samouczek, a po niej gracz wraca do gry (W-122). */
+  private openLessonFromTutorial(): void {
+    if (!this.tutorialOpen || this.lessonOpen) return;
+    this.tutorial.close();
+    this.showLesson();
+    this.layout();
+  }
+
+  /** Pierwsze pytanie o this, that, these albo those: raz pokazuje lekcję (W-122). */
+  private maybeOpenLesson(): void {
+    if (!this.save.mineTutorialSeen || this.save.demonstrativesSeen) return;
+    if ((this.run?.round?.demonstrative ?? null) === null) return;
+    this.openTutorial('run', 'lesson');
+  }
+
+  /** Zamyka samouczek albo lekcję i wznawia wyprawę w tym samym stanie po 350 ms (W-106). */
   private closeTutorial(): void {
     if (!this.tutorialOpen) return;
     this.tutorialOpen = false;
     this.tutorial.close();
-    if (!this.save.mineTutorialSeen) {
-      this.save = { ...this.save, mineTutorialSeen: true };
+    this.lesson.close();
+    const lessonSeen = this.save.demonstrativesSeen || this.lessonOpen;
+    this.lessonOpen = false;
+    // Lekcję otwiera też samouczek, więc po niej on także jest obejrzany.
+    if (!this.save.mineTutorialSeen || lessonSeen !== this.save.demonstrativesSeen) {
+      this.save = { ...this.save, mineTutorialSeen: true, demonstrativesSeen: lessonSeen };
       writeSave(this.save);
     }
     if (this.tutorialOrigin === 'run') {
@@ -713,6 +748,7 @@ export class MineScene extends Phaser.Scene {
       this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
     }
     this.layout();
+    if (this.tutorialOrigin === 'run') this.maybeOpenLesson();
   }
 
   private hideGameplay(): void {
@@ -841,6 +877,7 @@ export class MineScene extends Phaser.Scene {
     this.refreshStatus();
     this.layout();
     this.drawLamp();
+    this.maybeOpenLesson();
   }
 
   private refreshStatus(): void {
@@ -1497,7 +1534,8 @@ export class MineScene extends Phaser.Scene {
 
   private layoutTutorial(width: number, height: number): void {
     if (!this.tutorialOpen) return;
-    this.tutorial.layout(width, height, readSafeAreaInsets());
+    if (this.lessonOpen) this.lesson.layout(width, height, readSafeAreaInsets());
+    else this.tutorial.layout(width, height, readSafeAreaInsets());
   }
 
   private layoutWorkshop(width: number, height: number): void {
