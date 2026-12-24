@@ -154,16 +154,17 @@ Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 be
 
 | Element | x, y, szerokość × wysokość | Wygląd |
 |---|---|---|
-| Pasek górny | 12, 8, 706×72; na szerszym ekranie rośnie do przycisku „Postępy” | tło `#14121f` 0.88, róg 10 |
+| Pasek górny | 12, 8, 544×72; na szerszym ekranie rośnie do przycisku rozdziału | tło `#14121f` 0.88, róg 10 |
 | Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
-| „Opanowane 9 z 29” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
+| „Opanowane 9 z 39” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
 | Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
+| Przycisk rozdziału | 568, 12, 150×56 | „Rozdział 3”, ramka 3 px `#ffd166`, otwiera okienko wyboru (5.6) |
 | Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px |
 | Zębatka | 892, 12, 56×56 | bez zmian |
 | Wersja i build | na środku, 4 px nad dolnym marginesem, wysokość 26 | VT323 20 px, `#c9c1f0`, tło `#14121f` 0.88 |
 
 Tytuł ma 24 px, bo czcionka Press Start 2P występuje tylko w wielokrotnościach 8 px (rozdział 2).
-Pasek górny kończy się 12 px przed przyciskiem „Postępy”, a ten 12 px przed zębatką.
+Pasek górny, przycisk rozdziału, „Postępy” i zębatka stoją co 12 px.
 Pola gier kończą się co najmniej 4 px nad wersją: `layoutMenu` rezerwuje na nią miejsce na dole
 i pola mogą się przesunąć o kilka pikseli do góry (mapa przesuwa się razem z nimi).
 Podczas wczytywania: samo tło w kolorze morza `#2f6f9f` (`SEA_COLOR`), bez napisów.
@@ -232,14 +233,13 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 |---|---|---|
 | „Wstecz” | 12, 12, 120×52 | `PixelButton`, VT323 26 px |
 | Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
-| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz „Rozdział 3” i „Opanowane 9 z 29” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
+| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz „Rozdział 3” między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
 | Rekordy | 638, 76, 310×206 | 4 wiersze: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
 
 - **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
-  kafelka co najmniej 106 px, więc 5 w 960 px. Gdy marginesy bezpieczeństwa zwężają panel
-  słówek na iPhonie przy 960 px, kolumn może być więcej (czcionka słówka może wtedy zejść
-  do 20 px), żeby wszystkie kafelki zmieściły się na wysokość. Wysokość 44–72 px, zależnie
+  kafelka co najmniej 106 px, więc 5 w 960 px. Słówka, które się nie mieszczą, są na kolejnych
+  stronach. Wysokość 44–72 px, zależnie
   od miejsca (na iPadzie kafelki rosną, żeby wykorzystać miejsce pod słówkami). Najdłuższe
   słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
 - **Kolory** jak w pasku krainy (`STAGE_COLORS`): napis `#14121f` na opanowanych, utrwalonych
@@ -269,12 +269,13 @@ Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mi
 Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
 Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
 
-**Rozdziały i strony [plan, W-119]:** w wierszu nagłówka panelu słówek „Rozdział 3” stoi między
+**Rozdziały i strony (W-119):** w wierszu nagłówka panelu słówek „Rozdział 3” stoi między
 strzałkami w lewo i w prawo (44×44, trójkąt rysowany w kodzie), a „Opanowane 9 z 39” po prawej.
 Najwyżej 30 kafelków na stronie w 960 px (5 kolumn × 6 rzędów, wysokość min. 44); na szerszym
 ekranie więcej kolumn. Gdy stron jest kilka, w prawym dolnym rogu panelu, w miejscu podpowiedzi,
 stoi przycisk „1/2” (72×44), który pokazuje następną stronę, a po ostatniej pierwszą. Podpowiedź
-zwęża się o ten przycisk. Napis ze spacją, który nie mieści się w linii, ma 2 linie po 20 px.
+zwęża się o ten przycisk. Napis, który nie mieści się w linii, dzieli się na spacji albo po łączniku na 2 linie po 20 px
+(„great-” / „grandmother”).
 Zmiana rozdziału wraca na stronę 1 i czyści podpowiedź.
 
 ### 5.5 Warsztat (W-111)
@@ -318,7 +319,7 @@ Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie wid
 - **Po zakupie:** nowy kolor rysunku, kwadracik się wypełnia, rysunek na chwilę rośnie (skala 1.15, 200 ms) i gra dźwięk `stars`.
 - **Ekran „Postępy”:** wiersz „Zebrana ruda” zmienia się na „Ruda” / „Ore”, bo liczba może teraz maleć.
 
-### 5.6 Wybór rozdziału [plan] (W-116)
+### 5.6 Wybór rozdziału (W-116)
 
 **Przycisk** 150×56 między górnym paskiem a „Postępy”, odstępy 12 px: w 960×540 pasek ma x 12
 i szerokość 544, przycisk x 568. Tło `#2a2545`, ramka 3 px `#ffd166`, „Rozdział 3” / „Chapter 3”
@@ -378,3 +379,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-23 | Jeden ekran główny zamiast ekranu startowego i wyboru: tytuł, „Opanowane” i pasek krainy na górnym pasku mapy, wersja i build na dole; tytuł 24 px zamiast planowanych 22 px | mapa od razu po wczytaniu (W-109); Press Start 2P tylko w wielokrotnościach 8 px |
 | 2026-12-23 | Inny wygląd każdego poziomu kopalni: komora po obu stronach windy według ostatniej cyfry poziomu (barwy krainy i następnej), ściana i skały zależne od numeru poziomu, na złotej żyle 3× więcej złota w ścianie, zjazd obrazu w górę w 300 ms | poziomy wyglądały tak samo (W-108) |
 | 2026-12-24 | Bez ekranu z tytułem przy uruchamianiu; do pojawienia się mapy widać tylko kolor morza | ciemny ekran z tytułem mignął na chwilę i nic nie wnosił, tytuł jest na mapie (W-109) |
+| 2026-12-24 | Przycisk „Rozdział 3” i okienko „Wybierz rozdział” na ekranie głównym; w „Postępach” strzałki rozdziałów, strony kafelków i napisy w 2 liniach | gracz ćwiczy temat, który ma teraz w szkole (W-116, W-119) |
