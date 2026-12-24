@@ -8,7 +8,8 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 [Dom i rzeczy osobiste](#6-dom-i-rzeczy-osobiste) · [Ubrania](#7-ubrania) · [Jedzenie](#8-jedzenie) ·
 [Zwierzęta i przyroda](#9-zwierzęta-i-przyroda) · [Umiejętności i sport](#10-umiejętności-i-sport) ·
 [Dzień i czas wolny](#11-dzień-i-czas-wolny) · [Miasto, kraje i podróże](#12-miasto-kraje-i-podróże) ·
-[Przygody](#13-przygody) · [Wyrażenia](#14-wyrażenia) · [Gramatyka](#15-gramatyka)
+[Przygody](#13-przygody) · [Wyrażenia](#14-wyrażenia) · [Gramatyka](#15-gramatyka) ·
+[Rozszerzenie](#16-rozszerzenie)
 
 ## 1. Ludzie
 
@@ -762,9 +763,79 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 | Zagadnienie | Zasada | Przykłady |
 |---|---|---|
 | Tryb rozkazujący | Sam czasownik, bez osoby | Open the door! |
+| `Let's` | Propozycja: `Let's` + sam czasownik | Let's play a game! |
 | Present Simple: I, you, we, they | To, co robimy regularnie; przeczenie `don't`, pytanie `Do` | I get up at seven. We don't watch TV. Do you play chess? Yes, I do. |
 | Present Simple: he, she, it | Końcówka `-s`, `-es` lub `-ies`; przeczenie `doesn't`, pytanie `Does` | He plays chess. She watches TV. It flies. Does he cook? No, he doesn't. |
 | Present Continuous | am / is / are + czasownik z `-ing`; to, co dzieje się teraz | I'm reading. She isn't sleeping. |
 | Present Continuous: pytania | am / is / are na początku lub po What, Where | Are they swimming? What are you doing? |
 | Pisownia `-ing` | Znika nieme `-e`, czasem podwaja się spółgłoska | write → writing, swim → swimming |
 | Określenia czasu | `on` + dzień, `in` + pora dnia, `at` + godzina i `night` | on Monday, in the morning, at six o'clock, at night |
+
+## 16. Rozszerzenie
+
+Materiał dodatkowy, trudniejszy. Do gry dopiero po opanowaniu reszty.
+
+**Zakupy**
+
+| Angielski | Polski |
+|---|---|
+| ask a shop assistant | zapytać sprzedawcę |
+| take a shopping bag | wziąć torbę na zakupy |
+| order food | zamawiać jedzenie |
+
+**Relacje**
+
+| Angielski | Polski |
+|---|---|
+| help others | pomagać innym |
+| smile at people | uśmiechać się do ludzi |
+| share things | dzielić się rzeczami |
+| work in a team | pracować w zespole |
+| make friends | zaprzyjaźniać się |
+| say sorry | przepraszać |
+| spend time together | spędzać razem czas |
+| care about | troszczyć się o |
+| join in | przyłączyć się |
+
+**Wynalazki**
+
+| Angielski | Polski |
+|---|---|
+| invent a device | wynaleźć urządzenie |
+| build a robot | zbudować robota |
+| construct a building | wznieść budynek |
+| creative | twórczy |
+| modern | nowoczesny |
+| simple | prosty |
+| useful | przydatny |
+
+**Media**
+
+| Angielski | Polski |
+|---|---|
+| watch a TV programme | oglądać program telewizyjny |
+| read the news | czytać wiadomości |
+| turn on the radio | włączyć radio |
+
+**Ogród**
+
+| Angielski | Polski |
+|---|---|
+| apple tree | jabłoń |
+| bench | ławka |
+| birdhouse | budka dla ptaków |
+| fence | płot |
+| gate | furtka, brama |
+| colourful | kolorowy |
+| comfortable | wygodny |
+| fresh | świeży |
+| tiny | malutki |
+
+**Gramatyka dodatkowa**
+
+| Zagadnienie | Zasada | Przykłady |
+|---|---|---|
+| `too` + przymiotnik | „Za bardzo” | It's too big. |
+| Przysłówki częstotliwości | always, usually, often, sometimes, never; przed czasownikiem | I often read. |
+| `like` + `-ing` | Co lubimy robić | I like swimming. I don't like cooking. |
+| `want to` | Co chcemy zrobić | I want to build a robot. |
