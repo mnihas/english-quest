@@ -9,7 +9,7 @@
 
 import type { EnemyVoice } from './types';
 
-/** Język wymowy angielskich słówek. en-GB pasuje do podręcznika Stay Brainy. */
+/** Język wymowy angielskich słówek. Gra uczy brytyjskiej odmiany (en-GB). */
 const SPEECH_LANG = 'en-GB';
 
 /** Język polskich kwestii wrogów — mają brzmieć jak postać z kreskówki po polsku. */

@@ -225,7 +225,7 @@ export class BattleAnimations {
   }
 
   /** Karta leci ze stosu do ręki i odwraca się (scaleX 0 → 1). */
-  animateDrawnCards(): void {
+  animateDrawnCards(onComplete?: () => void): void {
     this.drawAnimToken += 1;
     const token = this.drawAnimToken;
     if (this.pendingDrawIds.length === 0) {
@@ -233,6 +233,7 @@ export class BattleAnimations {
         this.drawAnimating = false;
         this.onDrawAnimatingChange();
       }
+      onComplete?.();
       return;
     }
     const ids = this.pendingDrawIds;
@@ -246,6 +247,7 @@ export class BattleAnimations {
       if (token !== this.drawAnimToken) return;
       this.drawAnimating = false;
       this.onDrawAnimatingChange();
+      onComplete?.();
     });
 
     const hand = this.getHand();

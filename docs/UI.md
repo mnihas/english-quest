@@ -114,6 +114,29 @@ zamiast „COMBO xN”.
   i jego pasek schowane. „Wygrana!” i podsumowanie: zadane obrażenia, najdłuższa seria.
 - **Koniec runy**: „Wygrana!” albo „Przegrana...”, liczba dobrych odpowiedzi, „Nowy rekord!”, przyciski „Jeszcze raz” (ta sama gra) i „Wróć” (ekran wyboru).
 
+### 3.4 Tło areny (W-114)
+
+`src/ui/arenaBackdrop.ts`, rysunek z `src/data/arenaArt.json`. Jeden piksel rysunku to 3 piksele gry (`ART_SCALE`).
+
+- **Obraz:** `rows` to segment o szerokości `width`; lewy brzeg środkowego segmentu wypada w `floor(szerokość / 2) − width / 2` (w dużych pikselach), dalej powtarza się w obie strony. Poniżej ostatniego wiersza powtarzają się wiersze od `repeatFromRow` (ciemna podłoga pod kartami, na iPadzie aż do dołu ekranu).
+- **Widownia:** wpis `crowd` = `[x w segmencie, y, numer koszuli z shirts, numer z looks]`, `looks` = `[skóra, włosy]`. Przy `top = y − 6` każda osoba to prostokąty (x, y, szerokość, wysokość):
+
+  | Część | Prostokąty |
+  |---|---|
+  | obrys (`outline`) | (x−4, top−1, 8, 8), (x−5, top+6, 10, 6) |
+  | twarz | (x−3, top, 6, 6) |
+  | włosy | (x−3, top, 6, 2), (x−3, top+2, 1, 2), (x+2, top+2, 1, 2) |
+  | oczy (`outline`) | (x−2, top+3, 1, 1), (x+1, top+3, 1, 1) |
+  | koszula | (x−4, top+7, 8, 4) |
+
+  Trzy grupy na przemian podskakują o 1 duży piksel (230 ms w górę i z powrotem, co 700 ms, przesunięte o 240 ms).
+- **Tabliczki** (`#14121f`): pasek górny na całą szerokość 0.9 i pod nim linia 3 px `#3f2631`; blok wroga 0.86 od zapowiedzi akcji do końca paska życia (46 px w lewo od nazwy, 6 px w prawo i w dół, róg 8).
+- **Tablica na środku** `#1b1730` 0.9, róg 10: od 1 px nad napisem „Twoja tura…” do 4 px pod stołem, po 8 px szersza z obu stron stołu. Przerywana ramka stołu bez zmian.
+- **Cienie** pod bohaterem i wrogiem: elipsa 112×16, `#3f2631` 0.35, środek 5 px nad dołem postaci.
+- **Nagroda i koniec runy:** cała arena pod warstwą `#14121f` 0.78, bez tabliczek i cieni.
+- **Wylatujące napisy** (`floatingText.ts`): obrys `#14121f` 6 px, margines 4.
+- Głębokość poniżej wszystkich obiektów sceny (od −10 do −7).
+
 ## 4. Animacje (200–300 ms)
 
 - Dobranie: karta leci ze stosu do ręki. Zagranie: z ręki na stół.
@@ -163,6 +186,16 @@ poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY (kafelki Kenney, które są już w repo).
 
 - **Ekran wyboru** (`MenuScene`, `src/systems/menuLayout.ts`): to jest ekran główny (5). Pasek krainy (4 odcienie: nowe, poznane, utrwalone, opanowane) z napisem „Opanowane X z Y” stoi na górnym pasku razem z tytułem; niżej dwa pola min. 280×200 „Arena” (najdłuższa seria) i „Kopalnia” (rekord głębokości i medal): góra pola to miejsce na mapie wyspy, dół to tabliczka 168 px z ikoną, napisami i przyciskiem „Graj” (W-104, `src/systems/worldMapArt.ts`, `src/ui/worldMap.ts`); zębatka ustawień w prawym górnym rogu. Lista gier jest w `src/data/games.json` — następna mini gra to wpis w danych. Ekran otwiera się od razu po wczytaniu gry.
+- **Drzewa na mapie** (W-113): z `src/data/worldTrees.json`, rysowane od najmniejszego y stopy. Każde drzewo to 2 kawałki kafelków Tiny Town (kafelek, wiersze od–do włącznie, przesunięcie y względem stopy):
+
+  | Rodzaj | Korona | Dół z pniem |
+  |---|---|---|
+  | `tallGreen` | 4, wiersze 0–15, y −31 | 16, wiersze 0–14, y −15 |
+  | `tallGold` | 3, wiersze 0–15, y −31 | 15, wiersze 0–14, y −15 |
+  | `smallGreen` | 28, wiersze 0–15, y −19 | 16, wiersze 12–14, y −3 |
+  | `smallGold` | 27, wiersze 0–15, y −19 | 16, wiersze 12–14, y −3 |
+  | `round` | 5, wiersze 0–15, y −19 | 16, wiersze 11–14, y −4 |
+
 - **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: nazwa krainy podziemi (przed wyprawą „KOPALNIA”), rekord, „?” (samouczek, W-106), wyciszenie. Tło, skały i kilof: W-105, `src/systems/mineArt.ts`, `src/ui/mineBackdrop.ts`; jeden piksel grafiki to 3 piksele gry. Komora po obu stronach przycisku windy (prawa odbita w poziomie, za skałami i napisami) zależy od ostatniej cyfry poziomu (`src/data/mineRooms.json`, barwy z krainy, a kryształy i brama z następnej; w Skarbcu z tej samej); na poziomach 5, 10, 15… w ścianie jest trzy razy więcej złotego kruszcu (W-108). Po lewej poziom, ruda, pęknięcia (0–3) i bohater 112×112 z kilofem; na górze środka drewniana tablica ze słowem po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) jako bryły z kruszcem, z angielskim napisem na ciemnej tabliczce (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Ściana, kruszec w niej i kształt skał zależą od numeru poziomu; ten sam poziom wygląda zawsze tak samo, a skały nadal nie podpowiadają odpowiedzi. Po dobrej skale obraz i komory przesuwają się w górę przez 300 ms (w blokadzie 350 ms), skały z napisami zostają, tekstury poprzedniego poziomu są zwalniane. Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s. Przy każdej wybranej skale bohater robi zamach kilofa (przy złej bez odłamków), stuk młota gra od razu, a `correct`/`wrong` 120 ms później; po dobrej skale słowo czyta się 200 ms po dotknięciu (W-107).
 - **Lampa** (od poziomu 11): pasek, który się skraca (10 s na słowo, 20 s na zdanie); ostatnie 3 s migają. Stoi, gdy widać parę słów po pomyłce albo gra jest w tle. Koniec czasu = zła skała.
 - **Pęknięcie:** ekran krótko drży, na stropie zostaje większa rysa (obok lampy, nie na niej); po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).

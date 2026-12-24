@@ -13,7 +13,7 @@ export interface Word {
   en: string;
   /** Tłumaczenie po polsku, np. "kurtka". */
   pl: string;
-  /** Rozdział podręcznika Stay Brainy 4 (0 = Welcome). */
+  /** Numer rozdziału gry (0 = Wstęp). */
   unit: number;
   /** Temat słownictwa, np. "clothes". */
   topic: string;
@@ -37,7 +37,7 @@ export interface WordsData {
  */
 export interface MineData {
   version: number;
-  /** Rozdział podręcznika, którego słówka trafiają do kopalni. */
+  /** Rozdział gry, którego słówka trafiają do kopalni. */
   unit: number;
   /** Liczba skał na poziomach 1–10. */
   rocks: number;
@@ -171,7 +171,7 @@ export interface Sentence {
   wrong: WrongAnswers;
   /** Tłumaczenie zdania po polsku. */
   pl: string;
-  /** Rozdział podręcznika Stay Brainy 4 (0 = Welcome). */
+  /** Numer rozdziału gry (0 = Wstęp). */
   unit: number;
   /** Zagadnienie gramatyczne, np. "possessive adjectives". */
   grammar: string;
@@ -349,6 +349,41 @@ export interface GameEntry {
 export interface GamesData {
   version: number;
   games: GameEntry[];
+}
+
+/** Rodzaj drzewa na mapie wyspy (W-113). Części rysuje `worldMapArt.ts`. */
+export type WorldTreeKind = 'tallGreen' | 'tallGold' | 'smallGreen' | 'smallGold' | 'round';
+
+/** Jedno drzewo z worldTrees.json: rodzaj, x lewej krawędzi i y stopy (wiersz pod pniem). */
+export interface WorldTree {
+  kind: WorldTreeKind;
+  x: number;
+  y: number;
+}
+
+/** Zawartość pliku src/data/worldTrees.json — wpis `[rodzaj, x, y]`. */
+export interface WorldTreesData {
+  version: number;
+  trees: Array<[WorldTreeKind, number, number]>;
+}
+
+/** Jedna osoba widowni areny: [x w segmencie, y, numer koszuli, numer wyglądu]. */
+export type ArenaCrowdEntry = [number, number, number, number];
+
+/** Zawartość pliku src/data/arenaArt.json (W-114). */
+export interface ArenaArtData {
+  version: number;
+  /** Szerokość segmentu muru w dużych pikselach. */
+  width: number;
+  /** Od którego wiersza powtarza się ciemna podłoga pod kartami. */
+  repeatFromRow: number;
+  palette: Record<string, string>;
+  shirts: string[];
+  /** Pary [skóra, włosy] dla widowni. */
+  looks: Array<[string, string]>;
+  outline: string;
+  crowd: ArenaCrowdEntry[];
+  rows: string[];
 }
 
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */

@@ -8,8 +8,9 @@ Jeśli polecenie użytkownika jest sprzeczne z tym plikiem, zapytaj, zanim zaczn
 - Karciana gra roguelike w stylu pixel-art 16-bit do nauki angielskiego dla 10-latka (4 klasa SP, poziom A1).
 - Runa = losowy tor kart (wrogowie, skrzynie, ognisko, kupiec, boss). Walka = budowanie talii kart:
   kartę zagrywa się poprawną odpowiedzią na słowo po angielsku. Aktualne zasady są w `docs/GDD.md`.
-- Krainy odpowiadają rozdziałom podręcznika Stay Brainy 4. Z podręcznika bierzemy TYLKO tematy i słówka,
-  nigdy tekstów, ćwiczeń ani ilustracji (prawa autorskie; gra może być kiedyś publiczna).
+- Kraina = rozdział gry, czyli grupa tematów (np. ubrania, jedzenie) na poziomie A1. Zdania i teksty piszemy sami.
+  Nie kopiujemy cudzych tekstów, ćwiczeń, ilustracji ani gotowych list słówek i nie wpisujemy do repo
+  nazw podręczników ani wydawnictw (W-75).
 - Użytkownik (Michał) nie programuje na co dzień. Ty piszesz kod, on testuje grę. Tłumacz zmiany prostym
   językiem po polsku.
 
@@ -100,7 +101,7 @@ tests/               testy Vitest dla src/systems
 { "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null }
 ```
 
-`unit` = rozdział Stay Brainy 4 (0 = Welcome). Pytania są generowane z tych danych w `questions.ts`.
+`unit` = numer rozdziału gry (0 = Wstęp). Pytania są generowane z tych danych w `questions.ts`.
 
 ## Oszczędzanie kontekstu (czas i koszt)
 
