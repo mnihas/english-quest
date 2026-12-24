@@ -354,7 +354,8 @@ po każdej dobrej odpowiedzi, a album, rekordowe okazy i pora dnia powód, żeby
 przystań z areną i kopalnią.
 
 **Ryby:** 18 gatunków, po 6 na odległość. Niektóre pływają tylko rano albo wieczorem; ryba, której nie ma
-jeszcze w albumie, trafia się 3 razy częściej. Wszystkie liczby są w `src/data/harbour.json`.
+jeszcze w albumie, trafia się 3 razy częściej. Na haczyku jest ta ryba,
+której cień gracz wybrał (W-152). Wszystkie liczby są w `src/data/harbour.json`.
 Ceny i trudność holu pochodzą z wyliczeń, do sprawdzenia w grze.
 
 ### 8.8 Bazar (W-100, W-145–W-150)
