@@ -243,7 +243,7 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 | Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
 | „Osiągnięcia” | 700, 9, 248×58 | przycisk z monetą i liczbą zdobytych (5.9) |
 | Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz z nazwą zestawu między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
-| Rekordy | 638, 76, 310×206 | 6 wierszy: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
+| Rekordy | 638, 76, 310×206 | 7 wierszy: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 22 px |
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
 
 - **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
@@ -464,6 +464,8 @@ i stojak 696, 364, 244×142 z miejscami 64×98 co 74 px; zamknięte miejsce ma p
 
 ### 5.8 Mapa z trzema grami (W-133)
 
+Mapa ma dziś cztery gry i się przesuwa: zmiany w stosunku do tego opisu są w 5.10.
+
 Liczby sprawdzone w próbnej wersji: wszystkie testy mapy przechodzą. Pliki `worldMapArt.ts` i `worldMap.ts`:
 
 - `WORLD_DOORS`: arena x 109, forge x 214, mine x 331; `ARENA_X` 61.
@@ -502,6 +504,24 @@ Scena `Achievements`, układ w `src/systems/achievementsLayout.ts`, tło `#14121
 - **Komunikat po grze:** `src/ui/achievementBanner.ts`, 420×84, ramka 4 px `#ffd166`, obrazek ×4, dźwięk `stars`,
   znika po 6 s. Arena: pod przyciskami. Kopalnia: nad przyciskami. Kuźnia: obok karty.
 
+### 5.10 Przystań (W-99, W-138–W-144)
+
+Scena `Harbour`, układ w `src/systems/harbourLayout.ts`, widoki w `src/ui/harbour*.ts`. Wszystko rysuje kod gry.
+
+- **Tło:** niebo w kolorze pory dnia (rano, dzień, wieczór), fale od y = 196, pomost z bohaterem po lewej.
+  Szersze niż 960 px okno pokazuje więcej morza.
+- **Pomost** (pierwszy ekran): „Wypłyń!”, kosz z liczbą ryb i ich wartością, „Sprzedaj”, „Zupa”, „Kanapka”,
+  „Album ryb”, „Szopa rybacka”, monety. Pod „?” samouczek.
+- **Wyprawa:** góra 62 px: wyjście, numer rzutu, kosz. Najpierw wybór odległości, potem „Słuchaj” i „Wolno”
+  i ryby ze znaczeniami na tabliczkach. Ryby kołyszą się o 34 px i nigdy na siebie nie nachodzą.
+- **Hol:** pionowy tor z zielonym polem i rybą, obok pasek postępu. Działa dotknięcie w dowolnym miejscu ekranu.
+- **Wynik rzutu:** ryba, długość w cm, „Nowy gatunek!” albo „nowy rekord!”, para słów PL i EN.
+- **Album:** 18 pól, po 6 na odległość; niezłowione jako ciemny kształt.
+- **Mapa główna:** wyspa ma 580 px szerokości (środek x = 220), przystań na wschodnim brzegu: drzwi x = 436,
+  pomost 404, 139, 86×12, rybak z wędką. Pola gier w jednym rzędzie co `cardStep`, 3 widoczne, gdy każde ma
+  co najmniej 280 px. Strzałki 48×64 po bokach pokazują się tylko wtedy, gdy jest dokąd przesunąć.
+  Ruch ponad 14 px to przesuwanie, a nie dotknięcie pola.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
@@ -535,3 +555,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Animowana lekcja this / that / these / those przed pierwszym takim pytaniem w kopalni i pod przyciskiem w „Jak grać?” | ruch pokazuje różnicę blisko i daleko, jeden i kilka, lepiej niż opis (W-122) |
 | 2026-12-24 | Kuźnia na mapie między areną i kopalnią, bez dwóch domów; w „Postępach” 6 rekordów (album i medal kuźni), wiersze po 25 px | nowa mini gra (W-101, W-133) |
 | 2026-12-24 | Ekran „Osiągnięcia” z przyciskiem w „Postępach”, komunikat na podsumowaniu trzech gier | cele na dłużej niż jedna gra (W-135–W-137) |
+| 2026-12-24 | Przystań na mapie, pola gier w jednym rzędzie przesuwanym palcem albo strzałkami; w „Postępach” 7. rekord „Album ryb”, wiersze 22 px | nowa mini gra, a cztery pola nie mieszczą się obok siebie na telefonie (W-99, W-144) |

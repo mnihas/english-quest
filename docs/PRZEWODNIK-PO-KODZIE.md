@@ -49,6 +49,7 @@ przeglądarka
                    └─ MenuScene   ekran główny: mapa wyspy, wybór: Arena (walka) albo Kopalnia
                         ├─ BattleScene   cała walka (walka z wrogami na karcie)
                         ├─ ForgeScene    kuźnia zdań
+                        ├─ HarbourScene  przystań, słuchanie i łowienie
                         ├─ AchievementsScene  osiągnięcia (z „Postępów”)
                         └─ MineScene     kopalnia słówek
 ```
@@ -195,8 +196,9 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 - `BootScene.ts`: wczytanie plików, bez napisów; od razu przechodzi do `MenuScene`. Krótka, dobra na początek.
 - `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
-- `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i polami Arena/Kopalnia.
+- `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i przesuwanym rzędem pól gier.
 - `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
+- `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`.
 - `AchievementsScene.ts`: osiągnięcia (W-136); lista w `data/achievements.json`, zasady w `systems/achievements.ts`, komunikat po grze w `ui/achievementBanner.ts`.
 - `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań), korzysta z tych samych klocków `ui/`.
 

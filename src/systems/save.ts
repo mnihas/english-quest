@@ -17,9 +17,12 @@ import { createEmptyMineSave, isMedal } from './mine';
 import type { MineChapterState, MineSave } from './mine';
 import { createEmptyForgeSave, sanitizeForgeSave } from './forgeAlbum';
 import type { ForgeSave } from './forgeAlbum';
-import { FORGE_DATA, MINE_DATA } from './gameData';
+import { FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
+import { createEmptyHarbourSave, sanitizeHarbourSave } from './harbourSave';
+import type { HarbourSave } from './harbourSave';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
+import { safeCount } from './upgrades';
 import { sanitizeUpgrades } from './workshop';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
@@ -58,6 +61,12 @@ export interface SaveData {
   forge: ForgeSave;
   /** Czy gracz widział już samouczek kuźni (W-132). */
   forgeTutorialSeen: boolean;
+  /** Album ryb, kosz, szopa i posiłki przystani (W-139–W-141). */
+  harbour: HarbourSave;
+  /** Czy gracz widział już samouczek przystani. */
+  harbourTutorialSeen: boolean;
+  /** Monety wspólne dla całej wioski. */
+  coins: number;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
   days: DaysMap;
   /** Zdobyte osiągnięcia i znaczniki do nich (W-135). */
@@ -82,6 +91,9 @@ export function createEmptySave(): SaveData {
     mine: createEmptyMineSave(),
     forge: createEmptyForgeSave(FORGE_DATA),
     forgeTutorialSeen: false,
+    harbour: createEmptyHarbourSave(),
+    harbourTutorialSeen: false,
+    coins: 0,
     days: {},
     achievements: createEmptyAchievements(),
   };
@@ -270,6 +282,9 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.
     forge: sanitizeForgeSave(value.forge, FORGE_DATA),
     forgeTutorialSeen: value.forgeTutorialSeen === true,
+    harbour: sanitizeHarbourSave(value.harbour, HARBOUR_DATA),
+    harbourTutorialSeen: value.harbourTutorialSeen === true,
+    coins: safeCount(value.coins),
     days: sanitizeDays(value.days),
     achievements: sanitizeAchievements(value.achievements),
   };

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "fish": [
+    { "id": "sardine", "pl": "Sardynka", "en": "sardine", "zone": "shallow", "coins": 4, "cm": [12, 25], "time": "any" },
+    { "id": "carp", "pl": "Karp", "en": "carp", "zone": "shallow", "coins": 5, "cm": [30, 70], "time": "any" },
+    { "id": "perch", "pl": "Okoń", "en": "perch", "zone": "shallow", "coins": 6, "cm": [15, 40], "time": "any" },
+    { "id": "crab", "pl": "Krab", "en": "crab", "zone": "shallow", "coins": 6, "cm": [8, 20], "time": "any" },
+    { "id": "trout", "pl": "Pstrąg", "en": "trout", "zone": "shallow", "coins": 8, "cm": [20, 55], "time": "morning" },
+    { "id": "goldfish", "pl": "Złota rybka", "en": "goldfish", "zone": "shallow", "coins": 12, "cm": [6, 18], "time": "evening" },
+    { "id": "herring", "pl": "Śledź", "en": "herring", "zone": "bay", "coins": 9, "cm": [18, 35], "time": "any" },
+    { "id": "cod", "pl": "Dorsz", "en": "cod", "zone": "bay", "coins": 10, "cm": [40, 95], "time": "any" },
+    { "id": "salmon", "pl": "Łosoś", "en": "salmon", "zone": "bay", "coins": 11, "cm": [50, 110], "time": "any" },
+    { "id": "jellyfish", "pl": "Meduza", "en": "jellyfish", "zone": "bay", "coins": 12, "cm": [15, 45], "time": "any" },
+    { "id": "pike", "pl": "Szczupak", "en": "pike", "zone": "bay", "coins": 15, "cm": [45, 115], "time": "morning" },
+    { "id": "eel", "pl": "Węgorz", "en": "eel", "zone": "bay", "coins": 22, "cm": [50, 120], "time": "evening" },
+    { "id": "tuna", "pl": "Tuńczyk", "en": "tuna", "zone": "deep", "coins": 18, "cm": [90, 240], "time": "any" },
+    { "id": "ray", "pl": "Płaszczka", "en": "ray", "zone": "deep", "coins": 20, "cm": [60, 180], "time": "any" },
+    { "id": "squid", "pl": "Kałamarnica", "en": "squid", "zone": "deep", "coins": 22, "cm": [40, 150], "time": "any" },
+    { "id": "octopus", "pl": "Ośmiornica", "en": "octopus", "zone": "deep", "coins": 24, "cm": [40, 130], "time": "any" },
+    { "id": "swordfish", "pl": "Miecznik", "en": "swordfish", "zone": "deep", "coins": 30, "cm": [150, 320], "time": "morning" },
+    { "id": "shark", "pl": "Rekin", "en": "shark", "zone": "deep", "coins": 45, "cm": [180, 450], "time": "evening" }
+  ],
+  "weights": { "any": 3, "morning": 2, "evening": 1, "undiscovered": 3 },
+  "choices": { "shallow": 3, "bay": 4, "deep": 3 },
+  "missedReturnsAfter": 2,
+  "reel": {
+    "startProgress": 0.35,
+    "leakPerSecond": 0.16,
+    "biteSeconds": 0.7,
+    "firstListenBonus": 6,
+    "difficulty": { "shallow": 0.5, "bay": 0.8, "deep": 1.1 }
+  },
+  "repeatedSizePercent": 70,
+  "bottle": { "afterCast": 4, "words": 3, "choices": 5, "coins": 30 },
+  "meals": { "soup": 3, "sandwich": 2 },
+  "upgrades": {
+    "masteredWordsForTop": 10,
+    "rod": { "prices": [60, 200, 500], "zonePercent": [36, 42, 48, 54] },
+    "reel": { "prices": [80, 250, 600], "seconds": [4, 3.4, 2.9, 2.5] },
+    "bait": { "prices": [120, 400], "casts": [8, 10, 12] }
+  }
+}

@@ -106,6 +106,6 @@ describe('okienko „Wybierz zestaw” (W-116)', () => {
 
   it('okienko, ustawienia i start gry nie działają naraz', () => {
     expect(menuScene).toMatch(/isBusy\(\): boolean \{[\s\S]*starting[\s\S]*settingsOverlay\.isOpen\(\)[\s\S]*chapterPicker\.isOpen\(\)/);
-    expect(menuScene.match(/if \(this\.isBusy\(\)\) return;/g)).toHaveLength(4);
+    expect(menuScene.match(/if \(this\.isBusy\(\)\) return;/g)).toHaveLength(5);
   });
 });

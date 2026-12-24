@@ -1632,6 +1632,310 @@
     "achievements.days10.goal": {
       "pl": "Traf coś w 10 różnych dniach.",
       "en": "Get something right on 10 different days."
+    },
+    "menu.harbour": {
+      "pl": "Przystań",
+      "en": "Harbour"
+    },
+    "menu.harbourDetail": {
+      "pl": "Album ryb: {n} z {all}",
+      "en": "Fish album: {n} of {all}"
+    },
+    "stats.harbourAlbum": {
+      "pl": "Album ryb",
+      "en": "Fish album"
+    },
+    "harbour.title": {
+      "pl": "Przystań",
+      "en": "Harbour"
+    },
+    "harbour.coins": {
+      "pl": "Monety: {n}",
+      "en": "Coins: {n}"
+    },
+    "harbour.intro": {
+      "pl": "Łap ryby ze słuchu, a potem sprzedaj je albo ugotuj.",
+      "en": "Catch fish by ear, then sell them or cook them."
+    },
+    "harbour.summary": {
+      "pl": "Złowione: {n} z {all}. Dobrze usłyszane: {heard} z {all}.",
+      "en": "Caught: {n} of {all}. Heard well: {heard} of {all}."
+    },
+    "harbour.basketEmpty": {
+      "pl": "Kosz jest pusty. Wypłyń na ryby!",
+      "en": "The basket is empty. Go fishing!"
+    },
+    "harbour.sell": {
+      "pl": "Sprzedaj: +{n}",
+      "en": "Sell: +{n}"
+    },
+    "harbour.sellNote": {
+      "pl": "monet za cały kosz",
+      "en": "coins for the whole basket"
+    },
+    "harbour.soup": {
+      "pl": "Zupa: {n} ryby",
+      "en": "Soup: {n} fish"
+    },
+    "harbour.soupReady": {
+      "pl": "Zupa gotowa",
+      "en": "Soup is ready"
+    },
+    "harbour.soupNote": {
+      "pl": "+1 serce w następnej walce na arenie",
+      "en": "+1 heart in the next arena fight"
+    },
+    "harbour.sandwich": {
+      "pl": "Kanapka: {n} ryby",
+      "en": "Sandwich: {n} fish"
+    },
+    "harbour.sandwichReady": {
+      "pl": "Kanapka gotowa",
+      "en": "Sandwich is ready"
+    },
+    "harbour.sandwichNote": {
+      "pl": "strop w kopalni wytrzyma 1 pęknięcie więcej",
+      "en": "the mine roof takes 1 more crack"
+    },
+    "harbour.start": {
+      "pl": "Wypłyń!",
+      "en": "Set sail!"
+    },
+    "harbour.album": {
+      "pl": "Album ryb",
+      "en": "Fish album"
+    },
+    "harbour.shed": {
+      "pl": "Szopa rybacka",
+      "en": "Fishing shed"
+    },
+    "harbour.cast": {
+      "pl": "Rzut {n} z {all}",
+      "en": "Cast {n} of {all}"
+    },
+    "harbour.basket": {
+      "pl": "Kosz: {n}",
+      "en": "Basket: {n}"
+    },
+    "harbour.choose": {
+      "pl": "Jak daleko zarzucasz?",
+      "en": "How far do you cast?"
+    },
+    "harbour.time.morning": {
+      "pl": "Jest rano. Niektóre ryby biorą tylko teraz!",
+      "en": "It is morning. Some fish bite only now!"
+    },
+    "harbour.time.day": {
+      "pl": "Jest dzień. Niektóre ryby biorą tylko rano albo wieczorem.",
+      "en": "It is daytime. Some fish bite only in the morning or evening."
+    },
+    "harbour.time.evening": {
+      "pl": "Jest wieczór. Niektóre ryby biorą tylko teraz!",
+      "en": "It is evening. Some fish bite only now!"
+    },
+    "harbour.soundOff": {
+      "pl": "Włącz dźwięk, żeby łowić ze słuchu.",
+      "en": "Turn the sound on to fish by ear."
+    },
+    "harbour.zone.shallow": {
+      "pl": "Płycizna",
+      "en": "Shallows"
+    },
+    "harbour.zone.bay": {
+      "pl": "Zatoka",
+      "en": "Bay"
+    },
+    "harbour.zone.deep": {
+      "pl": "Głębina",
+      "en": "Deep sea"
+    },
+    "harbour.zoneNote.shallow": {
+      "pl": "słyszysz słowo",
+      "en": "you hear a word"
+    },
+    "harbour.zoneNote.bay": {
+      "pl": "podobne słowa",
+      "en": "similar words"
+    },
+    "harbour.zoneNote.deep": {
+      "pl": "całe zdanie",
+      "en": "a whole sentence"
+    },
+    "harbour.zoneCoins": {
+      "pl": "{from}–{to} monet",
+      "en": "{from}–{to} coins"
+    },
+    "harbour.throw": {
+      "pl": "Zarzuć",
+      "en": "Cast"
+    },
+    "harbour.listen": {
+      "pl": "Słuchaj",
+      "en": "Listen"
+    },
+    "harbour.slow": {
+      "pl": "Wolno",
+      "en": "Slow"
+    },
+    "harbour.which": {
+      "pl": "Która ryba to mówi? Dotknij jej.",
+      "en": "Which fish says it? Tap it."
+    },
+    "harbour.bite": {
+      "pl": "Bierze!",
+      "en": "It bites!"
+    },
+    "harbour.hold": {
+      "pl": "Trzymaj palec: pole w górę. Puść: w dół.",
+      "en": "Hold: the field goes up. Let go: down."
+    },
+    "harbour.newSpecies": {
+      "pl": "Nowy gatunek!",
+      "en": "New species!"
+    },
+    "harbour.caught": {
+      "pl": "Złowiona!",
+      "en": "Caught!"
+    },
+    "harbour.size": {
+      "pl": "{n} cm",
+      "en": "{n} cm"
+    },
+    "harbour.sizeRecord": {
+      "pl": "{n} cm, nowy rekord!",
+      "en": "{n} cm, a new record!"
+    },
+    "harbour.missed": {
+      "pl": "Ta ryba mówiła co innego",
+      "en": "That fish said something else"
+    },
+    "harbour.escaped": {
+      "pl": "Uciekła tuż przy pomoście!",
+      "en": "It got away right by the pier!"
+    },
+    "harbour.itWas": {
+      "pl": "Słychać było:",
+      "en": "You heard:"
+    },
+    "harbour.next": {
+      "pl": "Dalej",
+      "en": "Next"
+    },
+    "harbour.bottle.title": {
+      "pl": "List w butelce",
+      "en": "Letter in a bottle"
+    },
+    "harbour.bottle.goal": {
+      "pl": "Dotknij 3 rzeczy w kolejności, w jakiej je słyszysz.",
+      "en": "Tap 3 things in the order you hear them."
+    },
+    "harbour.bottle.won": {
+      "pl": "Skarb z butelki: +{n} monet",
+      "en": "Bottle treasure: +{n} coins"
+    },
+    "harbour.bottle.lost": {
+      "pl": "Było: {words}",
+      "en": "It was: {words}"
+    },
+    "harbour.albumCount": {
+      "pl": "Gatunki: {n} z {all}",
+      "en": "Species: {n} of {all}"
+    },
+    "harbour.unknown": {
+      "pl": "Nieznana ryba",
+      "en": "Unknown fish"
+    },
+    "harbour.best": {
+      "pl": "największa: {cm} cm, cena: {n}",
+      "en": "biggest: {cm} cm, price: {n}"
+    },
+    "harbour.bites.any": {
+      "pl": "bierze o każdej porze",
+      "en": "bites at any time"
+    },
+    "harbour.bites.morning": {
+      "pl": "bierze tylko rano",
+      "en": "bites only in the morning"
+    },
+    "harbour.bites.evening": {
+      "pl": "bierze tylko wieczorem",
+      "en": "bites only in the evening"
+    },
+    "harbour.shed.rod": {
+      "pl": "Wędka",
+      "en": "Rod"
+    },
+    "harbour.shed.rod.desc": {
+      "pl": "Większe zielone pole w holu:",
+      "en": "A bigger green field:"
+    },
+    "harbour.shed.reel": {
+      "pl": "Kołowrotek",
+      "en": "Reel"
+    },
+    "harbour.shed.reel.desc": {
+      "pl": "Szybsze zwijanie żyłki:",
+      "en": "Faster reeling:"
+    },
+    "harbour.shed.bait": {
+      "pl": "Pudełko na przynęty",
+      "en": "Bait box"
+    },
+    "harbour.shed.bait.desc": {
+      "pl": "Więcej rzutów w wyprawie:",
+      "en": "More casts per trip:"
+    },
+    "harbour.shed.valueZone": {
+      "pl": "{n}%",
+      "en": "{n}%"
+    },
+    "harbour.shed.coinsLabel": {
+      "pl": "Monety:",
+      "en": "Coins:"
+    },
+    "harbour.exit.title": {
+      "pl": "Skończyć wyprawę?",
+      "en": "End the trip?"
+    },
+    "harbour.exit.body": {
+      "pl": "Złowione ryby zostają w koszu.",
+      "en": "You keep the fish you caught."
+    },
+    "harbour.exit.stay": {
+      "pl": "Łów dalej",
+      "en": "Keep fishing"
+    },
+    "harbour.exit.leave": {
+      "pl": "Wracam",
+      "en": "Go back"
+    },
+    "harbour.tutorial.page1": {
+      "pl": "Posłuchaj angielskiego słowa i dotknij ryby, która je mówi.",
+      "en": "Listen to the English word and tap the fish that says it."
+    },
+    "harbour.tutorial.page2": {
+      "pl": "Im dalej zarzucasz, tym trudniej, ale ryby są cenniejsze!",
+      "en": "The farther you cast, the harder it gets, but the fish are worth more!"
+    },
+    "harbour.tutorial.page3": {
+      "pl": "Trzymaj palec, żeby podnieść zielone pole. Ryba ma być w środku!",
+      "en": "Hold your finger to lift the green field. Keep the fish inside!"
+    },
+    "harbour.tutorial.page4": {
+      "pl": "Słuchaj, ile chcesz. Za pierwszym razem pole i ryby są większe.",
+      "en": "Listen as often as you like. The first try gives bigger fields and fish."
+    },
+    "harbour.tutorial.page5": {
+      "pl": "Ryby sprzedaj albo ugotuj: zupa pomaga na arenie, kanapka w kopalni.",
+      "en": "Sell or cook fish: soup helps in the arena, a sandwich in the mine."
+    },
+    "battle.soup": {
+      "pl": "Zupa rybna: +1 serce!",
+      "en": "Fish soup: +1 heart!"
+    },
+    "mine.sandwich": {
+      "pl": "Kanapka: strop wytrzyma więcej!",
+      "en": "Sandwich: the roof holds longer!"
     }
   }
 }

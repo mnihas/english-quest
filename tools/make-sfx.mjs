@@ -151,6 +151,15 @@ const SOUNDS = {
       { wave: 'noise', from: 1, to: 1, ms: 220, volume: 0.18 },
     ],
   },
+
+  // Plusk spławika albo ryby: chlapnięcie i krótkie bulgnięcie (300 ms).
+  splash: {
+    segments: [
+      { wave: 'noise', from: 1, to: 1, ms: 90, volume: 0.5 },
+      { wave: 'noise', from: 1, to: 1, ms: 90, volume: 0.22 },
+      { wave: 'triangle', from: 300, to: 620, ms: 120, volume: 0.5 },
+    ],
+  },
 };
 
 /** Syntezuje dźwięk do tablicy próbek [-1, 1]. */

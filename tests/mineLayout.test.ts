@@ -35,7 +35,7 @@ describe('layoutMine (W-94, W-95)', () => {
           hasTimeLimit: true,
           hasProximity: true,
           prompt: longestSentence,
-          maxCracks: 5,
+          maxCracks: 6,
         });
 
         it('górny pasek 0–44, wyciszenie i „?” 44×44, nic się nie przecina', () => {

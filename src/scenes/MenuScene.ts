@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import { FORGE_DATA, GAMES, chapterWords } from '../systems/gameData';
+import { FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
-import { layoutMenu } from '../systems/menuLayout';
+import { layoutMenu, scrollToCard, snapScroll, type MenuLayout } from '../systems/menuLayout';
+import { fishAlbumProgress } from '../systems/harbourSave';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
 import { mineForChapter } from '../systems/mine';
 import type { Medal } from '../systems/mine';
@@ -18,7 +19,7 @@ import { formatVersionLabel } from '../systems/version';
 import { countWordStages } from '../systems/wordStages';
 import { ChapterPicker } from '../ui/chapterPicker';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
-import { paintGearIcon, paintProgressIcon } from '../ui/icons';
+import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
@@ -34,18 +35,25 @@ const BAR_RADIUS = 10;
 const VERSION_RADIUS = 8;
 /** Szerokość tła pod napisem wersji — tekst + zapas po obu stronach. */
 const VERSION_PAD = 16;
+/** Tyle pikseli musi przejechać palec, żeby przesuwał mapę zamiast wybierać grę. */
+const DRAG_START = 14;
+const SCROLL_MS = 260;
+/** Gra wybrana ostatnio: po powrocie mapa pokazuje jej pole (W-144). */
+let lastGameId: string | null = null;
 
 /** Scena Phasera dla gry z `games.json`. */
 const GAME_SCENES: Readonly<Record<string, string>> = {
   arena: 'Battle',
   forge: 'Forge',
+  harbour: 'Harbour',
   mine: 'Mine',
 };
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
  * wyborem rozdziału (W-116), wersją na dole, zębatką ustawień i polami gier z `games.json`
- * (Arena, Kuźnia i Kopalnia). Pola wskazują miejsca na mapie (W-104).
+ * (Arena, Kuźnia, Kopalnia i Przystań). Pola wskazują miejsca na mapie (W-104), a mapę
+ * z polami przesuwa się palcem albo strzałką (W-144).
  */
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
@@ -63,6 +71,13 @@ export class MenuScene extends Phaser.Scene {
   private cards: GameCard[] = [];
   private save!: SaveData;
   private starting = false;
+  private menuLayout!: MenuLayout;
+  private scrollLeftButton!: PixelButton;
+  private scrollRightButton!: PixelButton;
+  /** Przesunięcie mapy i pól gier w lewo (W-144). */
+  private scroll = 0;
+  private scrollTween: Phaser.Tweens.Tween | null = null;
+  private drag: { startX: number; startScroll: number; moved: boolean } | null = null;
 
   constructor() {
     super('Menu');
@@ -129,19 +144,38 @@ export class MenuScene extends Phaser.Scene {
     );
     for (const card of this.cards) card.setDepth(10);
 
+    this.scrollLeftButton = new PixelButton(this, {
+      icon: paintArrowIcon(-1),
+      onClick: () => this.scrollBy(-1),
+    });
+    this.scrollRightButton = new PixelButton(this, {
+      icon: paintArrowIcon(1),
+      onClick: () => this.scrollBy(1),
+    });
+    for (const button of [this.scrollLeftButton, this.scrollRightButton]) button.root.setDepth(20);
+    this.scrollTween = null;
+    this.drag = null;
+    this.scroll = 0;
+
     this.refreshTexts();
+    const last = GAMES.findIndex((entry) => entry.id === lastGameId);
+    this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
 
     // iOS odblokowuje mowę dopiero po dotknięciu. Robimy to raz po wczytaniu
     // strony: przy pierwszym POINTER_DOWN i jeszcze raz przy pierwszym POINTER_UP
     // (dotknięcie od razu pola gry też się liczy).
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove, this);
     this.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
+    this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onPointerUp, this);
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+      this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove, this);
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
+      this.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onPointerUp, this);
     });
   }
 
@@ -157,7 +191,7 @@ export class MenuScene extends Phaser.Scene {
     }
     const l = layoutMenu(width, height, readSafeAreaInsets(), GAMES.length);
 
-    this.worldMap.layout(width, l.cards[0]?.y ?? height / 2);
+    this.menuLayout = l;
 
     this.topBarPanel.clear();
     this.topBarPanel.fillStyle(PANEL_FILL, PANEL_ALPHA);
@@ -210,11 +244,20 @@ export class MenuScene extends Phaser.Scene {
       GEAR_SIZE,
       24,
     );
-    for (let index = 0; index < this.cards.length; index += 1) {
-      const card = l.cards[index];
-      if (card === undefined) continue;
-      this.cards[index]!.setRect(card.x, card.y, card.width, card.height);
+    for (const [button, place] of [
+      [this.scrollLeftButton, l.scrollLeft],
+      [this.scrollRightButton, l.scrollRight],
+    ] as const) {
+      button.setRect(
+        place.x + place.width / 2,
+        place.y + place.height / 2,
+        place.width,
+        place.height,
+        24,
+      );
     }
+    this.scrollTween?.stop();
+    this.setScroll(this.drag === null ? snapScroll(this.scroll, l) : this.scroll);
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
     this.chapterPicker.layout();
   }
@@ -236,6 +279,9 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private detailFor(entry: GameEntry): string {
+    if (entry.id === 'harbour') {
+      return text(entry.detailKey, fishAlbumProgress(this.save.harbour, HARBOUR_DATA));
+    }
     if (entry.id === 'forge') {
       return text(entry.detailKey, albumProgress(this.save.forge, FORGE_DATA));
     }
@@ -256,12 +302,71 @@ export class MenuScene extends Phaser.Scene {
     return { id, label: text(`menu.medal.${id}`) };
   }
 
-  private onPointerDown(): void {
+  // --- Przesuwanie mapy (W-144) ---
+
+  private setScroll(scroll: number): void {
+    const l = this.menuLayout;
+    this.scroll = Math.min(l.scrollMax, Math.max(0, scroll));
+    const centers = l.cards.map((card) => card.x + card.width / 2 - this.scroll);
+    this.worldMap.layout(
+      GAMES.map((game) => game.id),
+      centers,
+      l.cards[0]?.y ?? l.height / 2,
+    );
+    this.cards.forEach((card, index) => {
+      const place = l.cards[index]!;
+      card.setRect(place.x - this.scroll, place.y, place.width, place.height);
+    });
+    this.scrollLeftButton.setVisible(this.scroll > 1);
+    this.scrollRightButton.setVisible(this.scroll < l.scrollMax - 1);
+  }
+
+  private glideTo(target: number): void {
+    this.scrollTween?.stop();
+    this.scrollTween = this.tweens.addCounter({
+      from: this.scroll,
+      to: target,
+      duration: SCROLL_MS,
+      ease: 'Quad.easeOut',
+      onUpdate: (tween) => {
+        if (this.drag === null) this.setScroll(tween.getValue() ?? target);
+      },
+    });
+  }
+
+  private scrollBy(direction: 1 | -1): void {
+    if (this.isBusy()) return;
+    this.glideTo(snapScroll(this.scroll + direction * this.menuLayout.cardStep, this.menuLayout));
+  }
+
+  private onPointerDown(pointer: Phaser.Input.Pointer): void {
     unlockSpeechOnPointerDown();
+    const { cards, scrollMax } = this.menuLayout;
+    if (this.isBusy() || scrollMax === 0 || pointer.y < (cards[0]?.y ?? 0)) return;
+    this.drag = { startX: pointer.x, startScroll: this.scroll, moved: false };
+  }
+
+  private onPointerMove(pointer: Phaser.Input.Pointer): void {
+    const { drag } = this;
+    if (drag === null || !pointer.isDown) return;
+    const distance = pointer.x - drag.startX;
+    if (!drag.moved && Math.abs(distance) < DRAG_START) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      for (const card of this.cards) card.cancelPress();
+    }
+    this.setScroll(drag.startScroll - distance);
   }
 
   private onPointerUp(): void {
     unlockSpeechOnPointerUp();
+    const { drag } = this;
+    this.drag = null;
+    if (drag?.moved !== true) return;
+    const moved = this.scroll - drag.startScroll;
+    // Krótkie machnięcie palcem też przesuwa mapę o jedno pole.
+    const push = Math.abs(moved) > 40 ? Math.sign(moved) * this.menuLayout.cardStep * 0.4 : 0;
+    this.glideTo(snapScroll(this.scroll + push, this.menuLayout));
   }
 
   private openSettings(): void {
@@ -292,6 +397,7 @@ export class MenuScene extends Phaser.Scene {
     // Nieznana gra z danych: zostajemy na ekranie, żeby nic nie zablokowało gry.
     if (scene === undefined) return;
     this.starting = true;
+    lastGameId = entry.id;
     this.worldMap.walkTo(entry.id, () => this.scene.start(scene));
   }
 }

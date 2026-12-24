@@ -146,12 +146,12 @@ describe('3. karta gry: pozycje z wysokości tekstów, medal i obrazek', () => {
     expect(menuScene).toMatch(/return \{ id, label: text\(/);
   });
 
-  it('obrazki Kenney dla kart istnieją w repo', () => {
+  it('obrazki kart gier leżą w assets', () => {
     expect(GAMES.length).toBeGreaterThan(0);
     expect(arenaIconUrl).toContain('tile_0103');
     expect(mineIconUrl).toContain('tile_0115');
     for (const game of GAMES) {
-      expect(game.icon).toMatch(/^assets\/kenney-/);
+      expect(game.icon).toMatch(/^assets\/(kenney-|harbour\/)/);
     }
     expect(bootScene).toContain('gameIconTextureKey(game.id)');
     expect(menuScene).toContain('gameIconTextureKey');
@@ -290,7 +290,7 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
     expect(mineScene).toContain('crackMarks(this.currentLayout, cracks)');
   });
 
-  it('podpora stropu: do 5 rysów mieści się poza lampą (W-111)', () => {
+  it('podpora stropu: 5 rysów i jedna z kanapki mieszczą się poza lampą (W-111, W-141)', () => {
     for (const width of [960, 1168, 1280]) {
       for (const [label, insets] of INSETS) {
         const layout = layoutMine(width, 540, insets, {
@@ -298,10 +298,10 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
           hasTimeLimit: true,
           hasProximity: true,
           prompt: 'kurtka',
-          maxCracks: 5,
+          maxCracks: 6,
         });
-        const marks = crackMarks(layout, 5);
-        expect(marks, label).toHaveLength(5);
+        const marks = crackMarks(layout, 6);
+        expect(marks, label).toHaveLength(6);
         // Rysy stoją jedna obok drugiej, a nie po obu stronach belki (W-120).
         marks.slice(1).forEach((mark, index) => {
           expect(mark.y).toBe(marks[index]!.y);
@@ -327,9 +327,9 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
       hasTimeLimit: true,
       hasProximity: true,
       prompt: 'kurtka',
-          maxCracks: 5,
+      maxCracks: 6,
     });
-    expect(crackMarks(layout, 99)).toHaveLength(5);
+    expect(crackMarks(layout, 99)).toHaveLength(6);
   });
 });
 

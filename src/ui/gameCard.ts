@@ -95,6 +95,12 @@ export class GameCard {
     });
   }
 
+  /** Palec przesuwa mapę, więc to dotknięcie nie wybiera gry (W-144). */
+  cancelPress(): void {
+    this.pressed = false;
+    this.root.setAlpha(1);
+  }
+
   setDepth(depth: number): void {
     this.root.setDepth(depth);
   }

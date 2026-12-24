@@ -39,8 +39,18 @@ export interface MenuLayout {
   gear: Rect;
   /** Stopka z wersją i buildem na środku, nad dolnym marginesem. */
   version: Rect;
-  /** Pola gier (min. 280×200), w kolejności z `games.json`. */
+  /**
+   * Pola gier (min. 280×200) w jednym rzędzie, w kolejności z `games.json`.
+   * Gdy się nie mieszczą, dalsze wychodzą za prawą krawędź i mapę trzeba przesunąć (W-144).
+   */
   cards: Rect[];
+  /** O ile można przesunąć mapę w lewo; 0 = wszystkie pola widać od razu. */
+  scrollMax: number;
+  /** Odległość między początkami sąsiednich pól. */
+  cardStep: number;
+  /** Strzałki przesuwania mapy przy bokach ekranu, na wysokości budynków. */
+  scrollLeft: Rect;
+  scrollRight: Rect;
   /** Wewnętrzna szerokość ekranu po odjęciu marginesów bezpieczeństwa i 12 px. */
   safeLeft: number;
   safeRight: number;
@@ -72,6 +82,12 @@ const CARD_PREFERRED_HEIGHT = 360;
 const GAP = 20;
 /** Pola gier kończą się co najmniej tyle pikseli nad stopką z wersją. */
 const CARD_VERSION_GAP = 4;
+/** Tyle pól gier widać naraz; następne odsłania przesunięcie mapy. */
+const VISIBLE_CARDS = 3;
+const SCROLL_BUTTON_WIDTH = 48;
+const SCROLL_BUTTON_HEIGHT = 64;
+/** Strzałka stoi nad tabliczkami pól, przy budynkach. */
+const SCROLL_BUTTON_TOP = 70;
 
 export function layoutMenu(
   width: number,
@@ -133,46 +149,72 @@ export function layoutMenu(
   );
 
   const count = Math.max(0, Math.floor(cardCount));
-  const rows = count === 0 ? 0 : count <= 3 ? 1 : Math.ceil(count / 3);
-  const columns = count === 0 ? 0 : Math.ceil(count / Math.max(1, rows));
+  const visible = Math.min(count, VISIBLE_CARDS);
   const availableWidth = safeRight - safeLeft;
   const gridAreaTop = topBar.y + topBar.height + 24;
   const gridAreaBottom = version.y - CARD_VERSION_GAP;
   const availableHeight = Math.max(0, gridAreaBottom - gridAreaTop);
 
-  let cardWidth = CARD_MAX_WIDTH;
-  if (columns > 0) {
-    const fit = Math.floor((availableWidth - GAP * (columns - 1)) / columns);
-    cardWidth = Math.max(CARD_MIN_WIDTH, Math.min(count > 2 ? 320 : CARD_MAX_WIDTH, fit));
-  }
-  let cardHeight = CARD_PREFERRED_HEIGHT;
-  if (rows > 0) {
-    const fit = Math.floor((availableHeight - GAP * (rows - 1)) / rows);
-    cardHeight = Math.max(CARD_MIN_HEIGHT, Math.min(CARD_PREFERRED_HEIGHT, fit));
-  }
+  const fitWidth =
+    visible === 0 ? CARD_MAX_WIDTH : Math.floor((availableWidth - GAP * (visible - 1)) / visible);
+  const cardWidth = Math.max(CARD_MIN_WIDTH, Math.min(count > 2 ? 320 : CARD_MAX_WIDTH, fitWidth));
+  const cardHeight = Math.max(CARD_MIN_HEIGHT, Math.min(CARD_PREFERRED_HEIGHT, availableHeight));
+  const cardStep = cardWidth + GAP;
+  const stripWidth = count === 0 ? 0 : count * cardStep - GAP;
+  const cardTop = Math.round(gridAreaTop + Math.max(0, (availableHeight - cardHeight) / 2));
+  const cardLeft = safeLeft + Math.max(0, (availableWidth - stripWidth) / 2);
+  const cards = Array.from({ length: count }, (_, index) =>
+    rect(Math.round(cardLeft + index * cardStep), cardTop, cardWidth, cardHeight),
+  );
+  const scrollMax = Math.max(0, Math.round(stripWidth - availableWidth));
+  const scrollLeft = rect(
+    safeLeft,
+    cardTop + SCROLL_BUTTON_TOP,
+    SCROLL_BUTTON_WIDTH,
+    SCROLL_BUTTON_HEIGHT,
+  );
+  const scrollRight = rect(
+    safeRight - SCROLL_BUTTON_WIDTH,
+    scrollLeft.y,
+    SCROLL_BUTTON_WIDTH,
+    SCROLL_BUTTON_HEIGHT,
+  );
 
-  const cards: Rect[] = [];
-  if (count > 0) {
-    const gridHeight = rows * cardHeight + (rows - 1) * GAP;
-    const gridTop = gridAreaTop + Math.max(0, (availableHeight - gridHeight) / 2);
-    let index = 0;
-    for (let row = 0; row < rows; row += 1) {
-      const inRow = Math.min(columns, count - index);
-      const rowWidth = inRow * cardWidth + (inRow - 1) * GAP;
-      const rowLeft = safeLeft + Math.max(0, (availableWidth - rowWidth) / 2);
-      for (let column = 0; column < inRow; column += 1) {
-        cards.push(
-          rect(
-            Math.round(rowLeft + column * (cardWidth + GAP)),
-            Math.round(gridTop + row * (cardHeight + GAP)),
-            cardWidth,
-            cardHeight,
-          ),
-        );
-        index += 1;
-      }
-    }
-  }
+  return {
+    width: w,
+    height: h,
+    topBar,
+    title,
+    titleSize,
+    mastered,
+    realm,
+    chapter,
+    progress,
+    gear,
+    version,
+    cards,
+    scrollMax,
+    cardStep,
+    scrollLeft,
+    scrollRight,
+    safeLeft,
+    safeRight,
+  };
+}
 
-  return { width: w, height: h, topBar, title, titleSize, mastered, realm, chapter, progress, gear, version, cards, safeLeft, safeRight };
+/** Najbliższe miejsce, w którym mapa się zatrzymuje: początek pola albo koniec mapy. */
+export function snapScroll(scroll: number, layout: Pick<MenuLayout, 'scrollMax' | 'cardStep'>): number {
+  const { scrollMax, cardStep } = layout;
+  const clamped = Math.min(scrollMax, Math.max(0, scroll));
+  const step = Math.min(scrollMax, Math.round(clamped / cardStep) * cardStep);
+  return scrollMax - clamped <= Math.abs(clamped - step) ? scrollMax : step;
+}
+
+/** Przesunięcie, przy którym całe pole gry `index` jest na ekranie. */
+export function scrollToCard(layout: MenuLayout, index: number, current: number): number {
+  const card = layout.cards[index];
+  if (card === undefined) return snapScroll(current, layout);
+  const least = card.x + card.width - layout.safeRight;
+  const most = card.x - layout.safeLeft;
+  return Math.min(layout.scrollMax, Math.max(0, Math.min(most, Math.max(least, current))));
 }
