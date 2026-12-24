@@ -30,6 +30,13 @@ Do repozytorium trafiły tylko pliki PNG (kafelki) i tekst licencji; pliki źró
 Tło, ogień, rysunki ulepszeń i budynek na mapie (`forge-backdrop.png`, `forge-fire.png`, `forge-upgrades.png`,
 `forge-house.png`): English Quest, własne, CC0.
 
+## Grafiki przystani (`public/assets/harbour/`)
+
+Ikona ryby (`fish-icon.png`): English Quest, własna, CC0. Ryby, wędki, morze i pomost rysuje kod gry
+(`src/systems/harbourArt.ts`, `src/ui/harbourBackdrop.ts`; English Quest, własne, CC0).
+
+## Mapa i pozostałe rysunki
+
 Mapa wyspy na ekranie wyboru i rekwizyty w kopalni używają arkuszy `Tilemap/tilemap_packed.png`
 z obu paczek (Kenney, CC0). Teren wyspy, góry, ściany kopalni i skały rysuje kod gry
 (`src/systems/worldMapArt.ts`, `src/systems/mineArt.ts`; English Quest, własne, CC0).
@@ -69,6 +76,7 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/hitDull.wav` | uderzenie młota w złą skałę | English Quest (własne) | CC0 |
 | `public/assets/sfx/bellows.wav` | podmuch miecha w kuźni | English Quest (własne) | CC0 |
 | `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | English Quest (własne) | CC0 |
+| `public/assets/sfx/splash.wav` | plusk spławika i ryby w przystani | English Quest (własne) | CC0 |
 
 ## Głosy wrogów (`public/assets/voices/`)
 

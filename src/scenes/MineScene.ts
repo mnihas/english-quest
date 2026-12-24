@@ -6,6 +6,7 @@ import {
   sentencesUpToChapter,
   wordsUpToChapter,
 } from '../systems/gameData';
+import { eatMeal } from '../systems/harbourSave';
 import {
   answerMineRock,
   availableMineStarts,
@@ -72,6 +73,7 @@ import {
 } from '../systems/workshop';
 import { HERO_TEXTURE } from '../systems/assets';
 import { mineBiome } from '../systems/mineArt';
+import { spawnFloatingText } from '../ui/floatingText';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
@@ -336,6 +338,8 @@ export class MineScene extends Phaser.Scene {
   private tutorialOpen = false;
   private lesson!: GrammarLesson;
   private lessonOpen = false;
+  /** Czy ta wyprawa ma premię z kanapki (W-141). */
+  private sandwichEaten = false;
   private tutorialOrigin: 'start' | 'run' = 'run';
 
   private workshop!: MineWorkshop;
@@ -370,6 +374,7 @@ export class MineScene extends Phaser.Scene {
     this.starting = false;
     this.tutorialOpen = false;
     this.lessonOpen = false;
+    this.sandwichEaten = false;
     this.tutorialOrigin = 'run';
     this.workshopOpen = false;
     this.workshopOrigin = 'start';
@@ -791,6 +796,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private startRun(startLevel: number): void {
+    this.eatSandwich();
     for (const stone of this.collapseStones) stone.destroy();
     this.collapseStones = [];
     const context = this.makeContext();
@@ -807,6 +813,23 @@ export class MineScene extends Phaser.Scene {
     this.hideSummary();
     this.showRound(this.run.round);
     if (!this.save.mineTutorialSeen) this.openTutorial('run');
+  }
+
+  /** Kanapka z ryby działa na jedną wyprawę: strop wytrzymuje pęknięcie więcej (W-141). */
+  private eatSandwich(): void {
+    const { save, eaten } = eatMeal(this.save.harbour, 'sandwich');
+    this.sandwichEaten = eaten;
+    if (!eaten) return;
+    this.save = { ...this.save, harbour: save };
+    writeSave(this.save);
+    spawnFloatingText(this, {
+      x: Math.round(this.scale.width / 2),
+      y: Math.round(this.scale.height / 2) - 40,
+      label: text('mine.sandwich'),
+      color: '#8ef0b0',
+      fontSize: 36,
+      scaleFrom: 1.3,
+    });
   }
 
   private makeContext(): MineContext {
@@ -831,7 +854,9 @@ export class MineScene extends Phaser.Scene {
 
   /** Liczby kopalni po ulepszeniach z warsztatu (W-111). */
   private mineConfig(): MineConfig {
-    return mineWithUpgrades(MINE_DATA, this.mine.upgrades);
+    const config = mineWithUpgrades(MINE_DATA, this.mine.upgrades);
+    if (!this.sandwichEaten) return config;
+    return { ...config, cracksToCollapse: config.cracksToCollapse + 1 };
   }
 
   private masteredWords(): number {

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { bottom, intersects, right, type Rect } from '../src/systems/layout';
 import {
   layoutMenu,
+  scrollToCard,
+  snapScroll,
   NO_MENU_INSETS,
   VERSION_BOTTOM_GAP,
   VERSION_HEIGHT,
@@ -160,6 +162,53 @@ describe('layoutMenu (W-109)', () => {
         expect(intersects(layout.cards[i]!, layout.cards[j]!)).toBe(false);
       }
     }
+  });
+});
+
+describe('przesuwana mapa z czterema grami (W-144)', () => {
+  for (const width of WIDTHS) {
+    for (const [label, insets] of INSETS) {
+      it(`${String(width)} px, ${label}: trzy pola widać, czwarte odsłania przesunięcie`, () => {
+        const layout = layoutMenu(width, 540, insets, 4);
+        expect(layout.cards).toHaveLength(4);
+        expect(new Set(layout.cards.map((card) => card.y)).size).toBe(1);
+        for (const card of layout.cards) expect(card.width).toBeGreaterThanOrEqual(280);
+        expect(layout.cards[0]!.x).toBe(layout.safeLeft);
+        // Trzy pola po 280 px z odstępami potrzebują 880 px.
+        const shown = layout.safeRight - layout.safeLeft >= 880 ? 2 : 1;
+        expect(right(layout.cards[shown]!)).toBeLessThanOrEqual(layout.safeRight);
+        expect(right(layout.cards[3]!) - layout.scrollMax).toBe(layout.safeRight);
+
+        // Strzałki mieszczą się na ekranie, pod paskiem i nad tabliczkami pól.
+        for (const button of [layout.scrollLeft, layout.scrollRight]) {
+          expect(button.width).toBeGreaterThanOrEqual(44);
+          expect(button.height).toBeGreaterThanOrEqual(44);
+          expect(button.x).toBeGreaterThanOrEqual(layout.safeLeft);
+          expect(right(button)).toBeLessThanOrEqual(layout.safeRight);
+          expect(intersects(button, layout.topBar)).toBe(false);
+          expect(bottom(button)).toBeLessThan(layout.cards[0]!.y + layout.cards[0]!.height / 2);
+        }
+
+        expect(scrollToCard(layout, 0, 0)).toBe(0);
+        expect(scrollToCard(layout, 3, 0)).toBe(layout.scrollMax);
+        expect(scrollToCard(layout, 3, layout.scrollMax)).toBe(layout.scrollMax);
+      });
+    }
+  }
+
+  it('mapa zatrzymuje się na początku pola albo na końcu', () => {
+    const layout = { scrollMax: 700, cardStep: 340 };
+    expect(snapScroll(-50, layout)).toBe(0);
+    expect(snapScroll(150, layout)).toBe(0);
+    expect(snapScroll(200, layout)).toBe(340);
+    expect(snapScroll(690, layout)).toBe(700);
+    expect(snapScroll(9000, layout)).toBe(700);
+  });
+
+  it('na bardzo szerokim ekranie wszystkie pola widać bez przesuwania', () => {
+    const layout = layoutMenu(1600, 540, NO_MENU_INSETS, 4);
+    expect(layout.scrollMax).toBe(0);
+    expect(right(layout.cards[3]!)).toBeLessThanOrEqual(layout.safeRight);
   });
 });
 

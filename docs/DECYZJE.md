@@ -6,6 +6,12 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Przystań teraz, bez czekania na test kopalni; koduje Claude** (W-99, W-138–W-144). *Powód:* decyzja Michała po
+  grywalnej próbie. Zmienia zapis „przystań, stragan i wioska dalej czekają” tylko dla przystani.
+- **W przystani słowa nie widać przed odpowiedzią** (W-99). *Powód:* to jedyna gra, która ćwiczy sam słuch.
+  Gdy głosu nie ma, słowo jest napisane, żeby gra działała także po cichu.
+- **Monety są wspólne dla całej gry, a mapa przesuwa się palcem** (W-139, W-144). *Powód:* następne gry
+  mają korzystać z tych samych monet i mieć miejsce na mapie.
 - **24 osiągnięcia z nagrodą w rudzie na osobnym ekranie; koduje Claude** (W-135–W-137). *Powód:* decyzja Michała
   po projektach ekranów. Komunikat tylko na podsumowaniu, żeby nie zasłaniał słówek.
 - **Kuźnia teraz, bez czekania na test kopalni z graczem** (W-101, W-123–W-134). *Powód:* zlecenie Michała:

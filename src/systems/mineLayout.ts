@@ -39,7 +39,8 @@ const NEXT_ROCK_HEIGHT = 30;
 const CRACK_WIDTH = 40;
 const CRACK_HEIGHT = 28;
 const CRACK_GAP = 6;
-const CRACK_LIMIT = 5;
+/** Pięć z najlepszą podporą i jedno z kanapki (W-141). */
+const CRACK_LIMIT = 6;
 /** Kupione ulepszenia pod torami, w lewej kolumnie (W-120). */
 const UPGRADES_TOP_GAP = 32;
 const UPGRADES_HEIGHT = 60;

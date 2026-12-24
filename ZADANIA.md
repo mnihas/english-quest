@@ -126,6 +126,15 @@ Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeś
 - [x] 2.63 Ekran `AchievementsScene.ts` z układem w `achievementsLayout.ts` i przycisk w `StatsScene.ts`. → W-136
 - [x] 2.64 Komunikat `src/ui/achievementBanner.ts` na podsumowaniu areny, kopalni i kuźni. → W-137
 
+## Przystań
+
+Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeście.
+
+- [x] 2.65 Dane i logika: `src/data/harbour.json`, `src/data/harbourSentences.json`, `src/systems/harbour*.ts`, pola `harbour` i `coins` w `save.ts`, testy. → W-99, W-138, W-139, W-142
+- [x] 2.66 Ekrany: `HarbourScene.ts` z widokami `src/ui/harbour*.ts`, szopa na wspólnym `upgradePanel.ts`, samouczek, dźwięk `splash`. → W-99, W-138–W-143
+- [x] 2.67 Przesuwana mapa z czwartą grą: `menuLayout.ts`, `MenuScene.ts`, `worldMap.ts`, `worldMapArt.ts`. → W-144
+- [x] 2.68 Zupa na arenie, kanapka w kopalni, „Album ryb” w „Postępach”. → W-139, W-141
+
 ## Nowe wymagania
 
 - [x] 2.17 Przechwałki wroga po udanym ciosie: pole `tauntLinesPl` (8 kwestii z tagiem emocji) dla każdego wroga w `enemies.json`, walidacja w `parseEnemies`, losowanie bez powtórki, odtwarzanie w turze wroga po utracie serca, grupa `taunt` w `scripts/generate-voices.mjs` i w `voices.ts`. Nagrania uruchamia Michał (`npm run voices`). → W-76

@@ -20,7 +20,7 @@ const inlineFiles = import.meta.glob('../public/assets/sfx/*.wav', {
 const names = Object.keys(SFX_KEYS) as SfxName[];
 
 describe('efekty dźwiękowe', () => {
-  it('jest dwanaście razem z młotem, miechem i hartowaniem', () => {
+  it('jest trzynaście razem z młotem, miechem, hartowaniem i pluskiem', () => {
     expect(names.sort()).toEqual([
       'bellows',
       'comic',
@@ -30,6 +30,7 @@ describe('efekty dźwiękowe', () => {
       'hitDull',
       'quench',
       'special',
+      'splash',
       'squash',
       'stars',
       'win',
@@ -74,6 +75,11 @@ describe('efekty dźwiękowe', () => {
     expect(wavDurationMs('bellows')).toBeLessThanOrEqual(600);
     expect(wavDurationMs('quench')).toBeGreaterThanOrEqual(500);
     expect(wavDurationMs('quench')).toBeLessThanOrEqual(800);
+  });
+
+  it('splash trwa 200–400 ms (W-143)', () => {
+    expect(wavDurationMs('splash')).toBeGreaterThanOrEqual(200);
+    expect(wavDurationMs('splash')).toBeLessThanOrEqual(400);
   });
 });
 

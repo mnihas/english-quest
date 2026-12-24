@@ -46,6 +46,8 @@ export interface UpgradeItem {
 export interface UpgradePanelConfig {
   /** Klucz tytułu w texts.json. */
   readonly titleKey: string;
+  /** Klucz napisu przy walucie; domyślnie „Ruda:”. */
+  readonly currencyKey?: string;
   /** Skala rysunku, który ma zająć 96×96. */
   readonly artScale: number;
   readonly getOre: () => number;
@@ -57,6 +59,7 @@ export interface UpgradePanelConfig {
 }
 
 const CARD_COUNT = 3;
+const DEFAULT_CURRENCY = 'mine.workshop.oreLabel';
 
 /** Przycisk ulepszenia w karcie warsztatu (kolory i czcionki z UI.md 5.5). */
 class WorkshopButton {
@@ -135,8 +138,8 @@ class WorkshopButton {
 }
 
 /**
- * Okienko ulepszeń za rudę: warsztat kopalni (W-111) i rozbudowa kuźni (W-130).
- * Trzy karty, licznik rudy i zakup za jedno dotknięcie; zapisem zajmuje się scena.
+ * Okienko ulepszeń: warsztat kopalni (W-111), rozbudowa kuźni (W-130) i szopa
+ * rybacka (W-140). Trzy karty, licznik rudy albo monet i zakup za jedno dotknięcie; zapisem zajmuje się scena.
  */
 export class UpgradePanel {
   private readonly modal: ModalPanel;
@@ -172,7 +175,7 @@ export class UpgradePanel {
       .setPadding(3)
       .setDepth(CONTENT_TEXT_DEPTH)
       .setVisible(false);
-    this.oreLabel = crispText(scene, 0, 0, text('mine.workshop.oreLabel'), bodyStyle(30, TEXT_COLORS.body, {
+    this.oreLabel = crispText(scene, 0, 0, text(config.currencyKey ?? DEFAULT_CURRENCY), bodyStyle(30, TEXT_COLORS.body, {
         align: 'right',
       }))
       .setOrigin(1, 0)
@@ -349,7 +352,7 @@ export class UpgradePanel {
       .setText(String(this.config.getOre()))
       .setPosition(l.ore.x + l.ore.width, l.ore.y);
     this.oreLabel
-      .setText(text('mine.workshop.oreLabel'))
+      .setText(text(this.config.currencyKey ?? DEFAULT_CURRENCY))
       .setPosition(
         Math.round(l.ore.x + l.ore.width - this.oreValue.width - 8),
         l.ore.y,

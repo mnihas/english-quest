@@ -24,10 +24,10 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 ## 2. Pętla gry
 
 **Dziś:** ekran główny z mapą wyspy (W-109), z niego ekran „Postępy” (W-110) → wybór gry:
-Arena (walka) albo Kopalnia (W-94, W-97) → wygrana albo przegrana → „Jeszcze raz”.
-Obie gry uczą tych samych słówek i mają wspólny postęp (W-96).
+Arena (walka), Kuźnia, Kopalnia albo Przystań → wygrana albo przegrana → „Jeszcze raz”.
+Wszystkie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
-**Najbliższy krok [plan]:** kuźnia (W-101, punkt 8.5) i poziomy na arenie (W-88).
+**Najbliższy krok [plan]:** stragan (W-100) i poziomy na arenie (W-88).
 
 **Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
 historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
@@ -214,7 +214,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
   (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
-  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia i osiągnięcia (W-131, W-135).
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań i monety (W-131, W-135, W-139).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
@@ -273,7 +273,7 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 
 | Gra | Ćwiczy | Zarobek |
 |---|---|---|
-| Przystań (W-99) | rozumienie ze słuchu | ryby |
+| Przystań (W-99) | rozumienie ze słuchu | ryby, monety, posiłki (8.7) |
 | Stragan (W-100) | wyrażenia i pytania | monety |
 | Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii (8.5) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
@@ -334,3 +334,25 @@ a nie szczęście: opanowane słówka, cały zestaw i liczbę dni, które nie mu
 | Nauka | 150 słówek | Opanuj 150 słówek. | 50 |
 | Nauka | Mistrz zestawu | Opanuj wszystkie słówka z jednego zestawu. | 50 |
 | Nauka | 10 dni nauki | Traf coś w 10 różnych dniach. | 25 |
+
+### 8.7 Przystań (W-99, W-138–W-144)
+
+1. Gracz wybiera odległość rzutu i słucha. Słowa nie widać, więc musi je zrozumieć ze słuchu.
+2. Zarzuca wędkę na rybę z dobrym znaczeniem. Pudło nic nie kosztuje poza rzutem, a słowo wraca po 2 rzutach.
+3. Dobra odpowiedź zaczyna hol: rybę trzeba utrzymać w zielonym polu.
+4. Po 4. rzucie przypływa list w butelce: 3 słowa do wskazania w usłyszanej kolejności (30 monet).
+5. Ryby z kosza zamienia na monety albo na posiłek. Monety idą na szopę rybacką.
+
+| Odległość | Co słychać | Wybór | Cena ryby |
+|---|---|---|---|
+| Płycizna | słowo | 3 polskie znaczenia | 4–12 monet |
+| Zatoka | słowo | 4 podobnie brzmiące angielskie słowa | 9–22 monety |
+| Głębina | całe zdanie | 3 polskie zdania | 18–45 monet |
+
+**Po co:** kopalnia, kuźnia i arena uczą głównie z tekstu, przystań ćwiczy samo słuchanie. Hol daje chwilę zabawy
+po każdej dobrej odpowiedzi, a album, rekordowe okazy i pora dnia powód, żeby wrócić. Posiłki łączą
+przystań z areną i kopalnią.
+
+**Ryby:** 18 gatunków, po 6 na odległość. Niektóre pływają tylko rano albo wieczorem; ryba, której nie ma
+jeszcze w albumie, trafia się 3 razy częściej. Wszystkie liczby są w `src/data/harbour.json`.
+Ceny i trudność holu pochodzą z wyliczeń, do sprawdzenia w grze.

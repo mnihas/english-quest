@@ -12,6 +12,8 @@ import rawEnemies from '../data/enemies.json';
 import rawForge from '../data/forge.json';
 import rawForgeSentences from '../data/forgeSentences.json';
 import rawGames from '../data/games.json';
+import rawHarbour from '../data/harbour.json';
+import rawHarbourSentences from '../data/harbourSentences.json';
 import rawMine from '../data/mine.json';
 import rawMineRooms from '../data/mineRooms.json';
 import rawSentences from '../data/sentences.json';
@@ -22,6 +24,13 @@ import { parseArenaArt } from './arenaArt';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
 import { parseForge, parseForgeSentences } from './forgeData';
+import {
+  parseHarbour,
+  parseHarbourSentences,
+  type HarbourData,
+  type HarbourSentence,
+  type HarbourSentencesData,
+} from './harbourData';
 import { parseMineRooms } from './mineArt';
 import type {
   ArenaArtData,
@@ -177,3 +186,13 @@ export const FORGE_SENTENCES = parseForgeSentences(
 export function forgeSentencesUpToChapter(chapter: number): ForgeSentence[] {
   return FORGE_SENTENCES.filter((sentence) => sentence.unit <= chapter);
 }
+
+/** Ryby, hol, szopa i posiłki przystani z `harbour.json` (W-99). */
+export const HARBOUR_DATA = parseHarbour(rawHarbour as unknown as HarbourData);
+
+/** Zdania do łowienia w Głębinie z dwoma błędnymi tłumaczeniami. */
+export const HARBOUR_SENTENCES: readonly HarbourSentence[] = parseHarbourSentences(
+  rawHarbourSentences as unknown as HarbourSentencesData,
+  FORGE_SENTENCES,
+  HARBOUR_DATA.choices.deep,
+);

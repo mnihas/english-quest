@@ -18,6 +18,12 @@
       "titleKey": "menu.mine",
       "detailKey": "menu.mineDetail",
       "icon": "assets/kenney-tiny-town/Tiles/tile_0115.png"
+    },
+    {
+      "id": "harbour",
+      "titleKey": "menu.harbour",
+      "detailKey": "menu.harbourDetail",
+      "icon": "assets/harbour/fish-icon.png"
     }
   ]
 }

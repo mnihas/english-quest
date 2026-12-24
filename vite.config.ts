@@ -73,6 +73,8 @@ export default defineConfig({
       workbox: {
         // Pliki gry muszą być w cache, żeby działała bez internetu.
         globPatterns: ['**/*.{js,css,html,png,svg,json,woff,woff2,mp3,ogg,wav}'],
+        // Plik gry z Phaserem i danymi ma ponad 2 MiB, czyli domyślny limit; bez tego build się nie udaje.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         // Nowy service worker od razu przejmuje kontrolę. Samo `registerType: 'autoUpdate'`
         // ustawia te flagi tylko przy `injectRegister: 'auto'`, a my rejestrujemy SW ręcznie.

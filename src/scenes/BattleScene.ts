@@ -6,6 +6,7 @@ import {
 import {
   MAX_WORDS_PER_CARD,
   beginTurn,
+  PLAYER_MAX_HP,
   createBattle,
   currentEnemy,
   enemiesRemaining,
@@ -97,6 +98,7 @@ import { QuestionModal } from '../ui/questionModal';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { DeckOverlay } from '../ui/deckOverlay';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
+import { eatMeal } from '../systems/harbourSave';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
@@ -296,7 +298,16 @@ export class BattleScene extends Phaser.Scene {
     this.progress = this.save.words;
     this.chapter = getChapter();
     this.words = wordsUpToChapter(this.chapter);
-    this.battle = createBattle({ enemies: ENEMIES });
+    // Zupa z ryb daje jedno serce więcej, ale tylko na tę walkę (W-141).
+    const soup = eatMeal(this.save.harbour, 'soup');
+    if (soup.eaten) {
+      this.save = { ...this.save, harbour: soup.save };
+      this.persistSave();
+    }
+    this.battle = createBattle({
+      enemies: ENEMIES,
+      playerMaxHp: PLAYER_MAX_HP + (soup.eaten ? 1 : 0),
+    });
     this.deck = createDeck(
       CARDS,
       STARTING_DECK,
@@ -492,6 +503,17 @@ export class BattleScene extends Phaser.Scene {
     });
 
     this.startTurn();
+    if (soup.eaten) {
+      spawnFloatingText(this, {
+        x: Math.round(this.scale.width / 2),
+        y: Math.round(this.scale.height * 0.3),
+        label: text('battle.soup'),
+        color: '#ff9aa8',
+        fontSize: 36,
+        delayMs: 400,
+        scaleFrom: 1.3,
+      });
+    }
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

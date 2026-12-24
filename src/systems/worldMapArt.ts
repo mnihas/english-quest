@@ -10,9 +10,10 @@ import type { WorldTreeKind } from './types';
 export const SEA_COLOR = 0x2f6f9f;
 const OUTLINE = 0x3f2631;
 
-export const WORLD_WIDTH = 440;
+export const WORLD_WIDTH = 580;
 export const WORLD_HEIGHT = 270;
-export const WORLD_CENTER_X = WORLD_WIDTH / 2;
+/** Środek lądu; za prawym brzegiem jest już tylko morze i przystań. */
+export const WORLD_CENTER_X = 220;
 /** Wiersz grafiki, który wypada na górnej krawędzi pól gier. */
 export const WORLD_ANCHOR_Y = 80;
 /** Linia ziemi: stopy bohatera, brama areny i wejście do kopalni. */
@@ -23,6 +24,7 @@ export const WORLD_DOORS: Readonly<Record<string, { x: number; y: number }>> = {
   arena: { x: 109, y: WORLD_GROUND_Y },
   forge: { x: 214, y: WORLD_GROUND_Y },
   mine: { x: 331, y: WORLD_GROUND_Y },
+  harbour: { x: 436, y: WORLD_GROUND_Y },
 };
 
 export interface WorldTile {
@@ -127,7 +129,6 @@ const DETAILS: readonly WorldTile[] = [
   { sheet: 'town', tile: 83, x: 266, y: 124 },
   { sheet: 'town', tile: 57, x: 38, y: 134 },
   { sheet: 'town', tile: 29, x: 160, y: 104 },
-  { sheet: 'town', tile: 106, x: 384, y: 134 },
   { sheet: 'dungeon', tile: 82, x: 252, y: 130 },
 ];
 
@@ -148,7 +149,7 @@ export function shore(x: number, y: number): number {
 
 export function onPath(x: number, y: number): boolean {
   const wobble = Math.round((noise2(x, y, 9, 11) - 0.5) * 4);
-  const main = y >= 139 + wobble && y <= 152 + wobble && x > 40 && x < 396;
+  const main = y >= 139 + wobble && y <= 152 + wobble && x > 40 && x < 412;
   const south = Math.abs(x - WORLD_CENTER_X + wobble) <= 6 && y >= 145 && y <= 214;
   return main || south;
 }
@@ -250,14 +251,49 @@ function paintRails(b: PixelBuffer): void {
   }
 }
 
-function paintPier(b: PixelBuffer): void {
-  for (let i = 0; i < 46; i += 1) {
-    const x = 368 + i;
-    b.rect(x, 164, 1, 10, i % 5 === 0 ? 0x7a4a2e : 0xb97a4a);
-    b.set(x, 164, 0xe0a067);
-    b.set(x, 174, OUTLINE);
+/** Pomost przystani na prawym brzegu: od plaży po otwarte morze (W-144). */
+export const HARBOUR_PIER = { x: 404, y: 139, width: 86, height: 12 } as const;
+
+/** Przystań: pomost na palach i chata rybacka z czerwonym dachem. */
+function paintHarbour(b: PixelBuffer): void {
+  const { x: left, y: top, width, height } = HARBOUR_PIER;
+  for (const x of [left + 14, left + 34, left + 56, left + 78]) {
+    b.rect(x, top + height, 4, 12, OUTLINE);
+    b.rect(x + 1, top + height, 2, 11, 0x8a5a36);
   }
-  for (const x of [384, 398, 411]) b.rect(x, 173, 3, 7, 0x7a4a2e);
+  b.rect(left - 1, top - 1, width + 2, height + 3, OUTLINE);
+  for (let x = 0; x < width; x += 1) {
+    b.rect(left + x, top, 1, height, x % 7 === 0 ? 0x7a4a2e : 0xb97a4a);
+    b.set(left + x, top, 0xe0a067);
+  }
+  b.rect(left, top + height, width, 2, 0x6a4028);
+
+  const house = left + 10;
+  const floor = top + 1;
+  b.rect(house, floor - 36, 44, 37, OUTLINE);
+  b.rect(house + 1, floor - 35, 42, 35, 0xb56c42);
+  for (let y = floor - 31; y < floor; y += 5) b.rect(house + 1, y, 42, 1, 0x8a4a2c);
+  for (let row = 0; row < 17; row += 1) {
+    const inset = 16 - row;
+    const y = floor - 51 + row;
+    const outline = row === 0 || row === 16;
+    b.rect(house - 6 + inset, y, 56 - inset * 2, 1, OUTLINE);
+    if (outline) continue;
+    b.rect(house - 5 + inset, y, 54 - inset * 2, 1, row % 4 === 0 ? 0xa83a20 : 0xe4572e);
+  }
+  b.rect(house + 15, floor - 22, 14, 22, OUTLINE);
+  b.rect(house + 17, floor - 20, 10, 20, 0x6a4028);
+  b.set(house + 25, floor - 10, 0xffd166);
+  b.rect(house + 4, floor - 24, 8, 9, OUTLINE);
+  b.rect(house + 5, floor - 23, 6, 7, 0x7cc8ff);
+  b.rect(house + 32, floor - 24, 8, 9, OUTLINE);
+  b.rect(house + 33, floor - 23, 6, 7, 0xffd166);
+  // Beczka z rybami na końcu pomostu.
+  b.rect(left + width - 12, top - 9, 10, 11, OUTLINE);
+  b.rect(left + width - 11, top - 8, 8, 9, 0x8a5a36);
+  b.rect(left + width - 11, top - 5, 8, 1, 0xc3cbdc);
+  b.rect(left + width - 10, top - 10, 3, 2, 0x8fa6c4);
+  b.rect(left + width - 6, top - 11, 3, 3, 0xff9a3d);
 }
 
 /** Cały teren wyspy: morze, plaża, trawa, drogi, góry, wejście i tory. */
@@ -312,6 +348,6 @@ export function paintWorldTerrain(): PixelBuffer {
     }
   }
   b.rect(ARENA_X + 32, ARENA_Y + 48, 32, 32, 0x241a2c);
-  paintPier(b);
+  paintHarbour(b);
   return b;
 }
