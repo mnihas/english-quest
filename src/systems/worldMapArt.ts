@@ -10,10 +10,10 @@ import type { WorldTreeKind } from './types';
 export const SEA_COLOR = 0x2f6f9f;
 const OUTLINE = 0x3f2631;
 
-export const WORLD_WIDTH = 580;
+export const WORLD_WIDTH = 686;
 export const WORLD_HEIGHT = 270;
 /** Środek lądu; za prawym brzegiem jest już tylko morze i przystań. */
-export const WORLD_CENTER_X = 220;
+export const WORLD_CENTER_X = 273;
 /** Wiersz grafiki, który wypada na górnej krawędzi pól gier. */
 export const WORLD_ANCHOR_Y = 80;
 /** Linia ziemi: stopy bohatera, brama areny i wejście do kopalni. */
@@ -23,8 +23,9 @@ export const WORLD_GROUND_Y = 143;
 export const WORLD_DOORS: Readonly<Record<string, { x: number; y: number }>> = {
   arena: { x: 109, y: WORLD_GROUND_Y },
   forge: { x: 214, y: WORLD_GROUND_Y },
-  mine: { x: 331, y: WORLD_GROUND_Y },
-  harbour: { x: 436, y: WORLD_GROUND_Y },
+  bazaar: { x: 320, y: WORLD_GROUND_Y },
+  mine: { x: 437, y: WORLD_GROUND_Y },
+  harbour: { x: 542, y: WORLD_GROUND_Y },
 };
 
 export interface WorldTile {
@@ -126,10 +127,10 @@ export const ARENA_CROWD: ReadonlyArray<readonly [number, number, number]> = [
 ];
 
 const DETAILS: readonly WorldTile[] = [
-  { sheet: 'town', tile: 83, x: 266, y: 124 },
+  { sheet: 'town', tile: 83, x: 372, y: 124 },
   { sheet: 'town', tile: 57, x: 38, y: 134 },
   { sheet: 'town', tile: 29, x: 160, y: 104 },
-  { sheet: 'dungeon', tile: 82, x: 252, y: 130 },
+  { sheet: 'dungeon', tile: 82, x: 358, y: 130 },
 ];
 
 /** Kafelki w kolejności rysowania: od najdalszych (góra) do najbliższych. */
@@ -141,7 +142,7 @@ export const WORLD_TILES: readonly WorldTile[] = [
 
 /** Odległość od brzegu: dodatnia = ląd, ujemna = morze (mniej więcej w pikselach). */
 export function shore(x: number, y: number): number {
-  const dx = Math.abs(x - WORLD_CENTER_X) / 200;
+  const dx = Math.abs(x - WORLD_CENTER_X) / 253;
   const dy = Math.abs(y - 130) / 98;
   const round = Math.pow(Math.pow(dx, 3) + Math.pow(dy, 3), 1 / 3);
   return (1 - round) * 98 + (noise2(x, y, 26, 5) - 0.5) * 22 + (noise2(x, y, 7, 6) - 0.5) * 5;
@@ -149,16 +150,16 @@ export function shore(x: number, y: number): number {
 
 export function onPath(x: number, y: number): boolean {
   const wobble = Math.round((noise2(x, y, 9, 11) - 0.5) * 4);
-  const main = y >= 139 + wobble && y <= 152 + wobble && x > 40 && x < 412;
+  const main = y >= 139 + wobble && y <= 152 + wobble && x > 40 && x < 518;
   const south = Math.abs(x - WORLD_CENTER_X + wobble) <= 6 && y >= 145 && y <= 214;
   return main || south;
 }
 
 /** Szczyty gór: środek, wysokość i połowa szerokości podstawy. */
 const PEAKS: ReadonlyArray<readonly [number, number, number]> = [
-  [296, 58, 30],
-  [370, 54, 26],
-  [334, 94, 46],
+  [402, 58, 30],
+  [476, 54, 26],
+  [440, 94, 46],
 ];
 const MOUNTAIN_BASE = 140;
 
@@ -210,11 +211,11 @@ function paintMountains(b: PixelBuffer): void {
 
 /** Kruszce w górze (x, y, kolor); w tych miejscach gra pokazuje błyski. */
 export const ORE_SPOTS: ReadonlyArray<readonly [number, number, number]> = [
-  [310, 112, 0xffd166],
-  [357, 104, 0x78c8f0],
-  [366, 124, 0xffd166],
-  [293, 122, 0xe4572e],
-  [340, 86, 0x78c8f0],
+  [416, 112, 0xffd166],
+  [463, 104, 0x78c8f0],
+  [472, 124, 0xffd166],
+  [399, 122, 0xe4572e],
+  [446, 86, 0x78c8f0],
 ];
 
 function paintMineEntrance(b: PixelBuffer): void {
@@ -252,7 +253,7 @@ function paintRails(b: PixelBuffer): void {
 }
 
 /** Pomost przystani na prawym brzegu: od plaży po otwarte morze (W-144). */
-export const HARBOUR_PIER = { x: 404, y: 139, width: 86, height: 12 } as const;
+export const HARBOUR_PIER = { x: 510, y: 139, width: 86, height: 12 } as const;
 
 /** Przystań: pomost na palach i chata rybacka z czerwonym dachem. */
 function paintHarbour(b: PixelBuffer): void {
@@ -294,6 +295,44 @@ function paintHarbour(b: PixelBuffer): void {
   b.rect(left + width - 11, top - 5, 8, 1, 0xc3cbdc);
   b.rect(left + width - 10, top - 10, 3, 2, 0x8fa6c4);
   b.rect(left + width - 6, top - 11, 3, 3, 0xff9a3d);
+}
+
+/** Bazar między kuźnią i kopalnią (W-150): dwa małe stragany i duży na środku. */
+export const BAZAAR_STALLS: ReadonlyArray<readonly [number, number, number]> = [
+  [282, 104, 0x5aa9e6],
+  [336, 104, 0x4fb559],
+  [300, 122, 0xe4572e],
+];
+
+function paintStall(b: PixelBuffer, x: number, y: number, color: number, wide: boolean): void {
+  const width = wide ? 42 : 28;
+  const height = wide ? 21 : 18;
+  // Słupki, lada z towarami i pasiasty daszek.
+  for (const post of [x + 1, x + width - 4]) {
+    b.rect(post - 1, y - height, 5, height, OUTLINE);
+    b.rect(post, y - height, 3, height - 1, 0xa9683f);
+  }
+  b.rect(x - 1, y - 9, width + 2, 10, OUTLINE);
+  b.rect(x, y - 8, width, 8, 0xb97a4a);
+  b.rect(x, y - 8, width, 2, 0xe0a067);
+  const goods = [0xe4572e, 0xffd166, 0x8ef0b0, 0xa064d8, 0xff9a3d, 0x5aa9e6];
+  for (let at = 0; at * 5 + 6 < width; at += 1) {
+    b.rect(x + 3 + at * 5, y - 12, 4, 4, OUTLINE);
+    b.rect(x + 4 + at * 5, y - 11, 2, 3, goods[at % goods.length]!);
+  }
+  const top = y - height - 10;
+  b.rect(x - 4, top - 1, width + 8, 12, OUTLINE);
+  for (let px = 0; px < width + 6; px += 1) {
+    const stripe = Math.floor(px / 6) % 2 === 0;
+    b.rect(x - 3 + px, top, 1, 10, stripe ? color : 0xfff6e4);
+    b.set(x - 3 + px, top + 9, stripe ? 0x7a2a22 : 0xd9cdb8);
+  }
+}
+
+function paintBazaar(b: PixelBuffer): void {
+  BAZAAR_STALLS.forEach(([x, y, color], index) =>
+    paintStall(b, x, y, color, index === BAZAAR_STALLS.length - 1),
+  );
 }
 
 /** Cały teren wyspy: morze, plaża, trawa, drogi, góry, wejście i tory. */
@@ -349,5 +388,6 @@ export function paintWorldTerrain(): PixelBuffer {
   }
   b.rect(ARENA_X + 32, ARENA_Y + 48, 32, 32, 0x241a2c);
   paintHarbour(b);
+  paintBazaar(b);
   return b;
 }

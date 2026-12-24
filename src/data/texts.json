@@ -1936,6 +1936,262 @@
     "mine.sandwich": {
       "pl": "Kanapka: strop wytrzyma więcej!",
       "en": "Sandwich: the roof holds longer!"
+    },
+    "menu.bazaar": {
+      "pl": "Bazar",
+      "en": "Bazaar"
+    },
+    "menu.bazaarDetail": {
+      "pl": "Stali klienci: {n} z {all}",
+      "en": "Regulars: {n} of {all}"
+    },
+    "stats.bazaarRegulars": {
+      "pl": "Stali klienci",
+      "en": "Regular customers"
+    },
+    "bazaar.title": {
+      "pl": "Bazar",
+      "en": "Bazaar"
+    },
+    "bazaar.coins": {
+      "pl": "Monety: {n}",
+      "en": "Coins: {n}"
+    },
+    "bazaar.notes": {
+      "pl": "Kto dziś przyjdzie?",
+      "en": "Who is coming today?"
+    },
+    "bazaar.pack": {
+      "pl": "Co bierzesz na stragan?",
+      "en": "What will you sell today?"
+    },
+    "bazaar.packed": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "bazaar.packHint": {
+      "pl": "Gdy czegoś nie masz, klient odejdzie bez zakupu.",
+      "en": "If you haven't got it, the customer buys nothing."
+    },
+    "bazaar.open": {
+      "pl": "Otwórz stragan",
+      "en": "Open the stall"
+    },
+    "bazaar.regulars": {
+      "pl": "Stali klienci",
+      "en": "Regulars"
+    },
+    "bazaar.upgrade": {
+      "pl": "Rozbudowa",
+      "en": "Upgrades"
+    },
+    "bazaar.customer": {
+      "pl": "Klient {n} z {all}",
+      "en": "Customer {n} of {all}"
+    },
+    "bazaar.patience": {
+      "pl": "cierpliwość",
+      "en": "patience"
+    },
+    "bazaar.tea": {
+      "pl": "Herbata {n} z {all}",
+      "en": "Tea {n} of {all}"
+    },
+    "bazaar.extraNote": {
+      "pl": "jeszcze jedna prośba, napiwek x2",
+      "en": "one more thing, double tip"
+    },
+    "bazaar.byeNote": {
+      "pl": "następny klient, napiwek zostaje",
+      "en": "next customer, keep the tip"
+    },
+    "bazaar.extraRisk": {
+      "pl": "Pomyłka zabiera napiwek, ale zapłata zostaje.",
+      "en": "A mistake costs you the tip, but not the pay."
+    },
+    "bazaar.earned": {
+      "pl": "+{pay} i napiwek {tip}",
+      "en": "+{pay} and a tip of {tip}"
+    },
+    "bazaar.tipOnly": {
+      "pl": "napiwek za uprzejmość: {tip}",
+      "en": "a tip for being polite: {tip}"
+    },
+    "bazaar.tipDoubled": {
+      "pl": "napiwek x2: +{tip}",
+      "en": "double tip: +{tip}"
+    },
+    "bazaar.tipLost": {
+      "pl": "napiwek przepadł",
+      "en": "the tip is gone"
+    },
+    "bazaar.evening": {
+      "pl": "Koniec dnia",
+      "en": "End of the day"
+    },
+    "bazaar.clean": {
+      "pl": "Obsłużeni bez pomyłki",
+      "en": "Served with no mistakes"
+    },
+    "bazaar.cleanValue": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "bazaar.streak": {
+      "pl": "Najdłuższa seria",
+      "en": "Longest streak"
+    },
+    "bazaar.record": {
+      "pl": "Nowy rekord!",
+      "en": "New record!"
+    },
+    "bazaar.bestTip": {
+      "pl": "Najlepszy napiwek",
+      "en": "Best tip"
+    },
+    "bazaar.newStar": {
+      "pl": "Nowa gwiazdka! Klienci będą mówić trudniej.",
+      "en": "New star! Customers will ask for harder things."
+    },
+    "bazaar.starGoal": {
+      "pl": "Obsłuż {n} klientów bez pomyłki, żeby zdobyć gwiazdkę.",
+      "en": "Serve {n} customers with no mistakes to get a star."
+    },
+    "bazaar.allStars": {
+      "pl": "Masz wszystkie gwiazdki!",
+      "en": "You have all the stars!"
+    },
+    "bazaar.newRegular": {
+      "pl": "{name} to teraz stały klient. Prezent: {gift}.",
+      "en": "{name} is a regular now. Gift: {gift}."
+    },
+    "bazaar.nextDay": {
+      "pl": "Następny dzień",
+      "en": "Next day"
+    },
+    "bazaar.back": {
+      "pl": "Wróć",
+      "en": "Back"
+    },
+    "bazaar.sellFish": {
+      "pl": "Sprzedaj ryby: +{n}",
+      "en": "Sell the fish: +{n}"
+    },
+    "bazaar.regularsCount": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "bazaar.nextMedal.bronze": {
+      "pl": "brązowy medal: {n}",
+      "en": "bronze medal: {n}"
+    },
+    "bazaar.nextMedal.silver": {
+      "pl": "srebrny medal: {n}",
+      "en": "silver medal: {n}"
+    },
+    "bazaar.nextMedal.gold": {
+      "pl": "złoty medal: {n} i {words} opanowanych słówek",
+      "en": "gold medal: {n} and {words} mastered words"
+    },
+    "bazaar.likes": {
+      "pl": "Lubi:",
+      "en": "Likes:"
+    },
+    "bazaar.gift": {
+      "pl": "Prezent:",
+      "en": "Gift:"
+    },
+    "bazaar.toHeart": {
+      "pl": "Do następnego serca obsłuż bez pomyłki jeszcze: {n}",
+      "en": "Good visits to the next heart: {n}"
+    },
+    "bazaar.fullHearts": {
+      "pl": "To już stały klient!",
+      "en": "A regular customer!"
+    },
+    "bazaar.gift.lantern": {
+      "pl": "lampion",
+      "en": "a lantern"
+    },
+    "bazaar.gift.flowers": {
+      "pl": "kwiaty",
+      "en": "flowers"
+    },
+    "bazaar.gift.pennant": {
+      "pl": "proporczyk",
+      "en": "a pennant"
+    },
+    "bazaar.shop": {
+      "pl": "Rozbudowa bazaru",
+      "en": "Bazaar upgrades"
+    },
+    "bazaar.shop.awning": {
+      "pl": "Daszek",
+      "en": "Awning"
+    },
+    "bazaar.shop.awning.desc": {
+      "pl": "Klienci czekają dłużej:",
+      "en": "Customers wait longer:"
+    },
+    "bazaar.shop.tea": {
+      "pl": "Herbata",
+      "en": "Tea"
+    },
+    "bazaar.shop.tea.desc": {
+      "pl": "Dzbanki na dzień:",
+      "en": "Pots a day:"
+    },
+    "bazaar.shop.sign": {
+      "pl": "Szyld",
+      "en": "Sign"
+    },
+    "bazaar.shop.sign.desc": {
+      "pl": "Wyższe napiwki:",
+      "en": "Higher tips:"
+    },
+    "bazaar.shop.percent": {
+      "pl": "+{n}%",
+      "en": "+{n}%"
+    },
+    "bazaar.exchange": {
+      "pl": "Wymień {coins} monet na {ore} rudy",
+      "en": "Swap {coins} coins for {ore} ore"
+    },
+    "bazaar.exit.title": {
+      "pl": "Zamknąć stragan?",
+      "en": "Close the stall?"
+    },
+    "bazaar.exit.body": {
+      "pl": "Zarobione monety zostają.",
+      "en": "You keep the coins you earned."
+    },
+    "bazaar.exit.stay": {
+      "pl": "Sprzedaję dalej",
+      "en": "Keep selling"
+    },
+    "bazaar.exit.leave": {
+      "pl": "Zamykam",
+      "en": "Close"
+    },
+    "bazaar.tutorial.page1": {
+      "pl": "Rano przeczytaj karteczki i spakuj to, czego szukają klienci.",
+      "en": "In the morning read the notes and pack what the customers need."
+    },
+    "bazaar.tutorial.page2": {
+      "pl": "Klient prosi po angielsku. Dotknij towaru, o który mu chodzi.",
+      "en": "The customer asks in English. Tap the right thing."
+    },
+    "bazaar.tutorial.page3": {
+      "pl": "Nie masz tego na ladzie? Powiedz: Sorry, I haven't.",
+      "en": "Not on your stall? Say: Sorry, I haven't."
+    },
+    "bazaar.tutorial.page4": {
+      "pl": "Im szybciej podasz, tym większy napiwek. Herbata przywraca cierpliwość.",
+      "en": "The faster you are, the bigger the tip. Tea brings patience back."
+    },
+    "bazaar.tutorial.page5": {
+      "pl": "Kto dostaje zawsze to, co chce, zostaje stałym klientem i daje prezent.",
+      "en": "Customers who always get what they want become regulars and bring gifts."
     }
   }
 }

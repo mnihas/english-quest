@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import { FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
+import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
 import { layoutMenu, scrollToCard, snapScroll, type MenuLayout } from '../systems/menuLayout';
+import { bazaarMedal, regularsProgress } from '../systems/bazaarSave';
 import { fishAlbumProgress } from '../systems/harbourSave';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
 import { mineForChapter } from '../systems/mine';
@@ -16,7 +17,7 @@ import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
-import { countWordStages } from '../systems/wordStages';
+import { countMasteredWords, countWordStages } from '../systems/wordStages';
 import { ChapterPicker } from '../ui/chapterPicker';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
@@ -44,6 +45,7 @@ let lastGameId: string | null = null;
 /** Scena Phasera dla gry z `games.json`. */
 const GAME_SCENES: Readonly<Record<string, string>> = {
   arena: 'Battle',
+  bazaar: 'Bazaar',
   forge: 'Forge',
   harbour: 'Harbour',
   mine: 'Mine',
@@ -52,7 +54,7 @@ const GAME_SCENES: Readonly<Record<string, string>> = {
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
  * wyborem rozdziału (W-116), wersją na dole, zębatką ustawień i polami gier z `games.json`
- * (Arena, Kuźnia, Kopalnia i Przystań). Pola wskazują miejsca na mapie (W-104), a mapę
+ * (Arena, Kuźnia, Bazar, Kopalnia i Przystań). Pola wskazują miejsca na mapie (W-104), a mapę
  * z polami przesuwa się palcem albo strzałką (W-144).
  */
 export class MenuScene extends Phaser.Scene {
@@ -279,6 +281,9 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private detailFor(entry: GameEntry): string {
+    if (entry.id === 'bazaar') {
+      return text(entry.detailKey, regularsProgress(this.save.bazaar, BAZAAR_DATA));
+    }
     if (entry.id === 'harbour') {
       return text(entry.detailKey, fishAlbumProgress(this.save.harbour, HARBOUR_DATA));
     }
@@ -298,7 +303,9 @@ export class MenuScene extends Phaser.Scene {
     let id: Medal;
     if (entry.id === 'forge') id = forgeMedal(this.save.forge, FORGE_DATA);
     else if (entry.id === 'mine') id = mineForChapter(this.save.mine, getChapter()).bestMedal;
-    else return null;
+    else if (entry.id === 'bazaar') {
+      id = bazaarMedal(this.save.bazaar, BAZAAR_DATA, countMasteredWords(this.save.words, ALL_WORDS));
+    } else return null;
     return { id, label: text(`menu.medal.${id}`) };
   }
 

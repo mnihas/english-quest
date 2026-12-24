@@ -56,8 +56,17 @@ export interface UpgradePanelConfig {
   /** Kupuje ulepszenie i zapisuje stan; zwraca true, gdy zakup się udał. */
   readonly onBuy: (index: number) => boolean;
   readonly onClose: () => void;
+  /** Dodatkowy przycisk obok „Zamknij”, np. wymiana monet na rudę (W-148). */
+  readonly extra?: {
+    readonly label: () => string;
+    readonly enabled: () => boolean;
+    readonly onClick: () => void;
+  };
 }
 
+/** Szerokość dodatkowego przycisku i odstęp od „Zamknij”. */
+const EXTRA_WIDTH = 330;
+const EXTRA_GAP = 24;
 const CARD_COUNT = 3;
 const DEFAULT_CURRENCY = 'mine.workshop.oreLabel';
 
@@ -154,6 +163,7 @@ export class UpgradePanel {
   private readonly nextValueTexts: Phaser.GameObjects.Text[] = [];
   private readonly buttons: WorkshopButton[] = [];
   private readonly closeButton: PixelButton;
+  private readonly extraButton: PixelButton | null;
 
   private openState = false;
   private buyReadyAt = 0;
@@ -242,6 +252,21 @@ export class UpgradePanel {
       onClick: () => this.config.onClose(),
     });
     this.closeButton.root.setDepth(BUTTON_DEPTH).setVisible(false);
+    const { extra } = config;
+    this.extraButton =
+      extra === undefined
+        ? null
+        : new PixelButton(scene, {
+            label: extra.label(),
+            onClick: () => {
+              if (!isInputReady(this.scene.time.now, this.buyReadyAt)) return;
+              extra.onClick();
+              this.buyReadyAt = inputReadyAt(this.scene.time.now, WORKSHOP_BUY_DELAY_MS);
+              this.rebuild();
+              this.unlockLater();
+            },
+          });
+    this.extraButton?.root.setDepth(BUTTON_DEPTH).setVisible(false);
   }
 
   isOpen(): boolean {
@@ -265,6 +290,7 @@ export class UpgradePanel {
     for (const button of this.buttons) button.root.setVisible(true);
     this.closeButton.setVisible(true);
     this.closeButton.setEnabled(true);
+    this.extraButton?.setVisible(true);
     this.rebuild();
   }
 
@@ -289,6 +315,7 @@ export class UpgradePanel {
     for (const label of this.nextValueTexts) label.setVisible(false);
     for (const button of this.buttons) button.root.setVisible(false);
     this.closeButton.setVisible(false);
+    this.extraButton?.setVisible(false);
   }
 
   layout(width: number, height: number, insets: SafeAreaInsets): void {
@@ -297,10 +324,15 @@ export class UpgradePanel {
     this.lastLayout = l;
     this.modal.setBackdropSize(width, height);
     this.modal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
-    this.closeButton.setRect(
-      l.close.x + l.close.width / 2,
-      l.close.y + l.close.height / 2,
-      l.close.width,
+    const closeY = l.close.y + l.close.height / 2;
+    // Dwa przyciski stoją razem na środku; sam „Zamknij” zostaje tam, gdzie był.
+    const shift = this.extraButton === null ? 0 : (EXTRA_WIDTH + EXTRA_GAP) / 2;
+    const closeX = l.close.x + l.close.width / 2 + shift;
+    this.closeButton.setRect(closeX, closeY, l.close.width, l.close.height, 24);
+    this.extraButton?.setRect(
+      closeX - l.close.width / 2 - EXTRA_GAP - EXTRA_WIDTH / 2,
+      closeY,
+      EXTRA_WIDTH,
       l.close.height,
       24,
     );
@@ -329,6 +361,11 @@ export class UpgradePanel {
         onComplete: () => image.setScale(this.config.artScale),
       });
     }
+    this.unlockLater();
+  }
+
+  /** Po chwili przyciski znów przyjmują dotknięcia. */
+  private unlockLater(): void {
     this.unlockTimer?.remove(false);
     const timer = this.scene.time.delayedCall(WORKSHOP_BUY_DELAY_MS, () => {
       if (this.unlockTimer !== timer) return;
@@ -346,6 +383,7 @@ export class UpgradePanel {
     const items = this.config.getItems();
     const g = this.cardsGraphics;
     g.clear();
+    this.extraButton?.setEnabled(this.config.extra?.enabled() ?? false);
 
     this.title.setText(text(this.config.titleKey)).setPosition(l.title.x, l.title.y);
     this.oreValue
