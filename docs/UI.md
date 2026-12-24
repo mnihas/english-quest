@@ -174,7 +174,7 @@ Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 panel z żółtą ramką, tytuł „Ustawienia”, 7 wierszy (nazwa po lewej, duży
 przełącznik po prawej): Język gry (przełącznik po kolei przez wszystkie języki
 z `SUPPORTED_LANGS`, W-92, W-93), Dźwięk wł./wył. (zielony, gdy włączony),
-Muzyka wł./wył. (W-153), Dymki wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
+Głośność muzyki („-”, poziom „3/5” albo „Wył.”, „+”; W-154), Dymki wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
 Napisy okienka zmieniają się od razu po zmianie języka gry. Wiersze mają 44 px
 i odstęp 4 px, żeby 7 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
@@ -579,3 +579,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Przystań na mapie, pola gier w jednym rzędzie przesuwanym palcem albo strzałkami; w „Postępach” 7. rekord „Album ryb”, wiersze 22 px | nowa mini gra, a cztery pola nie mieszczą się obok siebie na telefonie (W-99, W-144) |
 | 2026-12-24 | Bazar na mapie między kuźnią i kopalnią, szersza wyspa; w „Postępach” 8. rekord „Stali klienci”, wiersze 20 px | nowa mini gra (W-100, W-150) |
 | 2026-12-25 | Wiersz „Muzyka” w „Ustawieniach”, wiersze 44 px zamiast 48 px | muzyka na ekranie głównym ma osobny wyłącznik (W-153) |
+| 2026-12-25 | Wiersz „Głośność muzyki” z „-”, poziomem i „+” zamiast „Muzyka” wł./wył. | gracz sam dobiera głośność (W-154) |

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { assetUrl } from '../systems/assets';
-import { MUSIC_KEY, MUSIC_LOOP, MUSIC_SOURCE, MUSIC_VOLUME, shouldPlayMusic } from '../systems/music';
+import { MUSIC_KEY, MUSIC_LOOP, MUSIC_SOURCE, musicGain, shouldPlayMusic } from '../systems/music';
 import { isMuted } from '../systems/sfx';
 
 const MARKER = 'loop';
@@ -20,7 +20,7 @@ let fadeTimer: number | null = null;
  */
 function fadeTo(sound: MusicSound, target: number, durationMs: number, onDone?: () => void): void {
   if (fadeTimer !== null) window.clearInterval(fadeTimer);
-  const step = (MUSIC_VOLUME * FADE_STEP_MS) / durationMs;
+  const step = (Math.abs(target - sound.volume) * FADE_STEP_MS) / durationMs;
   fadeTimer = window.setInterval(() => {
     const distance = target - sound.volume;
     if (Math.abs(distance) > step) {
@@ -66,7 +66,8 @@ export function updateMenuMusic(scene: Phaser.Scene): void {
     music = scene.sound.add(MUSIC_KEY) as MusicSound;
     music.addMarker({ name: MARKER, ...MUSIC_LOOP, config: { loop: true, volume: 0 } });
   }
+  const wasPlaying = music.isPlaying;
   if (music.isPaused) music.resume();
   else if (!music.isPlaying) music.play(MARKER);
-  fadeTo(music, MUSIC_VOLUME, FADE_IN_MS);
+  fadeTo(music, musicGain(), wasPlaying ? FADE_OUT_MS : FADE_IN_MS);
 }

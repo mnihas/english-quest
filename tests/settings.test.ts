@@ -8,6 +8,7 @@ import {
   getChapter,
   getEnemyCryLang,
   getEnemyLineLang,
+  getMusicLevel,
   getSettings,
   getUiLang,
   isMusicEnabled,
@@ -24,6 +25,7 @@ import {
   setMusicEnabled,
   setSoundEnabled,
   setUiLang,
+  stepMusicLevel,
   type SettingsStorage,
 } from '../src/systems/settings';
 
@@ -184,6 +186,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       uiLang: 'en',
       soundEnabled: false,
       musicEnabled: true,
+      musicLevel: 3,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
@@ -234,6 +237,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       uiLang: 'pl',
       soundEnabled: false,
       musicEnabled: true,
+      musicLevel: 3,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'en',
@@ -251,6 +255,23 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(isMusicEnabled()).toBe(false);
     expect(isSoundEnabled()).toBe(true);
     expect(parseSettings('{"version":1,"musicEnabled":"nie"}').musicEnabled).toBe(true);
+  });
+
+  it('głośność muzyki: 5 poziomów, poniżej 1 wyłącza, „głośniej” włącza z powrotem (W-154)', () => {
+    const storage = makeStorage();
+    expect(getMusicLevel()).toBe(3);
+    for (let i = 0; i < 4; i += 1) stepMusicLevel(1, storage);
+    expect(getMusicLevel()).toBe(5);
+    resetSettings(null);
+    expect(loadSettings(storage).musicLevel).toBe(5);
+    for (let i = 0; i < 6; i += 1) stepMusicLevel(-1, storage);
+    expect(isMusicEnabled()).toBe(false);
+    stepMusicLevel(1, storage);
+    expect(isMusicEnabled()).toBe(true);
+    expect(getMusicLevel()).toBe(1);
+    for (const bad of ['0', '6', '2.5', '"4"', 'null']) {
+      expect(parseSettings(`{"version":1,"musicLevel":${bad}}`).musicLevel).toBe(3);
+    }
   });
 
   it('uszkodzony JSON daje wartości domyślne', () => {
@@ -279,6 +300,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       uiLang: 'pl',
       soundEnabled: false,
       musicEnabled: true,
+      musicLevel: 3,
       showEnemyBubbles: false,
       enemyCryLang: 'pl',
       enemyLineLang: 'en',
