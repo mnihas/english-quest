@@ -12,7 +12,6 @@ import type { Medal } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
-import { unlockSpeechOnPointerDown, unlockSpeechOnPointerUp } from '../systems/speech';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
@@ -347,7 +346,6 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
-    unlockSpeechOnPointerDown();
     const { cards, scrollMax } = this.menuLayout;
     if (this.isBusy() || scrollMax === 0 || pointer.y < (cards[0]?.y ?? 0)) return;
     this.drag = { startX: pointer.x, startScroll: this.scroll, moved: false };
@@ -366,7 +364,6 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private onPointerUp(): void {
-    unlockSpeechOnPointerUp();
     const { drag } = this;
     this.drag = null;
     if (drag?.moved !== true) return;

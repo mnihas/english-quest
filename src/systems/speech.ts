@@ -2,8 +2,7 @@
  * Wymowa angielskich słówek przez Web Speech API.
  *
  * Na iPadzie i iPhonie mowa działa dopiero po pierwszym dotknięciu ekranu —
- * ekran główny (`MenuScene`) woła `unlockSpeechOnPointerDown()` i
- * `unlockSpeechOnPointerUp()` przy pierwszym dotknięciu mapy (W-109).
+ * `main.ts` woła `installSpeechUnlock()`, które pilnuje tego w całej grze (W-151).
  * Czysty TypeScript bez Phaser, żeby dało się testować w Vitest.
  */
 
@@ -228,45 +227,40 @@ export function cancelSpeech(): void {
   }
 }
 
+/** Zdarzenia, w których przeglądarka może uznać, że gracz sam włącza głos. */
+const UNLOCK_EVENTS = ['touchend', 'mouseup', 'keydown'] as const;
+
 /**
- * Odblokowuje mowę na iOS. Safari pozwala na pierwszą wypowiedź tylko
- * w obsłudze dotknięcia; późniejsze wypowiedzi wrogów startują z timera,
- * więc ekran główny wykonuje krótką, cichą próbę przy pierwszym dotknięciu mapy.
- * Zwraca `false`, gdy przeglądarka nie ma mowy.
+ * Próbuje odblokować mowę bardzo krótką, cichą wypowiedzią. Zwraca `true`, gdy
+ * przeglądarka ją przyjęła. Safari odrzuca ją bez żadnego błędu, więc jedyny znak
+ * to `speaking` albo `pending` zaraz po `speak()`.
  */
 export function unlockSpeech(): boolean {
-  if (!isSpeechSupported()) {
-    return false;
-  }
+  if (!isSpeechSupported()) return false;
 
   const synth = window.speechSynthesis;
-  if (synth.speaking) {
-    synth.cancel();
+  if (!synth.speaking && !synth.pending) {
+    const utterance = new SpeechSynthesisUtterance(' ');
+    utterance.lang = SPEECH_LANG;
+    utterance.volume = 0;
+    utterance.rate = 2;
+    synth.speak(utterance);
   }
-
-  const utterance = new SpeechSynthesisUtterance(' ');
-  utterance.lang = SPEECH_LANG;
-  utterance.volume = 0;
-  utterance.rate = 2;
-  synth.speak(utterance);
-  return true;
+  return synth.speaking || synth.pending;
 }
 
-/** Odblokowanie raz po wczytaniu strony — pierwszy `POINTER_DOWN` na mapie. */
-let unlockedOnPointerDown = false;
-/** Odblokowanie raz po wczytaniu strony — pierwszy `POINTER_UP` na mapie. */
-let unlockedOnPointerUp = false;
+/**
+ * Odblokowuje mowę na iPhonie i iPadzie przy pierwszym dotknięciu, które Safari uzna
+ * (W-151). Przesunięcie palcem i długie przytrzymanie się nie liczą, więc próbujemy
+ * po każdym dotknięciu, aż się uda; potem gra przestaje nasłuchiwać. Bez tego słowa
+ * czytane z opóźnieniem (po plusku, po uderzeniu młota) są nieme przez całą grę.
+ */
+export function installSpeechUnlock(target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>): void {
+  if (!isSpeechSupported()) return;
 
-/** Woła `unlockSpeech()` tylko przy pierwszym `POINTER_DOWN` po wczytaniu strony. */
-export function unlockSpeechOnPointerDown(): boolean {
-  if (unlockedOnPointerDown) return false;
-  unlockedOnPointerDown = true;
-  return unlockSpeech();
-}
-
-/** Woła `unlockSpeech()` tylko przy pierwszym `POINTER_UP` po wczytaniu strony. */
-export function unlockSpeechOnPointerUp(): boolean {
-  if (unlockedOnPointerUp) return false;
-  unlockedOnPointerUp = true;
-  return unlockSpeech();
+  const tryUnlock = (): void => {
+    if (!unlockSpeech()) return;
+    for (const name of UNLOCK_EVENTS) target.removeEventListener(name, tryUnlock);
+  };
+  for (const name of UNLOCK_EVENTS) target.addEventListener(name, tryUnlock);
 }
