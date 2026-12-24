@@ -6,6 +6,10 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Bazar teraz, koduje Claude** (W-100, W-145–W-150). *Powód:* decyzja Michała po projekcie ekranów i zasad.
+  Zmienia zapis „stragan i wioska dalej czekają” tylko dla bazaru.
+- **Na bazarze prośbę zawsze widać** (W-100). *Powód:* samo słuchanie ćwiczy przystań, bazar ćwiczy rozmowę.
+- **Koniec cierpliwości nie wyrzuca klienta** (W-146). *Powód:* pośpiech ma dawać większy napiwek, a nie karać za czytanie.
 - **Przystań teraz, bez czekania na test kopalni; koduje Claude** (W-99, W-138–W-144). *Powód:* decyzja Michała po
   grywalnej próbie. Zmienia zapis „przystań, stragan i wioska dalej czekają” tylko dla przystani.
 - **W przystani słowa nie widać przed odpowiedzią** (W-99). *Powód:* to jedyna gra, która ćwiczy sam słuch.

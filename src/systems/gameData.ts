@@ -6,6 +6,7 @@
  */
 
 import rawArenaArt from '../data/arenaArt.json';
+import rawBazaar from '../data/bazaar.json';
 import rawDeck from '../data/deck.json';
 import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
@@ -21,6 +22,7 @@ import rawWords from '../data/words.json';
 import rawWorkshopArt from '../data/workshopArt.json';
 import rawWorldTrees from '../data/worldTrees.json';
 import { parseArenaArt } from './arenaArt';
+import { parseBazaar, type BazaarData } from './bazaarData';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
 import { parseForge, parseForgeSentences } from './forgeData';
@@ -196,3 +198,6 @@ export const HARBOUR_SENTENCES: readonly HarbourSentence[] = parseHarbourSentenc
   FORGE_SENTENCES,
   HARBOUR_DATA.choices.deep,
 );
+
+/** Towary, klienci i liczby bazaru z `bazaar.json` (W-100). */
+export const BAZAAR_DATA = parseBazaar(rawBazaar as unknown as BazaarData, ALL_WORDS);

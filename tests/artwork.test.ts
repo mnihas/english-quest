@@ -238,7 +238,7 @@ describe('drzewa na mapie głównej (W-113)', () => {
           px >= railX - 8 && px <= railX + 8 && tree.y >= 138 && tree.y <= 199,
           `${label} tory`,
         ).toBe(false);
-        expect(px >= 368 && px <= 413 && tree.y >= 164 && tree.y <= 174, `${label} pomost`).toBe(
+        expect(px >= 474 && px <= 519 && tree.y >= 164 && tree.y <= 174, `${label} pomost`).toBe(
           false,
         );
         for (const tile of nonTreeTiles) {

@@ -468,7 +468,7 @@ Mapa ma dziś cztery gry i się przesuwa: zmiany w stosunku do tego opisu są w 
 
 Liczby sprawdzone w próbnej wersji: wszystkie testy mapy przechodzą. Pliki `worldMapArt.ts` i `worldMap.ts`:
 
-- `WORLD_DOORS`: arena x 109, forge x 214, mine x 331; `ARENA_X` 61.
+- `WORLD_DOORS`: arena x 109, forge x 214, mine x 437 (przed W-150: 331); `ARENA_X` 61.
 - `PEAKS`: `[296, 58, 30]`, `[370, 54, 26]`, `[334, 94, 46]`; każdy punkt `ORE_SPOTS` 48 w prawo.
 - `shore`: szerokość wyspy 200 zamiast 184; droga `onPath` od x 40 do 396.
 - Usuń oba domy (`houseTiles`) i ich dym. `forge-house.png` w 180, 65; dym w 233, 64.
@@ -517,10 +517,30 @@ Scena `Harbour`, układ w `src/systems/harbourLayout.ts`, widoki w `src/ui/harbo
 - **Hol:** pionowy tor z zielonym polem i rybą, obok pasek postępu. Działa dotknięcie w dowolnym miejscu ekranu.
 - **Wynik rzutu:** ryba, długość w cm, „Nowy gatunek!” albo „nowy rekord!”, para słów PL i EN.
 - **Album:** 18 pól, po 6 na odległość; niezłowione jako ciemny kształt.
-- **Mapa główna:** wyspa ma 580 px szerokości (środek x = 220), przystań na wschodnim brzegu: drzwi x = 436,
-  pomost 404, 139, 86×12, rybak z wędką. Pola gier w jednym rzędzie co `cardStep`, 3 widoczne, gdy każde ma
+- **Mapa główna:** wyspa ma od W-150 686 px szerokości (środek x = 273), przystań na wschodnim brzegu: drzwi x = 542,
+  pomost 510, 139, 86×12, rybak z wędką. Pola gier w jednym rzędzie co `cardStep`, 3 widoczne, gdy każde ma
   co najmniej 280 px. Strzałki 48×64 po bokach pokazują się tylko wtedy, gdy jest dokąd przesunąć.
   Ruch ponad 14 px to przesuwanie, a nie dotknięcie pola.
+
+### 5.11 Bazar (W-100, W-145–W-150)
+
+Scena `Bazaar`, miejsca przycisków w `src/systems/bazaarLayout.ts`, widoki w `src/ui/bazaar*.ts`. Pole 960×540 stoi na
+środku, szersze okno pokazuje więcej placu. Wszystko poza kafelkami Kenney rysuje kod gry.
+
+- **Tło:** plac z domami i straganami, u góry pasiasty daszek, na dole lada (y od 339). Prezenty: lampiony i proporczyki
+  pod daszkiem po lewej, kwiaty na blacie.
+- **Poranek:** po lewej tablica z 3 karteczkami, po prawej 10 towarów 102×138 z kwadracikiem wyboru, niżej
+  „Otwórz stragan”. Na pasku: gwiazdki, monety, „Stali klienci”, „Rozbudowa”, „?”.
+- **Klient:** postać 128 px z imieniem, za nią kolejka; dymek 556×100 z głośnikiem 56×56, pod nim pasek cierpliwości
+  z podpisem (zielony, żółty poniżej połowy, czerwony poniżej 20%).
+- **Lada:** do 8 towarów 92×122 z ceną, obok „Sorry, I haven't.” i herbata. Podany towar leży na blacie, dotknięcie
+  go cofa. „Here you are.” od 3 gwiazdek.
+- **Cena:** metka z kwotą i 3 odpowiedzi 296×80.
+- **Zapłata:** „Anything else?” i „Goodbye!” z krótkim opisem, co się stanie.
+- **Koniec dnia:** panel 840×498; klienci dnia z sercami, nowi stali klienci w złotej ramce.
+- **Stali klienci:** 12 pól 100×210, po prawej szczegóły; nieznany klient to ciemny kształt.
+- **Rozbudowa:** wspólne okienko ulepszeń z dodatkowym przyciskiem wymiany obok „Zamknij”.
+- **Mapa główna:** drzwi bazaru x = 320, stragany w `BAZAAR_STALLS`.
 
 ## 6. Dziennik drobnych zmian UI
 
@@ -556,3 +576,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Kuźnia na mapie między areną i kopalnią, bez dwóch domów; w „Postępach” 6 rekordów (album i medal kuźni), wiersze po 25 px | nowa mini gra (W-101, W-133) |
 | 2026-12-24 | Ekran „Osiągnięcia” z przyciskiem w „Postępach”, komunikat na podsumowaniu trzech gier | cele na dłużej niż jedna gra (W-135–W-137) |
 | 2026-12-24 | Przystań na mapie, pola gier w jednym rzędzie przesuwanym palcem albo strzałkami; w „Postępach” 7. rekord „Album ryb”, wiersze 22 px | nowa mini gra, a cztery pola nie mieszczą się obok siebie na telefonie (W-99, W-144) |
+| 2026-12-24 | Bazar na mapie między kuźnią i kopalnią, szersza wyspa; w „Postępach” 8. rekord „Stali klienci”, wiersze 20 px | nowa mini gra (W-100, W-150) |

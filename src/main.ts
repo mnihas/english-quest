@@ -4,6 +4,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
 import { ForgeScene } from './scenes/ForgeScene';
+import { BazaarScene } from './scenes/BazaarScene';
 import { HarbourScene } from './scenes/HarbourScene';
 import { MineScene } from './scenes/MineScene';
 import { StatsScene } from './scenes/StatsScene';
@@ -37,6 +38,7 @@ const config: Phaser.Types.Core.GameConfig = {
     MenuScene,
     MineScene,
     ForgeScene,
+    BazaarScene,
     HarbourScene,
     StatsScene,
     AchievementsScene,

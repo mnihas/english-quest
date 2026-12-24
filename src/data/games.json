@@ -14,6 +14,12 @@
       "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0117.png"
     },
     {
+      "id": "bazaar",
+      "titleKey": "menu.bazaar",
+      "detailKey": "menu.bazaarDetail",
+      "icon": "assets/kenney-tiny-town/Tiles/tile_0093.png"
+    },
+    {
       "id": "mine",
       "titleKey": "menu.mine",
       "detailKey": "menu.mineDetail",

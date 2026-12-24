@@ -125,7 +125,6 @@ Działająca próba kopalni: https://claude.ai/artifact/9rN37wR4W41Eosh17cHPYY
 | Nr | Wymaganie | Status | Kryteria akceptacji |
 |---|---|---|---|
 | W-98 | Wioska: ekran główny zamiast W-97; budynki mini gier, które rosną, z medalem na każdym | 🔲 | Zarobek z jednych gier przydaje się w innych: ruda → karty w kuźni, ryby i towary → monety na straganie, monety → lepszy kilof, wędka i budynki. Zapis w `SaveData`. Do ustalenia: liczba wypraw na dzień. |
-| W-100 | Mini gra Stragan: klient prosi po angielsku („Have you got a blue hat?”), gracz podaje towar, zanim kolejka się zniecierpliwi | 🔲 | Ćwiczy wyrażenia i pytania. Postęp: najdłuższa seria bez pomyłki. |
 | W-102 | Krainy z mini historią: 9 krain (rozdziały 0–8), w każdej 5 krótkich scen | 🔲 | Scena trwa ok. minuty, da się ją pominąć i pojawia się raz. Odsłania ją wygrana na arenie w tym rozdziale; rozdziały są otwarte od początku (W-116). Teksty zatwierdza Michał. |
 | W-63 | Boss krainy: ostatni wróg areny z 3 fazami, własnymi kwestiami i ekranem zwycięstwa | 🔲 | Wpis w `enemies.json` z `boss: true`. |
 
@@ -176,6 +175,20 @@ Zasady i liczby: [GDD.md](GDD.md#87-przystań-w-99-w-138w-144), wygląd: [UI.md]
 | W-143 | Samouczek przystani i dźwięk plusku | ✅ | „Jak grać?” (wzór W-106), 5 stron, sam przed pierwszą wyprawą, potem pod „?”. Dźwięk `splash` z `tools/make-sfx.mjs`, wpis w CREDITS.md. |
 | W-144 | Mapa wyspy z czterema grami, przesuwana palcem | ✅ | Pola gier w jednym rzędzie, 3 widoczne naraz na zwykłym telefonie. Przesuwanie palcem albo myszą i strzałkami po bokach; po puszczeniu rząd staje równo na polu. Przesunięcie nie otwiera gry. Po powrocie z gry widać jej pole. Mapa przesuwa się razem z polami, budynek stoi nad swoim polem. Testy: `menuLayout`, `gameData`. |
 | W-151 | Głos działa na iPhonie także wtedy, gdy pierwszym ruchem było przesunięcie mapy | ✅ | Safari włącza głos tylko po krótkim stuknięciu; przesunięcie i długie przytrzymanie się nie liczą. Gra próbuje więc po każdym dotknięciu na dowolnym ekranie, aż przeglądarka przyjmie głos (`installSpeechUnlock` w `speech.ts`, wołane w `main.ts`), potem przestaje. Testy: `tests/speech.test.ts`. Na iPhonie sprawdza Michał. |
+
+## Mini gra: bazar
+
+Zasady i liczby: [GDD.md](GDD.md#88-bazar-w-100-w-145w-150), wygląd: [UI.md](UI.md#511-bazar-w-100-w-145w-150).
+
+| ID | Wymaganie | Status | Jak sprawdzić |
+|---|---|---|---|
+| W-100 | Mini gra Bazar: klient prosi po angielsku, gracz podaje towar z lady | ✅ | **Dzień:** poranek, 8 klientów, podsumowanie. Prośbę zawsze widać i słychać, głośnik powtarza ją bez kary. **Trudność** rośnie z gwiazdkami: 1 – rzecz, 2 – rzecz i kolor, 3 – ilość i cena, 4 – dwie rzeczy, 5 – zagadki. **Słówka:** z wybranego rozdziału i wcześniejszych (W-117), odpowiedzi liczą się do stopni słówka jako gra `bazaar` (W-96) i do dni nauki (W-110). Nie każdy klient dostaje to, czego chce: gdy towaru nie ma, dobrą odpowiedzią jest „Sorry, I haven't.”. Testy: `tests/bazaar.test.ts`. |
+| W-145 | Poranek: 3 karteczki klientów i pakowanie 6 z 10 towarów | ✅ | Karteczka nie nazywa towaru („My hands are cold.”), a klient z karteczki przyjdzie po niego. Dotknięcie wybiera i odkłada towar, dotknięcie karteczki ją czyta. „Otwórz stragan” działa przy 6 towarach. Od 2 gwiazdek na ladę trafiają też 2 towary w innym kolorze. |
+| W-146 | Obsługa: cierpliwość, pomyłki, cena i „Anything else?” | ✅ | **Cierpliwość:** 25 s, stoi, gdy klient mówi, gdy otwarte jest okienko albo gra jest w tle. Koniec cierpliwości zabiera tylko napiwek i serce, klient czeka dalej. **Pomyłka:** klient mówi, co było nie tak, zły towar blednie, znika 20% cierpliwości; po 2 pomyłkach dobry towar ma złotą ramkę. **Od 3 gwiazdek** podanie zatwierdza „Here you are.”, a klient pyta o cenę: 3 odpowiedzi słowami. **„Anything else?”:** dodatkowa prośba na jedno dotknięcie, dobrze podwaja napiwek, pomyłka go zabiera, zapłata zostaje. |
+| W-147 | Gwiazdki, 12 stałych klientów z sercami i prezentami, medal | ✅ | **Gwiazdka:** 6 z 8 klientów bez pomyłki w jednym dniu, najwyżej 5. **Serca:** po 1, 3 i 6 dobrych wizytach; trzy serca to stały klient, a jego lampion, kwiaty albo proporczyk zdobi stragan. **Medal** za 3, 6 i 12 stałych klientów (złoty także 20 opanowanych słówek). Album pokazuje upodobanie i prezent. Rekord: najdłuższa seria bez pomyłki. W „Postępach” rekord „Stali klienci”. Testy: `tests/bazaarSave.test.ts`. |
+| W-148 | Rozbudowa za monety, wymiana na rudę i sprzedaż ryb na bazarze | ✅ | Okienko jak w warsztacie (W-111). *Daszek*: klienci czekają o 20, 40 i 60% dłużej, ceny 60, 180, 450. *Herbata*: 2 i 3 dzbanki na dzień (na początku 1), ceny 80, 250. *Szyld*: napiwki +50 i +100%, ceny 100, 300. Najwyższy poziom wymaga 10 opanowanych słówek. **Wymiana:** 40 monet na 10 rudy. **Ryby** z kosza przystani można sprzedać na koniec dnia o 25% drożej. |
+| W-149 | Samouczek bazaru i zapis | ✅ | „Jak grać?” (wzór W-106), 5 stron, sam przed pierwszym dniem, potem pod „?”. Monety i serca trafiają do zapisu od razu po kliencie, wyjście w środku dnia ich nie zabiera, a gwiazdka i rekord liczą się na koniec dnia. Nowe pola `bazaar` i `bazaarTutorialSeen` mają bezpieczne wartości, wersja zapisu bez zmian, uszkodzone wpisy są pomijane (W-42). |
+| W-150 | Bazar na mapie wyspy między kuźnią i kopalnią | ✅ | Trzy stragany z klientami nad swoim polem gry; wyspa jest szersza, pozostałe budynki i drzewa wyglądają jak przedtem. Testy: `artwork`, `gameData`. |
 
 ## Postęp, rekordy, zapis
 

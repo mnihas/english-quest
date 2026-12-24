@@ -23,7 +23,7 @@ export const RIGHT_PANEL_WIDTH = 310;
 /** Wysokość panelu „Rekordy” (tydzień dostaje resztę). */
 export const RECORDS_PANEL_HEIGHT = 206;
 /** Arena, 3 wiersze kopalni i 2 kuźni. */
-export const RECORD_ROWS = 7;
+export const RECORD_ROWS = 8;
 /** Minimalna szerokość kafelka słówka. */
 export const TILE_MIN_WIDTH = 106;
 export const TILE_GAP = 5;
