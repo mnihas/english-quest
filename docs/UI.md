@@ -166,7 +166,7 @@ Tytuł ma 24 px, bo czcionka Press Start 2P występuje tylko w wielokrotnościac
 Pasek górny kończy się 12 px przed przyciskiem „Postępy”, a ten 12 px przed zębatką.
 Pola gier kończą się co najmniej 4 px nad wersją: `layoutMenu` rezerwuje na nią miejsce na dole
 i pola mogą się przesunąć o kilka pikseli do góry (mapa przesuwa się razem z nimi).
-Podczas wczytywania: tło `#14121f` i tytuł na środku (Press Start 2P 48 px).
+Podczas wczytywania: samo tło w kolorze morza `#2f6f9f` (`SEA_COLOR`), bez napisów.
 
 Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 „Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
@@ -337,3 +337,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-23 | Dźwięk młota przy każdej wybranej skale (własne `hit` i `hitDull`), zamach kilofa także przy złej skale, czytanie słowa po dobrej skale 200 ms po dotknięciu | uderzenia w kopalni nie było słychać (W-107) |
 | 2026-12-23 | Jeden ekran główny zamiast ekranu startowego i wyboru: tytuł, „Opanowane” i pasek krainy na górnym pasku mapy, wersja i build na dole; tytuł 24 px zamiast planowanych 22 px | mapa od razu po wczytaniu (W-109); Press Start 2P tylko w wielokrotnościach 8 px |
 | 2026-12-23 | Inny wygląd każdego poziomu kopalni: komora po obu stronach windy według ostatniej cyfry poziomu (barwy krainy i następnej), ściana i skały zależne od numeru poziomu, na złotej żyle 3× więcej złota w ścianie, zjazd obrazu w górę w 300 ms | poziomy wyglądały tak samo (W-108) |
+| 2026-12-24 | Bez ekranu z tytułem przy uruchamianiu; do pojawienia się mapy widać tylko kolor morza | ciemny ekran z tytułem mignął na chwilę i nic nie wnosił, tytuł jest na mapie (W-109) |

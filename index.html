@@ -30,6 +30,15 @@
         font-style: normal;
         font-display: block;
       }
+
+      /* Do pierwszej narysowanej klatki (klasa `ready`, main.ts): kolor morza z mapy
+         (SEA_COLOR) zamiast czarnego, pustego płótna. */
+      #game:not(.ready) {
+        background: #2f6f9f;
+      }
+      #game:not(.ready) canvas {
+        visibility: hidden;
+      }
     </style>
   </head>
   <body>
