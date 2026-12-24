@@ -29,7 +29,7 @@ export interface GameSettings {
   soundEnabled: boolean;
   /** Czy gra muzyka na ekranie głównym (W-153); wyłączony dźwięk wycisza także ją. */
   musicEnabled: boolean;
-  /** Głośność muzyki od 1 do `MUSIC_LEVELS` (W-154); wyłączona muzyka pamięta poziom. */
+  /** Głośność muzyki od 1 do `MUSIC_LEVELS` (W-154); wyłączona muzyka (0 na ekranie) pamięta poziom. */
   musicLevel: number;
   /**
    * Czy pokazywać dymki z okrzykami wrogów nad ich głowami.
@@ -72,14 +72,14 @@ export const SETTINGS_VERSION = 1;
 /** Klucz w localStorage — osobny od zapisu postępu (`english-quest/save`). */
 export const SETTINGS_KEY = 'english-quest/settings';
 
-/** Liczba poziomów głośności muzyki (W-154). */
-export const MUSIC_LEVELS = 5;
+/** Najwyższy poziom głośności muzyki; 0 to cisza (W-154). */
+export const MUSIC_LEVELS = 10;
 
 export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
   uiLang: DEFAULT_LANG,
   soundEnabled: true,
   musicEnabled: true,
-  musicLevel: 3,
+  musicLevel: 7,
   showEnemyBubbles: false,
   enemyCryLang: 'pl',
   enemyLineLang: 'pl',
@@ -236,29 +236,21 @@ export function setMusicEnabled(value: boolean, storage: SettingsStorage | null 
   saveSettings(storage);
 }
 
-/** Poziom głośności muzyki od 1 do `MUSIC_LEVELS` (W-154). */
+/** Poziom głośności muzyki od 0 (cisza) do `MUSIC_LEVELS` (W-154). */
 export function getMusicLevel(): number {
-  return settings.musicLevel;
+  return settings.musicEnabled ? settings.musicLevel : 0;
 }
 
 /**
- * Zmienia głośność muzyki o jeden poziom (od razu zapisuje). „Ciszej” na poziomie 1
- * wyłącza muzykę, a „głośniej” przy wyłączonej włącza ją na zapamiętanym poziomie.
+ * Zmienia głośność muzyki o jeden poziom, od 0 do `MUSIC_LEVELS` (od razu zapisuje).
  */
 export function stepMusicLevel(
   direction: 1 | -1,
   storage: SettingsStorage | null = defaultStorage(),
 ): void {
-  if (!settings.musicEnabled) {
-    if (direction === 1) setMusicEnabled(true, storage);
-    return;
-  }
-  const level = settings.musicLevel + direction;
-  if (level < 1) {
-    setMusicEnabled(false, storage);
-    return;
-  }
-  settings.musicLevel = Math.min(MUSIC_LEVELS, level);
+  const level = Math.min(MUSIC_LEVELS, Math.max(0, getMusicLevel() + direction));
+  settings.musicEnabled = level > 0;
+  settings.musicLevel = Math.max(1, level);
   saveSettings(storage);
 }
 

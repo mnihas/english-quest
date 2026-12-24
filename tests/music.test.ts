@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MUSIC_GAINS, MUSIC_LOOP, MUSIC_SOURCE, musicGain, shouldPlayMusic } from '../src/systems/music';
+import { MUSIC_LOOP, MUSIC_SOURCE, musicGain, shouldPlayMusic } from '../src/systems/music';
 import { MUSIC_LEVELS, resetSettings, setMusicEnabled, setSoundEnabled } from '../src/systems/settings';
 
 const files = import.meta.glob('../public/assets/music/*.mp3', {
@@ -29,9 +29,12 @@ describe('muzyka ekranu głównego (W-153)', () => {
     expect(bytes / 10_000).toBeLessThan(MUSIC_LOOP.duration + 1);
   });
 
-  it('każdy poziom głośności jest głośniejszy od poprzedniego, domyślny to 0.35 (W-154)', () => {
-    expect(MUSIC_GAINS).toHaveLength(MUSIC_LEVELS);
-    expect(MUSIC_GAINS.every((gain, i) => gain > (MUSIC_GAINS[i - 1] ?? 0) && gain <= 1)).toBe(true);
-    expect(musicGain()).toBe(0.35);
+  it('poziom 0 to cisza, 10 pełna głośność, a każdy następny jest głośniejszy (W-154)', () => {
+    expect(musicGain(0)).toBe(0);
+    expect(musicGain(MUSIC_LEVELS)).toBe(1);
+    for (let level = 1; level <= MUSIC_LEVELS; level += 1) {
+      expect(musicGain(level)).toBeGreaterThan(musicGain(level - 1));
+    }
+    expect(musicGain()).toBeCloseTo(0.35, 1);
   });
 });

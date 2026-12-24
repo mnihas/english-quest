@@ -5,7 +5,7 @@
  * Ten moduł nie używa Phasera, odtwarzaniem zajmuje się `src/ui/menuMusic.ts`.
  */
 
-import { getMusicLevel, isMusicEnabled, isSoundEnabled } from './settings';
+import { MUSIC_LEVELS, getMusicLevel, isMusicEnabled, isSoundEnabled } from './settings';
 
 /** Klucz muzyki w cache Phasera. */
 export const MUSIC_KEY = 'music-menu';
@@ -20,15 +20,16 @@ export const MUSIC_SOURCE = 'assets/music/menu.mp3';
  */
 export const MUSIC_LOOP = { start: 0.125, duration: 1440 / 29 } as const;
 
-/**
- * Głośność (0–1) dla poziomów 1–5 z ustawień (W-154), co ok. 5 dB, żeby każdy krok
- * było słychać. Plik ma średnio −20 dBFS, więc domyślny poziom 3 daje ok. −29 dBFS.
- */
-export const MUSIC_GAINS: readonly number[] = [0.1, 0.19, 0.35, 0.6, 1];
+/** O tyle decybeli różnią się sąsiednie poziomy głośności: każdy krok słychać tak samo. */
+const LEVEL_STEP_DB = 3;
 
-/** Głośność muzyki dla wybranego poziomu. */
-export function musicGain(): number {
-  return MUSIC_GAINS[getMusicLevel() - 1] ?? 0.35;
+/**
+ * Głośność (0–1) dla poziomu z ustawień (W-154): 0 to cisza, najwyższy to pełna głośność
+ * pliku. Plik ma średnio −20 dBFS, więc domyślny poziom 7 daje ok. −29 dBFS.
+ */
+export function musicGain(level = getMusicLevel()): number {
+  if (level <= 0) return 0;
+  return 10 ** (((level - MUSIC_LEVELS) * LEVEL_STEP_DB) / 20);
 }
 
 /** Muzyka gra, gdy włączony jest cały dźwięk i sama muzyka. */

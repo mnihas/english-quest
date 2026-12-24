@@ -16,7 +16,6 @@ import {
   getEnemyLineLang,
   getMusicLevel,
   getUiLang,
-  MUSIC_LEVELS,
   isMusicEnabled,
   isSoundEnabled,
   setCardLang,
@@ -100,10 +99,7 @@ export class SettingsOverlay {
         'settings.music',
         () => isMusicEnabled(),
         () => setMusicEnabled(!isMusicEnabled()),
-        () =>
-          isMusicEnabled()
-            ? `${String(getMusicLevel())}/${String(MUSIC_LEVELS)}`
-            : text('settings.off'),
+        () => String(getMusicLevel()),
         stepMusicLevel,
       ),
       this.makeRow(

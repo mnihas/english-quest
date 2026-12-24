@@ -150,7 +150,7 @@ Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeś
 Zrobił Claude na prośbę Michała (2026-12-25).
 
 - [x] 2.74 Muzyka na ekranie głównym: `tools/make-music.mjs`, `music.ts`, `menuMusic.ts`, wiersz „Muzyka” w ustawieniach, testy. → W-153
-- [x] 2.75 Głośność muzyki w ustawieniach: `musicLevel` w `settings.ts`, `MUSIC_GAINS` w `music.ts`, „-” i „+” w `SettingsOverlay.ts`, testy. → W-154
+- [x] 2.75 Głośność muzyki w ustawieniach: `musicLevel` w `settings.ts`, `musicGain` w `music.ts`, „-” i „+” w `SettingsOverlay.ts`, testy. → W-154
 
 ## Nowe wymagania
 

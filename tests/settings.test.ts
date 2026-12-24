@@ -186,7 +186,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       uiLang: 'en',
       soundEnabled: false,
       musicEnabled: true,
-      musicLevel: 3,
+      musicLevel: 7,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
@@ -237,7 +237,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       uiLang: 'pl',
       soundEnabled: false,
       musicEnabled: true,
-      musicLevel: 3,
+      musicLevel: 7,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'en',
@@ -257,20 +257,33 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(parseSettings('{"version":1,"musicEnabled":"nie"}').musicEnabled).toBe(true);
   });
 
-  it('głośność muzyki: 5 poziomów, poniżej 1 wyłącza, „głośniej” włącza z powrotem (W-154)', () => {
+  it('głośność muzyki od 0 do 10 co jeden, 0 wyłącza muzykę (W-154)', () => {
     const storage = makeStorage();
-    expect(getMusicLevel()).toBe(3);
-    for (let i = 0; i < 4; i += 1) stepMusicLevel(1, storage);
-    expect(getMusicLevel()).toBe(5);
+    expect(getMusicLevel()).toBe(7);
+    for (let i = 0; i < 5; i += 1) stepMusicLevel(1, storage);
+    expect(getMusicLevel()).toBe(10);
     resetSettings(null);
-    expect(loadSettings(storage).musicLevel).toBe(5);
-    for (let i = 0; i < 6; i += 1) stepMusicLevel(-1, storage);
+    loadSettings(storage);
+    expect(getMusicLevel()).toBe(10);
+    for (let level = 9; level >= 0; level -= 1) {
+      stepMusicLevel(-1, storage);
+      expect(getMusicLevel()).toBe(level);
+    }
+    stepMusicLevel(-1, storage);
+    expect(getMusicLevel()).toBe(0);
     expect(isMusicEnabled()).toBe(false);
     stepMusicLevel(1, storage);
-    expect(isMusicEnabled()).toBe(true);
     expect(getMusicLevel()).toBe(1);
-    for (const bad of ['0', '6', '2.5', '"4"', 'null']) {
-      expect(parseSettings(`{"version":1,"musicLevel":${bad}}`).musicLevel).toBe(3);
+    expect(isMusicEnabled()).toBe(true);
+  });
+
+  it('wyłączenie i włączenie muzyki wraca do poprzedniej głośności (W-154)', () => {
+    setMusicEnabled(false, null);
+    expect(getMusicLevel()).toBe(0);
+    setMusicEnabled(true, null);
+    expect(getMusicLevel()).toBe(7);
+    for (const bad of ['0', '11', '2.5', '"4"', 'null']) {
+      expect(parseSettings(`{"version":1,"musicLevel":${bad}}`).musicLevel).toBe(7);
     }
   });
 
@@ -300,7 +313,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       uiLang: 'pl',
       soundEnabled: false,
       musicEnabled: true,
-      musicLevel: 3,
+      musicLevel: 7,
       showEnemyBubbles: false,
       enemyCryLang: 'pl',
       enemyLineLang: 'en',
