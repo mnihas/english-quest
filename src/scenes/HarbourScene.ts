@@ -6,8 +6,8 @@ import {
   createHarbourRound,
   createReel,
   createTrip,
-  drawFish,
   drawFishSize,
+  drawShoal,
   finishCast,
   isBottleDue,
   isTripOver,
@@ -87,6 +87,8 @@ const MAX_DELTA_MS = 50;
 /** Ryba na haczyku i jej słowo. */
 interface Hook {
   readonly round: HarbourRound;
+  /** Ryby przy odpowiedziach, w tej samej kolejności. */
+  readonly shoal: readonly FishSpecies[];
   /** Czy gracz słuchał jeszcze raz: mniejsze pole i mniejsza ryba. */
   repeated: boolean;
 }
@@ -391,7 +393,8 @@ export class HarbourScene extends Phaser.Scene {
     if (!this.canTap() || this.phase !== 'choose') return;
     this.token += 1;
     const round = createHarbourRound(this.context(), this.trip, zone);
-    this.hook = { round, repeated: false };
+    const shoal = drawShoal(HARBOUR_DATA, round, this.trip.time, this.save.harbour.album, this.rng);
+    this.hook = { round, shoal, repeated: false };
     this.written = isMuted() || !isSpeechSupported();
     playSfx(this, 'splash');
     this.setPhase('listen');
@@ -402,6 +405,8 @@ export class HarbourScene extends Phaser.Scene {
     const { hook } = this;
     if (hook === null || this.phase !== 'listen' || !this.canTap()) return;
     const { round } = hook;
+    const fish = hook.shoal[index];
+    if (fish === undefined) return;
     const right = index === round.correct;
     const today = localDateKey(new Date());
     let { words } = this.save;
@@ -411,7 +416,6 @@ export class HarbourScene extends Phaser.Scene {
     }
     this.setSave({ words, days: right ? addRightAnswer(this.save.days, today) : this.save.days });
     cancelSpeech();
-    const fish = drawFish(HARBOUR_DATA, round.zone, this.trip.time, this.save.harbour.album, this.rng);
     this.fish = fish;
     if (!right) {
       playSfx(this, 'wrong');
@@ -662,7 +666,7 @@ export class HarbourScene extends Phaser.Scene {
       this.animate = drawListen(
         sketch,
         frame,
-        { round: hook.round, written: this.written },
+        { round: hook.round, shoal: hook.shoal, written: this.written },
         {
           onListen: (slow) => this.listenAgain(slow),
           onPick: (index) => this.pickFish(index),
