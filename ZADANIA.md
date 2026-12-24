@@ -134,7 +134,6 @@ Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeś
 - [x] 2.66 Ekrany: `HarbourScene.ts` z widokami `src/ui/harbour*.ts`, szopa na wspólnym `upgradePanel.ts`, samouczek, dźwięk `splash`. → W-99, W-138–W-143
 - [x] 2.67 Przesuwana mapa z czwartą grą: `menuLayout.ts`, `MenuScene.ts`, `worldMap.ts`, `worldMapArt.ts`. → W-144
 - [x] 2.68 Zupa na arenie, kanapka w kopalni, „Album ryb” w „Postępach”. → W-139, W-141
-- [x] 2.72 Poprawka: głos na iPhonie po przesunięciu mapy, `installSpeechUnlock` w `speech.ts`. → W-151
 
 ## Bazar
 
@@ -143,6 +142,7 @@ Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeś
 - [x] 2.69 Dane i logika: `src/data/bazaar.json`, `src/systems/bazaar*.ts`, pola `bazaar` i `bazaarTutorialSeen` w `save.ts`, testy. → W-100, W-145–W-149
 - [x] 2.70 Ekrany: `BazaarScene.ts` z widokami `src/ui/bazaar*.ts`, rysunki 54 towarów w `bazaarArt.ts`, rozbudowa na wspólnym `upgradePanel.ts`, samouczek. → W-100, W-145–W-149
 - [x] 2.71 Bazar na mapie i w „Postępach”: `worldMapArt.ts`, `worldMap.ts`, `MenuScene.ts`, `StatsScene.ts`. → W-147, W-150
+- [x] 2.72 Poprawka: głos na iPhonie po przesunięciu mapy, `installSpeechUnlock` w `speech.ts`. → W-151
 
 ## Nowe wymagania
 

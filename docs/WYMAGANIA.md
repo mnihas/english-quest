@@ -174,7 +174,6 @@ Zasady i liczby: [GDD.md](GDD.md#87-przystań-w-99-w-138w-144), wygląd: [UI.md]
 | W-142 | List w butelce: raz na wyprawę 3 słowa do wskazania w usłyszanej kolejności | ✅ | Po 4. rzucie. Gra czyta 3 słowa, gracz dotyka ich znaczeń w tej samej kolejności, a do wyboru ma 5. Całość dobrze daje 30 monet. Pomyłka kończy zadanie i pokazuje dobre słowa, bez innej kary. |
 | W-143 | Samouczek przystani i dźwięk plusku | ✅ | „Jak grać?” (wzór W-106), 5 stron, sam przed pierwszą wyprawą, potem pod „?”. Dźwięk `splash` z `tools/make-sfx.mjs`, wpis w CREDITS.md. |
 | W-144 | Mapa wyspy z czterema grami, przesuwana palcem | ✅ | Pola gier w jednym rzędzie, 3 widoczne naraz na zwykłym telefonie. Przesuwanie palcem albo myszą i strzałkami po bokach; po puszczeniu rząd staje równo na polu. Przesunięcie nie otwiera gry. Po powrocie z gry widać jej pole. Mapa przesuwa się razem z polami, budynek stoi nad swoim polem. Testy: `menuLayout`, `gameData`. |
-| W-151 | Głos działa na iPhonie także wtedy, gdy pierwszym ruchem było przesunięcie mapy | ✅ | Safari włącza głos tylko po krótkim stuknięciu; przesunięcie i długie przytrzymanie się nie liczą. Gra próbuje więc po każdym dotknięciu na dowolnym ekranie, aż przeglądarka przyjmie głos (`installSpeechUnlock` w `speech.ts`, wołane w `main.ts`), potem przestaje. Testy: `tests/speech.test.ts`. Na iPhonie sprawdza Michał. |
 
 ## Mini gra: bazar
 
@@ -189,6 +188,7 @@ Zasady i liczby: [GDD.md](GDD.md#88-bazar-w-100-w-145w-150), wygląd: [UI.md](UI
 | W-148 | Rozbudowa za monety, wymiana na rudę i sprzedaż ryb na bazarze | ✅ | Okienko jak w warsztacie (W-111). *Daszek*: klienci czekają o 20, 40 i 60% dłużej, ceny 60, 180, 450. *Herbata*: 2 i 3 dzbanki na dzień (na początku 1), ceny 80, 250. *Szyld*: napiwki +50 i +100%, ceny 100, 300. Najwyższy poziom wymaga 10 opanowanych słówek. **Wymiana:** 40 monet na 10 rudy. **Ryby** z kosza przystani można sprzedać na koniec dnia o 25% drożej. |
 | W-149 | Samouczek bazaru i zapis | ✅ | „Jak grać?” (wzór W-106), 5 stron, sam przed pierwszym dniem, potem pod „?”. Monety i serca trafiają do zapisu od razu po kliencie, wyjście w środku dnia ich nie zabiera, a gwiazdka i rekord liczą się na koniec dnia. Nowe pola `bazaar` i `bazaarTutorialSeen` mają bezpieczne wartości, wersja zapisu bez zmian, uszkodzone wpisy są pomijane (W-42). |
 | W-150 | Bazar na mapie wyspy między kuźnią i kopalnią | ✅ | Trzy stragany z klientami nad swoim polem gry; wyspa jest szersza, pozostałe budynki i drzewa wyglądają jak przedtem. Testy: `artwork`, `gameData`. |
+| W-151 | Głos działa na iPhonie także wtedy, gdy pierwszym ruchem było przesunięcie mapy | ✅ | Safari włącza głos tylko po krótkim stuknięciu; przesunięcie i długie przytrzymanie się nie liczą. Gra próbuje więc po każdym dotknięciu na dowolnym ekranie, aż przeglądarka przyjmie głos (`installSpeechUnlock` w `speech.ts`, wołane w `main.ts`), potem przestaje. Testy: `tests/speech.test.ts`. Na iPhonie sprawdza Michał. |
 
 ## Postęp, rekordy, zapis
 
