@@ -14,7 +14,7 @@ import type { DeckData, WordsData } from '../src/systems/types';
 
 const DECK_DATA = rawDeck as unknown as DeckData;
 const wordsData = rawWords as unknown as WordsData;
-const context = { words: wordsData.words, progress: {} };
+const context = { words: wordsData.words, chapter: 3, progress: {} };
 const STARTING = DECK_DATA.startingDeck;
 
 function newDeck(seed = 1) {

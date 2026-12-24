@@ -18,7 +18,7 @@ import type { DeckCard, WordsData } from '../src/systems/types';
 import rawWords from '../src/data/words.json';
 
 const wordsData = rawWords as unknown as WordsData;
-const context = { words: wordsData.words, progress: {} };
+const context = { words: wordsData.words, chapter: 3, progress: {} };
 
 function card(id: string, damage = 1): DeckCard {
   return {

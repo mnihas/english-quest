@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { crispText } from './textResolution';
 import { bodySize, bodyStyle } from './textStyles';
 
-export type ButtonTone = 'normal' | 'correct' | 'wrong';
+export type ButtonTone = 'normal' | 'accent' | 'correct' | 'wrong';
 
 interface ToneStyle {
   /** Kolor tła przycisku. */
@@ -17,6 +17,7 @@ interface ToneStyle {
 
 const TONES: Record<ButtonTone, ToneStyle> = {
   normal: { fill: 0x2a2545, highlight: 0x4a4270, stroke: 0x8b7fd0, text: '#f2eeff' },
+  accent: { fill: 0x2a2545, highlight: 0x4a4270, stroke: 0xffd166, text: '#f2eeff' },
   correct: { fill: 0x1f6b3d, highlight: 0x3fc47a, stroke: 0x9cf7c0, text: '#e6fff0' },
   wrong: { fill: 0x7a2437, highlight: 0xd4536c, stroke: 0xffb0bf, text: '#ffe6eb' },
 };

@@ -15,7 +15,7 @@
  * Czysty TypeScript bez Phasera — wszystko da się sprawdzić w Vitest.
  */
 
-import { pickWord } from './difficulty';
+import { pickChapterWord } from './difficulty';
 import type { WordProgressMap } from './difficulty';
 import { localizedText } from './i18n';
 import { getCardLang } from './settings';
@@ -67,7 +67,10 @@ export interface DeckState {
 }
 
 export interface DrawContext {
+  /** Słówka wybranego rozdziału i wcześniejszych (W-117). */
   readonly words: readonly Word[];
+  /** Wybrany rozdział — wypada 3 razy częściej niż powtórka. */
+  readonly chapter: number;
   readonly progress: WordProgressMap;
   /**
    * Czy w tym dobraniu mają pierwszeństwo pomylone słowa z kolejki (W-86).
@@ -194,7 +197,7 @@ export function drawCards(
       break;
     }
     if (word === undefined) {
-      word = pickWord(rng, context.words, context.progress, [...usedWords]);
+      word = pickChapterWord(rng, context.words, context.chapter, context.progress, [...usedWords]);
     }
     usedWords.add(word.id);
 

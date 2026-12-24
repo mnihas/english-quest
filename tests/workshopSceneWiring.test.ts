@@ -23,7 +23,7 @@ describe('warsztat w scenie kopalni (W-111)', () => {
   });
 
   it('zakup zapisuje stan i odejmuje rudę przez buyUpgrade', () => {
-    expect(mineScene).toMatch(/private purchaseUpgrade[\s\S]*buyUpgrade\(this\.save\.mine/);
+    expect(mineScene).toMatch(/private purchaseUpgrade[\s\S]*buyUpgrade\(this\.mine/);
     expect(mineScene).toMatch(
       /private purchaseUpgrade[\s\S]*writeSave\(this\.save\)/,
     );
@@ -37,12 +37,12 @@ describe('warsztat w scenie kopalni (W-111)', () => {
   });
 
   it('scena używa liczb kopalni po ulepszeniach (ruda, pęknięcia, lampa)', () => {
-    expect(mineScene).toContain('mineWithUpgrades(MINE_DATA, this.save.mine.upgrades)');
+    expect(mineScene).toContain('mineWithUpgrades(MINE_DATA, this.mine.upgrades)');
     expect(mineScene).toContain('config: this.mineConfig()');
     expect(mineScene).toContain('isGoldenLevel(this.run.level, config)');
     expect(mineScene).toContain('oreForLevel(this.run.level, config)');
     expect(mineScene).toContain('max: this.mineConfig().cracksToCollapse');
-    expect(mineScene).toContain('this.backdrop.setPickaxeLevel(this.save.mine.upgrades.pickaxe)');
+    expect(mineScene).toContain('this.backdrop.setPickaxeLevel(this.mine.upgrades.pickaxe)');
     expect(mineScene).toMatch(/new MineTutorial\([\s\S]*\(\) => this\.mineConfig\(\)/);
   });
 

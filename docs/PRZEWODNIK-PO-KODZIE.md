@@ -281,7 +281,7 @@ ekran. Większość metod zaczyna się od sprawdzenia `mode`, żeby podwójny do
 
 | Chcesz... | Plik | Uwagi |
 |---|---|---|
-| Dodać słówko | `src/data/words.json` | Na dziś karty biorą tylko `unit: 3` (stała `CARD_WORDS` w `BattleScene.ts`). |
+| Dodać słówko | `src/data/words.json` | `unit` to rozdział 0–8. Gry biorą słówka przez `wordsUpToChapter` z `gameData.ts`, a wybrany rozdział losuje się 3 razy częściej (`systems/chapters.ts`). |
 | Zmienić napis w grze | `src/data/texts.json` | Klucz jak `battle.yourTurn`; w kodzie `text('battle.yourTurn')`. |
 | Dodać wroga | `src/data/enemies.json` | Grafika z `public/assets/kenney-*`; `parseEnemies` sprawdzi, czy wpis jest kompletny. Głosy: `npm run voices -- --only=id`. |
 | Dodać kartę | `src/data/deck.json` | `cards` + ewentualnie `startingDeck`. |

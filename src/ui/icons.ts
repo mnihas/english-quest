@@ -192,3 +192,12 @@ export function paintPronounceIcon(
   graphics.lineTo(halfWidth * 0.5, baseY - (baseY - topY) * 0.35);
   graphics.strokePath();
 }
+
+/** Trójkąt w lewo (-1) albo w prawo (1); VT323 nie ma strzałek. */
+export function paintArrowIcon(direction: -1 | 1) {
+  return (graphics: Phaser.GameObjects.Graphics, width: number, height: number): void => {
+    const half = Math.min(width, height) * 0.22;
+    graphics.fillStyle(ICON_COLOR, 1);
+    graphics.fillTriangle(-half * direction, -half, -half * direction, half, half * direction, 0);
+  };
+}

@@ -25,10 +25,14 @@ export interface MenuLayout {
   topBar: Rect;
   /** Miejsce na tytuł „English Quest” po lewej stronie paska. */
   title: Rect;
+  /** Rozmiar tytułu: 24 px, a gdy pasek jest za wąski, 16 px. */
+  titleSize: number;
   /** Miejsce na napis „Opanowane X z Y” po prawej stronie w linii tytułu. */
   mastered: Rect;
   /** Pasek krainy (cztery odcienie stopni, bez napisu) na dole paska górnego. */
   realm: Rect;
+  /** Przycisk rozdziału (150×56) między paskiem a „Postępami” (W-116). */
+  chapter: Rect;
   /** Przycisk „Postępy” (150×56) obok zębatki (W-110). */
   progress: Rect;
   /** Zębatka ustawień w prawym górnym rogu (min. 44×44). */
@@ -44,6 +48,7 @@ export interface MenuLayout {
 
 const MARGIN = 12;
 const GEAR_SIZE = 56;
+const CHAPTER_WIDTH = 150;
 const PROGRESS_WIDTH = 150;
 const PROGRESS_HEIGHT = 56;
 const TOP_BAR_TOP = 8;
@@ -55,7 +60,10 @@ const BAR_TOP_PAD = 10;
 const REALM_HEIGHT = 18;
 const REALM_BOTTOM_PAD = 10;
 const TITLE_LINE_HEIGHT = 30;
-const MASTERED_WIDTH = 220;
+/** Najdłuższy napis to „Opanowane 52 z 52” (VT323 24 px). */
+const MASTERED_WIDTH = 170;
+/** Szerokość „English Quest” w Press Start 2P 24 px (13 znaków) z marginesem. */
+const TITLE_WIDTH = 318;
 const CARD_MIN_WIDTH = 280;
 const CARD_MIN_HEIGHT = 200;
 const CARD_MAX_WIDTH = 360;
@@ -84,10 +92,16 @@ export function layoutMenu(
     PROGRESS_WIDTH,
     PROGRESS_HEIGHT,
   );
+  const chapter = rect(
+    progress.x - BAR_GEAR_GAP - CHAPTER_WIDTH,
+    safeTop,
+    CHAPTER_WIDTH,
+    PROGRESS_HEIGHT,
+  );
   const topBar = rect(
     safeLeft,
     insets.top + TOP_BAR_TOP,
-    Math.max(0, progress.x - BAR_GEAR_GAP - safeLeft),
+    Math.max(0, chapter.x - BAR_GEAR_GAP - safeLeft),
     TOP_BAR_HEIGHT,
   );
 
@@ -95,13 +109,14 @@ export function layoutMenu(
   const innerRight = topBar.x + topBar.width - BAR_SIDE_PAD;
   const innerWidth = Math.max(0, innerRight - innerLeft);
   const titleLineY = topBar.y + BAR_TOP_PAD;
-  const masteredWidth = Math.min(MASTERED_WIDTH, Math.floor(innerWidth * 0.4));
+  const masteredWidth = MASTERED_WIDTH;
   const title = rect(
     innerLeft,
     titleLineY,
     Math.max(0, innerWidth - masteredWidth - BAR_GEAR_GAP),
     TITLE_LINE_HEIGHT,
   );
+  const titleSize = title.width >= TITLE_WIDTH ? 24 : 16;
   const mastered = rect(innerRight - masteredWidth, titleLineY, masteredWidth, TITLE_LINE_HEIGHT);
   const realm = rect(
     innerLeft,
@@ -159,5 +174,5 @@ export function layoutMenu(
     }
   }
 
-  return { width: w, height: h, topBar, title, mastered, realm, progress, gear, version, cards, safeLeft, safeRight };
+  return { width: w, height: h, topBar, title, titleSize, mastered, realm, chapter, progress, gear, version, cards, safeLeft, safeRight };
 }

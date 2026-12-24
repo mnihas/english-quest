@@ -67,6 +67,8 @@ describe('words.json', () => {
       'headphones',
       'jeans',
       'peas',
+      'sandals',
+      'scissors',
       'shoes',
       'shorts',
       'socks',
@@ -305,7 +307,7 @@ describe('mine.json', () => {
   it('ma wszystkie liczby i progi kopalni (W-94, W-95)', () => {
     const numeric: (keyof MineData)[] = [
       'version',
-      'unit',
+      'demonstrativeFromChapter',
       'rocks',
       'rocksDeep',
       'deepFrom',

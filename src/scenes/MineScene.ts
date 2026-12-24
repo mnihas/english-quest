@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import {
+  ALL_WORDS,
+  chapterWords,
   MINE_DATA,
-  MINE_SENTENCES,
-  MINE_WORDS,
+  sentencesUpToChapter,
+  wordsUpToChapter,
 } from '../systems/gameData';
 import {
   answerMineRock,
@@ -10,9 +12,11 @@ import {
   elevatorMineRun,
   isGoldenLevel,
   limitMineStarts,
+  mineForChapter,
   oreForLevel,
   settleMineRun,
   startMineRun,
+  withMineChapter,
 } from '../systems/mine';
 import type {
   MineAnswerResult,
@@ -20,6 +24,7 @@ import type {
   MineContext,
   MineRound,
   MineRun,
+  MineSaveState,
   MineSettlement,
 } from '../systems/mine';
 import {
@@ -42,10 +47,12 @@ import {
   inputReadyAt,
   isInputReady,
 } from '../systems/mineTiming';
+import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { getChapter } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import { addRightAnswer } from '../systems/stats';
 import {
@@ -55,6 +62,7 @@ import {
   WORD_RATE_NORMAL,
 } from '../systems/speech';
 import { text } from '../systems/texts';
+import type { Sentence, Word } from '../systems/types';
 import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages, countMasteredWords } from '../systems/wordStages';
 import type { WordProgressMap } from '../systems/wordStages';
 import {
@@ -81,6 +89,7 @@ import {
   TEXT_COLORS,
   bodySize,
   bodyStyle,
+  fitBodySize,
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
@@ -152,7 +161,7 @@ class RockView {
     placeTopLeftHitArea(this.root, this.width, this.height);
     const labelWidth = Math.max(60, this.width - 28);
     this.label
-      .setFontSize(bodySize(26))
+      .setFontSize(fitBodySize(this.label.text, labelWidth, 26))
       .setWordWrapWidth(labelWidth)
       .setPosition(this.width / 2, this.height / 2);
     this.draw();
@@ -180,10 +189,11 @@ class RockView {
 
   setLabel(label: string, available: boolean): void {
     this.available = available;
+    const labelWidth = Math.max(60, this.width - 28);
     this.label
       .setText(label)
-      .setFontSize(bodySize(26))
-      .setWordWrapWidth(Math.max(60, this.width - 28))
+      .setFontSize(fitBodySize(label, labelWidth, 26))
+      .setWordWrapWidth(labelWidth)
       .setPosition(this.width / 2, this.height / 2)
       .setAlpha(available ? 1 : 0.35);
     this.draw();
@@ -227,6 +237,11 @@ export class MineScene extends Phaser.Scene {
   private rng!: Rng;
   private save!: SaveData;
   private progress: WordProgressMap = {};
+  /** Rozdział wybrany na ekranie głównym; nie zmienia się w trakcie gry (W-116). */
+  private chapter = DEFAULT_CHAPTER;
+  /** Słówka i zdania rozdziału oraz wcześniejszych (W-117). */
+  private words: readonly Word[] = [];
+  private sentences: readonly Sentence[] = [];
   private run: MineRun | null = null;
   private phase: 'playing' | 'reveal' | 'collapse' | 'summary' = 'playing';
   private answering = false;
@@ -333,6 +348,9 @@ export class MineScene extends Phaser.Scene {
     this.rng = createRng(readSeed());
     this.save = loadSave();
     this.progress = this.save.words;
+    this.chapter = getChapter();
+    this.words = wordsUpToChapter(this.chapter);
+    this.sentences = sentencesUpToChapter(this.chapter);
 
     if (this.textures.exists(HERO_TEXTURE)) {
       this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -509,7 +527,7 @@ export class MineScene extends Phaser.Scene {
       .setDepth(1502)
       .setVisible(false);
 
-    this.startStops = limitMineStarts(availableMineStarts(this.save.mine, MINE_DATA));
+    this.startStops = limitMineStarts(availableMineStarts(this.mine, MINE_DATA));
     this.startButtons = this.startStops.map((stop) => {
       const button = new PixelButton(this, {
         label: text('mine.start.level', { n: stop }),
@@ -544,7 +562,7 @@ export class MineScene extends Phaser.Scene {
     );
     this.workshop = new MineWorkshop(this, {
       getConfig: () => MINE_DATA,
-      getMine: () => this.save.mine,
+      getMine: () => this.mine,
       getMasteredWords: () => this.masteredWords(),
       onBuy: (id) => this.purchaseUpgrade(id),
       onClose: () => this.closeWorkshop(),
@@ -732,20 +750,31 @@ export class MineScene extends Phaser.Scene {
   private makeContext(): MineContext {
     return {
       config: this.mineConfig(),
-      words: MINE_WORDS,
-      sentences: MINE_SENTENCES,
+      chapter: this.chapter,
+      words: this.words,
+      sentences: this.sentences,
       progress: this.progress,
       rng: this.rng,
     };
   }
 
+  /** Postęp kopalni w wybranym rozdziale, ze wspólną rudą i warsztatem (W-118). */
+  private get mine(): MineSaveState {
+    return mineForChapter(this.save.mine, this.chapter);
+  }
+
+  private setMine(mine: MineSaveState): void {
+    this.save = { ...this.save, mine: withMineChapter(this.save.mine, this.chapter, mine) };
+  }
+
   /** Liczby kopalni po ulepszeniach z warsztatu (W-111). */
   private mineConfig(): MineConfig {
-    return mineWithUpgrades(MINE_DATA, this.save.mine.upgrades);
+    return mineWithUpgrades(MINE_DATA, this.mine.upgrades);
   }
 
   private masteredWords(): number {
-    return countMasteredWords(this.progress, MINE_WORDS);
+    // Warsztat liczy słówka ze wszystkich rozdziałów (W-118).
+    return countMasteredWords(this.progress, ALL_WORDS);
   }
 
   private showRound(round: MineRound | null): void {
@@ -794,7 +823,7 @@ export class MineScene extends Phaser.Scene {
 
   private refreshStatus(): void {
     const run = this.run;
-    const deepest = Math.max(this.save.mine.deepestLevel, run?.deepestLevel ?? 0);
+    const deepest = Math.max(this.mine.deepestLevel, run?.deepestLevel ?? 0);
     this.recordText.setText(text('mine.record', { n: deepest }));
     if (run === null) return;
     // W czasie wyprawy tytuł mówi, w której krainie podziemi jest gracz.
@@ -1017,7 +1046,7 @@ export class MineScene extends Phaser.Scene {
   ): { display: string; sub: string; speech: string } {
     if (round.kind === 'sentence') {
       const full = round.prompt.replace('___', answer);
-      const sentence = MINE_SENTENCES.find((item) => item.id === round.sentenceId);
+      const sentence = this.sentences.find((item) => item.id === round.sentenceId);
       return { display: full, sub: sentence?.pl ?? '', speech: full };
     }
     return {
@@ -1073,13 +1102,14 @@ export class MineScene extends Phaser.Scene {
 
     const settlement = settleMineRun(
       this.run,
-      this.save.mine,
-      MINE_WORDS,
+      this.mine,
+      chapterWords(this.chapter),
       this.progress,
       MINE_DATA,
     );
     this.settlement = settlement;
-    this.save = { ...this.save, mine: settlement.mine, words: this.progress };
+    this.setMine(settlement.mine);
+    this.save = { ...this.save, words: this.progress };
     writeSave(this.save);
 
     this.openSummary();
@@ -1126,7 +1156,7 @@ export class MineScene extends Phaser.Scene {
     this.summaryBody.setText(lines.join('\n'));
     this.advancedHeading.setText(text('mine.summary.advanced'));
     this.reviewHeading.setText(text('mine.summary.review'));
-    this.summaryRealm.update(countWordStages(this.progress, MINE_WORDS));
+    this.summaryRealm.update(countWordStages(this.progress, chapterWords(this.chapter)));
 
     const layout = layoutMineSummary(
       this.scale.width,
@@ -1164,7 +1194,7 @@ export class MineScene extends Phaser.Scene {
   private wordPairs(ids: readonly string[]): string[] {
     const pairs: string[] = [];
     for (const id of ids) {
-      const word = MINE_WORDS.find((item) => item.id === id);
+      const word = this.words.find((item) => item.id === id);
       if (word !== undefined) pairs.push(`${word.en} = ${word.pl}`);
     }
     return pairs;
@@ -1243,9 +1273,9 @@ export class MineScene extends Phaser.Scene {
 
   /** Jeden zakup: od razu zapisany, ruda się zmniejsza (W-111). */
   private purchaseUpgrade(id: UpgradeId): boolean {
-    const result = buyUpgrade(this.save.mine, id, MINE_DATA, this.masteredWords());
+    const result = buyUpgrade(this.mine, id, MINE_DATA, this.masteredWords());
     if (!result.purchased) return false;
-    this.save = { ...this.save, mine: result.mine };
+    this.setMine(result.mine);
     writeSave(this.save);
     this.refreshWorkshopButtons();
     this.layout();
@@ -1256,8 +1286,8 @@ export class MineScene extends Phaser.Scene {
   private refreshWorkshopButtons(): void {
     const any = canBuyAnyUpgrade(
       MINE_DATA,
-      this.save.mine.upgrades,
-      this.save.mine.ore,
+      this.mine.upgrades,
+      this.mine.ore,
       this.masteredWords(),
     );
     const tone = any ? 'correct' : 'normal';
@@ -1341,7 +1371,7 @@ export class MineScene extends Phaser.Scene {
     this.currentLayout = l;
     const level = this.run?.level ?? 1;
     this.backdrop.layout(l, level, this.run !== null);
-    this.backdrop.setPickaxeLevel(this.save.mine.upgrades.pickaxe);
+    this.backdrop.setPickaxeLevel(this.mine.upgrades.pickaxe);
 
     this.titleText.setPosition(l.title.x, l.title.y + l.title.height / 2);
     this.recordText

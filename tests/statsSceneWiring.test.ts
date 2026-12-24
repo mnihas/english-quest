@@ -9,7 +9,7 @@ describe('ekran „Postępy” w scenach (W-110)', () => {
     expect(statsScene).toContain('layoutStats(');
     expect(statsScene).toContain('weekView(this.save.days, localDateKey(new Date()))');
     expect(statsScene).toContain('wordHintKey(this.progress[word.id], localDateKey(new Date()))');
-    expect(statsScene).toContain('countWordStages(this.progress, MINE_WORDS)');
+    expect(statsScene).toContain('countWordStages(this.progress, chapterWords(this.chapter))');
     expect(statsScene).toContain('weekBarHeight(day.count, maxCount)');
     expect(statsScene).toContain('readSafeAreaInsets()');
   });

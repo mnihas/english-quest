@@ -9,7 +9,7 @@ import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from './textS
 const CARD_FILL = 0x1b1730;
 const PLAY_TEXT = '#241a2c';
 const CARD_BORDER = 0xffd166;
-const MEDAL_COLORS: Record<string, number> = {
+export const MEDAL_COLORS: Record<string, number> = {
   bronze: 0xcd7f32,
   silver: 0xc0c0c8,
   gold: 0xffd166,

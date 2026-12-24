@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MINE_DATA, MINE_SENTENCES, MINE_WORDS } from '../src/systems/gameData';
+import { MINE_DATA, chapterWords, sentencesUpToChapter } from '../src/systems/gameData';
 import {
   answerMineRock,
   availableMineStarts,
@@ -21,9 +21,14 @@ import { createRng } from '../src/systems/rng';
 import { createEmptyWordProgress } from '../src/systems/wordStages';
 import type { WordProgressMap } from '../src/systems/wordStages';
 
+/** Rozdział 3 bez powtórek: samo zachowanie kopalni, bez losowania 3:1. */
+const MINE_WORDS = chapterWords(3);
+const MINE_SENTENCES = sentencesUpToChapter(3).filter((sentence) => sentence.unit === 3);
+
 function context(seed = 1, progress: WordProgressMap = {}): MineContext {
   return {
     config: MINE_DATA,
+    chapter: 3,
     words: MINE_WORDS,
     sentences: MINE_SENTENCES,
     progress,

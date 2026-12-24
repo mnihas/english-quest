@@ -865,6 +865,58 @@
       "pl": "Angielski",
       "en": "English"
     },
+    "chapter.intro": {
+      "pl": "Wstęp",
+      "en": "Intro"
+    },
+    "chapter.choose": {
+      "pl": "Wybierz rozdział",
+      "en": "Choose a chapter"
+    },
+    "chapter.hint": {
+      "pl": "Ten, który masz teraz w szkole",
+      "en": "The one you have at school now"
+    },
+    "chapter.close": {
+      "pl": "Zamknij",
+      "en": "Close"
+    },
+    "chapter.name.0": {
+      "pl": "Kolory i zwierzęta",
+      "en": "Colours and animals"
+    },
+    "chapter.name.1": {
+      "pl": "Liczby i szkoła",
+      "en": "Numbers and school"
+    },
+    "chapter.name.2": {
+      "pl": "Ludzie i kraje",
+      "en": "People and countries"
+    },
+    "chapter.name.3": {
+      "pl": "Rzeczy i ubrania",
+      "en": "Things and clothes"
+    },
+    "chapter.name.4": {
+      "pl": "Rodzina i zamek",
+      "en": "Family and a castle"
+    },
+    "chapter.name.5": {
+      "pl": "Co umiem robić",
+      "en": "What I can do"
+    },
+    "chapter.name.6": {
+      "pl": "Jedzenie",
+      "en": "Food"
+    },
+    "chapter.name.7": {
+      "pl": "Mój dzień",
+      "en": "My day"
+    },
+    "chapter.name.8": {
+      "pl": "Miasto i przygody",
+      "en": "Town and adventures"
+    },
     "stats.title": {
       "pl": "Postępy",
       "en": "Progress"

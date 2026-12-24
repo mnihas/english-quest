@@ -94,11 +94,11 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobne
 
 ## Rozdziały gry
 
-Kolejność: 2.48 → 2.49 → 2.50, każde na osobnej gałęzi `rozdzialy/<nr>` od najnowszego `main`.
+Kolejność: 2.48 → 2.49 → 2.50. Zrobione razem w jednym pull requeście, każde zadanie w osobnym commicie.
 
-- [ ] 2.48 Rozdziały, logika bez nowych ekranów, dwa commity. **(1)** Pole `chapter` w `settings.ts`, funkcje słówek i zdań według rozdziału w `gameData.ts` zamiast stałych, wspólne losowanie 3:1 dla `BattleScene.ts` i `mine.ts`, pole `thing` w `types.ts`, poziomy 6–10, długie napisy. → W-116 (zapis), W-117. **(2)** Postęp kopalni osobno dla rozdziałów, migracja zapisu, warunek warsztatu. → W-118. Bez wyboru na ekranie gra dalej jest w rozdziale 3, ale dochodzą powtórki z rozdziałów 0–2.
-- [ ] 2.49 Wybór rozdziału: przycisk na górnym pasku w `menuLayout.ts` i `MenuScene.ts`, okienko `src/ui/chapterPicker.ts` (`ModalPanel`) z układem w `src/systems/chapterLayout.ts`, nazwy w `texts.json`, testy. Po 2.48. → W-116
-- [ ] 2.50 „Postępy” według rozdziału: strzałki, strony, kafelki z 2 liniami w `statsLayout.ts` i `StatsScene.ts`, potem 10 nowych słówek w `words.json` (popraw listę `plural` w `tests/data.test.ts`), testy. Po 2.49. → W-119
+- [x] 2.48 Rozdziały, logika bez nowych ekranów, dwa commity. **(1)** Pole `chapter` w `settings.ts`, funkcje słówek i zdań według rozdziału w `gameData.ts` zamiast stałych, wspólne losowanie 3:1 dla `BattleScene.ts` i `mine.ts`, pole `thing` w `types.ts`, poziomy 6–10, długie napisy. → W-116 (zapis), W-117. **(2)** Postęp kopalni osobno dla rozdziałów, migracja zapisu, warunek warsztatu. → W-118. Bez wyboru na ekranie gra dalej jest w rozdziale 3, ale dochodzą powtórki z rozdziałów 0–2.
+- [x] 2.49 Wybór rozdziału: przycisk na górnym pasku w `menuLayout.ts` i `MenuScene.ts`, okienko `src/ui/chapterPicker.ts` (`ModalPanel`) z układem w `src/systems/chapterLayout.ts`, nazwy w `texts.json`, testy. Po 2.48. → W-116
+- [x] 2.50 „Postępy” według rozdziału: strzałki, strony, kafelki z 2 liniami w `statsLayout.ts` i `StatsScene.ts`, potem 10 nowych słówek w `words.json` (popraw listę `plural` w `tests/data.test.ts`), testy. Po 2.49. → W-119
 
 ## Nowe wymagania
 
