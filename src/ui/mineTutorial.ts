@@ -9,7 +9,6 @@ import {
   mineTutorialPageText,
 } from '../systems/mineTutorial';
 import { ART_SCALE } from '../systems/pixelBuffer';
-import { text } from '../systems/texts';
 import { roomTexture, rockTexture } from './mineBackdrop';
 import { TEXT_COLORS } from './textStyles';
 import { TutorialPanel } from './tutorialPanel';
@@ -22,13 +21,9 @@ export class MineTutorial extends TutorialPanel {
   constructor(
     scene: Phaser.Scene,
     onClose: () => void,
-    onLesson: () => void,
     private readonly getConfig: () => MineConfig = () => MINE_DATA,
   ) {
-    super(scene, onClose, MINE_TUTORIAL_PAGE_COUNT, {
-      label: text('mine.lesson.button'),
-      onClick: onLesson,
-    });
+    super(scene, onClose, MINE_TUTORIAL_PAGE_COUNT);
   }
 
   protected pageLabel(page: number): string {

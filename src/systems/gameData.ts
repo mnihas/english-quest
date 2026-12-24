@@ -160,6 +160,7 @@ function parseGames(data: GamesData): GameEntry[] {
       titleKey: entry.titleKey,
       detailKey: entry.detailKey,
       icon: entry.icon,
+      playKey: typeof entry.playKey === 'string' ? entry.playKey : 'menu.play',
     });
   }
   return games;

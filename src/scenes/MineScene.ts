@@ -56,6 +56,14 @@ import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import {
+  DEMONSTRATIVES_LESSON,
+  finishLesson,
+  lessonForGrammar,
+  lessonStars,
+  recordGrammarAnswer,
+  type Stars,
+} from '../systems/school';
 import { getChapter } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import { addRightAnswer } from '../systems/stats';
@@ -594,10 +602,12 @@ export class MineScene extends Phaser.Scene {
     this.tutorial = new MineTutorial(
       this,
       () => this.closeTutorial(),
-      () => this.openLessonFromTutorial(),
       () => this.mineConfig(),
     );
-    this.lesson = new GrammarLesson(this, () => this.closeTutorial());
+    this.lesson = new GrammarLesson(this, {
+      onFinish: (id, clean) => this.finishLesson(id, clean),
+      onClose: () => this.closeTutorial(),
+    });
     this.workshop = new MineWorkshop(this, {
       getConfig: () => MINE_DATA,
       getMine: () => this.mine,
@@ -716,15 +726,15 @@ export class MineScene extends Phaser.Scene {
 
   private showLesson(): void {
     this.lessonOpen = true;
-    this.lesson.open();
+    this.lesson.open(DEMONSTRATIVES_LESSON);
   }
 
-  /** Lekcja na żądanie: zastępuje samouczek, a po niej gracz wraca do gry (W-122). */
-  private openLessonFromTutorial(): void {
-    if (!this.tutorialOpen || this.lessonOpen) return;
-    this.tutorial.close();
-    this.showLesson();
-    this.layout();
+  /** Lekcja ukończona w kopalni daje te same gwiazdki co w Szkole (W-156). */
+  private finishLesson(id: string, clean: boolean): Stars {
+    const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
+    this.save = { ...this.save, school };
+    writeSave(this.save);
+    return lessonStars(school, id);
   }
 
   /** Pierwsze pytanie o this, that, these albo those: raz pokazuje lekcję (W-122). */
@@ -742,7 +752,6 @@ export class MineScene extends Phaser.Scene {
     this.lesson.close();
     const lessonSeen = this.save.demonstrativesSeen || this.lessonOpen;
     this.lessonOpen = false;
-    // Lekcję otwiera też samouczek, więc po niej on także jest obejrzany.
     if (!this.save.mineTutorialSeen || lessonSeen !== this.save.demonstrativesSeen) {
       this.save = { ...this.save, mineTutorialSeen: true, demonstrativesSeen: lessonSeen };
       writeSave(this.save);
@@ -967,6 +976,13 @@ export class MineScene extends Phaser.Scene {
     this.handleAnswer(result, round, false);
   }
 
+  /** Lekcja Szkoły o tym, czego dotyczy pytanie; null, gdy to zwykłe słówko. */
+  private grammarLessonFor(round: MineRound): string | null {
+    if (round.demonstrative !== null) return DEMONSTRATIVES_LESSON;
+    const sentence = this.sentences.find((item) => item.id === round.sentenceId);
+    return sentence === undefined ? null : lessonForGrammar(sentence.grammar);
+  }
+
   private onTimeout(): void {
     if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
       return;
@@ -988,6 +1004,11 @@ export class MineScene extends Phaser.Scene {
     timedOut: boolean,
   ): void {
     const correct = result.correct;
+    // Pomyłki w gramatyce podpowiadają, którą lekcję polecić w Szkole (W-157).
+    this.save = {
+      ...this.save,
+      school: recordGrammarAnswer(this.save.school, this.grammarLessonFor(answeredRound), correct),
+    };
     const wordId = answeredRound.kind === 'word' ? answeredRound.wordId : null;
     const today = localDateKey(new Date());
     // Dobra odpowiedź (także na zdanie z luką) liczy się do tygodnia (W-110).
@@ -1010,8 +1031,8 @@ export class MineScene extends Phaser.Scene {
       // Postęp słówka zapisujemy od razu po każdej odpowiedzi (W-96).
       this.save = { ...this.save, words: this.progress, days };
       writeSave(this.save);
-    } else if (correct) {
-      // Zdanie z luką nie ma swojego słówka, ale i tak trafia do tygodnia.
+    } else {
+      // Zdanie z luką nie ma swojego słówka, ale trafia do tygodnia i do poleceń Szkoły.
       this.save = { ...this.save, days };
       writeSave(this.save);
     }

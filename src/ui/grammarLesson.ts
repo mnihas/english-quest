@@ -1,20 +1,19 @@
 import Phaser from 'phaser';
-import { HERO_TEXTURE, TILE_SHEETS } from '../systems/assets';
+import { TILE_SHEETS } from '../systems/assets';
+import { localizedText, type LocalizedText } from '../systems/i18n';
 import {
-  LESSON_ANSWERS,
-  LESSON_GAP,
-  LESSON_QUESTIONS,
-  LESSON_STEPS,
-  lessonAnswer,
-  lessonHintKey,
-  lessonNoteKey,
-  lessonRest,
+  MAX_STARS,
+  findLesson,
   lessonSentence,
-  type LessonScene,
-  type LessonThing,
-} from '../systems/grammarLesson';
-import type { Demonstrative } from '../systems/mine';
-import { layoutGrammarLesson, type GrammarLessonLayout } from '../systems/mineLayout';
+  type Lesson,
+  type LessonActor,
+  type LessonSprite,
+  type LessonStep,
+  type LessonTask,
+  type Stars,
+} from '../systems/school';
+import { layoutLesson, layoutLessonAnswers, type LessonLayout } from '../systems/schoolLayout';
+import { getUiLang } from '../systems/settings';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import { ModalPanel } from './modalPanel';
@@ -22,122 +21,148 @@ import { PixelButton } from './pixelButton';
 import type { SafeAreaInsets } from './safeArea';
 import { speakThen } from './speakThen';
 import { crispText } from './textResolution';
-import { TEXT_COLORS, bodySize, bodyStyle } from './textStyles';
+import { TEXT_COLORS, bodyStyle, fitLineSize } from './textStyles';
 
 const BACKDROP_DEPTH = 1600;
 const CONTENT_DEPTH = 1602;
 const BUTTON_DEPTH = 1603;
 
-/** Klatki arkuszy Kenney dla przedmiotów lekcji. */
-const THING_FRAMES: Record<LessonThing, { sheet: string; frame: number }> = {
-  key: { sheet: TILE_SHEETS.town.key, frame: 117 },
-  mushroom: { sheet: TILE_SHEETS.town.key, frame: 29 },
-  sword: { sheet: TILE_SHEETS.dungeon.key, frame: 104 },
-  bomb: { sheet: TILE_SHEETS.town.key, frame: 105 },
+/** Klatki arkuszy Kenney dla postaci i rzeczy w lekcjach. */
+const SPRITES: Record<LessonSprite, readonly [sheet: 'town' | 'dungeon', frame: number]> = {
+  hero: ['dungeon', 85],
+  man: ['dungeon', 86],
+  smith: ['dungeon', 88],
+  chest: ['dungeon', 89],
+  chestOpen: ['dungeon', 91],
+  bat: ['dungeon', 120],
+  ghost: ['dungeon', 121],
+  spider: ['dungeon', 122],
+  crab: ['dungeon', 110],
+  sword: ['dungeon', 104],
+  key: ['town', 117],
+  mushroom: ['town', 29],
+  bomb: ['town', 105],
 };
 const TREE_FRAME = 28;
 
-const THING_SCALE = 4;
-/** Przedmiot daleko jest mniejszy, żeby odległość było widać od razu. */
-const FAR_SCALE = 0.6;
-const THING_GAP = 62;
-const MOVE_MS = 900;
+const SENTENCE_SIZE = 40;
+const NOTE_SIZE = 26;
+/** Marginesy obu części zdania, żeby kolory stykały się bez przerwy. */
+const TEXT_PAD = 2;
+const GAP_WORD = '____';
+const MAX_ANSWERS = 4;
+const MOVE_MS = 800;
+const FADE_MS = 300;
 /** Najkrótszy czas scenki; dłuższa wymowa ją wydłuża. */
 const STEP_MIN_MS = 2800;
 const STEP_PAUSE_MS = 600;
 const ANSWER_MIN_MS = 1500;
 
-type Stage = { kind: 'step' | 'question'; index: number } | { kind: 'end' };
+type Stage = { readonly kind: 'step' | 'task'; readonly index: number } | { readonly kind: 'end' };
+
+interface Actor {
+  readonly root: Phaser.GameObjects.Container;
+  readonly image: Phaser.GameObjects.Image;
+}
+
+export interface GrammarLessonHandlers {
+  /** Lekcja ukończona do końca; zwraca gwiazdki po zapisaniu wyniku. */
+  readonly onFinish: (lessonId: string, clean: boolean) => Stars;
+  readonly onClose: () => void;
+}
 
 /**
- * Animowana lekcja this / that / these / those (W-122): cztery scenki z głosem,
- * które zmieniają się same, i trzy pytania. „Pomiń” zamyka ją w każdej chwili.
+ * Animowana lekcja gramatyki (W-122, W-156): scenki z głosem, które zmieniają się
+ * same, potem zadania i gwiazdki. „Pomiń” zamyka ją w każdej chwili. Treść jest
+ * w `lessons.json`, więc nowa lekcja nie wymaga zmian tutaj.
  */
 export class GrammarLesson {
   private readonly modal: ModalPanel;
-  private readonly sentence: Phaser.GameObjects.Text;
-  private readonly sentenceWord: Phaser.GameObjects.Text;
+  /** Zdanie: początek, wyróżnione słowo i koniec. */
+  private readonly parts: Phaser.GameObjects.Text[];
   private readonly note: Phaser.GameObjects.Text;
   private readonly ground: Phaser.GameObjects.Graphics;
   private readonly trees: Phaser.GameObjects.Image[];
-  private readonly hero: Phaser.GameObjects.Image;
-  private readonly things: Phaser.GameObjects.Container;
-  private readonly thingImages: Phaser.GameObjects.Image[];
+  private readonly stage: Phaser.GameObjects.Container;
+  private readonly starRow: Phaser.GameObjects.Container;
   private readonly skipButton: PixelButton;
   private readonly nextButton: PixelButton;
   private readonly againButton: PixelButton;
   private readonly doneButton: PixelButton;
   private readonly answerButtons: PixelButton[];
-  private stage: Stage = { kind: 'step', index: 0 };
-  private current: LessonScene = LESSON_STEPS[0]!;
-  private openState = false;
+  private readonly actors = new Map<string, Actor>();
+  private lesson: Lesson | null = null;
+  private at: Stage = { kind: 'step', index: 0 };
+  private clean = true;
   /** Rośnie przy każdej zmianie sceny; stara wymowa ani czas nie ruszą nowej. */
   private token = 0;
-  private lastLayout: GrammarLessonLayout | null = null;
+  private lastLayout: LessonLayout | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly onClose: () => void,
+    private readonly handlers: GrammarLessonHandlers,
   ) {
     this.modal = new ModalPanel(scene, { backdropDepth: BACKDROP_DEPTH });
-    this.sentence = crispText(scene, 0, 0, '', bodyStyle(40, TEXT_COLORS.question))
-      .setOrigin(0, 0)
-      .setPadding(2)
-      .setDepth(CONTENT_DEPTH);
-    this.sentenceWord = crispText(scene, 0, 0, '', bodyStyle(40, TEXT_COLORS.title))
-      .setOrigin(0, 0)
-      .setPadding(2)
-      .setDepth(CONTENT_DEPTH);
-    this.note = crispText(scene, 0, 0, '', bodyStyle(26, TEXT_COLORS.version, { align: 'center' }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
+    this.parts = [TEXT_COLORS.question, TEXT_COLORS.title, TEXT_COLORS.question].map((color) =>
+      crispText(scene, 0, 0, '', bodyStyle(SENTENCE_SIZE, color))
+        .setOrigin(0, 0.5)
+        .setPadding(TEXT_PAD)
+        .setDepth(CONTENT_DEPTH),
+    );
+    this.note = crispText(scene, 0, 0, '', bodyStyle(NOTE_SIZE, TEXT_COLORS.version, { align: 'center' }))
+      .setOrigin(0.5, 0.5)
+      .setPadding(TEXT_PAD)
       .setDepth(CONTENT_DEPTH);
     this.ground = scene.add.graphics().setDepth(CONTENT_DEPTH);
     this.trees = [0, 1].map(() =>
       scene.add.image(0, 0, TILE_SHEETS.town.key, TREE_FRAME).setScale(4).setDepth(CONTENT_DEPTH),
     );
-    this.thingImages = [0, 1, 2].map(() => scene.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1));
-    this.things = scene.add.container(0, 0, this.thingImages).setDepth(CONTENT_DEPTH);
-    this.hero = scene.add.image(0, 0, HERO_TEXTURE).setScale(6).setOrigin(0.5, 1).setDepth(CONTENT_DEPTH);
+    this.stage = scene.add.container(0, 0).setDepth(CONTENT_DEPTH);
+    this.starRow = scene.add.container(0, 0).setDepth(CONTENT_DEPTH);
 
     const button = (label: string, onClick: () => void): PixelButton => {
       const created = new PixelButton(scene, { label, onClick });
       created.root.setDepth(BUTTON_DEPTH);
       return created;
     };
-    this.skipButton = button(text('mine.lesson.skip'), () => this.onClose());
+    this.skipButton = button(text('mine.lesson.skip'), () => this.handlers.onClose());
     this.nextButton = button(text('mine.tutorial.next'), () => this.advance());
     this.againButton = button(text('mine.lesson.again'), () => this.start());
-    this.doneButton = button(text('mine.tutorial.done'), () => this.onClose());
+    this.doneButton = button(text('mine.lesson.done'), () => this.handlers.onClose());
     this.doneButton.setTone('accent');
-    this.answerButtons = LESSON_ANSWERS.map((answer, index) =>
-      button(answer, () => this.answer(answer, index)),
+    this.answerButtons = Array.from({ length: MAX_ANSWERS }, (_, index) =>
+      button('', () => this.answer(index)),
     );
     this.setContentVisible(false);
   }
 
-  open(): void {
-    if (this.openState) return;
-    this.openState = true;
+  isOpen(): boolean {
+    return this.lesson !== null;
+  }
+
+  open(lessonId: string): void {
+    if (this.lesson !== null) return;
+    this.lesson = findLesson(lessonId);
     this.modal.show();
     this.setContentVisible(true);
     this.start();
   }
 
   close(): void {
-    if (!this.openState) return;
-    this.openState = false;
+    if (this.lesson === null) return;
+    this.lesson = null;
     this.token += 1;
     this.lastLayout = null;
-    this.scene.tweens.killTweensOf(this.things);
+    this.setActors({});
+    this.starRow.removeAll(true);
     stopSpeech();
     this.modal.hide();
     this.setContentVisible(false);
   }
 
   layout(width: number, height: number, insets: SafeAreaInsets): void {
-    if (!this.openState) return;
-    const l = layoutGrammarLesson(width, height, insets);
+    if (this.lesson === null) return;
+    const l = layoutLesson(width, height, insets);
     this.lastLayout = l;
     this.modal.setBackdropSize(width, height);
     this.modal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
@@ -147,174 +172,247 @@ export class GrammarLesson {
     this.ground.clear();
     this.ground.fillStyle(0x8fd0ea, 1).fillRect(s.x, s.y, s.width, s.height);
     this.ground.fillStyle(0x84c669, 1).fillRect(s.x, s.y + skyHeight, s.width, s.height - skyHeight);
-    this.ground.fillStyle(0x5f9f4a, 1);
-    this.ground.fillEllipse(l.near.x, l.near.y, 210, 20);
-    this.ground.fillEllipse(l.far.x, l.far.y, 130, 14);
     this.ground.lineStyle(3, 0x8b7fd0, 1).strokeRect(s.x, s.y, s.width, s.height);
     this.trees.forEach((tree, index) => {
-      tree.setPosition(s.x + s.width * (index === 0 ? 0.42 : 0.6), s.y + skyHeight + 12);
+      tree.setPosition(s.x + s.width * (index === 0 ? 0.3 : 0.68), s.y + skyHeight + 12);
     });
-    this.hero.setPosition(l.hero.x, l.hero.y);
-    this.scene.tweens.killTweensOf(this.things);
-    this.placeThings(false);
-    this.placeSentence();
-    this.note
-      .setFontSize(bodySize(26))
-      .setPosition(l.text.x + l.text.width / 2, l.text.y + 44);
+    this.stage.setPosition(s.x, s.y + s.height);
+    this.starRow.setPosition(s.x + s.width / 2, s.y + s.height / 2);
+    this.placeTexts();
 
-    const place = (button: PixelButton, r: GrammarLessonLayout['skip']): void =>
-      button.setRect(r.x + r.width / 2, r.y + r.height / 2, r.width, r.height, 26);
     place(this.skipButton, l.skip);
     place(this.nextButton, l.next);
     place(this.againButton, l.again);
     place(this.doneButton, l.done);
-    this.answerButtons.forEach((button, index) => place(button, l.answers[index]!));
+    this.placeAnswers();
   }
 
   private start(): void {
+    this.clean = true;
     this.show({ kind: 'step', index: 0 });
   }
 
   private advance(): void {
-    if (!this.openState || this.stage.kind === 'end') return;
-    const { kind, index } = this.stage;
-    const count = kind === 'step' ? LESSON_STEPS.length : LESSON_QUESTIONS.length;
-    if (index + 1 < count) this.show({ kind, index: index + 1 });
-    else if (kind === 'step') this.show({ kind: 'question', index: 0 });
+    if (this.lesson === null || this.at.kind === 'end') return;
+    const { kind, index } = this.at;
+    const { steps, tasks } = this.lesson;
+    if (index + 1 < (kind === 'step' ? steps : tasks).length) this.show({ kind, index: index + 1 });
+    else if (kind === 'step') this.show({ kind: 'task', index: 0 });
     else this.show({ kind: 'end' });
   }
 
-  private show(stage: Stage): void {
-    const animate = stage.kind === 'step' && stage.index > 0;
-    this.stage = stage;
+  private show(at: Stage): void {
+    const { lesson } = this;
+    if (lesson === null) return;
+    this.at = at;
     this.token += 1;
     stopSpeech();
-    this.skipButton.setVisible(stage.kind !== 'end');
-    this.nextButton.setVisible(stage.kind === 'step');
-    this.againButton.setVisible(stage.kind === 'end');
-    this.doneButton.setVisible(stage.kind === 'end');
-    for (const button of this.answerButtons) {
-      button.setTone('normal');
-      button.setEnabled(true);
-      button.setVisible(stage.kind === 'question');
-    }
+    this.starRow.removeAll(true);
+    this.skipButton.setVisible(at.kind !== 'end');
+    this.nextButton.setVisible(at.kind === 'step');
+    this.againButton.setVisible(at.kind === 'end');
+    this.doneButton.setVisible(at.kind === 'end');
+    for (const button of this.answerButtons) button.setVisible(false);
 
-    if (stage.kind === 'end') {
-      this.setSentence('Well done!', '');
-      this.note.setText(text('mine.lesson.end'));
+    if (at.kind === 'end') {
+      this.setActors({});
+      const stars = this.handlers.onFinish(lesson.id, this.clean);
+      this.showStars(stars);
+      this.setSentence('', 'Well done!', '');
+      this.setNote(text(`mine.lesson.stars${String(stars)}`));
       return;
     }
-    const item = (stage.kind === 'step' ? LESSON_STEPS : LESSON_QUESTIONS)[stage.index]!;
-    this.setThings(item, animate);
-    if (stage.kind === 'question') {
-      this.setSentence(LESSON_GAP, lessonRest(item));
-      this.note.setText(
-        text('mine.lesson.question', { n: stage.index + 1, max: LESSON_QUESTIONS.length }),
-      );
+    if (at.kind === 'task') {
+      const task = lesson.tasks[at.index]!;
+      this.setActors(task.actors);
+      this.setSentence(task.before, GAP_WORD, task.after);
+      this.setNote(text('mine.lesson.question', { n: at.index + 1, max: lesson.tasks.length }));
+      task.options.forEach((option, index) => {
+        const button = this.answerButtons[index]!;
+        button.setLabel(option);
+        button.setTone('normal');
+        button.setEnabled(true);
+        button.setVisible(true);
+      });
+      this.placeAnswers();
       return;
     }
-    this.setSolvedSentence(item);
-    this.note.setText(text(lessonNoteKey(item)));
-    this.speakAndWait(lessonSentence(item), STEP_MIN_MS, () => this.advance());
+    const step = lesson.steps[at.index]!;
+    this.setActors(step.actors);
+    this.showWhole(step);
+    this.setNote(localized(step.note));
+    this.speakAndWait(lessonSentence(step), STEP_MIN_MS);
   }
 
-  private answer(answer: Demonstrative, index: number): void {
-    if (!this.openState || this.stage.kind !== 'question') return;
+  private currentTask(): LessonTask | null {
+    return this.at.kind === 'task' ? (this.lesson?.tasks[this.at.index] ?? null) : null;
+  }
+
+  private answer(index: number): void {
+    const task = this.currentTask();
+    if (task === null) return;
     const button = this.answerButtons[index]!;
-    const hint = lessonHintKey(this.current, answer);
-    if (hint !== null) {
+    if (task.options[index] !== task.word) {
+      this.clean = false;
       button.setTone('wrong');
       button.setEnabled(false);
-      this.note.setText(text(hint));
+      this.setNote(localized(task.hint));
       return;
     }
     for (const other of this.answerButtons) other.setEnabled(false);
     button.setTone('correct');
-    this.setSolvedSentence(this.current);
-    this.note.setText(text(lessonNoteKey(this.current)));
-    this.speakAndWait(lessonSentence(this.current), ANSWER_MIN_MS, () => this.advance());
+    this.showWhole(task);
+    this.setNote(text('mine.lesson.good'));
+    this.speakAndWait(lessonSentence(task), ANSWER_MIN_MS);
   }
 
   /** Idzie dalej, gdy skończy się i wymowa, i najkrótszy czas scenki (także bez głosu). */
-  private speakAndWait(english: string, minMs: number, onDone: () => void): void {
-    const token = this.token;
+  private speakAndWait(english: string, minMs: number): void {
+    const { token } = this;
     let waiting = 2;
     const ready = (): void => {
       waiting -= 1;
       if (waiting > 0 || token !== this.token) return;
       this.scene.time.delayedCall(STEP_PAUSE_MS, () => {
-        if (token === this.token) onDone();
+        if (token === this.token) this.advance();
       });
     };
     this.scene.time.delayedCall(minMs, ready);
     speakThen(this.scene, english, ready);
   }
 
-  private setThings(item: LessonScene, animate: boolean): void {
-    this.current = item;
-    const { sheet, frame } = THING_FRAMES[item.thing];
-    this.thingImages.forEach((image, index) => {
-      image
-        .setTexture(sheet, frame)
-        .setScale(THING_SCALE)
-        .setX((index - 1) * THING_GAP)
-        .setVisible(item.plural || index === 1);
-    });
-    this.scene.tweens.killTweensOf(this.things);
-    this.placeThings(animate);
-  }
-
-  private placeThings(animate: boolean): void {
-    if (this.lastLayout === null) return;
-    const far = this.current.proximity === 'far';
-    const target = far ? this.lastLayout.far : this.lastLayout.near;
-    const scale = far ? FAR_SCALE : 1;
-    if (!animate) {
-      this.things.setPosition(target.x, target.y).setScale(scale);
-      return;
+  /** Ta sama postać przechodzi na nowe miejsce, nowe się pojawiają, zbędne znikają. */
+  private setActors(wanted: Readonly<Record<string, LessonActor>>): void {
+    const { tweens } = this.scene;
+    for (const [id, actor] of this.actors) {
+      if (wanted[id] !== undefined) continue;
+      tweens.killTweensOf([actor.root, actor.image]);
+      actor.root.destroy(true);
+      this.actors.delete(id);
     }
-    this.scene.tweens.add({
-      targets: this.things,
-      x: target.x,
-      y: target.y,
-      scale,
-      duration: MOVE_MS,
-      ease: 'Sine.easeInOut',
-    });
+    for (const [id, item] of Object.entries(wanted)) {
+      const [sheet, frame] = SPRITES[item.sprite];
+      let actor = this.actors.get(id);
+      if (actor === undefined) {
+        const image = this.scene.add.image(0, 0, TILE_SHEETS[sheet].key, frame).setOrigin(0.5, 1);
+        const root = this.scene.add
+          .container(item.x, -item.y, [image])
+          .setScale(item.scale)
+          .setAlpha(0);
+        this.stage.add(root);
+        actor = { root, image };
+        this.actors.set(id, actor);
+        tweens.add({ targets: root, alpha: 1, duration: FADE_MS });
+      } else {
+        actor.image.setTexture(TILE_SHEETS[sheet].key, frame);
+        tweens.killTweensOf([actor.root, actor.image]);
+        actor.root.setAlpha(1);
+        actor.image.setPosition(0, 0);
+        tweens.add({
+          targets: actor.root,
+          x: item.x,
+          y: -item.y,
+          scale: item.scale,
+          duration: MOVE_MS,
+          ease: 'Sine.easeInOut',
+        });
+      }
+      this.animate(actor.image, item.move);
+    }
   }
 
-  private setSolvedSentence(item: LessonScene): void {
-    const full = lessonSentence(item);
-    const length = lessonAnswer(item).length;
-    this.setSentence(full.slice(0, length), full.slice(length));
+  private animate(image: Phaser.GameObjects.Image, move: LessonActor['move']): void {
+    if (move === 'fly') {
+      this.scene.tweens.add({
+        targets: image,
+        x: { from: -4, to: 4 },
+        y: { from: 0, to: -2 },
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    } else if (move === 'hop') {
+      this.scene.tweens.add({
+        targets: image,
+        y: -7,
+        duration: 260,
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: 500,
+        ease: 'Quad.easeOut',
+      });
+    }
   }
 
-  private setSentence(word: string, rest: string): void {
-    this.sentenceWord.setText(word);
-    this.sentence.setText(rest);
-    this.placeSentence();
+  private showStars(stars: Stars): void {
+    for (let index = 0; index < MAX_STARS; index += 1) {
+      const earned = index < stars;
+      const star = this.scene.add
+        .star((index - 1) * 110, 0, 5, 20, 46, earned ? 0xffd166 : 0x5a5180)
+        .setStrokeStyle(5, 0x3f2631);
+      this.starRow.add(star);
+      if (!earned) continue;
+      star.setScale(0);
+      this.scene.tweens.add({
+        targets: star,
+        scale: 1,
+        duration: 320,
+        delay: 150 + index * 220,
+        ease: 'Back.easeOut',
+      });
+    }
   }
 
-  /** Słowo i reszta zdania to dwa napisy (dwa kolory), razem wyśrodkowane. */
-  private placeSentence(): void {
+  private showWhole(step: Pick<LessonStep, 'before' | 'word' | 'after'>): void {
+    this.setSentence(step.before, step.word, step.after);
+  }
+
+  private setSentence(before: string, word: string, after: string): void {
+    [before, word, after].forEach((part, index) => this.parts[index]!.setText(part));
+    this.placeTexts();
+  }
+
+  private setNote(note: string): void {
+    this.note.setText(note);
+    this.placeTexts();
+  }
+
+  /** Części zdania stoją obok siebie, razem wyśrodkowane, w jednej linii. */
+  private placeTexts(): void {
     if (this.lastLayout === null) return;
     const area = this.lastLayout.text;
-    const padding = 4;
-    const wordWidth = this.sentenceWord.width - padding;
-    const restWidth = this.sentence.text === '' ? 0 : this.sentence.width - padding;
-    const left = area.x + (area.width - wordWidth - restWidth) / 2;
-    this.sentenceWord.setPosition(Math.round(left), area.y);
-    this.sentence.setPosition(Math.round(left + wordWidth), area.y);
+    const whole = this.parts.map((part) => part.text).join('');
+    const size = fitLineSize(whole, area.width, SENTENCE_SIZE);
+    const widths = this.parts.map((part) => {
+      part.setFontSize(size);
+      return part.text === '' ? 0 : part.width - TEXT_PAD * 2;
+    });
+    let x = area.x + (area.width - widths.reduce((sum, width) => sum + width, 0)) / 2;
+    this.parts.forEach((part, index) => {
+      part.setPosition(Math.round(x) - TEXT_PAD, area.y + 24);
+      x += widths[index]!;
+    });
+    this.note
+      .setFontSize(fitLineSize(this.note.text, area.width, NOTE_SIZE))
+      .setPosition(area.x + area.width / 2, area.y + 60);
+  }
+
+  private placeAnswers(): void {
+    const task = this.currentTask();
+    if (this.lastLayout === null || task === null) return;
+    layoutLessonAnswers(this.lastLayout, task.options.length).forEach((area, index) =>
+      place(this.answerButtons[index]!, area),
+    );
   }
 
   private setContentVisible(visible: boolean): void {
     for (const item of [
-      this.sentence,
-      this.sentenceWord,
+      ...this.parts,
       this.note,
       this.ground,
-      this.hero,
-      this.things,
+      this.stage,
+      this.starRow,
       ...this.trees,
     ]) {
       item.setVisible(visible);
@@ -330,6 +428,14 @@ export class GrammarLesson {
       button.setVisible(false);
     }
   }
+}
+
+function place(button: PixelButton, area: LessonLayout['skip']): void {
+  button.setRect(area.x + area.width / 2, area.y + area.height / 2, area.width, area.height, 26);
+}
+
+function localized(map: LocalizedText): string {
+  return localizedText(map, getUiLang()) ?? '';
 }
 
 function stopSpeech(): void {

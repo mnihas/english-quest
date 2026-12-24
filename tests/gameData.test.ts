@@ -64,7 +64,7 @@ describe('gameData (wspólne dane gry)', () => {
   it('wczytuje listę gier z games.json (W-97)', () => {
     const gamesData = rawGames as unknown as { version: number; games: unknown[] };
     expect(GAMES).toHaveLength(gamesData.games.length);
-    expect(GAMES.map((game) => game.id)).toEqual(['arena', 'forge', 'bazaar', 'mine', 'harbour']);
+    expect(GAMES.map((game) => game.id)).toEqual(['arena', 'school', 'forge', 'bazaar', 'mine', 'harbour']);
     for (const game of GAMES) {
       expect(game.titleKey.length).toBeGreaterThan(0);
       expect(game.detailKey.length).toBeGreaterThan(0);
