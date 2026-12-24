@@ -45,7 +45,7 @@ Luki znalezione przy spisywaniu `docs/`. Kolejność to propozycja.
 ## Mini gry (decyzja 2026-12-22)
 
 Zadania 1.7, 1.8, 2.5–2.10, 2.29 i 2.30 usunięte razem z wycofanymi wymaganiami; 2.14 weszło do 2.32.
-Kolejne mini gry (W-98–W-102, boss W-63) dostaną zadania po teście kopalni z synem Michała.
+Kolejne mini gry (W-98–W-102, boss W-63) dostaną zadania po teście kopalni z graczem.
 
 - [x] 2.32 Kopalnia i stopnie słówek, logika: `src/systems/mine.ts`, stopnie słówek, rekord, przystanki, medale, pole `plural` w `words.json`, nowa wersja `SaveData` z migracją starego zapisu; tylko `src/systems/` i dane, z testami. → W-94, W-95, W-96, W-42
 - [x] 2.33 Kopalnia, ekrany: ekran wyboru z `MenuScene`, scena kopalni, wybór startu windy, podsumowanie wyprawy, pasek krainy; test układu. → W-94, W-95, W-96, W-97
@@ -54,7 +54,7 @@ Kolejne mini gry (W-98–W-102, boss W-63) dostaną zadania po teście kopalni z
 
 ## Porządki w kodzie (W-103)
 
-Kolejność prac: 2.34 → 2.32 → 2.33 → test kopalni z synem Michała → 2.35 → 2.36 → 2.27 → 2.28.
+Kolejność prac: 2.34 → 2.32 → 2.33 → test kopalni z graczem → 2.35 → 2.36 → 2.27 → 2.28.
 Każde zadanie robisz na osobnej gałęzi `porzadki/<numer>` (np. `porzadki/2.34`): commit, push gałęzi
 i koniec. Nie scalaj jej do `main`; najpierw Claude porównuje zrzuty ekranu sprzed zmiany i po niej.
 Przenoś działający kod, nie pisz go od nowa. Jeden wydzielony plik = jeden commit.
@@ -70,7 +70,7 @@ Można zrobić w dowolnej chwili po scaleniu 2.34, na osobnej gałęzi `poprawki
 - [x] 2.37 Dwie poprawki, każda w osobnym commicie. (1) Okno „Talia”: nazwy kart nachodzą na siebie (np. „Podwójny atak”, „Uderzenie” i „Zasłona” obok siebie). Nazwa ma się mieścić w szerokości swojej miniatury: czcionka VT323 (min. rozmiar z `docs/UI.md`), najwyżej 2 linie, pod obrazkiem; w razie potrzeby większe miniatury, bo miejsca jest dużo. Sprawdź najdłuższe nazwy z `deck.json` po polsku i po angielsku. (2) Odmiana przy 5 i więcej: „+6 tarcz”, „+5 serc”, „+5 kart”, „+5 ciosów” zamiast „+6 tarcze” itd., a przy 22–24 znowu „tarcze”. Popraw `popupLabel` i `effectLabel` w `cardText.ts`, korzystając z tej samej reguły co podgląd „Uderz”/„Ryzykuj” (`pluralKey` w `cardChoice.ts`; przenieś ją do wspólnego miejsca, nie kopiuj). Nowe formy w `texts.json` po polsku i angielsku, test dla 1, 2, 5, 12 i 22. Dopisz zmianę okna „Talia” do dziennika w `docs/UI.md`. → W-51, W-83, W-92
 - [x] 2.38 Mapa wyspy na ekranie wyboru i nowa grafika kopalni (W-104, W-105), poprawione pole dotyku skał i pól gier. Zrobione przez Claude.
 
-## Kopalnia przed testem z synem
+## Kopalnia przed testem z graczem
 
 Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobnej gałęzi od najnowszego `main`: `kopalnia/<nr>`, a dla 2.42 i 2.43 `ekrany/<nr>`. Potem 2.27 i 2.28.
 

@@ -10,7 +10,7 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 
 ## 1. Wizja
 
-- Karciana gra roguelike w stylu pixel-art 16-bit dla 10-latka (4 klasa SP, poziom A1).
+- Karciana gra roguelike w stylu pixel-art 16-bit dla początkujących (poziom A1).
 - Angielski jest **bronią, nie sprawdzianem**: żeby zagrać kartę, trzeba przetłumaczyć słowo.
   Na ekranie nie ma słów „pytanie”, „błąd”, „wynik” (W-25).
 - Ma przede wszystkim bawić. Bez magii i bajkowości: bohater to wojownik.
