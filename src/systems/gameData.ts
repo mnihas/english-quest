@@ -29,7 +29,9 @@ import type {
   GamesData,
   MineData,
   MineRoomsData,
+  Sentence,
   SentencesData,
+  Word,
   WordsData,
   WorldTree,
   WorldTreeKind,
@@ -53,8 +55,18 @@ export const DECK_DATA = rawDeck as unknown as DeckData;
 export const CARDS = DECK_DATA.cards;
 export const STARTING_DECK = DECK_DATA.startingDeck;
 
-/** Słowa do kart: rozdział 3; powtórki pilnuje difficulty.ts. */
-export const CARD_WORDS = WORDS_DATA.words.filter((word) => word.unit === 3);
+/** Wszystkie słówka gry — np. do warunku warsztatu (W-118). */
+export const ALL_WORDS: readonly Word[] = WORDS_DATA.words;
+
+/** Słówka jednego rozdziału (pasek krainy, medal, „Postępy”). */
+export function chapterWords(chapter: number): Word[] {
+  return ALL_WORDS.filter((word) => word.unit === chapter);
+}
+
+/** Słówka do gry: wybrany rozdział i wszystkie wcześniejsze (W-117). */
+export function wordsUpToChapter(chapter: number): Word[] {
+  return ALL_WORDS.filter((word) => word.unit <= chapter);
+}
 
 /** Liczby i progi kopalni z `mine.json` (W-94, W-95). */
 export const MINE_DATA = rawMine as unknown as MineData;
@@ -141,8 +153,7 @@ export const GAMES = parseGames(rawGames as unknown as GamesData);
 
 const SENTENCES_DATA = rawSentences as unknown as SentencesData;
 
-/** Słowa i zdania bieżącego rozdziału do kopalni. */
-export const MINE_WORDS = WORDS_DATA.words.filter((word) => word.unit === MINE_DATA.unit);
-export const MINE_SENTENCES = SENTENCES_DATA.sentences.filter(
-  (sentence) => sentence.unit === MINE_DATA.unit,
-);
+/** Zdania z luką do kopalni: wybrany rozdział i wszystkie wcześniejsze (W-117). */
+export function sentencesUpToChapter(chapter: number): Sentence[] {
+  return SENTENCES_DATA.sentences.filter((sentence) => sentence.unit <= chapter);
+}

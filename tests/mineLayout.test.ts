@@ -12,7 +12,7 @@ import {
   truncateWordList,
   type MineInsets,
 } from '../src/systems/mineLayout';
-import { MINE_SENTENCES } from '../src/systems/gameData';
+import { sentencesUpToChapter } from '../src/systems/gameData';
 const WIDTHS = [960, 1168, 1280];
 const INSETS: Array<[string, MineInsets]> = [
   ['komputer', NO_MINE_INSETS],
@@ -20,6 +20,7 @@ const INSETS: Array<[string, MineInsets]> = [
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
+const MINE_SENTENCES = sentencesUpToChapter(8);
 const longestSentence = MINE_SENTENCES.reduce(
   (longest, sentence) => (sentence.text.length > longest.text.length ? sentence : longest),
   MINE_SENTENCES[0]!,

@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import { GAMES, MINE_WORDS } from '../systems/gameData';
+import { GAMES, chapterWords } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
 import { layoutMenu } from '../systems/menuLayout';
+import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { getChapter } from '../systems/settings';
 import { unlockSpeechOnPointerDown, unlockSpeechOnPointerUp } from '../systems/speech';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
@@ -194,7 +196,7 @@ export class MenuScene extends Phaser.Scene {
   /** Odświeża napisy, rekordy i pasek krainy po zmianie języka gry (W-93). */
   private refreshTexts(): void {
     this.save = loadSave();
-    const counts = countWordStages(this.save.words, MINE_WORDS);
+    const counts = countWordStages(this.save.words, chapterWords(getChapter()));
     this.title.setText(text('app.title'));
     this.progressButton.setLabel(text('stats.title'));
     this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
@@ -209,7 +211,7 @@ export class MenuScene extends Phaser.Scene {
 
   private detailFor(entry: GameEntry): string {
     if (entry.id === 'mine') {
-      const deepest = this.save.mine.deepestLevel;
+      const deepest = mineForChapter(this.save.mine, getChapter()).deepestLevel;
       return deepest > 0
         ? text('menu.mineDetail', { n: deepest })
         : text('menu.mineNoRecord');
@@ -219,7 +221,7 @@ export class MenuScene extends Phaser.Scene {
 
   private medalFor(entry: GameEntry): GameCardMedal | null {
     if (entry.id !== 'mine') return null;
-    const id = this.save.mine.bestMedal;
+    const id = mineForChapter(this.save.mine, getChapter()).bestMedal;
     return { id, label: text(`menu.medal.${id}`) };
   }
 

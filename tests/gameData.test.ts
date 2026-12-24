@@ -5,16 +5,18 @@ import rawGames from '../src/data/games.json';
 import rawMine from '../src/data/mine.json';
 import rawSentences from '../src/data/sentences.json';
 import rawWords from '../src/data/words.json';
+import { CHAPTERS } from '../src/systems/chapters';
 import {
-  CARD_WORDS,
+  ALL_WORDS,
+  chapterWords,
   CARDS,
   DECK_DATA,
   EFFECTS,
   ENEMIES,
   GAMES,
   MINE_DATA,
-  MINE_SENTENCES,
-  MINE_WORDS,
+  sentencesUpToChapter,
+  wordsUpToChapter,
   STARTING_DECK,
 } from '../src/systems/gameData';
 import type {
@@ -41,23 +43,22 @@ describe('gameData (wspólne dane gry)', () => {
     expect(EFFECTS.effects.length).toBeGreaterThan(0);
   });
 
-  it('CARD_WORDS to same słowa z bieżącego rozdziału 3', () => {
-    expect(CARD_WORDS.length).toBeGreaterThan(0);
-    expect(CARD_WORDS.every((word) => word.unit === 3)).toBe(true);
-    expect(CARD_WORDS).toHaveLength(wordsData.words.filter((word) => word.unit === 3).length);
+  it('słówka i zdania rozdziału oraz wcześniejszych (W-117)', () => {
+    const sentencesData = rawSentences as unknown as SentencesData;
+    expect(ALL_WORDS).toHaveLength(wordsData.words.length);
+    for (const chapter of CHAPTERS) {
+      expect(chapterWords(chapter)).toEqual(wordsData.words.filter((word) => word.unit === chapter));
+      expect(wordsUpToChapter(chapter)).toEqual(
+        wordsData.words.filter((word) => word.unit <= chapter),
+      );
+      expect(sentencesUpToChapter(chapter)).toEqual(
+        sentencesData.sentences.filter((sentence) => sentence.unit <= chapter),
+      );
+    }
   });
 
-  it('wczytuje dane kopalni i jej słówka oraz zdania z rozdziału 3', () => {
-    const mineData = rawMine as unknown as MineData;
-    const sentencesData = rawSentences as unknown as SentencesData;
-    expect(MINE_DATA).toEqual(mineData);
-    expect(MINE_DATA.unit).toBe(3);
-    expect(MINE_WORDS).toHaveLength(wordsData.words.filter((word) => word.unit === MINE_DATA.unit).length);
-    expect(MINE_WORDS.every((word) => word.unit === MINE_DATA.unit)).toBe(true);
-    expect(MINE_SENTENCES).toHaveLength(
-      sentencesData.sentences.filter((sentence) => sentence.unit === MINE_DATA.unit).length,
-    );
-    expect(MINE_SENTENCES.every((sentence) => sentence.unit === MINE_DATA.unit)).toBe(true);
+  it('wczytuje dane kopalni', () => {
+    expect(MINE_DATA).toEqual(rawMine as unknown as MineData);
   });
 
   it('wczytuje listę gier z games.json (W-97)', () => {

@@ -115,8 +115,11 @@ function wordQuestion(
   const correct = pickText(word);
   const sameTopic = allWords.filter((item) => item.topic === word.topic);
 
+  const sameUnit = allWords.filter((item) => item.unit === word.unit);
+
   const built = buildChoices(rng, correct, [
     sameTopic.map(pickText),
+    sameUnit.map(pickText),
     allWords.map(pickText),
   ]);
 

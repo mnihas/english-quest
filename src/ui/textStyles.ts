@@ -41,6 +41,18 @@ export function bodySize(px: number): number {
   return Math.max(MIN_BODY_SIZE, Math.round(px));
 }
 
+/** Szerokość znaku VT323 względem rozmiaru czcionki (wszystkie znaki są równe). */
+const BODY_CHAR_WIDTH = 0.4;
+
+/**
+ * Rozmiar VT323, przy którym najdłuższe słowo napisu mieści się w szerokości (W-117).
+ * Napis zawija się tylko na spacji, więc długie słowo zmniejsza czcionkę (min. 20 px).
+ */
+export function fitBodySize(label: string, width: number, px: number): number {
+  const longest = Math.max(1, ...label.split(' ').map((part) => part.length));
+  return bodySize(Math.min(px, Math.floor(width / (longest * BODY_CHAR_WIDTH))));
+}
+
 /** Tytuły ekranów — Press Start 2P. */
 export function titleStyle(
   px: number,

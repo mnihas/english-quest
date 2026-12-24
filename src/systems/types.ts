@@ -23,6 +23,8 @@ export interface Word {
   icon: string | null;
   /** Liczba mnoga (np. „headphones”); potrzebne w kopalni do this/these (W-94). */
   plural?: boolean;
+  /** Rzecz lub osoba, która pasuje do this/that/these/those (W-117). */
+  thing?: boolean;
 }
 
 /** Zawartość pliku src/data/words.json. */
@@ -37,8 +39,6 @@ export interface WordsData {
  */
 export interface MineData {
   version: number;
-  /** Rozdział gry, którego słówka trafiają do kopalni. */
-  unit: number;
   /** Liczba skał na poziomach 1–10. */
   rocks: number;
   /** Liczba skał od poziomu `deepFrom`. */
@@ -48,6 +48,8 @@ export interface MineData {
   /** Poziomy z this/that/these/those (włącznie). */
   demonstrativeFrom: number;
   demonstrativeTo: number;
+  /** Od tego rozdziału gry kopalnia ćwiczy this/that/these/those (W-117). */
+  demonstrativeFromChapter: number;
   /** Od tego poziomu błędne skały pochodzą z tego samego tematu. */
   topicFrom: number;
   /** Od tego poziomu działa lampa z limitem `lampSeconds`. */
@@ -74,7 +76,7 @@ export interface MineData {
   medalBronze: number;
   medalSilver: number;
   medalGold: number;
-  /** Ile opanowanych słówek krainy potrzeba do złotego medalu. */
+  /** Ile opanowanych słówek rozdziału potrzeba do złotego medalu. */
   goldMasteredWords: number;
   /** Warsztat przy kopalni: ceny, poziomy i wartości ulepszeń (W-111). */
   workshop: WorkshopData;
@@ -105,7 +107,7 @@ export interface WorkshopSupportData extends WorkshopUpgradePrices {
 
 /** Liczby warsztatu z `mine.json` (W-111). */
 export interface WorkshopData {
-  /** Ile opanowanych słówek krainy wymaga najwyższy poziom każdego ulepszenia. */
+  /** Ile opanowanych słówek (ze wszystkich rozdziałów) wymaga najwyższy poziom każdego ulepszenia. */
   masteredWordsForTop: number;
   pickaxe: WorkshopPickaxeData;
   lamp: WorkshopLampData;

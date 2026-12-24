@@ -1,3 +1,4 @@
+import { createEmptyMineSave, createEmptyMineState, mineForChapter, withMineChapter } from '../src/systems/mine';
 import { describe, expect, it } from 'vitest';
 import {
   SAVE_KEY,
@@ -31,13 +32,7 @@ describe('loadSave', () => {
     expect(save.version).toBe(SAVE_VERSION);
     expect(save.records).toEqual({ longestCombo: 0, fastestRunMs: null });
     expect(save.words).toEqual({});
-    expect(save.mine).toEqual({
-      deepestLevel: 0,
-      stops: [],
-      ore: 0,
-      bestMedal: 'none',
-      upgrades: { pickaxe: 0, lamp: 0, support: 0 },
-    });
+    expect(save.mine).toEqual({ ore: 0, upgrades: { pickaxe: 0, lamp: 0, support: 0 }, chapters: {} });
     expect(save.days).toEqual({});
   });
 
@@ -59,11 +54,9 @@ describe('loadSave', () => {
     save.tutorialSeen = true;
     save.mineTutorialSeen = true;
     save.mine = {
-      deepestLevel: 12,
-      stops: [5, 10],
       ore: 34,
-      bestMedal: 'bronze',
       upgrades: { pickaxe: 1, lamp: 2, support: 1 },
+      chapters: { '3': { deepestLevel: 12, stops: [5, 10], bestMedal: 'bronze' } },
     };
     save.days = { '2026-12-22': 7, '2026-12-23': 3 };
     writeSave(save, storage);
@@ -120,13 +113,7 @@ describe('loadSave', () => {
     });
     expect(save.tutorialSeen).toBe(false);
     expect(save.mineTutorialSeen).toBe(false);
-    expect(save.mine).toEqual({
-      deepestLevel: 0,
-      stops: [],
-      ore: 0,
-      bestMedal: 'none',
-      upgrades: { pickaxe: 0, lamp: 0, support: 0 },
-    });
+    expect(save.mine).toEqual({ ore: 0, upgrades: { pickaxe: 0, lamp: 0, support: 0 }, chapters: {} });
     expect(save.days).toEqual({});
   });
 
@@ -235,13 +222,7 @@ describe('loadSave', () => {
       stage: 'known',
       games: ['arena'],
     });
-    expect(save.mine).toEqual({
-      deepestLevel: 0,
-      stops: [],
-      ore: 0,
-      bestMedal: 'none',
-      upgrades: { pickaxe: 0, lamp: 0, support: 0 },
-    });
+    expect(save.mine).toEqual({ ore: 0, upgrades: { pickaxe: 0, lamp: 0, support: 0 }, chapters: {} });
   });
 
   it('czyta zapis w wersji 3 bez pola samouczka kopalni: postęp zostaje, flaga daje false', () => {
@@ -273,11 +254,9 @@ describe('loadSave', () => {
     expect(save.mineTutorialSeen).toBe(false);
     expect(save.words.shoes?.stage).toBe('consolidated');
     expect(save.mine).toEqual({
-      deepestLevel: 15,
-      stops: [5, 10, 15],
       ore: 42,
-      bestMedal: 'bronze',
       upgrades: { pickaxe: 0, lamp: 0, support: 0 },
+      chapters: { '3': { deepestLevel: 15, stops: [5, 10, 15], bestMedal: 'bronze' } },
     });
   });
 
@@ -333,7 +312,14 @@ describe('loadSave', () => {
             wrongDate: 5,
           },
         },
-        mine: { deepestLevel: -2, stops: [10, 'x', 5, 10], ore: 3.5, bestMedal: 'diament' },
+        mine: {
+          ore: 3.5,
+          chapters: {
+            '3': { deepestLevel: -2, stops: [10, 'x', 5, 10], bestMedal: 'diament' },
+            '4': 'zepsute',
+            '9': { deepestLevel: 5, stops: [5], bestMedal: 'none' },
+          },
+        },
       }),
     );
 
@@ -348,11 +334,9 @@ describe('loadSave', () => {
       wrongDate: null,
     });
     expect(save.mine).toEqual({
-      deepestLevel: 0,
-      stops: [5, 10],
       ore: 0,
-      bestMedal: 'none',
       upgrades: { pickaxe: 0, lamp: 0, support: 0 },
+      chapters: { '3': { deepestLevel: 0, stops: [5, 10], bestMedal: 'none' } },
     });
   });
 
@@ -386,11 +370,9 @@ describe('loadSave', () => {
     expect(save.version).toBe(SAVE_VERSION);
     expect(save.words.shoes?.stage).toBe('consolidated');
     expect(save.mine).toEqual({
-      deepestLevel: 15,
-      stops: [5, 10, 15],
       ore: 42,
-      bestMedal: 'bronze',
       upgrades: { pickaxe: 2, lamp: 1, support: 1 },
+      chapters: { '3': { deepestLevel: 15, stops: [5, 10, 15], bestMedal: 'bronze' } },
     });
   });
 
@@ -401,19 +383,64 @@ describe('loadSave', () => {
       JSON.stringify({
         version: SAVE_VERSION,
         mine: {
-          deepestLevel: 10,
-          stops: [5, 10],
           ore: 100,
-          bestMedal: 'bronze',
           upgrades: { pickaxe: 'duzo', lamp: 99, support: -1 },
         },
       }),
     );
 
     const save = loadSave(storage);
-    expect(save.mine.deepestLevel).toBe(10);
     expect(save.mine.ore).toBe(100);
     expect(save.mine.upgrades).toEqual({ pickaxe: 0, lamp: 3, support: 0 });
+  });
+});
+
+describe('postęp kopalni w rozdziałach (W-118)', () => {
+  it('zapis w wersji 6: rekord, przystanki i medal przechodzą do rozdziału 3, reszta zostaje', () => {
+    const storage = memoryStorage();
+    const upgrades = { pickaxe: 1, lamp: 0, support: 2 };
+    storage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        version: 6,
+        records: { longestCombo: 9, fastestRunMs: null },
+        words: { jacket: { ...emptyEntry, streak: 1, stage: 'known' } },
+        tutorialSeen: true,
+        mineTutorialSeen: true,
+        mine: { deepestLevel: 21, stops: [5, 10, 15, 20], ore: 77, bestMedal: 'silver', upgrades },
+        days: { '2026-12-23': 3 },
+      }),
+    );
+    const save = loadSave(storage);
+    expect(save.version).toBe(7);
+    expect(save.records.longestCombo).toBe(9);
+    expect(save.words.jacket?.stage).toBe('known');
+    expect(save.days).toEqual({ '2026-12-23': 3 });
+    expect(save.mine).toEqual({
+      ore: 77,
+      upgrades,
+      chapters: { '3': { deepestLevel: 21, stops: [5, 10, 15, 20], bestMedal: 'silver' } },
+    });
+  });
+
+  it('dwa rozdziały nie mieszają się, a ruda i warsztat są wspólne', () => {
+    let mine = createEmptyMineSave();
+    mine = withMineChapter(mine, 3, {
+      ...mineForChapter(mine, 3), deepestLevel: 12, stops: [5, 10], bestMedal: 'bronze', ore: 50,
+    });
+    expect(mineForChapter(mine, 4)).toEqual({ ...createEmptyMineState(), ore: 50 });
+    mine = withMineChapter(mine, 4, {
+      ...mineForChapter(mine, 4), deepestLevel: 2, ore: 30,
+      upgrades: { pickaxe: 1, lamp: 0, support: 0 },
+    });
+    expect(mineForChapter(mine, 3)).toEqual({
+      deepestLevel: 12, stops: [5, 10], bestMedal: 'bronze', ore: 30,
+      upgrades: { pickaxe: 1, lamp: 0, support: 0 },
+    });
+
+    const storage = memoryStorage();
+    writeSave({ ...createEmptySave(), mine }, storage);
+    expect(loadSave(storage).mine).toEqual(mine);
   });
 });
 

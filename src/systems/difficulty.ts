@@ -8,6 +8,7 @@
  * Czysty TypeScript bez Phasera, więc wszystko da się sprawdzić w Vitest.
  */
 
+import { pickChapterGroup } from './chapters';
 import type { Rng } from './rng';
 import type { Word } from './types';
 import { createEmptyWordProgress } from './wordStages';
@@ -83,4 +84,21 @@ export function pickWord(
     if (roll < 0) return pool[index]!;
   }
   return pool[pool.length - 1]!;
+}
+
+/**
+ * Losuje słówko dla wybranego rozdziału (W-117): 3/4 z niego, 1/4 z wcześniejszych,
+ * a w wybranej grupie z wagami jak `pickWord`. Wspólne dla areny i kopalni.
+ */
+export function pickChapterWord(
+  rng: Rng,
+  words: readonly Word[],
+  chapter: number,
+  progress: WordProgressMap,
+  excludeIds: readonly string[] = [],
+): Word {
+  const excluded = new Set(excludeIds);
+  const allowed = words.filter((word) => word.unit <= chapter);
+  const free = allowed.filter((word) => !excluded.has(word.id));
+  return pickWord(rng, pickChapterGroup(rng, free.length > 0 ? free : allowed, chapter), progress);
 }

@@ -34,14 +34,14 @@ import {
   resolveMistakeWord,
 } from '../systems/deck';
 import type { DeckState, HandCard } from '../systems/deck';
-import { pickWord } from '../systems/difficulty';
+import { pickChapterWord } from '../systems/difficulty';
 import type { WordProgressMap } from '../systems/difficulty';
 import {
-  CARD_WORDS,
   CARDS,
   EFFECTS,
   ENEMIES,
   STARTING_DECK,
+  wordsUpToChapter,
 } from '../systems/gameData';
 import {
   pickComicWord,
@@ -50,6 +50,7 @@ import {
 } from '../systems/effects';
 import { questionById } from '../systems/questions';
 import type { Question } from '../systems/questions';
+import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
@@ -66,7 +67,7 @@ import {
 } from '../systems/speech';
 import type { WordSpeechMode } from '../systems/speech';
 import { localizedList } from '../systems/i18n';
-import { getUiLang } from '../systems/settings';
+import { getChapter, getUiLang } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import {
   createTauntFlow,
@@ -76,7 +77,7 @@ import {
 } from '../systems/taunts';
 import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
-import type { DeckCard, Enemy } from '../systems/types';
+import type { DeckCard, Enemy, Word } from '../systems/types';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
@@ -152,6 +153,10 @@ export class BattleScene extends Phaser.Scene {
   private deck!: DeckState;
   private save!: SaveData;
   private progress: WordProgressMap = {};
+  /** Rozdział wybrany na ekranie głównym; nie zmienia się w trakcie walki (W-116). */
+  private chapter = DEFAULT_CHAPTER;
+  /** Słówka rozdziału i wcześniejszych (W-117). */
+  private words: readonly Word[] = [];
   private question: Question | null = null;
   private activeCard: HandCard | null = null;
   private answering = false;
@@ -279,6 +284,8 @@ export class BattleScene extends Phaser.Scene {
     this.rng = createRng(readSeed());
     this.save = loadSave();
     this.progress = this.save.words;
+    this.chapter = getChapter();
+    this.words = wordsUpToChapter(this.chapter);
     this.battle = createBattle({ enemies: ENEMIES });
     this.deck = createDeck(CARDS, STARTING_DECK, this.rng);
     this.runStartedAt = this.time.now;
@@ -504,7 +511,8 @@ export class BattleScene extends Phaser.Scene {
     this.updatePiles(true);
 
     const result = drawCards(this.deck, HAND_SIZE, this.rng, {
-      words: CARD_WORDS,
+      words: this.words,
+      chapter: this.chapter,
       progress: this.progress,
     });
     this.deck = result.deck;
@@ -1010,7 +1018,7 @@ export class BattleScene extends Phaser.Scene {
 
     const question = questionById(
       this.rng,
-      { words: CARD_WORDS, sentences: [] },
+      { words: this.words, sentences: [] },
       handCard.wordId,
       handCard.kind,
     );
@@ -1051,10 +1059,10 @@ export class BattleScene extends Phaser.Scene {
       ...this.deck.hand.map((card) => card.wordId),
       ...this.usedWordIds,
     ];
-    const word = pickWord(this.rng, CARD_WORDS, this.progress, excluded);
+    const word = pickChapterWord(this.rng, this.words, this.chapter, this.progress, excluded);
     const nextQuestion = questionById(
       this.rng,
-      { words: CARD_WORDS, sentences: [] },
+      { words: this.words, sentences: [] },
       word.id,
       'pl-en',
     );
@@ -1208,7 +1216,12 @@ export class BattleScene extends Phaser.Scene {
         handCard.id,
         result.drawCount,
         this.rng,
-        { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
+        {
+          words: this.words,
+          chapter: this.chapter,
+          progress: this.progress,
+          useMistakeQueue: false,
+        },
       );
       this.deck = played.deck;
       this.animations.setPendingDraws(played.drawn.map((card) => card.id));

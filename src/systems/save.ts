@@ -10,8 +10,9 @@
  * dalej z domyślnym zapisem w pamięci.
  */
 
-import { createEmptyMineState, isMedal } from './mine';
-import type { MineSaveState } from './mine';
+import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
+import { createEmptyMineSave, isMedal } from './mine';
+import type { MineChapterState, MineSave } from './mine';
 import { MINE_DATA } from './gameData';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
@@ -20,7 +21,7 @@ import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -42,8 +43,8 @@ export interface SaveData {
   tutorialSeen: boolean;
   /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
   mineTutorialSeen: boolean;
-  /** Trwały postęp kopalni: rekord, przystanki, ruda, medal (W-95). */
-  mine: MineSaveState;
+  /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
+  mine: MineSave;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
   days: DaysMap;
 }
@@ -62,7 +63,7 @@ export function createEmptySave(): SaveData {
     words: {},
     tutorialSeen: false,
     mineTutorialSeen: false,
-    mine: createEmptyMineState(),
+    mine: createEmptyMineSave(),
     days: {},
   };
 }
@@ -138,19 +139,15 @@ function sanitizeWords(value: unknown, legacy: boolean): WordProgressMap {
   return words;
 }
 
-/** Sprawdza trwały postęp kopalni; uszkodzone pola dają bezpieczne wartości. */
-function sanitizeMine(value: unknown): MineSaveState {
-  if (typeof value !== 'object' || value === null) return createEmptyMineState();
-  const entry = value as Partial<MineSaveState>;
+/** Sprawdza postęp kopalni w jednym rozdziale; uszkodzone pola dają bezpieczne wartości. */
+function sanitizeMineChapter(value: unknown): MineChapterState | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const entry = value as Partial<MineChapterState>;
   const deepestLevel =
     typeof entry.deepestLevel === 'number' &&
     Number.isInteger(entry.deepestLevel) &&
     entry.deepestLevel >= 0
       ? entry.deepestLevel
-      : 0;
-  const ore =
-    typeof entry.ore === 'number' && Number.isInteger(entry.ore) && entry.ore >= 0
-      ? entry.ore
       : 0;
   const bestMedal = isMedal(entry.bestMedal) ? entry.bestMedal : 'none';
   const stops = Array.isArray(entry.stops)
@@ -161,14 +158,31 @@ function sanitizeMine(value: unknown): MineSaveState {
         ),
       )].sort((a, b) => a - b)
     : [];
+  return { deepestLevel, stops, bestMedal };
+}
 
-  return {
-    deepestLevel,
-    stops,
-    ore,
-    bestMedal,
-    upgrades: sanitizeUpgrades((entry as { upgrades?: unknown }).upgrades, MINE_DATA.workshop),
-  };
+/**
+ * Sprawdza trwały postęp kopalni. `flat` = zapis sprzed wersji 7, gdzie rekord,
+ * przystanki i medal były jedne: przechodzą do rozdziału 3 (W-118).
+ */
+function sanitizeMine(value: unknown, flat: boolean): MineSave {
+  if (typeof value !== 'object' || value === null) return createEmptyMineSave();
+  const entry = value as Partial<MineSave>;
+  const ore =
+    typeof entry.ore === 'number' && Number.isInteger(entry.ore) && entry.ore >= 0
+      ? entry.ore
+      : 0;
+  const stored: Record<string, unknown> = flat
+    ? { [String(DEFAULT_CHAPTER)]: value }
+    : typeof entry.chapters === 'object' && entry.chapters !== null
+      ? entry.chapters
+      : {};
+  const chapters: Record<string, MineChapterState> = {};
+  for (const chapter of CHAPTERS) {
+    const clean = sanitizeMineChapter(stored[String(chapter)]);
+    if (clean !== null) chapters[String(chapter)] = clean;
+  }
+  return { ore, upgrades: sanitizeUpgrades(entry.upgrades, MINE_DATA.workshop), chapters };
 }
 
 /**
@@ -202,6 +216,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     value.version !== 3 &&
     value.version !== 4 &&
     value.version !== 5 &&
+    value.version !== 6 &&
     value.version !== SAVE_VERSION
   ) {
     return createEmptySave();
@@ -230,7 +245,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
-    mine: legacy ? createEmptyMineState() : sanitizeMine(value.mine),
+    mine: legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7),
     days: sanitizeDays(value.days),
   };
 }

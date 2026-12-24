@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { MINE_DATA, MINE_WORDS } from '../systems/gameData';
+import { chapterWords } from '../systems/gameData';
+import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { weekView, wordHintKey } from '../systems/stats';
@@ -11,6 +12,7 @@ import {
   WEEK_BAR_WIDTH,
   type StatsLayout,
 } from '../systems/statsLayout';
+import { getChapter } from '../systems/settings';
 import { cancelSpeech, speakWord } from '../systems/speech';
 import { isMuted } from '../systems/sfx';
 import { text } from '../systems/texts';
@@ -96,7 +98,7 @@ export class StatsScene extends Phaser.Scene {
     this.currentLayout = null;
     this.save = loadSave();
     this.progress = this.save.words;
-    this.counts = countWordStages(this.progress, MINE_WORDS);
+    this.counts = countWordStages(this.progress, chapterWords(getChapter()));
     this.week = weekView(this.save.days, localDateKey(new Date()));
 
     this.panels = this.add.graphics().setDepth(4);
@@ -130,7 +132,7 @@ export class StatsScene extends Phaser.Scene {
         .setDepth(10),
     );
 
-    this.tiles = MINE_WORDS.map((word, index) => {
+    this.tiles = chapterWords(getChapter()).map((word, index) => {
       const graphics = this.add.graphics();
       const label = crispText(this, 0, 0, word.en, bodyStyle(25, TILE_TEXT_NEW, {
           align: 'center',
@@ -216,7 +218,7 @@ export class StatsScene extends Phaser.Scene {
   private refreshTexts(): void {
     this.titleText.setText(text('stats.title'));
     this.backButton.setLabel(text('stats.back'));
-    this.headerLeft.setText(text('stats.chapter', { n: MINE_DATA.unit }));
+    this.headerLeft.setText(text('stats.chapter', { n: getChapter() }));
     this.headerRight.setText(
       text('realm.label', { n: this.counts.mastered, total: this.counts.total }),
     );
@@ -235,9 +237,9 @@ export class StatsScene extends Phaser.Scene {
 
     const values = [
       String(this.save.records.longestCombo),
-      String(this.save.mine.deepestLevel),
-      text(`stats.medal.${this.save.mine.bestMedal}`),
-      String(this.save.mine.ore),
+      String(mineForChapter(this.save.mine, getChapter()).deepestLevel),
+      text(`stats.medal.${mineForChapter(this.save.mine, getChapter()).bestMedal}`),
+      String(mineForChapter(this.save.mine, getChapter()).ore),
     ];
     for (let index = 0; index < this.recordValues.length; index += 1) {
       this.recordValues[index]!.setText(values[index] ?? '');
@@ -258,7 +260,7 @@ export class StatsScene extends Phaser.Scene {
       this.scale.width,
       this.scale.height,
       readSafeAreaInsets(),
-      MINE_WORDS.length,
+      this.tiles.length,
     );
     this.currentLayout = l;
 

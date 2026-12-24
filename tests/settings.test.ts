@@ -5,6 +5,7 @@ import {
   SETTINGS_VERSION,
   areEnemyBubblesEnabled,
   getCardLang,
+  getChapter,
   getEnemyCryLang,
   getEnemyLineLang,
   getSettings,
@@ -15,6 +16,7 @@ import {
   resetSettings,
   saveSettings,
   setCardLang,
+  setChapter,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
@@ -183,6 +185,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
       cardLang: 'en',
+      chapter: 3,
     });
     expect(getSettings().soundEnabled).toBe(false);
   });
@@ -231,6 +234,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       enemyCryLang: 'en',
       enemyLineLang: 'en',
       cardLang: 'pl',
+      chapter: 3,
     });
   });
 
@@ -263,6 +267,7 @@ describe('zapis ustawień w localStorage (W-80)', () => {
       enemyCryLang: 'pl',
       enemyLineLang: 'en',
       cardLang: 'pl',
+      chapter: 3,
     });
   });
 
@@ -282,5 +287,25 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(loadSettings(throwing)).toEqual(DEFAULT_SETTINGS);
     expect(() => saveSettings(throwing)).not.toThrow();
     expect(() => setSoundEnabled(false, throwing)).not.toThrow();
+  });
+});
+
+describe('rozdział gry (W-116)', () => {
+  it('domyślnie 3, zapisuje się, a zła wartość daje 3', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    };
+    expect(DEFAULT_SETTINGS.chapter).toBe(3);
+    setChapter(5, storage);
+    expect(loadSettings(storage).chapter).toBe(5);
+    setChapter(12, storage);
+    expect(getChapter()).toBe(5);
+    for (const bad of ['"5"', '9', '-1', '2.5', 'null']) {
+      store.set(SETTINGS_KEY, `{"version":1,"uiLang":"en","chapter":${bad}}`);
+      expect(loadSettings(storage)).toMatchObject({ chapter: 3, uiLang: 'en' });
+    }
+    resetSettings();
   });
 });

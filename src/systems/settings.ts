@@ -9,6 +9,7 @@
  * przywraca tylko tę pozycję do wartości domyślnej.
  */
 
+import { DEFAULT_CHAPTER, isChapter } from './chapters';
 import { DEFAULT_LANG, isSupportedLang, type Lang } from './i18n';
 
 /** Język kwestii wroga (kody z `SUPPORTED_LANGS`, W-79, W-93). */
@@ -54,6 +55,11 @@ export interface GameSettings {
    * wrogów; pytania w walce, menu i reszta napisów zostają po polsku.
    */
   cardLang: CardLang;
+  /**
+   * Wybrany rozdział gry 0–8 (W-116). Jest tu, a nie w `SaveData`, bo to wybór,
+   * a nie postęp — nie znika przy zaczynaniu od nowa.
+   */
+  chapter: number;
 }
 
 /** Wersja formatu zapisu ustawień. */
@@ -69,6 +75,7 @@ export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
   enemyCryLang: 'pl',
   enemyLineLang: 'pl',
   cardLang: 'pl',
+  chapter: DEFAULT_CHAPTER,
 };
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -137,6 +144,7 @@ export function parseSettings(raw: string | null): GameSettings {
     cardLang: isCardLang(value.cardLang)
       ? value.cardLang
       : DEFAULT_SETTINGS.cardLang,
+    chapter: isChapter(value.chapter) ? value.chapter : DEFAULT_SETTINGS.chapter,
   };
 }
 
@@ -238,6 +246,18 @@ export function getCardLang(): CardLang {
 /** Zmienia język nazw kart, frakcji, efektów i nazw wrogów (od razu zapisuje). */
 export function setCardLang(lang: CardLang, storage: SettingsStorage | null = defaultStorage()): void {
   settings.cardLang = lang;
+  saveSettings(storage);
+}
+
+/** Wybrany rozdział gry (W-116). Scena czyta go raz, na początku gry. */
+export function getChapter(): number {
+  return settings.chapter;
+}
+
+/** Zmienia rozdział gry (od razu zapisuje); zły numer niczego nie zmienia. */
+export function setChapter(chapter: number, storage: SettingsStorage | null = defaultStorage()): void {
+  if (!isChapter(chapter)) return;
+  settings.chapter = chapter;
   saveSettings(storage);
 }
 
