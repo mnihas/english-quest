@@ -109,8 +109,8 @@ Gracz zobaczy kuźnię dopiero po 2.58; wcześniej otwieraj ją do prób adresem
 2.60 dopiero po próbie z graczem. Dane i rysunki są gotowe: `src/data/forge.json`, `src/data/forgeSentences.json`, `public/assets/forge/`.
 Nie zmieniaj ich i nie otwieraj `forgeSentences.json` w całości, wystarczy początek.
 
-- [ ] 2.53 Kucie, logika bez ekranu: typy, wczytanie obu plików w `gameData.ts` ze sprawdzeniem danych, nowy `src/systems/forge.ts` (wybór zdań, płytki, dobra kolejność, żużel, ciepło, miech, hartowanie, wynik kucia), testy. Czas i losowanie podawane z zewnątrz. → W-122–W-126
-- [ ] 2.54 Album, rozbudowa i zapis, logika, dwa commity. **(1)** `cardWithQuality`, odkrywanie kart, zakup jakości, stojak, medal, wspólna część warsztatów z `workshop.ts`. → W-127–W-129. **(2)** `SAVE_VERSION`, pole `forge`, migracja, powtórki, gra `forge` w `GAME_IDS`. → W-130
+- [x] 2.53 Kucie, logika bez ekranu: typy, wczytanie obu plików w `gameData.ts` ze sprawdzeniem danych, nowy `src/systems/forge.ts` (wybór zdań, płytki, dobra kolejność, żużel, ciepło, miech, hartowanie, wynik kucia), testy. Czas i losowanie podawane z zewnątrz. → W-122–W-126
+- [x] 2.54 Album, rozbudowa i zapis, logika, dwa commity. **(1)** `cardWithQuality`, odkrywanie kart, zakup jakości, stojak, medal, wspólna część warsztatów z `workshop.ts`. → W-127–W-129. **(2)** `SAVE_VERSION`, pole `forge`, migracja, powtórki, gra `forge` w `GAME_IDS`. → W-130
 - [ ] 2.55 Ekran kucia: `src/scenes/ForgeScene.ts` (zarejestruj scenę), układ w `src/systems/forgeLayout.ts`, tło w `src/ui/forgeBackdrop.ts`, płytki w `src/ui/wordTiles.ts`, hartowanie i wynik, teksty, testy układu 960, 1168 i 1280 px. Najdłuższe zdanie ma 7 słów. Wygląd: UI.md 5.7. → W-101, W-122–W-126
 - [ ] 2.56 Album i rozbudowa, ekrany: `src/ui/forgeAlbum.ts` jako pierwszy ekran kuźni, stojak, okienko rozbudowy na wspólnym kodzie z `mineWorkshop.ts`, testy układu. Po otwarciu okienka wywołaj jego układ. → W-127–W-129
 - [ ] 2.57 Karty z kuźni na arenie: talia ze stojakiem w `deck.ts` i `BattleScene.ts`, jakość kart z nagrody, kolor ramki w `cardView.ts`, testy. → W-128

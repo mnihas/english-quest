@@ -388,6 +388,83 @@ export interface ArenaArtData {
   rows: string[];
 }
 
+/** Forma zdania w kuźni; każda drużyna kuje inną (W-124). */
+export type SentenceForm = 'statement' | 'negative' | 'question';
+
+/** Jedno zdanie do ułożenia w kuźni z `forgeSentences.json` (W-122). */
+export interface ForgeSentence {
+  id: string;
+  /** Numer rozdziału gry (0 = Wstęp). */
+  unit: number;
+  form: SentenceForm;
+  en: string;
+  pl: string;
+  /** Żużel: słowo, które nie pasuje do zdania (W-125). */
+  extra: string;
+  /** Id słówek z words.json, które to zdanie ćwiczy (W-130). */
+  words: string[];
+  /** Inne poprawne kolejności tych samych słów. */
+  alt?: string[];
+  /** Pierwsze słowo zawsze ma wielką literę (imię albo „I”). */
+  properStart?: boolean;
+}
+
+export interface ForgeSentencesData {
+  version: number;
+  sentences: ForgeSentence[];
+}
+
+/** Liczby jednej jakości karty (brąz, srebro, złoto; W-127). */
+export interface ForgeQualityData {
+  id: 'bronze' | 'silver' | 'gold';
+  /** Cena w rudzie; pobierana dopiero po udanym kuciu. */
+  cost: number;
+  /** Ile gorących zdań trzeba (z hartowaniem). */
+  hotNeeded: number;
+  baseSeconds: number;
+  wordSeconds: number;
+  slag: boolean;
+  /** Płytki bez wielkiej litery na początku i znaku na końcu. */
+  plainTiles: boolean;
+  masteredWords: number;
+}
+
+/** Rozbudowa kuźni: ceny poziomów i wartości dla poziomu 0, 1, 2… (W-129). */
+export interface ForgeUpgradesData {
+  masteredWordsForTop: number;
+  hearth: { prices: number[]; timePercent: number[] };
+  bellows: { prices: number[]; uses: number[] };
+  rack: { prices: number[]; slots: number[] };
+}
+
+/** Kupione poziomy rozbudowy kuźni (0 = brak). */
+export interface ForgeUpgrades {
+  hearth: number;
+  bellows: number;
+  rack: number;
+}
+
+/** Zawartość pliku `src/data/forge.json` (W-101). */
+export interface ForgeData {
+  version: number;
+  sentencesPerForging: number;
+  /** Ile zdań z listy powtórek może trafić do jednego kucia. */
+  maxFromRetry: number;
+  retryLimit: number;
+  recentLimit: number;
+  /** Jaką część ciepła zabiera pomyłka (0,2 = 20%). */
+  mistakeHeatLoss: number;
+  /** Po tylu pomyłkach w jednym miejscu świeci dobra płytka. */
+  mistakesToHint: number;
+  forms: Record<FactionId, SentenceForm>;
+  qualities: ForgeQualityData[];
+  startingBronze: string[];
+  albumOrder: Record<FactionId, string[]>;
+  upgrades: ForgeUpgradesData;
+  /** Ile kart danej jakości daje medal kuźni. */
+  medalCards: number;
+}
+
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */
 export interface TextsData {
   version: number;

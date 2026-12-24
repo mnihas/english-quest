@@ -41,10 +41,8 @@ export type WordHintKey =
   | 'stats.hint.mastered'
   | 'stats.hint.missedToday'
   | 'stats.hint.new'
-  | 'stats.hint.consolidatedMineToday'
-  | 'stats.hint.consolidatedMine'
-  | 'stats.hint.consolidatedArenaToday'
-  | 'stats.hint.consolidatedArena'
+  | 'stats.hint.otherGameToday'
+  | 'stats.hint.otherGame'
   | 'stats.hint.advancedToday'
   | 'stats.hint.remaining';
 
@@ -72,16 +70,10 @@ export function wordHintKey(progress: WordProgress | undefined, today: string): 
   if (entry.stage === 'new') return 'stats.hint.new';
 
   const movedToday = isTodayOrFuture(entry.stageDate, today);
-  const inMine = entry.games.includes('mine');
-  const inArena = entry.games.includes('arena');
 
-  if (entry.stage === 'consolidated') {
-    if (inMine && !inArena) {
-      return movedToday ? 'stats.hint.consolidatedMineToday' : 'stats.hint.consolidatedMine';
-    }
-    if (inArena && !inMine) {
-      return movedToday ? 'stats.hint.consolidatedArenaToday' : 'stats.hint.consolidatedArena';
-    }
+  // Do opanowania trzeba trafić słowo w dwóch różnych grach (W-96).
+  if (entry.stage === 'consolidated' && entry.games.length === 1) {
+    return movedToday ? 'stats.hint.otherGameToday' : 'stats.hint.otherGame';
   }
 
   if (movedToday && (entry.stage === 'known' || entry.stage === 'consolidated')) {

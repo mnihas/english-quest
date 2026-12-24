@@ -1017,21 +1017,13 @@
       "pl": "Traf to słowo raz w dowolnej grze.",
       "en": "Get this word right once in any game."
     },
-    "stats.hint.consolidatedMineToday": {
-      "pl": "Do opanowania: traf to słowo jutro na arenie.",
-      "en": "To master it, get it right tomorrow in the arena."
+    "stats.hint.otherGameToday": {
+      "pl": "Do opanowania: traf to słowo jutro w innej grze.",
+      "en": "To master it, get it right tomorrow in another game."
     },
-    "stats.hint.consolidatedMine": {
-      "pl": "Do opanowania: traf to słowo na arenie.",
-      "en": "To master it, get it right in the arena."
-    },
-    "stats.hint.consolidatedArenaToday": {
-      "pl": "Do opanowania: traf to słowo jutro w kopalni.",
-      "en": "To master it, get it right tomorrow in the mine."
-    },
-    "stats.hint.consolidatedArena": {
-      "pl": "Do opanowania: traf to słowo w kopalni.",
-      "en": "To master it, get it right in the mine."
+    "stats.hint.otherGame": {
+      "pl": "Do opanowania: traf to słowo w innej grze.",
+      "en": "To master it, get it right in another game."
     },
     "stats.hint.advancedToday": {
       "pl": "Dziś już awansowało. Traf je jutro.",

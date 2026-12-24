@@ -256,10 +256,8 @@ z przyszłości liczy się jak dzisiejsza):
 | opanowane | Opanowane! | Mastered! |
 | pomyłka dzisiaj | Dziś była pomyłka. Traf to słowo jutro. | You missed it today. Get it right tomorrow. |
 | nowe | Traf to słowo raz w dowolnej grze. | Get this word right once in any game. |
-| utrwalone, trafione tylko w kopalni, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro na arenie. | To master it, get it right tomorrow in the arena. |
-| utrwalone, trafione tylko w kopalni | Do opanowania: traf to słowo na arenie. | To master it, get it right in the arena. |
-| utrwalone, trafione tylko na arenie, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w kopalni. | To master it, get it right tomorrow in the mine. |
-| utrwalone, trafione tylko na arenie | Do opanowania: traf to słowo w kopalni. | To master it, get it right in the mine. |
+| utrwalone, trafione tylko w jednej grze, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w innej grze. | To master it, get it right tomorrow in another game. |
+| utrwalone, trafione tylko w jednej grze | Do opanowania: traf to słowo w innej grze. | To master it, get it right in another game. |
 | poznane albo utrwalone, stopień zmieniony dzisiaj | Dziś już awansowało. Traf je jutro. | It moved up today. Get it right tomorrow. |
 | pozostałe | Traf to słowo jeszcze raz. | Get this word right once more. |
 
