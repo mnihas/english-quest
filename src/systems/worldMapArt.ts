@@ -20,8 +20,9 @@ export const WORLD_GROUND_Y = 143;
 
 /** Wejścia do miejsc: tu podchodzi bohater po wybraniu gry. */
 export const WORLD_DOORS: Readonly<Record<string, { x: number; y: number }>> = {
-  arena: { x: 157, y: WORLD_GROUND_Y },
-  mine: { x: 283, y: WORLD_GROUND_Y },
+  arena: { x: 109, y: WORLD_GROUND_Y },
+  forge: { x: 214, y: WORLD_GROUND_Y },
+  mine: { x: 331, y: WORLD_GROUND_Y },
 };
 
 export interface WorldTile {
@@ -84,7 +85,7 @@ function treeTiles(): WorldTile[] {
 }
 
 const CROWD_COLORS = [0xe4572e, 0xf2c14e, 0x5aa9e6, 0x8ef0b0] as const;
-const ARENA_X = 109;
+const ARENA_X = 61;
 const ARENA_Y = 64;
 /** Środek piasku na arenie — tu stoją zawodnicy. */
 export const ARENA_SAND = { x: ARENA_X + 48, y: ARENA_Y + 40 };
@@ -122,41 +123,24 @@ export const ARENA_CROWD: ReadonlyArray<readonly [number, number, number]> = [
   ]),
 ];
 
-function houseTiles(x: number, y: number, red: boolean): WorldTile[] {
-  const roof = red ? 52 : 48;
-  const wall = red ? 72 : 76;
-  const door = red ? 85 : 89;
-  const rows = [
-    [roof, roof + 1, roof + 2],
-    [roof + 12, red ? 67 : 63, roof + 14],
-    [wall, door, wall + 3],
-  ];
-  return rows.flatMap((row, r) =>
-    row.map((tile, c) => ({ sheet: 'town' as const, tile, x: x + c * 16, y: y + r * 16 })),
-  );
-}
-
 const DETAILS: readonly WorldTile[] = [
-  { sheet: 'town', tile: 83, x: 228, y: 120 },
-  { sheet: 'town', tile: 104, x: 92, y: 126 },
-  { sheet: 'town', tile: 57, x: 60, y: 140 },
-  { sheet: 'town', tile: 29, x: 206, y: 104 },
-  { sheet: 'town', tile: 106, x: 346, y: 130 },
-  { sheet: 'dungeon', tile: 82, x: 326, y: 128 },
+  { sheet: 'town', tile: 83, x: 266, y: 124 },
+  { sheet: 'town', tile: 57, x: 38, y: 134 },
+  { sheet: 'town', tile: 29, x: 160, y: 104 },
+  { sheet: 'town', tile: 106, x: 384, y: 134 },
+  { sheet: 'dungeon', tile: 82, x: 252, y: 130 },
 ];
 
 /** Kafelki w kolejności rysowania: od najdalszych (góra) do najbliższych. */
 export const WORLD_TILES: readonly WorldTile[] = [
   ...arenaTiles(),
-  ...houseTiles(44, 88, true),
-  ...houseTiles(352, 112, false),
   ...treeTiles(),
   ...DETAILS,
 ];
 
 /** Odległość od brzegu: dodatnia = ląd, ujemna = morze (mniej więcej w pikselach). */
 export function shore(x: number, y: number): number {
-  const dx = Math.abs(x - WORLD_CENTER_X) / 184;
+  const dx = Math.abs(x - WORLD_CENTER_X) / 200;
   const dy = Math.abs(y - 130) / 98;
   const round = Math.pow(Math.pow(dx, 3) + Math.pow(dy, 3), 1 / 3);
   return (1 - round) * 98 + (noise2(x, y, 26, 5) - 0.5) * 22 + (noise2(x, y, 7, 6) - 0.5) * 5;
@@ -164,16 +148,16 @@ export function shore(x: number, y: number): number {
 
 export function onPath(x: number, y: number): boolean {
   const wobble = Math.round((noise2(x, y, 9, 11) - 0.5) * 4);
-  const main = y >= 139 + wobble && y <= 152 + wobble && x > 66 && x < 372;
+  const main = y >= 139 + wobble && y <= 152 + wobble && x > 40 && x < 396;
   const south = Math.abs(x - WORLD_CENTER_X + wobble) <= 6 && y >= 145 && y <= 214;
   return main || south;
 }
 
 /** Szczyty gór: środek, wysokość i połowa szerokości podstawy. */
 const PEAKS: ReadonlyArray<readonly [number, number, number]> = [
-  [252, 58, 34],
-  [326, 62, 36],
-  [286, 94, 50],
+  [296, 58, 30],
+  [370, 54, 26],
+  [334, 94, 46],
 ];
 const MOUNTAIN_BASE = 140;
 
@@ -225,11 +209,11 @@ function paintMountains(b: PixelBuffer): void {
 
 /** Kruszce w górze (x, y, kolor); w tych miejscach gra pokazuje błyski. */
 export const ORE_SPOTS: ReadonlyArray<readonly [number, number, number]> = [
-  [262, 112, 0xffd166],
-  [309, 104, 0x78c8f0],
-  [318, 124, 0xffd166],
-  [245, 122, 0xe4572e],
-  [292, 86, 0x78c8f0],
+  [310, 112, 0xffd166],
+  [357, 104, 0x78c8f0],
+  [366, 124, 0xffd166],
+  [293, 122, 0xe4572e],
+  [340, 86, 0x78c8f0],
 ];
 
 function paintMineEntrance(b: PixelBuffer): void {

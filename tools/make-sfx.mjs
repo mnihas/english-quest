@@ -132,6 +132,25 @@ const SOUNDS = {
       { wave: 'square', from: 120, to: 60, ms: 50, volume: 0.7 },
     ],
   },
+
+  // Miech: dwa podmuchy powietrza w palenisko, drugi mocniejszy (500 ms).
+  bellows: {
+    segments: [
+      { wave: 'noise', from: 1, to: 1, ms: 190, volume: 0.35 },
+      { wave: 'noise', from: 1, to: 1, ms: 60, volume: 0.08 },
+      { wave: 'noise', from: 1, to: 1, ms: 250, volume: 0.6 },
+    ],
+  },
+
+  // Hartowanie: plusk i długi, cichnący syk pary (640 ms).
+  quench: {
+    segments: [
+      { wave: 'triangle', from: 420, to: 140, ms: 60, volume: 0.7 },
+      { wave: 'noise', from: 1, to: 1, ms: 180, volume: 0.6 },
+      { wave: 'noise', from: 1, to: 1, ms: 180, volume: 0.35 },
+      { wave: 'noise', from: 1, to: 1, ms: 220, volume: 0.18 },
+    ],
+  },
 };
 
 /** Syntezuje dźwięk do tablicy próbek [-1, 1]. */

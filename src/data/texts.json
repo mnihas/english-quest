@@ -1084,6 +1084,298 @@
     "stats.hint.remaining": {
       "pl": "Traf to słowo jeszcze raz.",
       "en": "Get this word right once more."
+    },
+    "menu.forge": {
+      "pl": "Kuźnia",
+      "en": "Forge"
+    },
+    "menu.forgeDetail": {
+      "pl": "Album: {n} z {all}",
+      "en": "Album: {n} of {all}"
+    },
+    "stats.forgeAlbum": {
+      "pl": "Album kuźni",
+      "en": "Forge album"
+    },
+    "stats.albumValue": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "stats.forgeMedal": {
+      "pl": "Medal kuźni",
+      "en": "Forge medal"
+    },
+    "forge.title": {
+      "pl": "Kuźnia",
+      "en": "Forge"
+    },
+    "forge.ore": {
+      "pl": "Ruda:",
+      "en": "Ore:"
+    },
+    "forge.upgrades": {
+      "pl": "Rozbudowa",
+      "en": "Upgrades"
+    },
+    "forge.making": {
+      "pl": "Kuję: {card}",
+      "en": "Forging: {card}"
+    },
+    "forge.to.bronze": {
+      "pl": "na brąz",
+      "en": "to bronze"
+    },
+    "forge.to.silver": {
+      "pl": "na srebro",
+      "en": "to silver"
+    },
+    "forge.to.gold": {
+      "pl": "na złoto",
+      "en": "to gold"
+    },
+    "forge.hotLabel": {
+      "pl": "gorące",
+      "en": "hot"
+    },
+    "forge.hotCount": {
+      "pl": "{n} z {need}",
+      "en": "{n} of {need}"
+    },
+    "forge.form.statement": {
+      "pl": "Zdanie",
+      "en": "Sentence"
+    },
+    "forge.form.negative": {
+      "pl": "Przeczenie",
+      "en": "Negative"
+    },
+    "forge.form.question": {
+      "pl": "Pytanie",
+      "en": "Question"
+    },
+    "forge.forms.statement": {
+      "pl": "Zdania",
+      "en": "Sentences"
+    },
+    "forge.forms.negative": {
+      "pl": "Przeczenia",
+      "en": "Negatives"
+    },
+    "forge.forms.question": {
+      "pl": "Pytania",
+      "en": "Questions"
+    },
+    "forge.heat.hot": {
+      "pl": "Kuj, póki gorące!",
+      "en": "Strike while it's hot!"
+    },
+    "forge.heat.cooling": {
+      "pl": "Stygnie! Kuj dalej.",
+      "en": "Cooling down! Keep going."
+    },
+    "forge.heat.cold": {
+      "pl": "Żelazo wystygło. Dokończ na spokojnie.",
+      "en": "The iron is cold. Take your time."
+    },
+    "forge.bellows": {
+      "pl": "Miech",
+      "en": "Bellows"
+    },
+    "forge.bellowsLeft": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "forge.bellowsHint": {
+      "pl": "rozgrzej i posłuchaj",
+      "en": "heat up and listen"
+    },
+    "forge.slag": {
+      "pl": "Żużel: to słowo nie pasuje",
+      "en": "Slag: this word doesn't fit"
+    },
+    "forge.quench": {
+      "pl": "Hartowanie",
+      "en": "Quenching"
+    },
+    "forge.quenchHint": {
+      "pl": "Dobra odpowiedź hartuje kartę",
+      "en": "The right answer hardens the card"
+    },
+    "forge.done.bronze": {
+      "pl": "Brązowa karta!",
+      "en": "Bronze card!"
+    },
+    "forge.done.silver": {
+      "pl": "Srebrna karta!",
+      "en": "Silver card!"
+    },
+    "forge.done.gold": {
+      "pl": "Złota karta!",
+      "en": "Gold card!"
+    },
+    "forge.failed": {
+      "pl": "Prawie! Ruda zostaje.",
+      "en": "Almost! You keep your ore."
+    },
+    "forge.result.hot": {
+      "pl": "Gorące zdania",
+      "en": "Hot sentences"
+    },
+    "forge.result.paid": {
+      "pl": "Zapłacona ruda",
+      "en": "Ore paid"
+    },
+    "forge.result.left": {
+      "pl": "Zostało rudy",
+      "en": "Ore left"
+    },
+    "forge.result.retry": {
+      "pl": "Do powtórki wróci:",
+      "en": "Coming back to practise:"
+    },
+    "forge.result.again": {
+      "pl": "Kuj dalej",
+      "en": "Keep forging"
+    },
+    "forge.result.tryAgain": {
+      "pl": "Jeszcze raz",
+      "en": "Try again"
+    },
+    "forge.result.album": {
+      "pl": "Album",
+      "en": "Album"
+    },
+    "forge.forge": {
+      "pl": "Kuj: {cost}",
+      "en": "Forge: {cost}"
+    },
+    "forge.quality.bronze": {
+      "pl": "Brąz",
+      "en": "Bronze"
+    },
+    "forge.quality.silver": {
+      "pl": "Srebro",
+      "en": "Silver"
+    },
+    "forge.quality.gold": {
+      "pl": "Złoto",
+      "en": "Gold"
+    },
+    "forge.hotNeeded": {
+      "pl": "{n} z {all} gorących",
+      "en": "{n} of {all} hot"
+    },
+    "forge.unlocks": {
+      "pl": "do talii na arenie",
+      "en": "for the arena deck"
+    },
+    "forge.top": {
+      "pl": "Karta jest złota!",
+      "en": "The card is gold!"
+    },
+    "forge.hidden": {
+      "pl": "Najpierw wykuj poprzednią kartę.",
+      "en": "Forge the previous card first."
+    },
+    "forge.ally": {
+      "pl": "Sojusz: {effect}",
+      "en": "Ally: {effect}"
+    },
+    "forge.stat.damage": {
+      "pl": "Cios",
+      "en": "Hit"
+    },
+    "forge.stat.shield": {
+      "pl": "Tarcza",
+      "en": "Shield"
+    },
+    "forge.stat.draw": {
+      "pl": "Karty",
+      "en": "Cards"
+    },
+    "forge.stat.heart": {
+      "pl": "Serce",
+      "en": "Heart"
+    },
+    "forge.rack.one": {
+      "pl": "Stojak: 1 miejsce",
+      "en": "Rack: 1 slot"
+    },
+    "forge.rack.few": {
+      "pl": "Stojak: {n} miejsca",
+      "en": "Rack: {n} slots"
+    },
+    "forge.rackHint": {
+      "pl": "Karty ze stojaka zastępują Uderzenia na arenie",
+      "en": "Rack cards replace Strikes in the arena"
+    },
+    "forge.rackPrice": {
+      "pl": "{n} rudy",
+      "en": "{n} ore"
+    },
+    "forge.exit.title": {
+      "pl": "Przerwać kucie?",
+      "en": "Stop forging?"
+    },
+    "forge.exit.body": {
+      "pl": "Ruda zostaje.",
+      "en": "You keep your ore."
+    },
+    "forge.exit.stay": {
+      "pl": "Kuj dalej",
+      "en": "Keep forging"
+    },
+    "forge.exit.leave": {
+      "pl": "Wyjdź",
+      "en": "Leave"
+    },
+    "forge.workshop.title": {
+      "pl": "Rozbudowa kuźni",
+      "en": "Forge upgrades"
+    },
+    "forge.workshop.hearth": {
+      "pl": "Palenisko",
+      "en": "Hearth"
+    },
+    "forge.workshop.bellows": {
+      "pl": "Miech",
+      "en": "Bellows"
+    },
+    "forge.workshop.rack": {
+      "pl": "Stojak",
+      "en": "Rack"
+    },
+    "forge.workshop.hearth.desc": {
+      "pl": "Żelazo stygnie wolniej:",
+      "en": "Iron cools slower:"
+    },
+    "forge.workshop.bellows.desc": {
+      "pl": "Rozgrzania w jednym kuciu:",
+      "en": "Reheats per forging:"
+    },
+    "forge.workshop.rack.desc": {
+      "pl": "Kute karty na arenie:",
+      "en": "Forged cards in the arena:"
+    },
+    "forge.tutorial.page1": {
+      "pl": "Przeczytaj polskie zdanie i dotykaj angielskich słów po kolei.",
+      "en": "Read the Polish sentence and tap the English words in order."
+    },
+    "forge.tutorial.page2": {
+      "pl": "Zdążysz, zanim żelazo wystygnie? Wtedy zdanie jest gorące!",
+      "en": "Finish before the iron gets cold and the sentence is hot!"
+    },
+    "forge.tutorial.page3": {
+      "pl": "Miech rozgrzewa żelazo i czyta całe zdanie.",
+      "en": "The bellows heat the iron and read the sentence aloud."
+    },
+    "forge.tutorial.page4": {
+      "pl": "Zbierz {need} gorące z {all}, a karta będzie brązowa.",
+      "en": "Get {need} hot out of {all} to forge a bronze card."
+    },
+    "forge.tutorial.page5": {
+      "pl": "Postaw kartę na stojaku i zabierz ją na arenę.",
+      "en": "Put the card on the rack and take it to the arena."
     }
   }
 }

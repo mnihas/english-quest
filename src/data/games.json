@@ -8,6 +8,12 @@
       "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0103.png"
     },
     {
+      "id": "forge",
+      "titleKey": "menu.forge",
+      "detailKey": "menu.forgeDetail",
+      "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0117.png"
+    },
+    {
       "id": "mine",
       "titleKey": "menu.mine",
       "detailKey": "menu.mineDetail",

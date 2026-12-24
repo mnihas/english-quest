@@ -21,6 +21,19 @@ export const TILE_SHEETS = {
   },
 } as const;
 
+/** Rysunki kuźni w skali 1:1, na ekranie razy 3 (UI.md 5.7 i 5.8). */
+export const FORGE_ART = {
+  backdrop: { key: 'forge-backdrop', source: 'assets/forge/forge-backdrop.png' },
+  house: { key: 'forge-house', source: 'assets/forge/forge-house.png' },
+  fire: { key: 'forge-fire', source: 'assets/forge/forge-fire.png', width: 46, height: 34 },
+  upgrades: {
+    key: 'forge-upgrades',
+    source: 'assets/forge/forge-upgrades.png',
+    width: 24,
+    height: 24,
+  },
+} as const;
+
 /** Klucz tekstury obrazka mini gry na ekranie wyboru (W-97). */
 export function gameIconTextureKey(gameId: string): string {
   return `menu-icon-${gameId}`;

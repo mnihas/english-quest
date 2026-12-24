@@ -379,15 +379,15 @@ jako „lewy” i „prawy brzeg” trzymają się marginesów iPhone'a. Napisy 
 |---|---|---|
 | Wyjście | lewy brzeg + 12, 10, 56×56 | `PixelButton`, strzałka w lewo rysowana w kodzie |
 | Karta i jakość | lewy brzeg + 80, 10, 300×56 | tło `#14121f` 0.85, „Kuję: Iskry” w kolorze drużyny, pod spodem „na brąz” |
-| Postęp | prawy brzeg − 312, 10, 300×56 | 5 kwadratów 26×28 i koło (hartowanie) co 34 px: gorące `#ff9a3d`, wystygłe `#6b7a94`, bieżące `#ffd166` z białą ramką, reszta `#3a3358`; po prawej „gorące 2 z 3” |
-| „?” | prawy brzeg − 368, 10, 44×44 | samouczek |
+| Postęp | prawy brzeg − 312, 10, 300×56 | 5 kwadratów 26×28 i koło (hartowanie) co 34 px: gorące `#ff9a3d`, wystygłe `#6b7a94`, bieżące `#ffd166` z białą ramką, reszta `#3a3358`; po prawej „gorące 2 z 3” (licznik staje na potrzebnej liczbie) |
+| „?” i głośnik | prawy brzeg − 368 i − 424, 14, 48×48 | samouczek i wyciszenie |
 | Tablica | 265, 80, 430×96 | drewno `#7d492e`/`#c98450`, środek `#2b2338`, zdanie 32 px (dłuższe niż 32 znaki w 2 liniach 26 px) |
 | Forma | 370, 72, 220×28 | tło w kolorze drużyny, napis `#14121f` |
 | Pasek ciepła | 310, 188, 340×24 | od `#7a2226` przez `#c0412c`, `#ff8a3d` i `#ffd166` do `#fff3c4`, skraca się od prawej |
 | Napis pod paskiem | 310, 216, 340×24 | 22 px, `#ffd9a8` |
 | Żelazo | 210, 266, 540×54 | słowa 32 px od lewej, wolne miejsca to kreski 52×5; żużlu nie liczymy do miejsc |
 | Bohater | 296, 350, 64×64 | kafelek dungeon 85, młot (117) po prawej ręce, zamach 200 ms jak kilof |
-| Miech | lewy brzeg + 16, 330, 150×104 | rysunek 60×60, „Miech”, „1 z 2”, „rozgrzej i posłuchaj” |
+| Miech | lewy brzeg + 12, 330, 150×84 | rysunek 60×60, „Miech”, „1 z 2”; pod ramką „rozgrzej i posłuchaj” |
 | Płytki | środek, y 452 (jeden rząd) albo 426 i 480 (dwa), wysokość 50 | szerokość = napis + 36, min. 76, odstęp 12; drugi rząd, gdy razem ponad 720; pod nimi tło `#14121f` 0.8, 740 szerokości |
 
 Kolory płytki: góra `#c6cede`, środek `#a4aec4`, dół `#5e667c`, ramka `#1a1220`, napis `#1a1220` 32 px.
@@ -517,3 +517,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Przycisk „Rozdział 3” i okienko „Wybierz rozdział” na ekranie głównym; w „Postępach” strzałki rozdziałów, strony kafelków i napisy w 2 liniach | gracz ćwiczy temat, który ma teraz w szkole (W-116, W-119) |
 | 2026-12-24 | Nazwy zestawów („Jedzenie”) zamiast „Rozdział 6” na mapie, w okienku wyboru i w „Postępach”; w kopalni rysy obok siebie, kupione ulepszenia pod bohaterem, dobra odpowiedź w zielonej ramce do końca wymowy | numer nic nie mówi graczowi, rysy były rozrzucone po belce, następne słowo zagłuszało wymowę (W-116, W-120) |
 | 2026-12-24 | Animowana lekcja this / that / these / those przed pierwszym takim pytaniem w kopalni i pod przyciskiem w „Jak grać?” | ruch pokazuje różnicę blisko i daleko, jeden i kilka, lepiej niż opis (W-122) |
+| 2026-12-24 | Kuźnia na mapie między areną i kopalnią, bez dwóch domów; w „Postępach” 6 rekordów (album i medal kuźni), wiersze po 25 px | nowa mini gra (W-101, W-133) |

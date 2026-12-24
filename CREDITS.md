@@ -67,6 +67,8 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/flight.wav` | efekt „odlot” | English Quest (własne) | CC0 |
 | `public/assets/sfx/hit.wav` | uderzenie młota w dobrą skałę | English Quest (własne) | CC0 |
 | `public/assets/sfx/hitDull.wav` | uderzenie młota w złą skałę | English Quest (własne) | CC0 |
+| `public/assets/sfx/bellows.wav` | podmuch miecha w kuźni | English Quest (własne) | CC0 |
+| `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | English Quest (własne) | CC0 |
 
 ## Głosy wrogów (`public/assets/voices/`)
 
