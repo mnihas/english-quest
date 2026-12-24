@@ -2,7 +2,7 @@
  * Wymowa angielskich słówek przez Web Speech API.
  *
  * Na iPadzie i iPhonie mowa działa dopiero po pierwszym dotknięciu ekranu —
- * `main.ts` woła `installSpeechUnlock()`, które pilnuje tego w całej grze (W-145).
+ * `main.ts` woła `installSpeechUnlock()`, które pilnuje tego w całej grze (W-151).
  * Czysty TypeScript bez Phaser, żeby dało się testować w Vitest.
  */
 
@@ -251,7 +251,7 @@ export function unlockSpeech(): boolean {
 
 /**
  * Odblokowuje mowę na iPhonie i iPadzie przy pierwszym dotknięciu, które Safari uzna
- * (W-145). Przesunięcie palcem i długie przytrzymanie się nie liczą, więc próbujemy
+ * (W-151). Przesunięcie palcem i długie przytrzymanie się nie liczą, więc próbujemy
  * po każdym dotknięciu, aż się uda; potem gra przestaje nasłuchiwać. Bez tego słowa
  * czytane z opóźnieniem (po plusku, po uderzeniu młota) są nieme przez całą grę.
  */

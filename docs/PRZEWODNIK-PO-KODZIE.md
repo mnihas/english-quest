@@ -63,7 +63,7 @@ i listę scen. Pierwsza na liście (`BootScene`) startuje automatycznie.
 
 Dlaczego nie ma już ekranu „Dotknij, aby zacząć”? iPhone i iPad pozwalają włączyć dźwięk i mowę
 dopiero w reakcji na dotknięcie. `installSpeechUnlock(window)` z `systems/speech.ts` próbuje w tle
-po każdym dotknięciu, aż Safari przyjmie głos (W-145): przesunięcie palcem i długie przytrzymanie
+po każdym dotknięciu, aż Safari przyjmie głos (W-151): przesunięcie palcem i długie przytrzymanie
 się nie liczą, więc jedna próba nie wystarcza.
 
 ---

@@ -325,7 +325,7 @@ describe('speakWord', () => {
   });
 });
 
-describe('odblokowanie mowy na iPhonie (W-145)', () => {
+describe('odblokowanie mowy na iPhonie (W-151)', () => {
   /** Safari: głos rusza dopiero po dotknięciu, które przeglądarka uzna za stuknięcie. */
   function installLockedSpeech(): { tap: (counts: boolean) => void; tries: () => number; listeners: () => number } {
     let locked = true;
