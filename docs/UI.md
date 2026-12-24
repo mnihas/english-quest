@@ -322,7 +322,7 @@ Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie wid
 
 **Przycisk** 150×56 między górnym paskiem a „Postępy”, odstępy 12 px: w 960×540 pasek ma x 12
 i szerokość 544, przycisk x 568. Tło `#2a2545`, ramka 3 px `#ffd166`, „Rozdział 3” / „Chapter 3”
-VT323 26 px (dla rozdziału 0 „Welcome”). Gdy przy marginesach iPhone'a tytuł i „Opanowane X z Y”
+VT323 26 px (dla rozdziału 0 „Wstęp” / „Intro”). Gdy przy marginesach iPhone'a tytuł i „Opanowane X z Y”
 nie mieszczą się obok siebie, tytuł ma 16 px.
 
 **Okienko** (`ModalPanel`) 880×496 na środku bezpiecznego obszaru; położenie od rogu panelu:
@@ -334,13 +334,13 @@ nie mieszczą się obok siebie, tytuł ma 16 px.
 | 9 kafli, 3×3 | 20 + 284 × kolumna, 64 + 116 × rząd, 272×106 | tło `#241f3d`, ramka 2 px `#4a4270`, róg 10; wybrany: tło `#3a3163`, ramka 4 px `#ffd166` |
 | „Zamknij” / „Close” | środek, 420, 200×60 | `PixelButton` |
 
-Kafel: numer (Press Start 2P 24 px, dla Welcome „W”) i nazwa VT323 25 px w y 10, pasek krainy bez
+Kafel: numer (0–8, Press Start 2P 24 px) i nazwa VT323 25 px w y 10, pasek krainy bez
 napisu 14 px w y 46, „Opanowane X z Y” 22 px w y 70, medal kopalni (koło 22 px) w prawym dolnym rogu,
 gdy jest zdobyty. Węższy panel: kafle i odstępy zmniejszają się równo (kafel min. 232).
 
 | Rozdział | Po polsku | Po angielsku |
 |---|---|---|
-| W | Kolory i zwierzęta | Colours and animals |
+| 0 | Kolory i zwierzęta | Colours and animals |
 | 1 | Liczby i szkoła | Numbers and school |
 | 2 | Ludzie i kraje | People and countries |
 | 3 | Rzeczy i ubrania | Things and clothes |
