@@ -1,6 +1,6 @@
 /**
  * Postęp kuźni bez Phasera: album kart, stojak, rozbudowa, powtórki i medal
- * (W-127–W-130). Ruda jest wspólna z kopalnią (`mine.ore`).
+ * (W-128–W-131). Ruda jest wspólna z kopalnią (`mine.ore`).
  */
 
 import type { Medal } from './mine';
@@ -21,11 +21,11 @@ export type ForgeUpgradeId = (typeof FORGE_UPGRADE_IDS)[number];
 
 export const FACTION_ORDER: readonly FactionId[] = ['kowale', 'straznicy', 'kupcy'];
 
-/** Trwały postęp kuźni w `SaveData` (W-130). */
+/** Trwały postęp kuźni w `SaveData` (W-131). */
 export interface ForgeSave {
   /** Id karty → jakość; brak wpisu = niewykuta. */
   quality: Record<string, CardQuality>;
-  /** Karty, które zastępują Uderzenia w talii startowej (W-128). */
+  /** Karty, które zastępują Uderzenia w talii startowej (W-129). */
   rack: string[];
   upgrades: ForgeUpgrades;
   /** Zdania do powtórki, od najstarszego. */
@@ -100,7 +100,7 @@ export function isCardRevealed(save: ForgeSave, config: ForgeData, cardId: strin
   return index === 0 || cardQuality(save, cardId) > 0 || cardQuality(save, row[index - 1]!) > 0;
 }
 
-/** Srebro: +1 do głównej liczby. Złoto: jeszcze +1 do premii sojuszu (W-127). */
+/** Srebro: +1 do głównej liczby. Złoto: jeszcze +1 do premii sojuszu (W-128). */
 export function cardWithQuality(card: DeckCard, quality: CardQuality): DeckCard {
   if (quality < 2) return card;
   const stronger: DeckCard =

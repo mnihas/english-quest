@@ -47,9 +47,9 @@ export interface SaveData {
   mineTutorialSeen: boolean;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
-  /** Album kart, stojak, rozbudowa i powtórki kuźni (W-130). */
+  /** Album kart, stojak, rozbudowa i powtórki kuźni (W-131). */
   forge: ForgeSave;
-  /** Czy gracz widział już samouczek kuźni (W-131). */
+  /** Czy gracz widział już samouczek kuźni (W-132). */
   forgeTutorialSeen: boolean;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
   days: DaysMap;

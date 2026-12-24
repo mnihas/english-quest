@@ -57,7 +57,7 @@ function build(round: ForgeRound, sentence: string): ForgeRound {
   }, round);
 }
 
-describe('dane kuźni (W-122, W-124)', () => {
+describe('dane kuźni (W-123, W-125)', () => {
   it('każdy zestaw ma co najmniej 8 zdań każdej formy', () => {
     for (const chapter of CHAPTERS) {
       for (const form of Object.values(FORGE_DATA.forms)) {
@@ -101,7 +101,7 @@ describe('dane kuźni (W-122, W-124)', () => {
   });
 });
 
-describe('kucie zdania (W-122, W-125)', () => {
+describe('kucie zdania (W-123, W-126)', () => {
   it('złe słowo zabiera 20% ciepła i nie rusza ułożonych słów', () => {
     const start = createForgeRound(sample(), BRONZE, 0, createRng(2));
     const one = build(start, 'My');
@@ -151,7 +151,7 @@ describe('kucie zdania (W-122, W-125)', () => {
   });
 });
 
-describe('ciepło i miech (W-123)', () => {
+describe('ciepło i miech (W-124)', () => {
   it('czas zależy od liczby słów, jakości i paleniska', () => {
     expect(sentenceTimeMs(sample({ en: 'He is tall.' }), BRONZE, 0)).toBe(16500);
     expect(sentenceTimeMs(sample({ en: 'a b c d e f g' }), BRONZE, 0)).toBe(30500);
@@ -177,7 +177,7 @@ describe('ciepło i miech (W-123)', () => {
   });
 });
 
-describe('wybór zdań i hartowanie (W-122, W-126)', () => {
+describe('wybór zdań i hartowanie (W-123, W-127)', () => {
   const pick = (seed: number, retry: string[] = [], recent: string[] = [], chapter = 3) =>
     pickForgeSentences({
       sentences: FORGE_SENTENCES,

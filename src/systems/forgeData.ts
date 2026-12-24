@@ -1,4 +1,4 @@
-/** Sprawdzanie danych kuźni przy starcie (W-101, W-122). Czysty TypeScript bez Phasera. */
+/** Sprawdzanie danych kuźni przy starcie (W-101, W-123). Czysty TypeScript bez Phasera. */
 
 import type {
   DeckCard,

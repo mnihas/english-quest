@@ -453,7 +453,7 @@ i stojak 696, 364, 244×142 z miejscami 64×98 co 74 px; zamknięte miejsce ma p
 | 4 | Zbierz {need} gorące z {all}, a karta będzie brązowa. | Get {need} hot out of {all} to forge a bronze card. |
 | 5 | Postaw kartę na stojaku i zabierz ją na arenę. | Put the card on the rack and take it to the arena. |
 
-### 5.8 Mapa z trzema grami (W-132)
+### 5.8 Mapa z trzema grami (W-133)
 
 Liczby sprawdzone w próbnej wersji: wszystkie testy mapy przechodzą. Pliki `worldMapArt.ts` i `worldMap.ts`:
 

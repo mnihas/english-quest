@@ -23,7 +23,7 @@ import { SAVE_KEY, SAVE_VERSION, loadSave } from '../src/systems/save';
 const empty = (): ForgeSave => createEmptyForgeSave(FORGE_DATA);
 const card = (id: string) => CARDS.find((item) => item.id === id)!;
 
-describe('album kuźni (W-127)', () => {
+describe('album kuźni (W-128)', () => {
   it('na start 4 brązowe karty, następne odkrywają się po kolei', () => {
     const save = empty();
     expect(albumProgress(save, FORGE_DATA)).toEqual({ n: 4, all: 39 });
@@ -78,7 +78,7 @@ describe('album kuźni (W-127)', () => {
   });
 });
 
-describe('stojak i rozbudowa (W-128, W-129)', () => {
+describe('stojak i rozbudowa (W-129, W-130)', () => {
   it('na stojak wchodzi tylko wykuta karta, raz i do liczby miejsc', () => {
     const save = empty();
     expect(putOnRack(save, FORGE_DATA, 'kowadlo').rack).toEqual([]);
@@ -104,7 +104,7 @@ describe('stojak i rozbudowa (W-128, W-129)', () => {
   });
 });
 
-describe('zapis kuźni (W-130)', () => {
+describe('zapis kuźni (W-131)', () => {
   it('wystygłe zdanie wraca do powtórki, gorące z niej znika', () => {
     let save = empty();
     for (let i = 0; i < 12; i += 1) save = recordSentence(save, FORGE_DATA, `z${String(i)}`, false);

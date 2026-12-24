@@ -1,5 +1,5 @@
 /**
- * Mini gra Kuźnia: samo kucie, bez Phasera (W-122–W-126).
+ * Mini gra Kuźnia: samo kucie, bez Phasera (W-123–W-127).
  *
  * Gracz dotyka angielskich słów w dobrej kolejności, zanim żelazo ostygnie.
  * Pięć zdań i hartowanie (zdanie z luką) dają od 0 do 6 gorących; gdy jest ich
@@ -15,7 +15,7 @@ import type { ForgeData, ForgeQualityData, ForgeSentence, Sentence, SentenceForm
 export interface ForgeTile {
   readonly label: string;
   readonly word: string;
-  /** Żużel nie pasuje do zdania (W-125). */
+  /** Żużel nie pasuje do zdania (W-126). */
   readonly slag: boolean;
 }
 
@@ -37,7 +37,7 @@ export interface ForgeRound {
 
 export type TapResult = 'hit' | 'miss' | 'slag' | 'ignored';
 
-/** Czas na zdanie w ms: zależy od liczby słów, jakości i paleniska (W-123). */
+/** Czas na zdanie w ms: zależy od liczby słów, jakości i paleniska (W-124). */
 export function sentenceTimeMs(
   sentence: ForgeSentence,
   quality: ForgeQualityData,
@@ -177,7 +177,7 @@ export function isHot(round: ForgeRound): boolean {
   return round.heat > 0;
 }
 
-/** Zdanie bez pomyłki i bez miecha uczy słówek (W-130). */
+/** Zdanie bez pomyłki i bez miecha uczy słówek (W-131). */
 export function isClean(round: ForgeRound): boolean {
   return round.misses === 0 && !round.bellowsUsed;
 }
@@ -203,7 +203,7 @@ export interface PickSentencesInput {
 
 /**
  * Zdania na jedno kucie: najpierw powtórki, reszta 3:1 z wybranego i wcześniejszych
- * rozdziałów, bez ostatnio kutych, jeśli wystarczy innych (W-122).
+ * rozdziałów, bez ostatnio kutych, jeśli wystarczy innych (W-123).
  */
 export function pickForgeSentences(input: PickSentencesInput): ForgeSentence[] {
   const { form, chapter, config, rng } = input;
@@ -223,7 +223,7 @@ export function pickForgeSentences(input: PickSentencesInput): ForgeSentence[] {
   return rng.shuffle(picked);
 }
 
-/** Hartowanie: zdanie z luką i cztery pomieszane odpowiedzi (W-126). */
+/** Hartowanie: zdanie z luką i cztery pomieszane odpowiedzi (W-127). */
 export interface QuenchRound {
   readonly sentence: Sentence;
   readonly answers: readonly string[];

@@ -104,19 +104,19 @@ Kolejność: 2.48 → 2.49 → 2.50. Zrobione razem w jednym pull requeście, ka
 
 ## Kuźnia
 
-Kolejność: 2.53 → 2.54 → 2.55 → 2.56 → 2.57 → 2.58 → 2.59. Koduje Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeście, każde zadanie w osobnym commicie.
-Gracz zobaczy kuźnię dopiero po 2.58; wcześniej otwieraj ją do prób adresem `?game=forge` (tylko w `npm run dev`).
-2.60 dopiero po próbie z graczem. Dane i rysunki są gotowe: `src/data/forge.json`, `src/data/forgeSentences.json`, `public/assets/forge/`.
+Kolejność: 2.54 → 2.55 → 2.56 → 2.57 → 2.58 → 2.59 → 2.60. Koduje Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeście, każde zadanie w osobnym commicie.
+Gracz zobaczy kuźnię dopiero po 2.59; wcześniej otwieraj ją do prób adresem `?game=forge` (tylko w `npm run dev`).
+2.61 dopiero po próbie z graczem. Dane i rysunki są gotowe: `src/data/forge.json`, `src/data/forgeSentences.json`, `public/assets/forge/`.
 Nie zmieniaj ich i nie otwieraj `forgeSentences.json` w całości, wystarczy początek.
 
-- [x] 2.53 Kucie, logika bez ekranu: typy, wczytanie obu plików w `gameData.ts` ze sprawdzeniem danych, nowy `src/systems/forge.ts` (wybór zdań, płytki, dobra kolejność, żużel, ciepło, miech, hartowanie, wynik kucia), testy. Czas i losowanie podawane z zewnątrz. → W-122–W-126
-- [x] 2.54 Album, rozbudowa i zapis, logika, dwa commity. **(1)** `cardWithQuality`, odkrywanie kart, zakup jakości, stojak, medal, wspólna część warsztatów z `workshop.ts`. → W-127–W-129. **(2)** `SAVE_VERSION`, pole `forge`, migracja, powtórki, gra `forge` w `GAME_IDS`. → W-130
-- [ ] 2.55 Ekran kucia: `src/scenes/ForgeScene.ts` (zarejestruj scenę), układ w `src/systems/forgeLayout.ts`, tło w `src/ui/forgeBackdrop.ts`, płytki w `src/ui/wordTiles.ts`, hartowanie i wynik, teksty, testy układu 960, 1168 i 1280 px. Najdłuższe zdanie ma 7 słów. Wygląd: UI.md 5.7. → W-101, W-122–W-126
-- [ ] 2.56 Album i rozbudowa, ekrany: `src/ui/forgeAlbum.ts` jako pierwszy ekran kuźni, stojak, okienko rozbudowy na wspólnym kodzie z `mineWorkshop.ts`, testy układu. Po otwarciu okienka wywołaj jego układ. → W-127–W-129
-- [ ] 2.57 Karty z kuźni na arenie: talia ze stojakiem w `deck.ts` i `BattleScene.ts`, jakość kart z nagrody, kolor ramki w `cardView.ts`, testy. → W-128
-- [ ] 2.58 Kuźnia na mapie i w „Postępach”: liczby i lista drzew z UI.md 5.8, wpis w `games.json`, pole kuźni w `MenuScene.ts`, album i medal w `StatsScene.ts`, testy. → W-130, W-132
-- [ ] 2.59 Samouczek i dźwięki: strony z UI.md 5.7 na wspólnym kodzie z samouczkiem kopalni, `bellows` i `quench` w `tools/make-sfx.mjs` (istniejące WAV bez zmian), CREDITS.md, testy. → W-131
-- [ ] 2.60 Zamówienia. Najpierw Michał i Claude dopisują szczegóły po próbie. → W-133
+- [x] 2.54 Kucie, logika bez ekranu: typy, wczytanie obu plików w `gameData.ts` ze sprawdzeniem danych, nowy `src/systems/forge.ts` (wybór zdań, płytki, dobra kolejność, żużel, ciepło, miech, hartowanie, wynik kucia), testy. Czas i losowanie podawane z zewnątrz. → W-123–W-127
+- [x] 2.55 Album, rozbudowa i zapis, logika, dwa commity. **(1)** `cardWithQuality`, odkrywanie kart, zakup jakości, stojak, medal, wspólna część warsztatów z `workshop.ts`. → W-128–W-130. **(2)** `SAVE_VERSION`, pole `forge`, migracja, powtórki, gra `forge` w `GAME_IDS`. → W-131
+- [ ] 2.56 Ekran kucia: `src/scenes/ForgeScene.ts` (zarejestruj scenę), układ w `src/systems/forgeLayout.ts`, tło w `src/ui/forgeBackdrop.ts`, płytki w `src/ui/wordTiles.ts`, hartowanie i wynik, teksty, testy układu 960, 1168 i 1280 px. Najdłuższe zdanie ma 7 słów. Wygląd: UI.md 5.7. → W-101, W-123–W-127
+- [ ] 2.57 Album i rozbudowa, ekrany: `src/ui/forgeAlbum.ts` jako pierwszy ekran kuźni, stojak, okienko rozbudowy na wspólnym kodzie z `mineWorkshop.ts`, testy układu. Po otwarciu okienka wywołaj jego układ. → W-128–W-130
+- [ ] 2.58 Karty z kuźni na arenie: talia ze stojakiem w `deck.ts` i `BattleScene.ts`, jakość kart z nagrody, kolor ramki w `cardView.ts`, testy. → W-129
+- [ ] 2.59 Kuźnia na mapie i w „Postępach”: liczby i lista drzew z UI.md 5.8, wpis w `games.json`, pole kuźni w `MenuScene.ts`, album i medal w `StatsScene.ts`, testy. → W-131, W-133
+- [ ] 2.60 Samouczek i dźwięki: strony z UI.md 5.7 na wspólnym kodzie z samouczkiem kopalni, `bellows` i `quench` w `tools/make-sfx.mjs` (istniejące WAV bez zmian), CREDITS.md, testy. → W-132
+- [ ] 2.61 Zamówienia. Najpierw Michał i Claude dopisują szczegóły po próbie. → W-134
 
 ## Nowe wymagania
 

@@ -278,7 +278,7 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 | Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii (8.5) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
 
-### 8.5 Kuźnia (W-101, W-122–W-133)
+### 8.5 Kuźnia (W-101, W-123–W-134)
 
 1. Gracz wybiera w albumie kartę do wykucia. Drużyna karty wyznacza, co się kuje: Kowale zdania,
    Strażnicy przeczenia, Kupcy pytania.

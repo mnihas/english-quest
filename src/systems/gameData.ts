@@ -167,7 +167,7 @@ export function sentencesUpToChapter(chapter: number): Sentence[] {
 /** Liczby kuźni z `forge.json`, sprawdzone przy starcie (W-101). */
 export const FORGE_DATA = parseForge(rawForge as unknown as ForgeData, CARDS);
 
-/** Zdania do kucia z `forgeSentences.json`, sprawdzone przy starcie (W-122). */
+/** Zdania do kucia z `forgeSentences.json`, sprawdzone przy starcie (W-123). */
 export const FORGE_SENTENCES = parseForgeSentences(
   rawForgeSentences as unknown as ForgeSentencesData,
   ALL_WORDS,

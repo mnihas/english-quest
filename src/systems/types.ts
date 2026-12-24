@@ -388,10 +388,10 @@ export interface ArenaArtData {
   rows: string[];
 }
 
-/** Forma zdania w kuźni; każda drużyna kuje inną (W-124). */
+/** Forma zdania w kuźni; każda drużyna kuje inną (W-125). */
 export type SentenceForm = 'statement' | 'negative' | 'question';
 
-/** Jedno zdanie do ułożenia w kuźni z `forgeSentences.json` (W-122). */
+/** Jedno zdanie do ułożenia w kuźni z `forgeSentences.json` (W-123). */
 export interface ForgeSentence {
   id: string;
   /** Numer rozdziału gry (0 = Wstęp). */
@@ -399,9 +399,9 @@ export interface ForgeSentence {
   form: SentenceForm;
   en: string;
   pl: string;
-  /** Żużel: słowo, które nie pasuje do zdania (W-125). */
+  /** Żużel: słowo, które nie pasuje do zdania (W-126). */
   extra: string;
-  /** Id słówek z words.json, które to zdanie ćwiczy (W-130). */
+  /** Id słówek z words.json, które to zdanie ćwiczy (W-131). */
   words: string[];
   /** Inne poprawne kolejności tych samych słów. */
   alt?: string[];
@@ -414,7 +414,7 @@ export interface ForgeSentencesData {
   sentences: ForgeSentence[];
 }
 
-/** Liczby jednej jakości karty (brąz, srebro, złoto; W-127). */
+/** Liczby jednej jakości karty (brąz, srebro, złoto; W-128). */
 export interface ForgeQualityData {
   id: 'bronze' | 'silver' | 'gold';
   /** Cena w rudzie; pobierana dopiero po udanym kuciu. */
@@ -429,7 +429,7 @@ export interface ForgeQualityData {
   masteredWords: number;
 }
 
-/** Rozbudowa kuźni: ceny poziomów i wartości dla poziomu 0, 1, 2… (W-129). */
+/** Rozbudowa kuźni: ceny poziomów i wartości dla poziomu 0, 1, 2… (W-130). */
 export interface ForgeUpgradesData {
   masteredWordsForTop: number;
   hearth: { prices: number[]; timePercent: number[] };

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import rawTexts from '../src/data/texts.json';
-import uiSource from '../src/ui/mineTutorial.ts?raw';
+import mineTutorialSource from '../src/ui/mineTutorial.ts?raw';
+import tutorialPanelSource from '../src/ui/tutorialPanel.ts?raw';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 import { MINE_DATA } from '../src/systems/gameData';
 import { mineWithUpgrades } from '../src/systems/workshop';
@@ -16,6 +17,8 @@ import {
   prevTutorialPage,
 } from '../src/systems/mineTutorial';
 import { resetSettings, setUiLang } from '../src/systems/settings';
+
+const uiSource = tutorialPanelSource + mineTutorialSource;
 
 describe('samouczek kopalni — treść (W-106)', () => {
   beforeEach(() => {
@@ -140,7 +143,7 @@ describe('samouczek kopalni — strony (W-106)', () => {
 });
 
 describe('samouczek kopalni — podpięcie w scenie i okienku (W-106)', () => {
-  it('nowy plik ui/mineTutorial.ts korzysta z ModalPanel i układu z mineLayout', () => {
+  it('okienko samouczka korzysta z ModalPanel i układu z mineLayout', () => {
     expect(uiSource).toContain('new ModalPanel(scene');
     expect(uiSource).toContain('layoutMineTutorial(');
     expect(uiSource).toContain('mine.tutorial.title');

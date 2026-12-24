@@ -1,6 +1,6 @@
 /**
  * Wspólne zasady kupowania ulepszeń za rudę: warsztat kopalni (W-111)
- * i rozbudowa kuźni (W-129). Czysty TypeScript bez Phasera.
+ * i rozbudowa kuźni (W-130). Czysty TypeScript bez Phasera.
  */
 
 /** Powód, dla którego nie da się kupić następnego poziomu. */

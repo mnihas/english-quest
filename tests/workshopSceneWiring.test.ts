@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import mineScene from '../src/scenes/MineScene.ts?raw';
-import tutorialUi from '../src/ui/mineTutorial.ts?raw';
-import workshopUi from '../src/ui/mineWorkshop.ts?raw';
+import tutorialPanel from '../src/ui/tutorialPanel.ts?raw';
+import mineTutorial from '../src/ui/mineTutorial.ts?raw';
+import workshopPanel from '../src/ui/upgradePanel.ts?raw';
+import mineWorkshop from '../src/ui/mineWorkshop.ts?raw';
 import backdropUi from '../src/ui/mineBackdrop.ts?raw';
+
+const workshopUi = workshopPanel + mineWorkshop;
+const tutorialUi = tutorialPanel + mineTutorial;
 
 describe('warsztat w scenie kopalni (W-111)', () => {
   it('ma przyciski „Warsztat” w okienku przystanków i w podsumowaniu', () => {
@@ -103,7 +108,7 @@ describe('okienko warsztatu (W-111)', () => {
 describe('samouczek po ulepszeniach (W-111, W-106)', () => {
   it('bierze liczby kopalni z konfiguracji po ulepszeniach', () => {
     expect(tutorialUi).toContain('getConfig: () => MineConfig');
-    expect(tutorialUi).toContain('mineTutorialPageText(this.page, this.getConfig())');
+    expect(tutorialUi).toContain('mineTutorialPageText(page, this.getConfig())');
     expect(tutorialUi).toContain('oreForLevel(level, config)');
     expect(tutorialUi).toContain('oreForLevel(config.goldEvery, config)');
     expect(tutorialUi).toContain('config.cracksToCollapse');

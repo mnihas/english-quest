@@ -39,20 +39,20 @@ export function mineTutorialPageText(
 }
 
 /** Numer strony ograniczony do dostępnych stron (0 na wejściu). */
-export function clampTutorialPage(pageIndex: number, pageCount = MINE_TUTORIAL_PAGE_COUNT): number {
+export function clampTutorialPage(pageIndex: number, pageCount: number = MINE_TUTORIAL_PAGE_COUNT): number {
   const count = Math.max(1, Math.floor(pageCount));
   const page = Number.isFinite(pageIndex) ? Math.floor(pageIndex) : 0;
   return Math.max(0, Math.min(count - 1, page));
 }
 
-export function nextTutorialPage(pageIndex: number, pageCount = MINE_TUTORIAL_PAGE_COUNT): number {
+export function nextTutorialPage(pageIndex: number, pageCount: number = MINE_TUTORIAL_PAGE_COUNT): number {
   return clampTutorialPage(pageIndex + 1, pageCount);
 }
 
-export function prevTutorialPage(pageIndex: number, pageCount = MINE_TUTORIAL_PAGE_COUNT): number {
+export function prevTutorialPage(pageIndex: number, pageCount: number = MINE_TUTORIAL_PAGE_COUNT): number {
   return clampTutorialPage(pageIndex - 1, pageCount);
 }
 
-export function isLastTutorialPage(pageIndex: number, pageCount = MINE_TUTORIAL_PAGE_COUNT): boolean {
+export function isLastTutorialPage(pageIndex: number, pageCount: number = MINE_TUTORIAL_PAGE_COUNT): boolean {
   return clampTutorialPage(pageIndex, pageCount) >= Math.max(1, Math.floor(pageCount)) - 1;
 }
