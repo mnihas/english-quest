@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
+import { ForgeScene } from './scenes/ForgeScene';
 import { MineScene } from './scenes/MineScene';
 import { StatsScene } from './scenes/StatsScene';
 import { SEA_COLOR } from './systems/worldMapArt';
@@ -27,7 +28,7 @@ const config: Phaser.Types.Core.GameConfig = {
     width: 960,
     height: 540,
   },
-  scene: [BootScene, BattleScene, MenuScene, MineScene, StatsScene],
+  scene: [BootScene, BattleScene, MenuScene, MineScene, ForgeScene, StatsScene],
 };
 
 /** Telefon trzymany pionowo: pokazujemy ekran „Obróć telefon poziomo”. */

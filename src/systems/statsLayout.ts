@@ -22,6 +22,8 @@ export const STATS_PANELS_TOP = 76;
 export const RIGHT_PANEL_WIDTH = 310;
 /** Wysokość panelu „Rekordy” (tydzień dostaje resztę). */
 export const RECORDS_PANEL_HEIGHT = 206;
+/** Arena, 3 wiersze kopalni i 2 kuźni. */
+export const RECORD_ROWS = 6;
 /** Minimalna szerokość kafelka słówka. */
 export const TILE_MIN_WIDTH = 106;
 export const TILE_GAP = 5;
@@ -206,13 +208,13 @@ export function layoutStats(
     HINT_LINE_HEIGHT * 2,
   );
 
-  // --- Rekordy: nagłówek i 4 wiersze rozłożone równo w panelu ---
+  // --- Rekordy: nagłówek i wiersze rozłożone równo w panelu ---
   const recordsTitle = rect(recordsPanel.x + 14, recordsPanel.y + 10, recordsPanel.width - 28, 28);
   const recordRowsTop = bottom(recordsTitle) + 6;
   const recordRowsHeight = Math.max(0, bottom(recordsPanel) - 10 - recordRowsTop);
-  const recordRowHeight = Math.floor(recordRowsHeight / 4);
+  const recordRowHeight = Math.floor(recordRowsHeight / RECORD_ROWS);
   const recordRows: Rect[] = [];
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < RECORD_ROWS; index += 1) {
     recordRows.push(
       rect(
         recordsPanel.x + 14,

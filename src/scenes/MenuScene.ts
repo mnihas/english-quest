@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import { GAMES, chapterWords } from '../systems/gameData';
+import { FORGE_DATA, GAMES, chapterWords } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
 import { layoutMenu } from '../systems/menuLayout';
+import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
 import { mineForChapter } from '../systems/mine';
+import type { Medal } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
@@ -34,12 +36,16 @@ const VERSION_RADIUS = 8;
 const VERSION_PAD = 16;
 
 /** Scena Phasera dla gry z `games.json`. */
-const GAME_SCENES: Readonly<Record<string, string>> = { arena: 'Battle', mine: 'Mine' };
+const GAME_SCENES: Readonly<Record<string, string>> = {
+  arena: 'Battle',
+  forge: 'Forge',
+  mine: 'Mine',
+};
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
  * wyborem rozdziału (W-116), wersją na dole, zębatką ustawień i polami gier z `games.json`
- * (Arena i Kopalnia). Pola wskazują miejsca na mapie (W-104).
+ * (Arena, Kuźnia i Kopalnia). Pola wskazują miejsca na mapie (W-104).
  */
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
@@ -230,6 +236,9 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private detailFor(entry: GameEntry): string {
+    if (entry.id === 'forge') {
+      return text(entry.detailKey, albumProgress(this.save.forge, FORGE_DATA));
+    }
     if (entry.id === 'mine') {
       const deepest = mineForChapter(this.save.mine, getChapter()).deepestLevel;
       return deepest > 0
@@ -240,8 +249,10 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private medalFor(entry: GameEntry): GameCardMedal | null {
-    if (entry.id !== 'mine') return null;
-    const id = mineForChapter(this.save.mine, getChapter()).bestMedal;
+    let id: Medal;
+    if (entry.id === 'forge') id = forgeMedal(this.save.forge, FORGE_DATA);
+    else if (entry.id === 'mine') id = mineForChapter(this.save.mine, getChapter()).bestMedal;
+    else return null;
     return { id, label: text(`menu.medal.${id}`) };
   }
 

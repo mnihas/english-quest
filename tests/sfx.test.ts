@@ -20,13 +20,15 @@ const inlineFiles = import.meta.glob('../public/assets/sfx/*.wav', {
 const names = Object.keys(SFX_KEYS) as SfxName[];
 
 describe('efekty dźwiękowe', () => {
-  it('jest dziesięć: osiem dotychczasowych i dwa uderzenia młota', () => {
+  it('jest dwanaście razem z młotem, miechem i hartowaniem', () => {
     expect(names.sort()).toEqual([
+      'bellows',
       'comic',
       'correct',
       'flight',
       'hit',
       'hitDull',
+      'quench',
       'special',
       'squash',
       'stars',
@@ -65,6 +67,13 @@ describe('efekty dźwiękowe', () => {
     expect(durations.hit).toBeLessThanOrEqual(260);
     expect(durations.hitDull).toBeGreaterThanOrEqual(120);
     expect(durations.hitDull).toBeLessThanOrEqual(180);
+  });
+
+  it('bellows trwa 400–600 ms, a quench 500–800 ms (W-132)', () => {
+    expect(wavDurationMs('bellows')).toBeGreaterThanOrEqual(400);
+    expect(wavDurationMs('bellows')).toBeLessThanOrEqual(600);
+    expect(wavDurationMs('quench')).toBeGreaterThanOrEqual(500);
+    expect(wavDurationMs('quench')).toBeLessThanOrEqual(800);
   });
 });
 

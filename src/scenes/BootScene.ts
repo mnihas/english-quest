@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {
+  FORGE_ART,
   HERO_SOURCE,
   HERO_TEXTURE,
   TILE_SHEETS,
@@ -36,6 +37,17 @@ export class BootScene extends Phaser.Scene {
    */
   preload(): void {
     this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
+
+    // Kuźnia: tło i budynek na mapie to obrazy, ogień i ulepszenia to arkusze (W-101).
+    for (const art of [FORGE_ART.backdrop, FORGE_ART.house]) {
+      this.load.image(art.key, assetUrl(art.source));
+    }
+    for (const art of [FORGE_ART.fire, FORGE_ART.upgrades]) {
+      this.load.spritesheet(art.key, assetUrl(art.source), {
+        frameWidth: art.width,
+        frameHeight: art.height,
+      });
+    }
 
     // Arkusze kafelków na mapę wyspy i do kopalni oraz obrazki mini gier (W-97, W-104, W-105).
     for (const sheet of Object.values(TILE_SHEETS)) {

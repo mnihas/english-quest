@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { HERO_TEXTURE, TILE_SHEETS, TILE_SIZE } from '../systems/assets';
+import { FORGE_ART, HERO_TEXTURE, TILE_SHEETS, TILE_SIZE } from '../systems/assets';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import {
   ARENA_CROWD,
@@ -17,7 +17,7 @@ import { ensureArtTexture } from './artTextures';
 const MAP_TEXTURE = 'world-map';
 const SHEET_COLUMNS = 12;
 const WALK_MS = 520;
-const HERO_HOME = { x: WORLD_CENTER_X, y: WORLD_GROUND_Y - 6 };
+const HERO_HOME = { x: 169, y: WORLD_GROUND_Y - 2 };
 
 /** Fale i chmury: miejsce startu w pikselach grafiki. */
 const WAVES: ReadonlyArray<readonly [number, number]> = [
@@ -64,8 +64,8 @@ export class WorldMap {
     this.addWaves();
     this.addArena();
     this.addMine();
-    this.addSmoke(76, 88);
-    this.addSmoke(384, 112);
+    this.root.add(scene.add.image(180, 65, FORGE_ART.house.key).setOrigin(0, 0));
+    this.addSmoke(233, 64);
 
     this.root.add(this.shadow(HERO_HOME.x, HERO_HOME.y));
     this.hero = scene.add.image(HERO_HOME.x, HERO_HOME.y, HERO_TEXTURE).setOrigin(0.5, 1);

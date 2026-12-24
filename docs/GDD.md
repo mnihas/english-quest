@@ -27,7 +27,7 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 Arena (walka) albo Kopalnia (W-94, W-97) → wygrana albo przegrana → „Jeszcze raz”.
 Obie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
-**Najbliższy krok [plan]:** na arenie poziomy (W-88).
+**Najbliższy krok [plan]:** kuźnia (W-101, punkt 8.5) i poziomy na arenie (W-88).
 
 **Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
 historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
@@ -275,5 +275,29 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 |---|---|---|
 | Przystań (W-99) | rozumienie ze słuchu | ryby |
 | Stragan (W-100) | wyrażenia i pytania | monety |
-| Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii |
+| Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii (8.5) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
+
+### 8.5 Kuźnia (W-101, W-123–W-134)
+
+1. Gracz wybiera w albumie kartę do wykucia. Drużyna karty wyznacza, co się kuje: Kowale zdania,
+   Strażnicy przeczenia, Kupcy pytania.
+2. Układa 5 angielskich zdań, słowo po słowie. Każde dobre słowo to uderzenie młota w gorące żelazo.
+3. Żelazo stygnie. Zdanie skończone na czas jest „gorące”. Pomyłka zabiera 20% ciepła.
+4. Miech raz na kucie (po rozbudowie do 3 razy) rozgrzewa żelazo i czyta zdanie na głos.
+5. Hartowanie: zdanie z luką. Gdy gorących jest dość, karta dostaje wyższą jakość, a ruda znika
+   dopiero wtedy.
+
+| Jakość | Ruda | Gorące z 6 | Czas zdania z 5 słów | Dodatkowo | Działanie karty |
+|---|---|---|---|---|---|
+| Brązowa | 20 | 3 | 23,5 s | | liczby z `deck.json` |
+| Srebrna | 50 | 4 | 20 s | żużel, płytki bez wielkiej litery i kropki | +1 do głównej liczby |
+| Złota | 120 | 5 | 16,5 s | jak srebrna, 10 opanowanych słówek | jeszcze +1 do premii sojuszu |
+
+**Po co:** kopalnia uczy pojedynczych słów, kuźnia budowania zdań, a arena korzysta z obu. Ruda ma
+stały cel, a wykute karty pomagają na wyższych poziomach areny (W-88).
+
+**Liczby z symulacji** (do sprawdzenia w grze): szansa na udane kucie bez rozbudowy dla słabszego gracza to
+95% (brąz), 47% (srebro) i 2% (złoto), z pełną rozbudową 96–100%; dla dobrego gracza od razu ok. 98%.
+Pełny album kosztuje ok. 2390 rudy i ok. 1,5 godziny kucia, rozbudowa 1900 rudy. Trzy złote karty na stojaku
+podnoszą szansę wygranej na poziomie 7 areny z 27% do 43% przy celności 80%.

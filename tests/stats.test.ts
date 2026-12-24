@@ -48,33 +48,33 @@ describe('podpowiedź do słowa (W-110, W-96)', () => {
     expect(wordHintKey(progress(), TODAY)).toBe('stats.hint.new');
   });
 
-  it('utrwalone trafione tylko w kopalni czeka na arenę (dziś albo jutro)', () => {
+  it('utrwalone trafione tylko w kopalni czeka na inną grę (dziś albo jutro)', () => {
     const mineOnly = progress({
       stage: 'consolidated',
       games: ['mine'],
       stageDate: TODAY,
     });
-    expect(wordHintKey(mineOnly, TODAY)).toBe('stats.hint.consolidatedMineToday');
+    expect(wordHintKey(mineOnly, TODAY)).toBe('stats.hint.otherGameToday');
     expect(wordHintKey({ ...mineOnly, stageDate: '2026-12-25' }, TODAY)).toBe(
-      'stats.hint.consolidatedMineToday',
+      'stats.hint.otherGameToday',
     );
     expect(wordHintKey({ ...mineOnly, stageDate: '2026-12-22' }, TODAY)).toBe(
-      'stats.hint.consolidatedMine',
+      'stats.hint.otherGame',
     );
   });
 
-  it('utrwalone trafione tylko na arenie czeka na kopalnię (dziś albo jutro)', () => {
+  it('utrwalone trafione tylko na arenie czeka na inną grę (dziś albo jutro)', () => {
     const arenaOnly = progress({
       stage: 'consolidated',
       games: ['arena'],
       stageDate: TODAY,
     });
-    expect(wordHintKey(arenaOnly, TODAY)).toBe('stats.hint.consolidatedArenaToday');
+    expect(wordHintKey(arenaOnly, TODAY)).toBe('stats.hint.otherGameToday');
     expect(wordHintKey({ ...arenaOnly, stageDate: '2027-01-01' }, TODAY)).toBe(
-      'stats.hint.consolidatedArenaToday',
+      'stats.hint.otherGameToday',
     );
     expect(wordHintKey({ ...arenaOnly, stageDate: '2026-12-22' }, TODAY)).toBe(
-      'stats.hint.consolidatedArena',
+      'stats.hint.otherGame',
     );
   });
 
@@ -122,7 +122,7 @@ describe('podpowiedź do słowa (W-110, W-96)', () => {
       wordHintKey(progress({ stage: 'known', stageDate: TODAY }), TODAY),
       wordHintKey(progress({ stage: 'known' }), TODAY),
     ];
-    expect(new Set(keys).size).toBe(9);
+    expect(new Set(keys).size).toBe(7);
     for (const key of keys) {
       expect(hasText(key), key).toBe(true);
       expect(text(key, {}, 'pl'), key).not.toBe(key);

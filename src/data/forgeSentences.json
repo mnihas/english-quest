@@ -1,0 +1,2507 @@
+{
+ "version": 1,
+ "sentences": [
+  {
+   "id": "f-0-s-1",
+   "unit": 0,
+   "form": "statement",
+   "en": "The dog is black.",
+   "pl": "Pies jest czarny.",
+   "extra": "are",
+   "words": [
+    "dog",
+    "black"
+   ]
+  },
+  {
+   "id": "f-0-s-2",
+   "unit": 0,
+   "form": "statement",
+   "en": "I have two hands.",
+   "pl": "Mam dwie dłonie.",
+   "extra": "hand",
+   "words": [
+    "hand"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-0-s-3",
+   "unit": 0,
+   "form": "statement",
+   "en": "The bird is in the tree.",
+   "pl": "Ptak jest na drzewie.",
+   "extra": "are",
+   "words": [
+    "bird",
+    "tree"
+   ]
+  },
+  {
+   "id": "f-0-s-4",
+   "unit": 0,
+   "form": "statement",
+   "en": "Two men are in the house.",
+   "pl": "Dwaj mężczyźni są w domu.",
+   "extra": "man",
+   "words": [
+    "man",
+    "house"
+   ]
+  },
+  {
+   "id": "f-0-s-5",
+   "unit": 0,
+   "form": "statement",
+   "en": "The horse has four legs.",
+   "pl": "Koń ma cztery nogi.",
+   "extra": "leg",
+   "words": [
+    "horse",
+    "leg"
+   ]
+  },
+  {
+   "id": "f-0-s-6",
+   "unit": 0,
+   "form": "statement",
+   "en": "The girl has brown hair.",
+   "pl": "Dziewczynka ma brązowe włosy.",
+   "extra": "have",
+   "words": [
+    "girl",
+    "brown",
+    "hair"
+   ]
+  },
+  {
+   "id": "f-0-s-7",
+   "unit": 0,
+   "form": "statement",
+   "en": "Read this magazine, please.",
+   "pl": "Przeczytaj to czasopismo, proszę.",
+   "extra": "reads",
+   "words": [
+    "read",
+    "magazine"
+   ],
+   "alt": [
+    "Please read this magazine."
+   ]
+  },
+  {
+   "id": "f-0-s-8",
+   "unit": 0,
+   "form": "statement",
+   "en": "The snake is green.",
+   "pl": "Wąż jest zielony.",
+   "extra": "are",
+   "words": [
+    "snake",
+    "green"
+   ]
+  },
+  {
+   "id": "f-0-n-1",
+   "unit": 0,
+   "form": "negative",
+   "en": "Don't open the box!",
+   "pl": "Nie otwieraj pudełka!",
+   "extra": "not",
+   "words": [
+    "box"
+   ]
+  },
+  {
+   "id": "f-0-n-2",
+   "unit": 0,
+   "form": "negative",
+   "en": "The cat is not white.",
+   "pl": "Kot nie jest biały.",
+   "extra": "don't",
+   "words": [
+    "cat",
+    "white"
+   ]
+  },
+  {
+   "id": "f-0-n-3",
+   "unit": 0,
+   "form": "negative",
+   "en": "Don't talk now, please.",
+   "pl": "Nie rozmawiaj teraz, proszę.",
+   "extra": "not",
+   "words": [
+    "talk"
+   ],
+   "alt": [
+    "Please don't talk now."
+   ]
+  },
+  {
+   "id": "f-0-n-4",
+   "unit": 0,
+   "form": "negative",
+   "en": "The fish is not orange.",
+   "pl": "Ryba nie jest pomarańczowa.",
+   "extra": "don't",
+   "words": [
+    "fish",
+    "orange"
+   ]
+  },
+  {
+   "id": "f-0-n-5",
+   "unit": 0,
+   "form": "negative",
+   "en": "Don't draw on the board!",
+   "pl": "Nie rysuj po tablicy!",
+   "extra": "draws",
+   "words": [
+    "draw"
+   ]
+  },
+  {
+   "id": "f-0-n-6",
+   "unit": 0,
+   "form": "negative",
+   "en": "The woman is not in the house.",
+   "pl": "Kobiety nie ma w domu.",
+   "extra": "are",
+   "words": [
+    "woman",
+    "house"
+   ]
+  },
+  {
+   "id": "f-0-n-7",
+   "unit": 0,
+   "form": "negative",
+   "en": "Don't write in this magazine!",
+   "pl": "Nie pisz w tym czasopiśmie!",
+   "extra": "not",
+   "words": [
+    "write",
+    "magazine"
+   ]
+  },
+  {
+   "id": "f-0-n-8",
+   "unit": 0,
+   "form": "negative",
+   "en": "The boys are not sad.",
+   "pl": "Chłopcy nie są smutni.",
+   "extra": "is",
+   "words": [
+    "boy"
+   ]
+  },
+  {
+   "id": "f-0-q-1",
+   "unit": 0,
+   "form": "question",
+   "en": "Is the frog green?",
+   "pl": "Czy żaba jest zielona?",
+   "extra": "are",
+   "words": [
+    "frog",
+    "green"
+   ]
+  },
+  {
+   "id": "f-0-q-2",
+   "unit": 0,
+   "form": "question",
+   "en": "What colour is the bird?",
+   "pl": "Jakiego koloru jest ptak?",
+   "extra": "are",
+   "words": [
+    "bird"
+   ]
+  },
+  {
+   "id": "f-0-q-3",
+   "unit": 0,
+   "form": "question",
+   "en": "Is it a rabbit?",
+   "pl": "Czy to jest królik?",
+   "extra": "an",
+   "words": [
+    "rabbit"
+   ]
+  },
+  {
+   "id": "f-0-q-4",
+   "unit": 0,
+   "form": "question",
+   "en": "Where is the mouse?",
+   "pl": "Gdzie jest mysz?",
+   "extra": "are",
+   "words": [
+    "mouse"
+   ]
+  },
+  {
+   "id": "f-0-q-5",
+   "unit": 0,
+   "form": "question",
+   "en": "What is in the box?",
+   "pl": "Co jest w pudełku?",
+   "extra": "are",
+   "words": [
+    "box"
+   ]
+  },
+  {
+   "id": "f-0-q-6",
+   "unit": 0,
+   "form": "question",
+   "en": "Are the trees yellow?",
+   "pl": "Czy drzewa są żółte?",
+   "extra": "is",
+   "words": [
+    "tree",
+    "yellow"
+   ]
+  },
+  {
+   "id": "f-0-q-7",
+   "unit": 0,
+   "form": "question",
+   "en": "Is the house grey?",
+   "pl": "Czy dom jest szary?",
+   "extra": "are",
+   "words": [
+    "house",
+    "grey"
+   ]
+  },
+  {
+   "id": "f-0-q-8",
+   "unit": 0,
+   "form": "question",
+   "en": "Where are the women?",
+   "pl": "Gdzie są kobiety?",
+   "extra": "woman",
+   "words": [
+    "woman"
+   ]
+  },
+  {
+   "id": "f-1-s-1",
+   "unit": 1,
+   "form": "statement",
+   "en": "I am eleven years old.",
+   "pl": "Mam jedenaście lat.",
+   "extra": "is",
+   "words": [
+    "eleven"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-1-s-2",
+   "unit": 1,
+   "form": "statement",
+   "en": "My surname is Nowak.",
+   "pl": "Mam na nazwisko Nowak.",
+   "extra": "are",
+   "words": [
+    "surname"
+   ],
+   "alt": [
+    "Nowak is my surname."
+   ]
+  },
+  {
+   "id": "f-1-s-3",
+   "unit": 1,
+   "form": "statement",
+   "en": "This is an old book.",
+   "pl": "To jest stara książka.",
+   "extra": "a",
+   "words": [
+    "book"
+   ]
+  },
+  {
+   "id": "f-1-s-4",
+   "unit": 1,
+   "form": "statement",
+   "en": "We are in the classroom.",
+   "pl": "Jesteśmy w klasie.",
+   "extra": "is",
+   "words": []
+  },
+  {
+   "id": "f-1-s-5",
+   "unit": 1,
+   "form": "statement",
+   "en": "My pet is a rabbit.",
+   "pl": "Moje zwierzę to królik.",
+   "extra": "an",
+   "words": [
+    "pet",
+    "rabbit"
+   ],
+   "alt": [
+    "A rabbit is my pet."
+   ]
+  },
+  {
+   "id": "f-1-s-6",
+   "unit": 1,
+   "form": "statement",
+   "en": "She is an inventor.",
+   "pl": "Ona jest wynalazczynią.",
+   "extra": "a",
+   "words": [
+    "inventor"
+   ]
+  },
+  {
+   "id": "f-1-s-7",
+   "unit": 1,
+   "form": "statement",
+   "en": "They are on a school trip.",
+   "pl": "Oni są na szkolnej wycieczce.",
+   "extra": "is",
+   "words": [
+    "school-trip"
+   ]
+  },
+  {
+   "id": "f-1-s-8",
+   "unit": 1,
+   "form": "statement",
+   "en": "The pencil case is on the desk.",
+   "pl": "Piórnik jest na ławce.",
+   "extra": "are",
+   "words": [
+    "pencil-case",
+    "desk"
+   ]
+  },
+  {
+   "id": "f-1-n-1",
+   "unit": 1,
+   "form": "negative",
+   "en": "I am not twelve.",
+   "pl": "Nie mam dwunastu lat.",
+   "extra": "is",
+   "words": [
+    "twelve"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-1-n-2",
+   "unit": 1,
+   "form": "negative",
+   "en": "This is not my pen.",
+   "pl": "To nie jest mój długopis.",
+   "extra": "are",
+   "words": [
+    "pen"
+   ]
+  },
+  {
+   "id": "f-1-n-3",
+   "unit": 1,
+   "form": "negative",
+   "en": "He is not in the classroom.",
+   "pl": "Nie ma go w klasie.",
+   "extra": "are",
+   "words": []
+  },
+  {
+   "id": "f-1-n-4",
+   "unit": 1,
+   "form": "negative",
+   "en": "We are not from Spain.",
+   "pl": "Nie jesteśmy z Hiszpanii.",
+   "extra": "is",
+   "words": []
+  },
+  {
+   "id": "f-1-n-5",
+   "unit": 1,
+   "form": "negative",
+   "en": "It is not a ruler.",
+   "pl": "To nie jest linijka.",
+   "extra": "an",
+   "words": [
+    "ruler"
+   ]
+  },
+  {
+   "id": "f-1-n-6",
+   "unit": 1,
+   "form": "negative",
+   "en": "The books are not in the locker.",
+   "pl": "Książek nie ma w szafce.",
+   "extra": "is",
+   "words": [
+    "book",
+    "locker"
+   ]
+  },
+  {
+   "id": "f-1-n-7",
+   "unit": 1,
+   "form": "negative",
+   "en": "My schoolbag is not black.",
+   "pl": "Mój tornister nie jest czarny.",
+   "extra": "are",
+   "words": [
+    "schoolbag",
+    "black"
+   ]
+  },
+  {
+   "id": "f-1-n-8",
+   "unit": 1,
+   "form": "negative",
+   "en": "They are not my notebooks.",
+   "pl": "To nie są moje zeszyty.",
+   "extra": "is",
+   "words": [
+    "notebook"
+   ]
+  },
+  {
+   "id": "f-1-q-1",
+   "unit": 1,
+   "form": "question",
+   "en": "What is your name?",
+   "pl": "Jak masz na imię?",
+   "extra": "are",
+   "words": [
+    "name"
+   ]
+  },
+  {
+   "id": "f-1-q-2",
+   "unit": 1,
+   "form": "question",
+   "en": "How old are you?",
+   "pl": "Ile masz lat?",
+   "extra": "is",
+   "words": []
+  },
+  {
+   "id": "f-1-q-3",
+   "unit": 1,
+   "form": "question",
+   "en": "What is your surname?",
+   "pl": "Jak masz na nazwisko?",
+   "extra": "are",
+   "words": [
+    "surname"
+   ]
+  },
+  {
+   "id": "f-1-q-4",
+   "unit": 1,
+   "form": "question",
+   "en": "Is this your pencil?",
+   "pl": "Czy to twój ołówek?",
+   "extra": "you",
+   "words": [
+    "pencil"
+   ]
+  },
+  {
+   "id": "f-1-q-5",
+   "unit": 1,
+   "form": "question",
+   "en": "Where is my rubber?",
+   "pl": "Gdzie jest moja gumka?",
+   "extra": "are",
+   "words": [
+    "rubber"
+   ]
+  },
+  {
+   "id": "f-1-q-6",
+   "unit": 1,
+   "form": "question",
+   "en": "Are they on the board?",
+   "pl": "Czy oni są na tablicy?",
+   "extra": "is",
+   "words": [
+    "board"
+   ]
+  },
+  {
+   "id": "f-1-q-7",
+   "unit": 1,
+   "form": "question",
+   "en": "What is your locker number?",
+   "pl": "Jaki jest numer twojej szafki?",
+   "extra": "you",
+   "words": [
+    "locker"
+   ]
+  },
+  {
+   "id": "f-1-q-8",
+   "unit": 1,
+   "form": "question",
+   "en": "How do you spell your name?",
+   "pl": "Jak przeliterujesz swoje imię?",
+   "extra": "does",
+   "words": [
+    "name"
+   ]
+  },
+  {
+   "id": "f-2-s-1",
+   "unit": 2,
+   "form": "statement",
+   "en": "My friend is very shy.",
+   "pl": "Mój przyjaciel jest bardzo nieśmiały.",
+   "extra": "are",
+   "words": [
+    "shy"
+   ]
+  },
+  {
+   "id": "f-2-s-2",
+   "unit": 2,
+   "form": "statement",
+   "en": "They are from Argentina.",
+   "pl": "Oni są z Argentyny.",
+   "extra": "is",
+   "words": [
+    "argentina"
+   ]
+  },
+  {
+   "id": "f-2-s-3",
+   "unit": 2,
+   "form": "statement",
+   "en": "Kate is a clever girl.",
+   "pl": "Kate jest mądrą dziewczynką.",
+   "extra": "an",
+   "words": [
+    "clever",
+    "girl"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-2-s-4",
+   "unit": 2,
+   "form": "statement",
+   "en": "We are tall and sporty.",
+   "pl": "Jesteśmy wysocy i wysportowani.",
+   "extra": "is",
+   "words": [
+    "tall",
+    "sporty"
+   ],
+   "alt": [
+    "We are sporty and tall."
+   ]
+  },
+  {
+   "id": "f-2-s-5",
+   "unit": 2,
+   "form": "statement",
+   "en": "He is from the UK.",
+   "pl": "On jest z Wielkiej Brytanii.",
+   "extra": "are",
+   "words": [
+    "the-uk"
+   ]
+  },
+  {
+   "id": "f-2-s-6",
+   "unit": 2,
+   "form": "statement",
+   "en": "Your brother is really funny.",
+   "pl": "Twój brat jest naprawdę zabawny.",
+   "extra": "are",
+   "words": [
+    "funny"
+   ]
+  },
+  {
+   "id": "f-2-s-7",
+   "unit": 2,
+   "form": "statement",
+   "en": "The noticeboard is in the classroom.",
+   "pl": "Tablica ogłoszeń jest w klasie.",
+   "extra": "are",
+   "words": [
+    "noticeboard"
+   ]
+  },
+  {
+   "id": "f-2-s-8",
+   "unit": 2,
+   "form": "statement",
+   "en": "I am quiet but friendly.",
+   "pl": "Jestem cichy, ale przyjacielski.",
+   "extra": "is",
+   "words": [
+    "quiet",
+    "friendly"
+   ],
+   "alt": [
+    "I am friendly but quiet."
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-2-n-1",
+   "unit": 2,
+   "form": "negative",
+   "en": "She isn't sad.",
+   "pl": "Ona nie jest smutna.",
+   "extra": "aren't",
+   "words": [
+    "sad"
+   ]
+  },
+  {
+   "id": "f-2-n-2",
+   "unit": 2,
+   "form": "negative",
+   "en": "We aren't from Germany.",
+   "pl": "Nie jesteśmy z Niemiec.",
+   "extra": "isn't",
+   "words": [
+    "germany"
+   ]
+  },
+  {
+   "id": "f-2-n-3",
+   "unit": 2,
+   "form": "negative",
+   "en": "My crayons aren't in the box.",
+   "pl": "Moich kredek nie ma w pudełku.",
+   "extra": "isn't",
+   "words": [
+    "crayon",
+    "box"
+   ]
+  },
+  {
+   "id": "f-2-n-4",
+   "unit": 2,
+   "form": "negative",
+   "en": "This test isn't difficult.",
+   "pl": "Ten sprawdzian nie jest trudny.",
+   "extra": "aren't",
+   "words": [
+    "difficult"
+   ]
+  },
+  {
+   "id": "f-2-n-5",
+   "unit": 2,
+   "form": "negative",
+   "en": "The dog isn't dangerous.",
+   "pl": "Ten pies nie jest niebezpieczny.",
+   "extra": "aren't",
+   "words": [
+    "dog",
+    "dangerous"
+   ]
+  },
+  {
+   "id": "f-2-n-6",
+   "unit": 2,
+   "form": "negative",
+   "en": "They aren't very helpful.",
+   "pl": "Oni nie są zbyt pomocni.",
+   "extra": "isn't",
+   "words": [
+    "helpful"
+   ]
+  },
+  {
+   "id": "f-2-n-7",
+   "unit": 2,
+   "form": "negative",
+   "en": "I'm not from Italy.",
+   "pl": "Nie jestem z Włoch.",
+   "extra": "isn't",
+   "words": [
+    "italy"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-2-n-8",
+   "unit": 2,
+   "form": "negative",
+   "en": "Tom isn't in the USA.",
+   "pl": "Toma nie ma w USA.",
+   "extra": "aren't",
+   "words": [
+    "the-usa"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-2-q-1",
+   "unit": 2,
+   "form": "question",
+   "en": "Are you from Poland?",
+   "pl": "Czy jesteś z Polski?",
+   "extra": "is",
+   "words": [
+    "poland"
+   ]
+  },
+  {
+   "id": "f-2-q-2",
+   "unit": 2,
+   "form": "question",
+   "en": "Is your sister kind?",
+   "pl": "Czy twoja siostra jest miła?",
+   "extra": "are",
+   "words": [
+    "kind"
+   ]
+  },
+  {
+   "id": "f-2-q-3",
+   "unit": 2,
+   "form": "question",
+   "en": "Where are they from?",
+   "pl": "Skąd oni są?",
+   "extra": "is",
+   "words": []
+  },
+  {
+   "id": "f-2-q-4",
+   "unit": 2,
+   "form": "question",
+   "en": "How much is the sharpener?",
+   "pl": "Ile kosztuje temperówka?",
+   "extra": "are",
+   "words": [
+    "sharpener"
+   ]
+  },
+  {
+   "id": "f-2-q-5",
+   "unit": 2,
+   "form": "question",
+   "en": "Who is that tall boy?",
+   "pl": "Kim jest ten wysoki chłopiec?",
+   "extra": "are",
+   "words": [
+    "tall",
+    "boy"
+   ]
+  },
+  {
+   "id": "f-2-q-6",
+   "unit": 2,
+   "form": "question",
+   "en": "Are your friends in France?",
+   "pl": "Czy twoi przyjaciele są we Francji?",
+   "extra": "is",
+   "words": [
+    "france"
+   ]
+  },
+  {
+   "id": "f-2-q-7",
+   "unit": 2,
+   "form": "question",
+   "en": "Is the road safe?",
+   "pl": "Czy droga jest bezpieczna?",
+   "extra": "are",
+   "words": [
+    "road",
+    "safe"
+   ]
+  },
+  {
+   "id": "f-2-q-8",
+   "unit": 2,
+   "form": "question",
+   "en": "What is in your lunch box?",
+   "pl": "Co jest w twojej śniadaniówce?",
+   "extra": "are",
+   "words": [
+    "lunch-box"
+   ]
+  },
+  {
+   "id": "f-3-s-1",
+   "unit": 3,
+   "form": "statement",
+   "en": "These are my new trainers.",
+   "pl": "To są moje nowe adidasy.",
+   "extra": "this",
+   "words": [
+    "trainers"
+   ]
+  },
+  {
+   "id": "f-3-s-2",
+   "unit": 3,
+   "form": "statement",
+   "en": "That is her jacket.",
+   "pl": "Tamto to jej kurtka.",
+   "extra": "those",
+   "words": [
+    "jacket"
+   ]
+  },
+  {
+   "id": "f-3-s-3",
+   "unit": 3,
+   "form": "statement",
+   "en": "This is Tom's umbrella.",
+   "pl": "To jest parasol Toma.",
+   "extra": "these",
+   "words": [
+    "umbrella"
+   ]
+  },
+  {
+   "id": "f-3-s-4",
+   "unit": 3,
+   "form": "statement",
+   "en": "Those gloves are very old.",
+   "pl": "Tamte rękawiczki są bardzo stare.",
+   "extra": "that",
+   "words": [
+    "gloves"
+   ]
+  },
+  {
+   "id": "f-3-s-5",
+   "unit": 3,
+   "form": "statement",
+   "en": "Our bikes are in the garden.",
+   "pl": "Nasze rowery są w ogrodzie.",
+   "extra": "is",
+   "words": [
+    "bike"
+   ]
+  },
+  {
+   "id": "f-3-s-6",
+   "unit": 3,
+   "form": "statement",
+   "en": "His phone is in my bag.",
+   "pl": "Jego telefon jest w mojej torbie.",
+   "extra": "he",
+   "words": [
+    "phone",
+    "bag"
+   ]
+  },
+  {
+   "id": "f-3-s-7",
+   "unit": 3,
+   "form": "statement",
+   "en": "Kate's dress is red.",
+   "pl": "Sukienka Kate jest czerwona.",
+   "extra": "are",
+   "words": [
+    "dress",
+    "red"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-3-s-8",
+   "unit": 3,
+   "form": "statement",
+   "en": "Their keys are on the desk.",
+   "pl": "Ich klucze są na biurku.",
+   "extra": "they",
+   "words": [
+    "key",
+    "desk"
+   ]
+  },
+  {
+   "id": "f-3-n-1",
+   "unit": 3,
+   "form": "negative",
+   "en": "This isn't my scarf.",
+   "pl": "To nie jest mój szalik.",
+   "extra": "these",
+   "words": [
+    "scarf"
+   ]
+  },
+  {
+   "id": "f-3-n-2",
+   "unit": 3,
+   "form": "negative",
+   "en": "Those aren't your socks.",
+   "pl": "Tamto nie są twoje skarpetki.",
+   "extra": "that",
+   "words": [
+    "socks"
+   ]
+  },
+  {
+   "id": "f-3-n-3",
+   "unit": 3,
+   "form": "negative",
+   "en": "These jeans aren't blue.",
+   "pl": "Te dżinsy nie są niebieskie.",
+   "extra": "this",
+   "words": [
+    "jeans",
+    "blue"
+   ]
+  },
+  {
+   "id": "f-3-n-4",
+   "unit": 3,
+   "form": "negative",
+   "en": "That isn't Anna's watch.",
+   "pl": "Tamto nie jest zegarek Anny.",
+   "extra": "those",
+   "words": [
+    "watch"
+   ]
+  },
+  {
+   "id": "f-3-n-5",
+   "unit": 3,
+   "form": "negative",
+   "en": "Our computer isn't new.",
+   "pl": "Nasz komputer nie jest nowy.",
+   "extra": "we",
+   "words": [
+    "computer"
+   ]
+  },
+  {
+   "id": "f-3-n-6",
+   "unit": 3,
+   "form": "negative",
+   "en": "His shoes aren't here.",
+   "pl": "Jego butów tu nie ma.",
+   "extra": "he",
+   "words": [
+    "shoes"
+   ]
+  },
+  {
+   "id": "f-3-n-7",
+   "unit": 3,
+   "form": "negative",
+   "en": "The wallet isn't in the bag.",
+   "pl": "Portfela nie ma w torbie.",
+   "extra": "aren't",
+   "words": [
+    "wallet",
+    "bag"
+   ]
+  },
+  {
+   "id": "f-3-n-8",
+   "unit": 3,
+   "form": "negative",
+   "en": "My headphones aren't black.",
+   "pl": "Moje słuchawki nie są czarne.",
+   "extra": "isn't",
+   "words": [
+    "headphones",
+    "black"
+   ]
+  },
+  {
+   "id": "f-3-q-1",
+   "unit": 3,
+   "form": "question",
+   "en": "Whose bag is this?",
+   "pl": "Czyja to torba?",
+   "extra": "who",
+   "words": [
+    "bag"
+   ]
+  },
+  {
+   "id": "f-3-q-2",
+   "unit": 3,
+   "form": "question",
+   "en": "Are these your shorts?",
+   "pl": "Czy to są twoje szorty?",
+   "extra": "this",
+   "words": [
+    "shorts"
+   ]
+  },
+  {
+   "id": "f-3-q-3",
+   "unit": 3,
+   "form": "question",
+   "en": "How much is this T-shirt?",
+   "pl": "Ile kosztuje ta koszulka?",
+   "extra": "these",
+   "words": [
+    "t-shirt"
+   ]
+  },
+  {
+   "id": "f-3-q-4",
+   "unit": 3,
+   "form": "question",
+   "en": "Whose shoes are those?",
+   "pl": "Czyje są tamte buty?",
+   "extra": "that",
+   "words": [
+    "shoes"
+   ]
+  },
+  {
+   "id": "f-3-q-5",
+   "unit": 3,
+   "form": "question",
+   "en": "Is that his skateboard?",
+   "pl": "Czy tamto to jego deskorolka?",
+   "extra": "he",
+   "words": [
+    "skateboard"
+   ]
+  },
+  {
+   "id": "f-3-q-6",
+   "unit": 3,
+   "form": "question",
+   "en": "What are these?",
+   "pl": "Co to jest?",
+   "extra": "this",
+   "words": []
+  },
+  {
+   "id": "f-3-q-7",
+   "unit": 3,
+   "form": "question",
+   "en": "How much are those jeans?",
+   "pl": "Ile kosztują tamte dżinsy?",
+   "extra": "that",
+   "words": [
+    "jeans"
+   ]
+  },
+  {
+   "id": "f-3-q-8",
+   "unit": 3,
+   "form": "question",
+   "en": "Where is her camera?",
+   "pl": "Gdzie jest jej aparat?",
+   "extra": "she",
+   "words": [
+    "camera"
+   ]
+  },
+  {
+   "id": "f-4-s-1",
+   "unit": 4,
+   "form": "statement",
+   "en": "I have got two cousins.",
+   "pl": "Mam dwóch kuzynów.",
+   "extra": "has",
+   "words": [
+    "cousin"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-4-s-2",
+   "unit": 4,
+   "form": "statement",
+   "en": "My aunt has got curly hair.",
+   "pl": "Moja ciocia ma kręcone włosy.",
+   "extra": "have",
+   "words": [
+    "aunt",
+    "curly-hair"
+   ]
+  },
+  {
+   "id": "f-4-s-3",
+   "unit": 4,
+   "form": "statement",
+   "en": "We have got a big family.",
+   "pl": "Mamy dużą rodzinę.",
+   "extra": "has",
+   "words": []
+  },
+  {
+   "id": "f-4-s-4",
+   "unit": 4,
+   "form": "statement",
+   "en": "The king has got a castle.",
+   "pl": "Król ma zamek.",
+   "extra": "have",
+   "words": [
+    "king",
+    "castle"
+   ]
+  },
+  {
+   "id": "f-4-s-5",
+   "unit": 4,
+   "form": "statement",
+   "en": "Her uncle has got three children.",
+   "pl": "Jej wujek ma troje dzieci.",
+   "extra": "child",
+   "words": [
+    "uncle",
+    "children"
+   ]
+  },
+  {
+   "id": "f-4-s-6",
+   "unit": 4,
+   "form": "statement",
+   "en": "They have got fair hair.",
+   "pl": "Oni mają jasne włosy.",
+   "extra": "has",
+   "words": [
+    "fair-hair"
+   ]
+  },
+  {
+   "id": "f-4-s-7",
+   "unit": 4,
+   "form": "statement",
+   "en": "The princess has got long hair.",
+   "pl": "Księżniczka ma długie włosy.",
+   "extra": "have",
+   "words": [
+    "princess",
+    "long-hair"
+   ]
+  },
+  {
+   "id": "f-4-s-8",
+   "unit": 4,
+   "form": "statement",
+   "en": "My grandfather has got grey hair.",
+   "pl": "Mój dziadek ma siwe włosy.",
+   "extra": "have",
+   "words": [
+    "grandfather",
+    "grey-hair"
+   ]
+  },
+  {
+   "id": "f-4-n-1",
+   "unit": 4,
+   "form": "negative",
+   "en": "I haven't got a sister.",
+   "pl": "Nie mam siostry.",
+   "extra": "hasn't",
+   "words": [
+    "sister"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-4-n-2",
+   "unit": 4,
+   "form": "negative",
+   "en": "She hasn't got red hair.",
+   "pl": "Ona nie ma rudych włosów.",
+   "extra": "haven't",
+   "words": [
+    "red-hair"
+   ]
+  },
+  {
+   "id": "f-4-n-3",
+   "unit": 4,
+   "form": "negative",
+   "en": "The prince hasn't got a crown.",
+   "pl": "Książę nie ma korony.",
+   "extra": "haven't",
+   "words": [
+    "prince",
+    "crown"
+   ]
+  },
+  {
+   "id": "f-4-n-4",
+   "unit": 4,
+   "form": "negative",
+   "en": "We haven't got a castle.",
+   "pl": "Nie mamy zamku.",
+   "extra": "hasn't",
+   "words": [
+    "castle"
+   ]
+  },
+  {
+   "id": "f-4-n-5",
+   "unit": 4,
+   "form": "negative",
+   "en": "My cousin hasn't got a dog.",
+   "pl": "Mój kuzyn nie ma psa.",
+   "extra": "haven't",
+   "words": [
+    "cousin",
+    "dog"
+   ]
+  },
+  {
+   "id": "f-4-n-6",
+   "unit": 4,
+   "form": "negative",
+   "en": "They haven't got any children.",
+   "pl": "Oni nie mają dzieci.",
+   "extra": "hasn't",
+   "words": [
+    "children"
+   ]
+  },
+  {
+   "id": "f-4-n-7",
+   "unit": 4,
+   "form": "negative",
+   "en": "The scarecrow hasn't got a brain.",
+   "pl": "Strach na wróble nie ma mózgu.",
+   "extra": "haven't",
+   "words": [
+    "scarecrow",
+    "brain"
+   ]
+  },
+  {
+   "id": "f-4-n-8",
+   "unit": 4,
+   "form": "negative",
+   "en": "You haven't got straight hair.",
+   "pl": "Nie masz prostych włosów.",
+   "extra": "hasn't",
+   "words": [
+    "straight-hair"
+   ]
+  },
+  {
+   "id": "f-4-q-1",
+   "unit": 4,
+   "form": "question",
+   "en": "Have you got a brother?",
+   "pl": "Czy masz brata?",
+   "extra": "has",
+   "words": [
+    "brother"
+   ]
+  },
+  {
+   "id": "f-4-q-2",
+   "unit": 4,
+   "form": "question",
+   "en": "Has she got wavy hair?",
+   "pl": "Czy ona ma falowane włosy?",
+   "extra": "have",
+   "words": [
+    "wavy-hair"
+   ]
+  },
+  {
+   "id": "f-4-q-3",
+   "unit": 4,
+   "form": "question",
+   "en": "What have you got?",
+   "pl": "Co masz?",
+   "extra": "has",
+   "words": []
+  },
+  {
+   "id": "f-4-q-4",
+   "unit": 4,
+   "form": "question",
+   "en": "Has your uncle got a wife?",
+   "pl": "Czy twój wujek ma żonę?",
+   "extra": "have",
+   "words": [
+    "uncle",
+    "wife"
+   ]
+  },
+  {
+   "id": "f-4-q-5",
+   "unit": 4,
+   "form": "question",
+   "en": "Have they got a grandmother?",
+   "pl": "Czy oni mają babcię?",
+   "extra": "has",
+   "words": [
+    "grandmother"
+   ]
+  },
+  {
+   "id": "f-4-q-6",
+   "unit": 4,
+   "form": "question",
+   "en": "Has the queen got a crown?",
+   "pl": "Czy królowa ma koronę?",
+   "extra": "have",
+   "words": [
+    "queen",
+    "crown"
+   ]
+  },
+  {
+   "id": "f-4-q-7",
+   "unit": 4,
+   "form": "question",
+   "en": "How many cousins has he got?",
+   "pl": "Ilu on ma kuzynów?",
+   "extra": "have",
+   "words": [
+    "cousin"
+   ]
+  },
+  {
+   "id": "f-4-q-8",
+   "unit": 4,
+   "form": "question",
+   "en": "Has your father got short hair?",
+   "pl": "Czy twój tata ma krótkie włosy?",
+   "extra": "have",
+   "words": [
+    "father",
+    "short-hair"
+   ]
+  },
+  {
+   "id": "f-5-s-1",
+   "unit": 5,
+   "form": "statement",
+   "en": "I can swim very well.",
+   "pl": "Umiem bardzo dobrze pływać.",
+   "extra": "good",
+   "words": [
+    "swim",
+    "well"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-5-s-2",
+   "unit": 5,
+   "form": "statement",
+   "en": "She can play the piano.",
+   "pl": "Ona umie grać na pianinie.",
+   "extra": "plays",
+   "words": [
+    "play-the-piano"
+   ]
+  },
+  {
+   "id": "f-5-s-3",
+   "unit": 5,
+   "form": "statement",
+   "en": "My brother can run fast.",
+   "pl": "Mój brat umie szybko biegać.",
+   "extra": "runs",
+   "words": [
+    "fast"
+   ]
+  },
+  {
+   "id": "f-5-s-4",
+   "unit": 5,
+   "form": "statement",
+   "en": "We can speak English.",
+   "pl": "Umiemy mówić po angielsku.",
+   "extra": "speaks",
+   "words": [
+    "speak-english"
+   ]
+  },
+  {
+   "id": "f-5-s-5",
+   "unit": 5,
+   "form": "statement",
+   "en": "He can tell funny jokes.",
+   "pl": "On umie opowiadać śmieszne kawały.",
+   "extra": "tells",
+   "words": [
+    "tell-jokes"
+   ]
+  },
+  {
+   "id": "f-5-s-6",
+   "unit": 5,
+   "form": "statement",
+   "en": "Birds can fly.",
+   "pl": "Ptaki umieją latać.",
+   "extra": "flies",
+   "words": [
+    "fly"
+   ]
+  },
+  {
+   "id": "f-5-s-7",
+   "unit": 5,
+   "form": "statement",
+   "en": "They can climb trees.",
+   "pl": "Oni umieją wspinać się na drzewa.",
+   "extra": "climbs",
+   "words": [
+    "climb-trees"
+   ]
+  },
+  {
+   "id": "f-5-s-8",
+   "unit": 5,
+   "form": "statement",
+   "en": "My mum can cook very well.",
+   "pl": "Moja mama umie bardzo dobrze gotować.",
+   "extra": "cooks",
+   "words": [
+    "cook",
+    "well"
+   ]
+  },
+  {
+   "id": "f-5-n-1",
+   "unit": 5,
+   "form": "negative",
+   "en": "I can't play chess.",
+   "pl": "Nie umiem grać w szachy.",
+   "extra": "plays",
+   "words": [
+    "play-chess"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-5-n-2",
+   "unit": 5,
+   "form": "negative",
+   "en": "Dogs can't drive a car.",
+   "pl": "Psy nie umieją prowadzić samochodu.",
+   "extra": "drives",
+   "words": [
+    "drive-a-car"
+   ]
+  },
+  {
+   "id": "f-5-n-3",
+   "unit": 5,
+   "form": "negative",
+   "en": "She can't ski very fast.",
+   "pl": "Ona nie umie bardzo szybko jeździć na nartach.",
+   "extra": "skis",
+   "words": [
+    "ski",
+    "fast"
+   ]
+  },
+  {
+   "id": "f-5-n-4",
+   "unit": 5,
+   "form": "negative",
+   "en": "We can't sing loudly here.",
+   "pl": "Nie możemy tu głośno śpiewać.",
+   "extra": "sings",
+   "words": [
+    "sing",
+    "loudly"
+   ]
+  },
+  {
+   "id": "f-5-n-5",
+   "unit": 5,
+   "form": "negative",
+   "en": "He can't read music.",
+   "pl": "On nie umie czytać nut.",
+   "extra": "reads",
+   "words": [
+    "read-music"
+   ]
+  },
+  {
+   "id": "f-5-n-6",
+   "unit": 5,
+   "form": "negative",
+   "en": "My sister can't whistle.",
+   "pl": "Moja siostra nie umie gwizdać.",
+   "extra": "whistles",
+   "words": [
+    "whistle"
+   ]
+  },
+  {
+   "id": "f-5-n-7",
+   "unit": 5,
+   "form": "negative",
+   "en": "They can't throw the ball.",
+   "pl": "Oni nie umieją rzucić piłki.",
+   "extra": "throws",
+   "words": [
+    "throw",
+    "ball"
+   ]
+  },
+  {
+   "id": "f-5-n-8",
+   "unit": 5,
+   "form": "negative",
+   "en": "You can't swim in this lake.",
+   "pl": "Nie możesz pływać w tym jeziorze.",
+   "extra": "swims",
+   "words": [
+    "swim"
+   ]
+  },
+  {
+   "id": "f-5-q-1",
+   "unit": 5,
+   "form": "question",
+   "en": "Can you ride a bike?",
+   "pl": "Czy umiesz jeździć na rowerze?",
+   "extra": "rides",
+   "words": [
+    "ride-a-bike"
+   ]
+  },
+  {
+   "id": "f-5-q-2",
+   "unit": 5,
+   "form": "question",
+   "en": "What can he do?",
+   "pl": "Co on umie robić?",
+   "extra": "does",
+   "words": []
+  },
+  {
+   "id": "f-5-q-3",
+   "unit": 5,
+   "form": "question",
+   "en": "Can she paint well?",
+   "pl": "Czy ona umie dobrze malować?",
+   "extra": "paints",
+   "words": [
+    "paint",
+    "well"
+   ]
+  },
+  {
+   "id": "f-5-q-4",
+   "unit": 5,
+   "form": "question",
+   "en": "Who can do tricks?",
+   "pl": "Kto umie robić sztuczki?",
+   "extra": "does",
+   "words": [
+    "do-tricks"
+   ]
+  },
+  {
+   "id": "f-5-q-5",
+   "unit": 5,
+   "form": "question",
+   "en": "Can they ice-skate?",
+   "pl": "Czy oni umieją jeździć na łyżwach?",
+   "extra": "do",
+   "words": [
+    "ice-skate"
+   ]
+  },
+  {
+   "id": "f-5-q-6",
+   "unit": 5,
+   "form": "question",
+   "en": "Can your dog swim fast?",
+   "pl": "Czy twój pies umie szybko pływać?",
+   "extra": "swims",
+   "words": [
+    "swim",
+    "fast"
+   ]
+  },
+  {
+   "id": "f-5-q-7",
+   "unit": 5,
+   "form": "question",
+   "en": "Can I sing now, please?",
+   "pl": "Czy mogę teraz zaśpiewać?",
+   "extra": "sings",
+   "words": [
+    "sing"
+   ]
+  },
+  {
+   "id": "f-5-q-8",
+   "unit": 5,
+   "form": "question",
+   "en": "Can we play chess?",
+   "pl": "Czy możemy zagrać w szachy?",
+   "extra": "plays",
+   "words": [
+    "play-chess"
+   ]
+  },
+  {
+   "id": "f-6-s-1",
+   "unit": 6,
+   "form": "statement",
+   "en": "There is some cheese on the pizza.",
+   "pl": "Na pizzy jest trochę sera.",
+   "extra": "are",
+   "words": [
+    "cheese",
+    "pizza"
+   ]
+  },
+  {
+   "id": "f-6-s-2",
+   "unit": 6,
+   "form": "statement",
+   "en": "There are three potatoes.",
+   "pl": "Są trzy ziemniaki.",
+   "extra": "is",
+   "words": [
+    "potato"
+   ]
+  },
+  {
+   "id": "f-6-s-3",
+   "unit": 6,
+   "form": "statement",
+   "en": "There is a lot of rice.",
+   "pl": "Jest dużo ryżu.",
+   "extra": "are",
+   "words": [
+    "rice"
+   ]
+  },
+  {
+   "id": "f-6-s-4",
+   "unit": 6,
+   "form": "statement",
+   "en": "There are some grapes in the box.",
+   "pl": "W pudełku jest trochę winogron.",
+   "extra": "is",
+   "words": [
+    "grapes",
+    "box"
+   ]
+  },
+  {
+   "id": "f-6-s-5",
+   "unit": 6,
+   "form": "statement",
+   "en": "There is an onion in the soup.",
+   "pl": "W zupie jest cebula.",
+   "extra": "a",
+   "words": [
+    "onion"
+   ]
+  },
+  {
+   "id": "f-6-s-6",
+   "unit": 6,
+   "form": "statement",
+   "en": "I like bread and jam.",
+   "pl": "Lubię chleb z dżemem.",
+   "extra": "likes",
+   "words": [
+    "bread",
+    "jam"
+   ],
+   "alt": [
+    "I like jam and bread."
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-6-s-7",
+   "unit": 6,
+   "form": "statement",
+   "en": "There are a lot of carrots.",
+   "pl": "Jest dużo marchewek.",
+   "extra": "is",
+   "words": [
+    "carrot"
+   ]
+  },
+  {
+   "id": "f-6-s-8",
+   "unit": 6,
+   "form": "statement",
+   "en": "There is some sauce on the pasta.",
+   "pl": "Na makaronie jest trochę sosu.",
+   "extra": "are",
+   "words": [
+    "sauce",
+    "pasta"
+   ]
+  },
+  {
+   "id": "f-6-n-1",
+   "unit": 6,
+   "form": "negative",
+   "en": "There isn't any bread.",
+   "pl": "Nie ma chleba.",
+   "extra": "aren't",
+   "words": [
+    "bread"
+   ]
+  },
+  {
+   "id": "f-6-n-2",
+   "unit": 6,
+   "form": "negative",
+   "en": "There aren't any strawberries.",
+   "pl": "Nie ma truskawek.",
+   "extra": "isn't",
+   "words": [
+    "strawberry"
+   ]
+  },
+  {
+   "id": "f-6-n-3",
+   "unit": 6,
+   "form": "negative",
+   "en": "There isn't any ham here.",
+   "pl": "Nie ma tu szynki.",
+   "extra": "aren't",
+   "words": [
+    "ham"
+   ]
+  },
+  {
+   "id": "f-6-n-4",
+   "unit": 6,
+   "form": "negative",
+   "en": "There aren't any mushrooms on my pizza.",
+   "pl": "Na mojej pizzy nie ma grzybów.",
+   "extra": "isn't",
+   "words": [
+    "mushroom",
+    "pizza"
+   ]
+  },
+  {
+   "id": "f-6-n-5",
+   "unit": 6,
+   "form": "negative",
+   "en": "There isn't a lemon on the table.",
+   "pl": "Na stole nie ma cytryny.",
+   "extra": "aren't",
+   "words": [
+    "lemon"
+   ]
+  },
+  {
+   "id": "f-6-n-6",
+   "unit": 6,
+   "form": "negative",
+   "en": "There aren't any tomatoes in the salad.",
+   "pl": "W sałatce nie ma pomidorów.",
+   "extra": "isn't",
+   "words": [
+    "tomato"
+   ]
+  },
+  {
+   "id": "f-6-n-7",
+   "unit": 6,
+   "form": "negative",
+   "en": "I don't like cabbage.",
+   "pl": "Nie lubię kapusty.",
+   "extra": "doesn't",
+   "words": [
+    "cabbage"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-6-n-8",
+   "unit": 6,
+   "form": "negative",
+   "en": "There isn't any meat in the sauce.",
+   "pl": "W sosie nie ma mięsa.",
+   "extra": "aren't",
+   "words": [
+    "meat",
+    "sauce"
+   ]
+  },
+  {
+   "id": "f-6-q-1",
+   "unit": 6,
+   "form": "question",
+   "en": "Is there any ice cream?",
+   "pl": "Czy są jakieś lody?",
+   "extra": "are",
+   "words": [
+    "ice-cream"
+   ]
+  },
+  {
+   "id": "f-6-q-2",
+   "unit": 6,
+   "form": "question",
+   "en": "Are there any biscuits?",
+   "pl": "Czy są jakieś ciastka?",
+   "extra": "is",
+   "words": [
+    "biscuit"
+   ]
+  },
+  {
+   "id": "f-6-q-3",
+   "unit": 6,
+   "form": "question",
+   "en": "Can I have a sausage, please?",
+   "pl": "Czy mogę prosić kiełbaskę?",
+   "extra": "has",
+   "words": [
+    "sausage"
+   ],
+   "alt": [
+    "Please can I have a sausage?"
+   ]
+  },
+  {
+   "id": "f-6-q-4",
+   "unit": 6,
+   "form": "question",
+   "en": "How much is the pineapple?",
+   "pl": "Ile kosztuje ananas?",
+   "extra": "are",
+   "words": [
+    "pineapple"
+   ]
+  },
+  {
+   "id": "f-6-q-5",
+   "unit": 6,
+   "form": "question",
+   "en": "Are there any cucumbers in the box?",
+   "pl": "Czy w pudełku są jakieś ogórki?",
+   "extra": "is",
+   "words": [
+    "cucumber",
+    "box"
+   ]
+  },
+  {
+   "id": "f-6-q-6",
+   "unit": 6,
+   "form": "question",
+   "en": "Is there any chicken in the salad?",
+   "pl": "Czy w sałatce jest kurczak?",
+   "extra": "are",
+   "words": [
+    "chicken"
+   ]
+  },
+  {
+   "id": "f-6-q-7",
+   "unit": 6,
+   "form": "question",
+   "en": "Do you like bacon?",
+   "pl": "Czy lubisz bekon?",
+   "extra": "does",
+   "words": [
+    "bacon"
+   ]
+  },
+  {
+   "id": "f-6-q-8",
+   "unit": 6,
+   "form": "question",
+   "en": "Is there a cake for me?",
+   "pl": "Czy jest ciasto dla mnie?",
+   "extra": "are",
+   "words": [
+    "cake"
+   ]
+  },
+  {
+   "id": "f-7-s-1",
+   "unit": 7,
+   "form": "statement",
+   "en": "I get up at seven o'clock.",
+   "pl": "Wstaję o siódmej.",
+   "extra": "gets",
+   "words": [
+    "get-up",
+    "seven"
+   ],
+   "alt": [
+    "At seven o'clock I get up."
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-7-s-2",
+   "unit": 7,
+   "form": "statement",
+   "en": "She watches TV in the evening.",
+   "pl": "Ona ogląda telewizję wieczorem.",
+   "extra": "watch",
+   "words": [
+    "watch-tv",
+    "in-the-evening"
+   ],
+   "alt": [
+    "In the evening she watches TV."
+   ]
+  },
+  {
+   "id": "f-7-s-3",
+   "unit": 7,
+   "form": "statement",
+   "en": "We play volleyball on Friday.",
+   "pl": "Gramy w siatkówkę w piątek.",
+   "extra": "plays",
+   "words": [
+    "play-volleyball",
+    "friday"
+   ],
+   "alt": [
+    "On Friday we play volleyball."
+   ]
+  },
+  {
+   "id": "f-7-s-4",
+   "unit": 7,
+   "form": "statement",
+   "en": "He takes photos in the morning.",
+   "pl": "On robi zdjęcia rano.",
+   "extra": "take",
+   "words": [
+    "take-photos",
+    "in-the-morning"
+   ],
+   "alt": [
+    "In the morning he takes photos."
+   ]
+  },
+  {
+   "id": "f-7-s-5",
+   "unit": 7,
+   "form": "statement",
+   "en": "They go home at three.",
+   "pl": "Oni idą do domu o trzeciej.",
+   "extra": "goes",
+   "words": [
+    "go-home",
+    "three"
+   ],
+   "alt": [
+    "At three they go home."
+   ]
+  },
+  {
+   "id": "f-7-s-6",
+   "unit": 7,
+   "form": "statement",
+   "en": "My brother has a shower at night.",
+   "pl": "Mój brat bierze prysznic w nocy.",
+   "extra": "have",
+   "words": [
+    "have-a-shower",
+    "at-night"
+   ],
+   "alt": [
+    "At night my brother has a shower."
+   ]
+  },
+  {
+   "id": "f-7-s-7",
+   "unit": 7,
+   "form": "statement",
+   "en": "I brush my teeth every day.",
+   "pl": "Codziennie myję zęby.",
+   "extra": "brushes",
+   "words": [
+    "brush-my-teeth"
+   ],
+   "alt": [
+    "Every day I brush my teeth."
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-7-s-8",
+   "unit": 7,
+   "form": "statement",
+   "en": "The astronaut works in space.",
+   "pl": "Astronauta pracuje w kosmosie.",
+   "extra": "work",
+   "words": [
+    "astronaut",
+    "space"
+   ]
+  },
+  {
+   "id": "f-7-n-1",
+   "unit": 7,
+   "form": "negative",
+   "en": "I don't go out on Monday.",
+   "pl": "Nie wychodzę w poniedziałek.",
+   "extra": "doesn't",
+   "words": [
+    "go-out",
+    "monday"
+   ],
+   "alt": [
+    "On Monday I don't go out."
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-7-n-2",
+   "unit": 7,
+   "form": "negative",
+   "en": "She doesn't watch TV.",
+   "pl": "Ona nie ogląda telewizji.",
+   "extra": "don't",
+   "words": [
+    "watch-tv"
+   ]
+  },
+  {
+   "id": "f-7-n-3",
+   "unit": 7,
+   "form": "negative",
+   "en": "We don't have lunch at school.",
+   "pl": "Nie jemy lunchu w szkole.",
+   "extra": "doesn't",
+   "words": [
+    "have-lunch"
+   ],
+   "alt": [
+    "At school we don't have lunch."
+   ]
+  },
+  {
+   "id": "f-7-n-4",
+   "unit": 7,
+   "form": "negative",
+   "en": "He doesn't download music.",
+   "pl": "On nie pobiera muzyki.",
+   "extra": "don't",
+   "words": [
+    "download-music"
+   ]
+  },
+  {
+   "id": "f-7-n-5",
+   "unit": 7,
+   "form": "negative",
+   "en": "They don't get up at six.",
+   "pl": "Oni nie wstają o szóstej.",
+   "extra": "doesn't",
+   "words": [
+    "get-up"
+   ],
+   "alt": [
+    "At six they don't get up."
+   ]
+  },
+  {
+   "id": "f-7-n-6",
+   "unit": 7,
+   "form": "negative",
+   "en": "My dad doesn't post comments.",
+   "pl": "Mój tata nie zamieszcza komentarzy.",
+   "extra": "don't",
+   "words": [
+    "post-comments"
+   ]
+  },
+  {
+   "id": "f-7-n-7",
+   "unit": 7,
+   "form": "negative",
+   "en": "You don't do exercise.",
+   "pl": "Ty nie ćwiczysz.",
+   "extra": "doesn't",
+   "words": [
+    "do-exercise"
+   ]
+  },
+  {
+   "id": "f-7-n-8",
+   "unit": 7,
+   "form": "negative",
+   "en": "Kate doesn't work in an office.",
+   "pl": "Kate nie pracuje w biurze.",
+   "extra": "don't",
+   "words": [
+    "office"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-7-q-1",
+   "unit": 7,
+   "form": "question",
+   "en": "Do you play volleyball?",
+   "pl": "Czy grasz w siatkówkę?",
+   "extra": "does",
+   "words": [
+    "play-volleyball"
+   ]
+  },
+  {
+   "id": "f-7-q-2",
+   "unit": 7,
+   "form": "question",
+   "en": "Does he go to school?",
+   "pl": "Czy on chodzi do szkoły?",
+   "extra": "goes",
+   "words": [
+    "go-to-school"
+   ]
+  },
+  {
+   "id": "f-7-q-3",
+   "unit": 7,
+   "form": "question",
+   "en": "When do you have dinner?",
+   "pl": "Kiedy jesz obiad?",
+   "extra": "does",
+   "words": [
+    "have-dinner"
+   ]
+  },
+  {
+   "id": "f-7-q-4",
+   "unit": 7,
+   "form": "question",
+   "en": "Does she take photos?",
+   "pl": "Czy ona robi zdjęcia?",
+   "extra": "takes",
+   "words": [
+    "take-photos"
+   ]
+  },
+  {
+   "id": "f-7-q-5",
+   "unit": 7,
+   "form": "question",
+   "en": "What time is it?",
+   "pl": "Która jest godzina?",
+   "extra": "are",
+   "words": []
+  },
+  {
+   "id": "f-7-q-6",
+   "unit": 7,
+   "form": "question",
+   "en": "Do they sleep in a tent?",
+   "pl": "Czy oni śpią w namiocie?",
+   "extra": "does",
+   "words": [
+    "tent"
+   ]
+  },
+  {
+   "id": "f-7-q-7",
+   "unit": 7,
+   "form": "question",
+   "en": "What does he do on Sunday?",
+   "pl": "Co on robi w niedzielę?",
+   "extra": "goes",
+   "words": [
+    "sunday"
+   ],
+   "alt": [
+    "On Sunday what does he do?"
+   ]
+  },
+  {
+   "id": "f-7-q-8",
+   "unit": 7,
+   "form": "question",
+   "en": "Do you go to bed at nine?",
+   "pl": "Czy idziesz spać o dziewiątej?",
+   "extra": "goes",
+   "words": [
+    "go-to-bed"
+   ]
+  },
+  {
+   "id": "f-8-s-1",
+   "unit": 8,
+   "form": "statement",
+   "en": "I am looking for the museum.",
+   "pl": "Szukam muzeum.",
+   "extra": "look",
+   "words": [
+    "look-for",
+    "museum"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-8-s-2",
+   "unit": 8,
+   "form": "statement",
+   "en": "They are buying tickets now.",
+   "pl": "Oni teraz kupują bilety.",
+   "extra": "is",
+   "words": [
+    "buy-tickets"
+   ],
+   "alt": [
+    "Now they are buying tickets."
+   ]
+  },
+  {
+   "id": "f-8-s-3",
+   "unit": 8,
+   "form": "statement",
+   "en": "She is visiting a castle.",
+   "pl": "Ona zwiedza zamek.",
+   "extra": "visits",
+   "words": [
+    "visit-a-castle"
+   ]
+  },
+  {
+   "id": "f-8-s-4",
+   "unit": 8,
+   "form": "statement",
+   "en": "We are waiting at the bus stop.",
+   "pl": "Czekamy na przystanku autobusowym.",
+   "extra": "is",
+   "words": [
+    "bus-stop"
+   ]
+  },
+  {
+   "id": "f-8-s-5",
+   "unit": 8,
+   "form": "statement",
+   "en": "He is fighting a dinosaur!",
+   "pl": "On walczy z dinozaurem!",
+   "extra": "are",
+   "words": [
+    "fight-a-dinosaur"
+   ]
+  },
+  {
+   "id": "f-8-s-6",
+   "unit": 8,
+   "form": "statement",
+   "en": "Tom is texting his friend.",
+   "pl": "Tom pisze SMS-a do przyjaciela.",
+   "extra": "text",
+   "words": [
+    "text"
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-8-s-7",
+   "unit": 8,
+   "form": "statement",
+   "en": "Turn left at the cinema.",
+   "pl": "Skręć w lewo przy kinie.",
+   "extra": "turns",
+   "words": [
+    "turn-left",
+    "cinema"
+   ],
+   "alt": [
+    "At the cinema turn left."
+   ]
+  },
+  {
+   "id": "f-8-s-8",
+   "unit": 8,
+   "form": "statement",
+   "en": "The children are winning prizes.",
+   "pl": "Dzieci wygrywają nagrody.",
+   "extra": "is",
+   "words": [
+    "win-prizes"
+   ]
+  },
+  {
+   "id": "f-8-n-1",
+   "unit": 8,
+   "form": "negative",
+   "en": "I am not sleeping now.",
+   "pl": "Teraz nie śpię.",
+   "extra": "don't",
+   "words": [],
+   "alt": [
+    "Now I am not sleeping."
+   ],
+   "properStart": true
+  },
+  {
+   "id": "f-8-n-2",
+   "unit": 8,
+   "form": "negative",
+   "en": "She isn't reading a book.",
+   "pl": "Ona nie czyta książki.",
+   "extra": "doesn't",
+   "words": []
+  },
+  {
+   "id": "f-8-n-3",
+   "unit": 8,
+   "form": "negative",
+   "en": "They aren't going to the cinema.",
+   "pl": "Oni nie idą do kina.",
+   "extra": "don't",
+   "words": [
+    "cinema"
+   ]
+  },
+  {
+   "id": "f-8-n-4",
+   "unit": 8,
+   "form": "negative",
+   "en": "We aren't looking for treasure.",
+   "pl": "Nie szukamy skarbu.",
+   "extra": "isn't",
+   "words": [
+    "look-for",
+    "find-treasure"
+   ]
+  },
+  {
+   "id": "f-8-n-5",
+   "unit": 8,
+   "form": "negative",
+   "en": "He isn't buying a ticket.",
+   "pl": "On nie kupuje biletu.",
+   "extra": "aren't",
+   "words": [
+    "buy-tickets"
+   ]
+  },
+  {
+   "id": "f-8-n-6",
+   "unit": 8,
+   "form": "negative",
+   "en": "Don't turn right at the supermarket!",
+   "pl": "Nie skręcaj w prawo przy supermarkecie!",
+   "extra": "not",
+   "words": [
+    "turn-right",
+    "supermarket"
+   ],
+   "alt": [
+    "At the supermarket don't turn right!"
+   ]
+  },
+  {
+   "id": "f-8-n-7",
+   "unit": 8,
+   "form": "negative",
+   "en": "The bus isn't stopping here.",
+   "pl": "Autobus się tu nie zatrzymuje.",
+   "extra": "aren't",
+   "words": [
+    "stop"
+   ]
+  },
+  {
+   "id": "f-8-n-8",
+   "unit": 8,
+   "form": "negative",
+   "en": "My friends aren't dancing.",
+   "pl": "Moi przyjaciele nie tańczą.",
+   "extra": "isn't",
+   "words": []
+  },
+  {
+   "id": "f-8-q-1",
+   "unit": 8,
+   "form": "question",
+   "en": "What are you doing?",
+   "pl": "Co robisz?",
+   "extra": "is",
+   "words": []
+  },
+  {
+   "id": "f-8-q-2",
+   "unit": 8,
+   "form": "question",
+   "en": "Is she going to school?",
+   "pl": "Czy ona idzie do szkoły?",
+   "extra": "goes",
+   "words": [
+    "school"
+   ]
+  },
+  {
+   "id": "f-8-q-3",
+   "unit": 8,
+   "form": "question",
+   "en": "Where are they going?",
+   "pl": "Dokąd oni idą?",
+   "extra": "is",
+   "words": []
+  },
+  {
+   "id": "f-8-q-4",
+   "unit": 8,
+   "form": "question",
+   "en": "Are you looking for the café?",
+   "pl": "Czy szukasz kawiarni?",
+   "extra": "look",
+   "words": [
+    "look-for",
+    "cafe"
+   ]
+  },
+  {
+   "id": "f-8-q-5",
+   "unit": 8,
+   "form": "question",
+   "en": "Is he diving into the lake?",
+   "pl": "Czy on skacze do jeziora?",
+   "extra": "are",
+   "words": [
+    "dive-into-a-lake"
+   ]
+  },
+  {
+   "id": "f-8-q-6",
+   "unit": 8,
+   "form": "question",
+   "en": "Where is the train station?",
+   "pl": "Gdzie jest dworzec kolejowy?",
+   "extra": "are",
+   "words": [
+    "train-station"
+   ]
+  },
+  {
+   "id": "f-8-q-7",
+   "unit": 8,
+   "form": "question",
+   "en": "What is Tom buying?",
+   "pl": "Co Tom kupuje?",
+   "extra": "buys",
+   "words": []
+  },
+  {
+   "id": "f-8-q-8",
+   "unit": 8,
+   "form": "question",
+   "en": "Are they having fun?",
+   "pl": "Czy oni dobrze się bawią?",
+   "extra": "is",
+   "words": []
+  }
+ ]
+}

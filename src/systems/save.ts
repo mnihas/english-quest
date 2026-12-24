@@ -13,7 +13,9 @@
 import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
 import { createEmptyMineSave, isMedal } from './mine';
 import type { MineChapterState, MineSave } from './mine';
-import { MINE_DATA } from './gameData';
+import { createEmptyForgeSave, sanitizeForgeSave } from './forgeAlbum';
+import type { ForgeSave } from './forgeAlbum';
+import { FORGE_DATA, MINE_DATA } from './gameData';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
 import { sanitizeUpgrades } from './workshop';
@@ -22,7 +24,7 @@ import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /**
  * Wersja formatu zapisu. Podnosimy ją, gdy stary zapis trzeba przerobić. Nowe pole,
- * którego brak daje bezpieczną wartość (np. `demonstrativesSeen`), jej nie zmienia.
+ * którego brak daje bezpieczną wartość (np. `demonstrativesSeen` albo `forge`), jej nie zmienia.
  */
 export const SAVE_VERSION = 7;
 
@@ -50,6 +52,10 @@ export interface SaveData {
   demonstrativesSeen: boolean;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
+  /** Album kart, stojak, rozbudowa i powtórki kuźni (W-131). */
+  forge: ForgeSave;
+  /** Czy gracz widział już samouczek kuźni (W-132). */
+  forgeTutorialSeen: boolean;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
   days: DaysMap;
 }
@@ -70,6 +76,8 @@ export function createEmptySave(): SaveData {
     mineTutorialSeen: false,
     demonstrativesSeen: false,
     mine: createEmptyMineSave(),
+    forge: createEmptyForgeSave(FORGE_DATA),
+    forgeTutorialSeen: false,
     days: {},
   };
 }
@@ -223,6 +231,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     value.version !== 4 &&
     value.version !== 5 &&
     value.version !== 6 &&
+    value.version !== 7 &&
     value.version !== SAVE_VERSION
   ) {
     return createEmptySave();
@@ -253,6 +262,9 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     mineTutorialSeen: value.mineTutorialSeen === true,
     demonstrativesSeen: value.demonstrativesSeen === true,
     mine: legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7),
+    // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.
+    forge: sanitizeForgeSave(value.forge, FORGE_DATA),
+    forgeTutorialSeen: value.forgeTutorialSeen === true,
     days: sanitizeDays(value.days),
   };
 }

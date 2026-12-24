@@ -74,7 +74,10 @@ describe('teksty ekranów', () => {
     const forbidden = ['pytanie', 'błąd', 'wynik'];
     const problems: string[] = [];
 
+    // „Pytanie” to w kuźni nazwa formy gramatycznej, a nie pytanie do gracza (UI.md 5.7).
+    const grammar = ['forge.form.question', 'forge.forms.question'];
     for (const [key, map] of Object.entries(data.texts)) {
+      if (grammar.includes(key)) continue;
       for (const [lang, value] of Object.entries(map)) {
         if (lang !== 'pl' || typeof value !== 'string') continue;
         const lower = value.toLowerCase();

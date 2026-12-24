@@ -412,7 +412,7 @@ describe('postęp kopalni w rozdziałach (W-118)', () => {
       }),
     );
     const save = loadSave(storage);
-    expect(save.version).toBe(7);
+    expect(save.version).toBe(SAVE_VERSION);
     expect(save.records.longestCombo).toBe(9);
     expect(save.words.jacket?.stage).toBe('known');
     expect(save.days).toEqual({ '2026-12-23': 3 });

@@ -94,7 +94,7 @@ Kolejność: 2.39 → 2.40 → 2.42 → 2.43 → 2.44 → 2.41, każde na osobne
 
 ## Rozdziały gry
 
-Kolejność: 2.48 → 2.49 → 2.50. Zrobione razem w jednym pull requeście, każde zadanie w osobnym commicie.
+Kolejność: 2.48 → 2.49 → 2.50. Zrobione razem w jednym pull requeście.
 
 - [x] 2.48 Rozdziały, logika bez nowych ekranów, dwa commity. **(1)** Pole `chapter` w `settings.ts`, funkcje słówek i zdań według rozdziału w `gameData.ts` zamiast stałych, wspólne losowanie 3:1 dla `BattleScene.ts` i `mine.ts`, pole `thing` w `types.ts`, poziomy 6–10, długie napisy. → W-116 (zapis), W-117. **(2)** Postęp kopalni osobno dla rozdziałów, migracja zapisu, warunek warsztatu. → W-118. Bez wyboru na ekranie gra dalej jest w rozdziale 3, ale dochodzą powtórki z rozdziałów 0–2.
 - [x] 2.49 Wybór rozdziału: przycisk na górnym pasku w `menuLayout.ts` i `MenuScene.ts`, okienko `src/ui/chapterPicker.ts` (`ModalPanel`) z układem w `src/systems/chapterLayout.ts`, nazwy w `texts.json`, testy. Po 2.48. → W-116
@@ -102,6 +102,21 @@ Kolejność: 2.48 → 2.49 → 2.50. Zrobione razem w jednym pull requeście, ka
 - [x] 2.51 Poprawki po próbie: nazwy zestawów zamiast numerów rozdziałów, czekanie na koniec wymowy (`src/ui/speakThen.ts`), kupione ulepszenia w czasie wyprawy (`src/ui/mineUpgradeBadges.ts`), rysy obok siebie. Zrobione przez Claude. → W-116, W-120
 - [x] 2.52 Słówka z `docs/SLOWNICTWO.md` w `words.json` (57 nowych) i test zgodności obu list. Zrobione przez Claude. → W-121
 - [x] 2.53 Animowana lekcja this / that / these / those (`src/systems/grammarLesson.ts`, `src/ui/grammarLesson.ts`). Zrobione przez Claude. → W-122
+
+## Kuźnia
+
+Zadania 2.54–2.60 zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeście.
+2.61 dopiero po próbie z graczem. Dane i rysunki są gotowe: `src/data/forge.json`, `src/data/forgeSentences.json`, `public/assets/forge/`.
+Nie zmieniaj ich i nie otwieraj `forgeSentences.json` w całości, wystarczy początek.
+
+- [x] 2.54 Kucie, logika bez ekranu: typy, wczytanie obu plików w `gameData.ts` ze sprawdzeniem danych, nowy `src/systems/forge.ts` (wybór zdań, płytki, dobra kolejność, żużel, ciepło, miech, hartowanie, wynik kucia), testy. Czas i losowanie podawane z zewnątrz. → W-123–W-127
+- [x] 2.55 Album, rozbudowa i zapis, logika, dwa commity. **(1)** `cardWithQuality`, odkrywanie kart, zakup jakości, stojak, medal, wspólna część warsztatów z `workshop.ts`. → W-128–W-130. **(2)** pole `forge` w zapisie, powtórki, gra `forge` w `GAME_IDS`. → W-131
+- [x] 2.56 Ekran kucia: `src/scenes/ForgeScene.ts` (zarejestruj scenę), układ w `src/systems/forgeLayout.ts`, tło w `src/ui/forgeBackdrop.ts`, kucie i hartowanie w `src/ui/forgeWorkView.ts`, wynik w `src/ui/forgeResultView.ts`, teksty, testy układu 960, 1168 i 1280 px. Najdłuższe zdanie ma 7 słów. Wygląd: UI.md 5.7. → W-101, W-123–W-127
+- [x] 2.57 Album i rozbudowa, ekrany: `src/ui/forgeAlbumView.ts` jako pierwszy ekran kuźni, stojak, okienko rozbudowy na wspólnym `src/ui/upgradePanel.ts`, testy układu. Po otwarciu okienka wywołaj jego układ. → W-128–W-130
+- [x] 2.58 Karty z kuźni na arenie: talia ze stojakiem w `deck.ts` i `BattleScene.ts`, jakość kart z nagrody, kolor ramki w `cardView.ts`, testy. → W-129
+- [x] 2.59 Kuźnia na mapie i w „Postępach”: liczby i lista drzew z UI.md 5.8, wpis w `games.json`, pole kuźni w `MenuScene.ts`, album i medal w `StatsScene.ts`, testy. → W-131, W-133
+- [x] 2.60 Samouczek i dźwięki: strony z UI.md 5.7 na wspólnym kodzie z samouczkiem kopalni, `bellows` i `quench` w `tools/make-sfx.mjs` (istniejące WAV bez zmian), CREDITS.md, testy. → W-132
+- [ ] 2.61 Zamówienia. Najpierw Michał i Claude dopisują szczegóły po próbie. → W-134
 
 ## Nowe wymagania
 

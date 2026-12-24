@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { chapterName } from '../systems/chapterText';
 import { stepChapter } from '../systems/chapters';
-import { chapterWords } from '../systems/gameData';
+import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
+import { FORGE_DATA, chapterWords } from '../systems/gameData';
 import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
@@ -180,15 +181,22 @@ export class StatsScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setPadding(2)
       .setDepth(10);
-    const recordKeys = ['stats.arenaStreak', 'stats.mineLevel', 'stats.mineMedal', 'stats.ore'];
+    const recordKeys = [
+      'stats.arenaStreak',
+      'stats.mineLevel',
+      'stats.mineMedal',
+      'stats.ore',
+      'stats.forgeAlbum',
+      'stats.forgeMedal',
+    ];
     this.recordLabels = recordKeys.map((key) =>
-      crispText(this, 0, 0, text(key), bodyStyle(24, RECORD_LABEL, { align: 'left' }))
+      crispText(this, 0, 0, text(key), bodyStyle(23, RECORD_LABEL, { align: 'left' }))
         .setOrigin(0, 0.5)
         .setPadding(2)
         .setDepth(10),
     );
     this.recordValues = recordKeys.map(() =>
-      crispText(this, 0, 0, '', bodyStyle(24, RECORD_VALUE, { align: 'right' }))
+      crispText(this, 0, 0, '', bodyStyle(23, RECORD_VALUE, { align: 'right' }))
         .setOrigin(1, 0.5)
         .setPadding(2)
         .setDepth(10),
@@ -284,6 +292,8 @@ export class StatsScene extends Phaser.Scene {
       String(mine.deepestLevel),
       text(`stats.medal.${mine.bestMedal}`),
       String(mine.ore),
+      text('stats.albumValue', albumProgress(this.save.forge, FORGE_DATA)),
+      text(`stats.medal.${forgeMedal(this.save.forge, FORGE_DATA)}`),
     ];
     for (let index = 0; index < this.recordValues.length; index += 1) {
       this.recordValues[index]!.setText(values[index] ?? '');

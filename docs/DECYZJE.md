@@ -6,6 +6,12 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Kuźnia teraz, bez czekania na test kopalni z graczem** (W-101, W-123–W-134). *Powód:* zlecenie Michała:
+  projekt kuźni z rozbudową jak w warsztacie i nowymi mechanikami. Zmienia zapis „nie wdrażać przed testem”
+  tylko dla kuźni; przystań, stragan i wioska dalej czekają.
+- **Grafika kuźni zaakceptowana; kuźnię koduje Claude** (wyjątek od zasady „koduje Hermes”). *Powód:* decyzja Michała.
+- **W kuźni układa się całe zdania, a nieudane kucie nic nie kosztuje** (W-101, W-123). *Powód:* kopalnia
+  ćwiczy pojedyncze słowa, brakuje szyku, przeczeń i pytań. Czas ma dawać emocje, a nie karę.
 - **Gramatykę tłumaczą krótkie animowane lekcje, pierwsza: this / that / these / those** (W-122). *Powód:*
   decyzja Michała po podglądzie; lekcja stoi tuż przed miejscem, gdzie gra o to pyta.
 - **Słówka w grze są takie same jak w `SLOWNICTWO.md`** (W-121). *Powód:* decyzja Michała; test pilnuje,

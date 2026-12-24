@@ -133,7 +133,7 @@ export function layoutMenu(
   );
 
   const count = Math.max(0, Math.floor(cardCount));
-  const rows = count === 0 ? 0 : count <= 2 ? 1 : Math.ceil(count / 3);
+  const rows = count === 0 ? 0 : count <= 3 ? 1 : Math.ceil(count / 3);
   const columns = count === 0 ? 0 : Math.ceil(count / Math.max(1, rows));
   const availableWidth = safeRight - safeLeft;
   const gridAreaTop = topBar.y + topBar.height + 24;
@@ -143,7 +143,7 @@ export function layoutMenu(
   let cardWidth = CARD_MAX_WIDTH;
   if (columns > 0) {
     const fit = Math.floor((availableWidth - GAP * (columns - 1)) / columns);
-    cardWidth = Math.max(CARD_MIN_WIDTH, Math.min(CARD_MAX_WIDTH, fit));
+    cardWidth = Math.max(CARD_MIN_WIDTH, Math.min(count > 2 ? 320 : CARD_MAX_WIDTH, fit));
   }
   let cardHeight = CARD_PREFERRED_HEIGHT;
   if (rows > 0) {

@@ -25,6 +25,11 @@ Do repozytorium trafiły tylko pliki PNG (kafelki) i tekst licencji; pliki źró
 | `public/assets/kenney-tiny-dungeon/` | `Tiles/*.png` (132 kafelki 16×16), `Tilemap/tilemap.png`, `Tilemap/tilemap_packed.png` | Kenney | CC0 1.0 | https://kenney.nl/assets/tiny-dungeon |
 | `public/assets/kenney-tiny-town/` | `Tiles/*.png` (132 kafelki 16×16), `Tilemap/tilemap.png`, `Tilemap/tilemap_packed.png` | Kenney | CC0 1.0 | https://kenney.nl/assets/tiny-town |
 
+## Grafiki kuźni (`public/assets/forge/`)
+
+Tło, ogień, rysunki ulepszeń i budynek na mapie (`forge-backdrop.png`, `forge-fire.png`, `forge-upgrades.png`,
+`forge-house.png`): English Quest, własne, CC0.
+
 Mapa wyspy na ekranie wyboru i rekwizyty w kopalni używają arkuszy `Tilemap/tilemap_packed.png`
 z obu paczek (Kenney, CC0). Teren wyspy, góry, ściany kopalni i skały rysuje kod gry
 (`src/systems/worldMapArt.ts`, `src/systems/mineArt.ts`; English Quest, własne, CC0).
@@ -62,6 +67,8 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/flight.wav` | efekt „odlot” | English Quest (własne) | CC0 |
 | `public/assets/sfx/hit.wav` | uderzenie młota w dobrą skałę | English Quest (własne) | CC0 |
 | `public/assets/sfx/hitDull.wav` | uderzenie młota w złą skałę | English Quest (własne) | CC0 |
+| `public/assets/sfx/bellows.wav` | podmuch miecha w kuźni | English Quest (własne) | CC0 |
+| `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | English Quest (własne) | CC0 |
 
 ## Głosy wrogów (`public/assets/voices/`)
 

@@ -5,6 +5,7 @@ import {
   NO_STATS_INSETS,
   RIGHT_PANEL_WIDTH,
   TILE_MIN_WIDTH,
+  RECORD_ROWS,
   WEEK_BAR_EMPTY,
   WEEK_BAR_MAX,
   WEEK_BAR_WIDTH,
@@ -150,7 +151,7 @@ describe('layoutStats (W-110)', () => {
         });
 
         it('rekordy mają cztery rzędy w panelu', () => {
-          expect(layout.recordRows).toHaveLength(4);
+          expect(layout.recordRows).toHaveLength(RECORD_ROWS);
           for (const row of layout.recordRows) {
             expect(row.x).toBeGreaterThanOrEqual(layout.recordsPanel.x);
             expect(right(row)).toBeLessThanOrEqual(right(layout.recordsPanel));

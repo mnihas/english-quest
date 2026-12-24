@@ -264,10 +264,8 @@ z przyszłości liczy się jak dzisiejsza):
 | opanowane | Opanowane! | Mastered! |
 | pomyłka dzisiaj | Dziś była pomyłka. Traf to słowo jutro. | You missed it today. Get it right tomorrow. |
 | nowe | Traf to słowo raz w dowolnej grze. | Get this word right once in any game. |
-| utrwalone, trafione tylko w kopalni, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro na arenie. | To master it, get it right tomorrow in the arena. |
-| utrwalone, trafione tylko w kopalni | Do opanowania: traf to słowo na arenie. | To master it, get it right in the arena. |
-| utrwalone, trafione tylko na arenie, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w kopalni. | To master it, get it right tomorrow in the mine. |
-| utrwalone, trafione tylko na arenie | Do opanowania: traf to słowo w kopalni. | To master it, get it right in the mine. |
+| utrwalone, trafione tylko w jednej grze, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w innej grze. | To master it, get it right tomorrow in another game. |
+| utrwalone, trafione tylko w jednej grze | Do opanowania: traf to słowo w innej grze. | To master it, get it right in another game. |
 | poznane albo utrwalone, stopień zmieniony dzisiaj | Dziś już awansowało. Traf je jutro. | It moved up today. Get it right tomorrow. |
 | pozostałe | Traf to słowo jeszcze raz. | Get this word right once more. |
 
@@ -361,6 +359,133 @@ gdy jest zdobyty. Węższy panel: kafle i odstępy zmniejszają się równo (kaf
 | 7 | Mój dzień | My day |
 | 8 | Miasto i przygody | Town and adventures |
 
+### 5.7 Kuźnia (W-101)
+
+Współrzędne w 960×540. Na szerszym ekranie środek (x = 480) jest na środku ekranu, a elementy opisane
+jako „lewy” i „prawy brzeg” trzymają się marginesów iPhone'a. Napisy VT323, tytuły Press Start 2P 24 px.
+
+**Rysunki** (`public/assets/forge/`, skala 3, bez wygładzania):
+
+| Plik | Rozmiar | Jak użyć |
+|---|---|---|
+| `forge-backdrop.png` | 428×240 | tło, środek x = 214 pliku na środku ekranu, góra na 0; poza nim kolor `#1a1220` |
+| `forge-fire.png` | 3 klatki 46×34 | ogień w palenisku: lewy górny róg 66, 192; klatka co 140 ms |
+| `forge-upgrades.png` | 3×4 pola 24×24 | kolumny: miech, palenisko, stojak; wiersze: poziom 0–3 |
+| `forge-house.png` | 68×80 | budynek na mapie (5.8) |
+
+**Kucie:**
+
+| Element | x, y, szerokość × wysokość | Wygląd |
+|---|---|---|
+| Wyjście | lewy brzeg + 12, 10, 56×56 | `PixelButton`, strzałka w lewo rysowana w kodzie |
+| Karta i jakość | lewy brzeg + 80, 10, 300×56 | tło `#14121f` 0.85, „Kuję: Iskry” w kolorze drużyny, pod spodem „na brąz” |
+| Postęp | prawy brzeg − 312, 10, 300×56 | 5 kwadratów 26×28 i koło (hartowanie) co 34 px: gorące `#ff9a3d`, wystygłe `#6b7a94`, bieżące `#ffd166` z białą ramką, reszta `#3a3358`; po prawej „gorące 2 z 3” (licznik staje na potrzebnej liczbie) |
+| „?” i głośnik | prawy brzeg − 368 i − 424, 14, 48×48 | samouczek i wyciszenie |
+| Tablica | 265, 80, 430×96 | drewno `#7d492e`/`#c98450`, środek `#2b2338`, zdanie 32 px (dłuższe niż 32 znaki w 2 liniach 26 px) |
+| Forma | 370, 72, 220×28 | tło w kolorze drużyny, napis `#14121f` |
+| Pasek ciepła | 310, 188, 340×24 | od `#7a2226` przez `#c0412c`, `#ff8a3d` i `#ffd166` do `#fff3c4`, skraca się od prawej |
+| Napis pod paskiem | 310, 216, 340×24 | 22 px, `#ffd9a8` |
+| Żelazo | 210, 266, 540×54 | słowa 32 px od lewej, wolne miejsca to kreski 52×5; żużlu nie liczymy do miejsc |
+| Bohater | 296, 350, 64×64 | kafelek dungeon 85, młot (117) po prawej ręce, zamach 200 ms jak kilof |
+| Miech | lewy brzeg + 12, 330, 150×84 | rysunek 60×60, „Miech”, „1 z 2”; pod ramką „rozgrzej i posłuchaj” |
+| Płytki | środek, y 452 (jeden rząd) albo 426 i 480 (dwa), wysokość 50 | szerokość = napis + 36, min. 76, odstęp 12; drugi rząd, gdy razem ponad 720; pod nimi tło `#14121f` 0.8, 740 szerokości |
+
+Kolory płytki: góra `#c6cede`, środek `#a4aec4`, dół `#5e667c`, ramka `#1a1220`, napis `#1a1220` 32 px.
+Użyta ma przezroczystość 0.18, podpowiadana ramkę 4 px `#ffd166` z poświatą, żużel `#d46a7c`.
+
+| Ciepło | Żelazo (góra, środek) | Napis pod paskiem (PL / EN) |
+|---|---|---|
+| od 75% | `#fff6cf`, `#ffe27a` | Kuj, póki gorące! / Strike while it's hot! |
+| od 50% | `#ffd98a`, `#ffab3d` | Kuj, póki gorące! / Strike while it's hot! |
+| od 25% | `#ff9a4a`, `#e8602a` | Stygnie! Kuj dalej. / Cooling down! Keep going. |
+| powyżej 0 | `#c0412c`, `#8a2a26` | Stygnie! Kuj dalej. / Cooling down! Keep going. |
+| 0 | `#6b687c`, `#4c5368` | Żelazo wystygło. Dokończ na spokojnie. / The iron is cold. Take your time. |
+
+Napis na żelazie: `#3a1a08`, a poniżej 25% `#ffe3d0`. Iskry: 9 kwadratów `#ffd166` i `#fff6cf` nad żelazem, 250 ms.
+
+**Hartowanie:** ta sama tablica z napisem „Hartowanie” i zdaniem z luką; bez paska ciepła, żelaza, miecha
+i płytek. Karta 92×112 nad beczką (719, 92), po dobrej odpowiedzi zjeżdża 60 px do wody i leci para
+(kwadraty 12–20 px, `#e8f4ff`). Bohater 640, 310. Cztery odpowiedzi 308×54: x 164 i 488, y 412 i 474.
+
+**Wynik:** przyciemnione tło 0.6, panel 150, 46, 660×448. Po lewej karta 164×226 (218, 134), po prawej wiersze
+26 px: gorące zdania, zmiana działania karty („2”, trójkąt, „3”), zapłacona ruda, ile zostało, do 2 zdań do powtórki.
+Przyciski 270×68 na y 444: „Kuj dalej” (żółty) i „Album”. Po nieudanym kuciu zamiast karty wystygłe żelazo, „Ruda zostaje”
+i przycisk „Jeszcze raz”.
+
+**Album** (tło przyciemnione 0.72): wyjście jak w kuciu, tytuł „Kuźnia” 84 od lewego brzegu, „Ruda: 240” 30 px, „?” i przycisk
+„Rozbudowa” 170×56 przy prawym brzegu. Wiersze drużyn na y 80, 222, 364: po lewej (x 20, szer. 112) nazwa drużyny i forma,
+karty 102×132 od x 136 co 110. Karta: pasek drużyny 26 px (nazwa 20 px; w 2 liniach 38 px), rysunek 48×48, na dole
+trzy kwadraciki 18×14 jakości. Ramka 4 px: brąz `#c97b3f`, srebro `#c6d2e6`, złoto `#ffc53d`, niewykuta `#4a4270` z szarym
+rysunkiem; „?” ma przezroczystość 0.75. Wybrana ma dodatkową ramkę `#ffd166`. Po prawej panel karty 696, 80, 244×274
+i stojak 696, 364, 244×142 z miejscami 64×98 co 74 px; zamknięte miejsce ma przerywaną ramkę i cenę.
+
+**Rozbudowa:** okienko jak warsztat (5.5), tytuł „Rozbudowa kuźni”, rysunki 96×96 z `forge-upgrades.png`.
+
+| Ulepszenie | Nazwa | Opis | Wartości |
+|---|---|---|---|
+| hearth | Palenisko / Hearth | Żelazo stygnie wolniej: / Iron cools slower: | +0%, +20%, +40%, +60% |
+| bellows | Miech / Bellows | Rozgrzania w jednym kuciu: / Reheats per forging: | 1, 2, 3 |
+| rack | Stojak / Rack | Kute karty na arenie: / Forged cards in the arena: | 1, 2, 3 |
+
+**Teksty:**
+
+| Po polsku | Po angielsku |
+|---|---|
+| Kuźnia | Forge |
+| Album: {n} z {all} | Album: {n} of {all} |
+| Kuję: {card} / na brąz, na srebro, na złoto | Forging: {card} / bronze, silver, gold |
+| gorące {n} z {need} | hot {n} of {need} |
+| Zdanie / Przeczenie / Pytanie | Sentence / Negative / Question |
+| Zdania / Przeczenia / Pytania (album) | Sentences / Negatives / Questions |
+| rozgrzej i posłuchaj | heat up and listen |
+| Żużel: to słowo nie pasuje | Slag: this word doesn't fit |
+| Hartowanie / Dobra odpowiedź hartuje kartę | Quenching / The right answer hardens the card |
+| Brązowa karta! / Srebrna karta! / Złota karta! | Bronze card! / Silver card! / Gold card! |
+| Prawie! Ruda zostaje. | Almost! You keep your ore. |
+| Do powtórki wróci: | Coming back to practise: |
+| Kuj dalej / Jeszcze raz / Album | Keep forging / Try again / Album |
+| Kuj: {cost} | Forge: {cost} |
+| Stojak: {n} (1 miejsce, 2 miejsca, 3 miejsca) | Rack: {n} (1 slot, 2 slots, 3 slots) |
+| Karty ze stojaka zastępują Uderzenia na arenie | Rack cards replace Strikes in the arena |
+| Przerwać kucie? Ruda zostaje. / Kuj dalej / Wyjdź | Stop forging? You keep your ore. / Keep forging / Leave |
+
+„Pytanie” jest tu nazwą formy gramatycznej, więc W-25 tego nie zabrania.
+
+**Samouczek** (układ jak 5.3): każda strona ma obrazek z tych samych rysunków i jedno zdanie.
+
+| Strona | Po polsku | Po angielsku |
+|---|---|---|
+| 1 | Przeczytaj polskie zdanie i dotykaj angielskich słów po kolei. | Read the Polish sentence and tap the English words in order. |
+| 2 | Zdążysz, zanim żelazo wystygnie? Wtedy zdanie jest gorące! | Finish before the iron gets cold and the sentence is hot! |
+| 3 | Miech rozgrzewa żelazo i czyta całe zdanie. | The bellows heat the iron and read the sentence aloud. |
+| 4 | Zbierz {need} gorące z {all}, a karta będzie brązowa. | Get {need} hot out of {all} to forge a bronze card. |
+| 5 | Postaw kartę na stojaku i zabierz ją na arenę. | Put the card on the rack and take it to the arena. |
+
+### 5.8 Mapa z trzema grami (W-133)
+
+Liczby sprawdzone w próbnej wersji: wszystkie testy mapy przechodzą. Pliki `worldMapArt.ts` i `worldMap.ts`:
+
+- `WORLD_DOORS`: arena x 109, forge x 214, mine x 331; `ARENA_X` 61.
+- `PEAKS`: `[296, 58, 30]`, `[370, 54, 26]`, `[334, 94, 46]`; każdy punkt `ORE_SPOTS` 48 w prawo.
+- `shore`: szerokość wyspy 200 zamiast 184; droga `onPath` od x 40 do 396.
+- Usuń oba domy (`houseTiles`) i ich dym. `forge-house.png` w 180, 65; dym w 233, 64.
+- `DETAILS`: town 83 w 266, 124; town 57 w 38, 134; town 29 w 160, 104; town 106 w 384, 134; dungeon 82 w 252, 130; bez town 104.
+- `HERO_HOME`: x 169, y `WORLD_GROUND_Y` − 2.
+- `menuLayout.ts`: do 3 pól w jednym rzędzie, przy trzech polach szerokość najwyżej 320.
+- `games.json`: kuźnia między areną i kopalnią, ikona `kenney-tiny-dungeon/Tiles/tile_0117.png`.
+- Nowa lista `trees` w `worldTrees.json`:
+
+```json
+    ["tallGreen", 46, 70], ["smallGold", 80, 58], ["round", 92, 56], ["tallGreen", 104, 56],
+    ["smallGreen", 118, 56], ["tallGold", 138, 54], ["round", 152, 60], ["tallGreen", 168, 56],
+    ["smallGreen", 186, 58], ["round", 250, 56], ["smallGold", 268, 58], ["smallGreen", 286, 60],
+    ["tallGreen", 264, 88], ["round", 250, 92], ["tallGreen", 166, 92], ["smallGold", 254, 112],
+    ["smallGreen", 34, 86], ["tallGreen", 46, 112], ["round", 32, 108], ["round", 390, 84],
+    ["smallGreen", 394, 102], ["smallGold", 82, 172], ["tallGreen", 44, 184], ["round", 60, 190],
+    ["smallGreen", 32, 170], ["tallGreen", 368, 186], ["round", 128, 214],
+    ["smallGold", 146, 216], ["smallGold", 378, 78]
+```
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
@@ -392,3 +517,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Przycisk „Rozdział 3” i okienko „Wybierz rozdział” na ekranie głównym; w „Postępach” strzałki rozdziałów, strony kafelków i napisy w 2 liniach | gracz ćwiczy temat, który ma teraz w szkole (W-116, W-119) |
 | 2026-12-24 | Nazwy zestawów („Jedzenie”) zamiast „Rozdział 6” na mapie, w okienku wyboru i w „Postępach”; w kopalni rysy obok siebie, kupione ulepszenia pod bohaterem, dobra odpowiedź w zielonej ramce do końca wymowy | numer nic nie mówi graczowi, rysy były rozrzucone po belce, następne słowo zagłuszało wymowę (W-116, W-120) |
 | 2026-12-24 | Animowana lekcja this / that / these / those przed pierwszym takim pytaniem w kopalni i pod przyciskiem w „Jak grać?” | ruch pokazuje różnicę blisko i daleko, jeden i kilka, lepiej niż opis (W-122) |
+| 2026-12-24 | Kuźnia na mapie między areną i kopalnią, bez dwóch domów; w „Postępach” 6 rekordów (album i medal kuźni), wiersze po 25 px | nowa mini gra (W-101, W-133) |

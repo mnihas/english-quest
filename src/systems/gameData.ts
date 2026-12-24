@@ -9,6 +9,8 @@ import rawArenaArt from '../data/arenaArt.json';
 import rawDeck from '../data/deck.json';
 import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
+import rawForge from '../data/forge.json';
+import rawForgeSentences from '../data/forgeSentences.json';
 import rawGames from '../data/games.json';
 import rawMine from '../data/mine.json';
 import rawMineRooms from '../data/mineRooms.json';
@@ -19,12 +21,16 @@ import rawWorldTrees from '../data/worldTrees.json';
 import { parseArenaArt } from './arenaArt';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
+import { parseForge, parseForgeSentences } from './forgeData';
 import { parseMineRooms } from './mineArt';
 import type {
   ArenaArtData,
   DeckData,
   EffectsData,
   EnemiesData,
+  ForgeData,
+  ForgeSentence,
+  ForgeSentencesData,
   GameEntry,
   GamesData,
   MineData,
@@ -156,4 +162,18 @@ const SENTENCES_DATA = rawSentences as unknown as SentencesData;
 /** Zdania z luką do kopalni: wybrany rozdział i wszystkie wcześniejsze (W-117). */
 export function sentencesUpToChapter(chapter: number): Sentence[] {
   return SENTENCES_DATA.sentences.filter((sentence) => sentence.unit <= chapter);
+}
+
+/** Liczby kuźni z `forge.json`, sprawdzone przy starcie (W-101). */
+export const FORGE_DATA = parseForge(rawForge as unknown as ForgeData, CARDS);
+
+/** Zdania do kucia z `forgeSentences.json`, sprawdzone przy starcie (W-123). */
+export const FORGE_SENTENCES = parseForgeSentences(
+  rawForgeSentences as unknown as ForgeSentencesData,
+  ALL_WORDS,
+);
+
+/** Zdania do kucia: wybrany rozdział i wszystkie wcześniejsze. */
+export function forgeSentencesUpToChapter(chapter: number): ForgeSentence[] {
+  return FORGE_SENTENCES.filter((sentence) => sentence.unit <= chapter);
 }

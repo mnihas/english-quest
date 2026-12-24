@@ -53,6 +53,7 @@ import type { Question } from '../systems/questions';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
+import { forgedCard, rackCards } from '../systems/forgeAlbum';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { addRightAnswer } from '../systems/stats';
@@ -287,7 +288,12 @@ export class BattleScene extends Phaser.Scene {
     this.chapter = getChapter();
     this.words = wordsUpToChapter(this.chapter);
     this.battle = createBattle({ enemies: ENEMIES });
-    this.deck = createDeck(CARDS, STARTING_DECK, this.rng);
+    this.deck = createDeck(
+      CARDS,
+      STARTING_DECK,
+      this.rng,
+      rackCards(this.save.forge, CARDS),
+    );
     this.runStartedAt = this.time.now;
 
     this.backdrop = new ArenaBackdrop(this);
@@ -1452,7 +1458,9 @@ export class BattleScene extends Phaser.Scene {
       .setColor(FEEDBACK_GOOD)
       .setVisible(true);
 
-    this.rewardCards = pickRewardCards(this.rng, CARDS, STARTING_DECK);
+    this.rewardCards = pickRewardCards(this.rng, CARDS, STARTING_DECK).map((card) =>
+      forgedCard(this.save.forge, card),
+    );
     this.renderReward();
     this.updateStatus();
     this.layout();
