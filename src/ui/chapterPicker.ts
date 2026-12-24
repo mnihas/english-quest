@@ -28,15 +28,14 @@ interface ChapterTile {
   readonly chapter: number;
   readonly root: Phaser.GameObjects.Container;
   readonly graphics: Phaser.GameObjects.Graphics;
-  readonly number: Phaser.GameObjects.Text;
   readonly name: Phaser.GameObjects.Text;
   readonly mastered: Phaser.GameObjects.Text;
   readonly bar: RealmBar;
 }
 
 /**
- * Okienko „Wybierz rozdział” (W-116): 9 kafli z tematami, paskiem krainy
- * i medalem kopalni. Dotknięcie kafla od razu wybiera rozdział i zamyka okienko.
+ * Okienko „Wybierz zestaw” (W-116): 9 kafli z tematami, paskiem krainy
+ * i medalem kopalni. Dotknięcie kafla od razu wybiera zestaw i zamyka okienko.
  */
 export class ChapterPicker {
   private readonly modal: ModalPanel;
@@ -113,7 +112,6 @@ export class ChapterPicker {
 
       tile.root.setPosition(r.x, r.y);
       placeTopLeftHitArea(tile.root, r.width, r.height);
-      tile.number.setPosition(l.tileNumber.x, l.tileNumber.y);
       tile.name
         .setText(name)
         .setFontSize(fitLineSize(name, l.tileName.width - 4, 25))
@@ -144,20 +142,17 @@ export class ChapterPicker {
 
   private makeTile(chapter: number): ChapterTile {
     const graphics = this.scene.add.graphics();
-    const number = crispText(this.scene, 0, 0, String(chapter), titleStyle(24))
-      .setOrigin(0, 0)
-      .setPadding(2);
     const name = crispText(this.scene, 0, 0, '', bodyStyle(25)).setOrigin(0, 0).setPadding(2);
     const mastered = crispText(this.scene, 0, 0, '', bodyStyle(22, TEXT_COLORS.version))
       .setOrigin(0, 0)
       .setPadding(2);
     const root = this.scene.add
-      .container(0, 0, [graphics, number, name, mastered])
+      .container(0, 0, [graphics, name, mastered])
       .setDepth(DEPTH + 2);
     placeTopLeftHitArea(root, 1, 1);
     root.on(Phaser.Input.Events.POINTER_UP, () => this.choose(chapter));
     const bar = new RealmBar(this.scene, DEPTH + 3, { showLabel: false, barHeight: 14 });
-    return { chapter, root, graphics, number, name, mastered, bar };
+    return { chapter, root, graphics, name, mastered, bar };
   }
 
   private choose(chapter: number): void {

@@ -19,6 +19,7 @@ import {
   upgradeDisplayValue,
   upgradeMaxLevel,
   upgradeOffer,
+  upgradeBadges,
   upgradePrice,
 } from '../src/systems/workshop';
 import type { MineUpgrades } from '../src/systems/types';
@@ -144,6 +145,16 @@ describe('liczby kopalni po ulepszeniach (W-111)', () => {
     ]);
     expect([0, 1, 2].map((level) => upgradeDisplayValue(MINE_DATA, 'support', level))).toEqual([
       3, 4, 5,
+    ]);
+  });
+
+  it('w czasie wyprawy widać tylko kupione ulepszenia i ich zysk (W-120)', () => {
+    expect(upgradeBadges(MINE_DATA, upgrades())).toEqual([]);
+    expect(upgradeBadges(MINE_DATA, upgrades({ lamp: 2 }))).toEqual([{ id: 'lamp', level: 2, gain: 4 }]);
+    expect(upgradeBadges(MINE_DATA, upgrades({ pickaxe: 3, lamp: 3, support: 2 }))).toEqual([
+      { id: 'pickaxe', level: 3, gain: 100 },
+      { id: 'lamp', level: 3, gain: 6 },
+      { id: 'support', level: 2, gain: 2 },
     ]);
   });
 });

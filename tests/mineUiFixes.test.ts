@@ -298,9 +298,15 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
           hasTimeLimit: true,
           hasProximity: true,
           prompt: 'kurtka',
+          maxCracks: 5,
         });
         const marks = crackMarks(layout, 5);
         expect(marks, label).toHaveLength(5);
+        // Rysy stoją jedna obok drugiej, a nie po obu stronach belki (W-120).
+        marks.slice(1).forEach((mark, index) => {
+          expect(mark.y).toBe(marks[index]!.y);
+          expect(mark.x - right(marks[index]!)).toBe(6);
+        });
         for (const mark of marks) {
           expect(mark.width).toBe(40);
           expect(mark.height).toBe(28);
@@ -321,6 +327,7 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
       hasTimeLimit: true,
       hasProximity: true,
       prompt: 'kurtka',
+          maxCracks: 5,
     });
     expect(crackMarks(layout, 99)).toHaveLength(5);
   });

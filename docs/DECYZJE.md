@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Gracz widzi nazwy zestawów („Jedzenie”), nie numery rozdziałów** (W-116). *Powód:* decyzja Michała.
+- **Kopalnia czeka na koniec wymowy dobrej odpowiedzi** (W-120, zastępuje „nie zatrzymując zabawy”
+  z W-94). *Powód:* Michał: następne słowo pojawiało się, zanim skończyła się wypowiedź.
 - **Bez informacji o osobie, która gra, w repo; twardszy zakaz dotykania tokenów** (AGENTS.md).
   *Powód:* repo jest publiczne, a zakaz tokenów z 2026-12-20 był zapisany tylko tutaj, nie w AGENTS.md.
   Decyzja Michała po przeglądzie bezpieczeństwa. Wyjątkowo poprawiono też starsze wpisy.

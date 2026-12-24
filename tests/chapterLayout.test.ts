@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import textsData from '../src/data/texts.json';
 import menuScene from '../src/scenes/MenuScene.ts?raw';
 import { CHAPTER_TILE_MIN_WIDTH, layoutChapterPicker } from '../src/systems/chapterLayout';
-import { chapterLabel, chapterName } from '../src/systems/chapterText';
+import { chapterName } from '../src/systems/chapterText';
 import { CHAPTERS } from '../src/systems/chapters';
 import { SUPPORTED_LANGS } from '../src/systems/i18n';
 import { bottom, intersects, right, type Rect } from '../src/systems/layout';
 import { resetSettings, setUiLang } from '../src/systems/settings';
 import { hasText, text } from '../src/systems/texts';
+import { fitTileLabel } from '../src/ui/textStyles';
 
 const INSETS = [
   { top: 0, right: 0, bottom: 0, left: 0 },
@@ -29,7 +31,7 @@ function expectApart(rects: Rect[]): void {
   }
 }
 
-describe('okienko „Wybierz rozdział” (W-116)', () => {
+describe('okienko „Wybierz zestaw” (W-116)', () => {
   for (const width of [960, 1168, 1280]) {
     for (const insets of INSETS) {
       it(`${String(width)} px, margines ${String(insets.left)}: wszystko w panelu i osobno`, () => {
@@ -46,7 +48,7 @@ describe('okienko „Wybierz rozdział” (W-116)', () => {
         expectApart(parts);
         for (const tile of l.tiles) {
           expect(tile.width).toBeGreaterThanOrEqual(CHAPTER_TILE_MIN_WIDTH);
-          const inside = [l.tileNumber, l.tileName, l.tileBar, l.tileMastered, l.tileMedal];
+          const inside = [l.tileName, l.tileBar, l.tileMastered, l.tileMedal];
           for (const part of inside) {
             expectInside(part, { x: 0, y: 0, width: tile.width, height: tile.height });
           }
@@ -81,12 +83,25 @@ describe('okienko „Wybierz rozdział” (W-116)', () => {
     }
   });
 
-  it('rozdział 0 nazywa się „Wstęp”, a pozostałe mają numer', () => {
-    expect(chapterLabel(0)).toBe('Wstęp');
-    expect(chapterLabel(3)).toBe('Rozdział 3');
-    setUiLang('en', null);
-    expect(chapterLabel(0)).toBe('Intro');
-    expect(chapterLabel(8)).toBe('Chapter 8');
+  it('przycisk na mapie i nagłówek „Postępów” mieszczą nazwę zestawu w 2 liniach', () => {
+    for (const lang of SUPPORTED_LANGS) {
+      setUiLang(lang, null);
+      for (const chapter of CHAPTERS) {
+        // Przycisk 150×56 i miejsce między strzałkami 124×44, z zapasem na ramkę.
+        for (const [width, height] of [[134, 48], [120, 44]] as const) {
+          const label = fitTileLabel(chapterName(chapter), width, 26);
+          const lines = label.text.split('\n');
+          expect(lines.length).toBeLessThanOrEqual(2);
+          expect(lines.length * label.size).toBeLessThanOrEqual(height);
+          for (const line of lines) expect(line.length * label.size * 0.4).toBeLessThanOrEqual(width);
+        }
+      }
+    }
+  });
+
+  it('gracz nigdzie nie widzi numeru rozdziału', () => {
+    expect(chapterName(6)).toBe('Jedzenie');
+    expect(JSON.stringify(textsData)).not.toMatch(/rozdzia|chapter \{n\}/i);
   });
 
   it('okienko, ustawienia i start gry nie działają naraz', () => {

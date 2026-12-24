@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { chapterLabel } from '../systems/chapterText';
+import { chapterName } from '../systems/chapterText';
 import { stepChapter } from '../systems/chapters';
 import { chapterWords } from '../systems/gameData';
 import { mineForChapter } from '../systems/mine';
@@ -267,7 +267,6 @@ export class StatsScene extends Phaser.Scene {
   private refreshTexts(): void {
     this.titleText.setText(text('stats.title'));
     this.backButton.setLabel(text('stats.back'));
-    this.headerLeft.setText(chapterLabel(this.chapter));
     this.headerRight.setText(
       text('realm.label', { n: this.counts.mastered, total: this.counts.total }),
     );
@@ -333,7 +332,11 @@ export class StatsScene extends Phaser.Scene {
     ] as const) {
       button.setRect(r.x + r.width / 2, r.y + r.height / 2, r.width, r.height);
     }
-    this.headerLeft.setPosition(l.chapterTitle.x + l.chapterTitle.width / 2, headerCenterY);
+    const chapterLabel = fitTileLabel(chapterName(this.chapter), l.chapterTitle.width - 4, 26);
+    this.headerLeft
+      .setText(chapterLabel.text)
+      .setFontSize(chapterLabel.size)
+      .setPosition(l.chapterTitle.x + l.chapterTitle.width / 2, headerCenterY);
     this.headerRight.setPosition(l.wordsHeader.x + l.wordsHeader.width, headerCenterY);
     this.pagerButton.setVisible(l.pager !== null);
     if (l.pager !== null) {

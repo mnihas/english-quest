@@ -35,6 +35,15 @@ const ELEVATOR_HEIGHT = 64;
 const ELEVATOR_MIN_WIDTH = 320;
 const ELEVATOR_MAX_WIDTH = 380;
 const NEXT_ROCK_HEIGHT = 30;
+/** Rysy pęknięć: jedna obok drugiej na belce, po lewej od lampy (W-120). */
+const CRACK_WIDTH = 40;
+const CRACK_HEIGHT = 28;
+const CRACK_GAP = 6;
+const CRACK_LIMIT = 5;
+/** Kupione ulepszenia pod torami, w lewej kolumnie (W-120). */
+const UPGRADES_TOP_GAP = 32;
+const UPGRADES_HEIGHT = 60;
+const UPGRADE_COLUMNS = 3;
 
 export const MIN_PROMPT_FONT = 34;
 
@@ -42,6 +51,8 @@ export interface MineLayoutOptions {
   rockCount: number;
   hasTimeLimit: boolean;
   hasProximity: boolean;
+  /** Ile pęknięć wytrzymuje strop; tyle miejsca na rysy zostaje obok lampy. */
+  maxCracks?: number;
   /** Bieżący napis na górze (polskie słowo albo zdanie z luką). */
   prompt: string;
 }
@@ -60,6 +71,10 @@ export interface MineLayout {
   oreLine: Rect;
   cracksLine: Rect;
   hero: Rect;
+  /** Miejsca na kupione ulepszenia (rysunek i zysk), od lewej (W-120). */
+  upgrades: Rect[];
+  /** Miejsca na rysy pęknięć, jedno obok drugiego (W-120). */
+  cracks: Rect[];
   lamp: Rect;
   prompt: Rect;
   promptFont: number;
@@ -156,12 +171,36 @@ export function layoutMine(
     HERO_SIZE,
   );
 
+  const upgradeWidth = Math.floor(left.width / UPGRADE_COLUMNS);
+  const upgrades = Array.from({ length: UPGRADE_COLUMNS }, (_, index) =>
+    rect(
+      left.x + index * upgradeWidth,
+      hero.y + hero.height + UPGRADES_TOP_GAP,
+      upgradeWidth,
+      UPGRADES_HEIGHT,
+    ),
+  );
+
   const centerLeft = left.x + left.width + 16;
   const centerWidth = Math.max(1, safeRight - centerLeft);
   const centerX = Math.round(centerLeft + centerWidth / 2);
 
   const lampWidth = Math.min(360, centerWidth);
-  const lamp = rect(centerX - Math.round(lampWidth / 2), contentTop, lampWidth, LAMP_HEIGHT);
+  const crackCount = Math.max(0, Math.min(CRACK_LIMIT, Math.floor(options.maxCracks ?? 3)));
+  const cracks = Array.from({ length: crackCount }, (_, index) =>
+    rect(
+      centerLeft + 12 + index * (CRACK_WIDTH + CRACK_GAP),
+      topBar.y + topBar.height - 2,
+      CRACK_WIDTH,
+      CRACK_HEIGHT,
+    ),
+  );
+  // Gdy rysy nie mieszczą się obok wyśrodkowanej lampy, lampa odsuwa się w prawo.
+  const lampLeft = Math.max(
+    centerX - Math.round(lampWidth / 2),
+    centerLeft + 12 + crackCount * (CRACK_WIDTH + CRACK_GAP) + 4,
+  );
+  const lamp = rect(lampLeft, contentTop, lampWidth, LAMP_HEIGHT);
   const promptTop = lamp.y + lamp.height + 10;
   const prompt = rect(centerLeft, promptTop, centerWidth, PROMPT_HEIGHT);
   const promptFont = fitPromptFont(options.prompt, centerWidth - 12, PROMPT_HEIGHT - 8);
@@ -220,6 +259,8 @@ export function layoutMine(
     oreLine,
     cracksLine,
     hero,
+    upgrades,
+    cracks,
     lamp,
     prompt,
     promptFont,
@@ -655,49 +696,9 @@ export interface TruncatedList {
   lines: string[];
 }
 
-/**
- * Pozycje rys (pęknięć stropu) w układzie kopalni. Rysy są większe i leżą
- * po lewej/prawej stronie lampy, żeby na nią nie nachodzić.
- */
+/** Rysy do narysowania: pierwsze miejsca z układu, jedna obok drugiej (W-120). */
 export function crackMarks(layout: MineLayout, cracks: number): Rect[] {
-  // Podpora stropu pozwala przetrwać do 5 pęknięć (W-111).
-  const count = Math.max(0, Math.min(5, Math.floor(cracks)));
-  const marks: Rect[] = [];
-  const width = 40;
-  const height = 28;
-  const y = layout.topBar.y + layout.topBar.height - 2;
-  const leftStart = layout.prompt.x + 12;
-  const rightEnd = layout.prompt.x + layout.prompt.width - 12;
-  const lampLeft = layout.lamp.x;
-  const lampRight = layout.lamp.x + layout.lamp.width;
-  const gap = 6;
-  let leftSlot = 0;
-  let rightSlot = 0;
-  for (let index = 0; index < count; index += 1) {
-    const leftX = leftStart + leftSlot * (width + gap);
-    const rightX = lampRight + gap + rightSlot * (width + gap);
-    const fitsLeft = leftX + width <= lampLeft - 4;
-    const fitsRight = rightX + width <= rightEnd;
-    const preferLeft = index % 2 === 0;
-    let x: number;
-    if (preferLeft && fitsLeft) {
-      x = leftX;
-      leftSlot += 1;
-    } else if (!preferLeft && fitsRight) {
-      x = rightX;
-      rightSlot += 1;
-    } else if (fitsLeft) {
-      x = leftX;
-      leftSlot += 1;
-    } else if (fitsRight) {
-      x = rightX;
-      rightSlot += 1;
-    } else {
-      continue;
-    }
-    marks.push(rect(x, y, width, height));
-  }
-  return marks;
+  return layout.cracks.slice(0, Math.max(0, Math.floor(cracks)));
 }
 
 /**

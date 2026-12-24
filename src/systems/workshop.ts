@@ -235,6 +235,25 @@ export function upgradeDisplayValue(
   return workshop.support.cracks[safe] ?? 0;
 }
 
+export interface UpgradeBadge {
+  readonly id: UpgradeId;
+  readonly level: number;
+  /** Zysk względem kopalni bez ulepszeń: % rudy, sekundy na słowo, pęknięcia. */
+  readonly gain: number;
+}
+
+/** Kupione ulepszenia do pokazania w czasie wyprawy (W-120); niekupionych nie ma. */
+export function upgradeBadges(
+  config: Pick<MineData, 'lampSeconds' | 'workshop'>,
+  upgrades: MineUpgrades,
+): UpgradeBadge[] {
+  return UPGRADE_IDS.map((id) => {
+    const level = clampUpgradeLevel(upgrades[id], upgradeMaxLevel(config.workshop, id));
+    const gain = upgradeDisplayValue(config, id, level) - upgradeDisplayValue(config, id, 0);
+    return { id, level, gain };
+  }).filter((badge) => badge.level > 0);
+}
+
 /** Czy choć jedno ulepszenie da się teraz kupić (zielony przycisk „Warsztat”). */
 export function canBuyAnyUpgrade(
   config: Pick<MineData, 'workshop'>,

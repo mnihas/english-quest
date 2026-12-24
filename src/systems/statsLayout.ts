@@ -28,7 +28,7 @@ export const TILE_GAP = 5;
 export const TILE_MIN_HEIGHT = 44;
 export const TILE_MAX_HEIGHT = 72;
 export const HINT_LINE_HEIGHT = 29;
-/** Strzałki zmiany rozdziału i miejsce na „Rozdział 3” między nimi (W-119). */
+/** Strzałki zmiany rozdziału i miejsce na nazwę zestawu między nimi (W-119). */
 const ARROW_SIZE = 44;
 const CHAPTER_TITLE_WIDTH = 124;
 /** Przycisk zmiany strony kafelków. */
@@ -55,7 +55,7 @@ export interface StatsLayout {
   recordsPanel: Rect;
   /** Panel „Ten tydzień” (638, 294, 310×234 w 960×540). */
   weekPanel: Rect;
-  /** Wiersz ze strzałkami, „Rozdział 3” i „Opanowane X z Y” na górze panelu słówek. */
+  /** Wiersz ze strzałkami, nazwą zestawu i „Opanowane X z Y” na górze panelu słówek. */
   wordsHeader: Rect;
   /** Legenda z liczbą przy każdym stopniu. */
   legend: Rect;

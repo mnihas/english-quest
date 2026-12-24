@@ -39,6 +39,7 @@ import {
 } from '../systems/mineLayout';
 import { mineSummaryLines } from '../systems/mineSummary';
 import {
+  AFTER_SPEECH_PAUSE_MS,
   COLLAPSE_FALL_MS,
   HIT_FOLLOWUP_MS,
   HIT_SPEECH_DELAY_MS,
@@ -55,12 +56,7 @@ import type { SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import { addRightAnswer } from '../systems/stats';
-import {
-  isSpeechSupported,
-  speakEnglish,
-  cancelSpeech,
-  WORD_RATE_NORMAL,
-} from '../systems/speech';
+import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import type { Sentence, Word } from '../systems/types';
 import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages, countMasteredWords } from '../systems/wordStages';
@@ -69,6 +65,7 @@ import {
   buyUpgrade,
   canBuyAnyUpgrade,
   mineWithUpgrades,
+  upgradeBadges,
   type UpgradeId,
 } from '../systems/workshop';
 import { HERO_TEXTURE } from '../systems/assets';
@@ -78,12 +75,14 @@ import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
 import { MineTutorial } from '../ui/mineTutorial';
 import { MineWorkshop } from '../ui/mineWorkshop';
+import { MineUpgradeBadges } from '../ui/mineUpgradeBadges';
 import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { placeTopLeftHitArea } from '../ui/hitArea';
 import { playSfx } from '../ui/sfxPlayer';
+import { speakThen } from '../ui/speakThen';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   TEXT_COLORS,
@@ -97,6 +96,7 @@ import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
 const BACKGROUND = 0x14121f;
 const ROCK_ACTIVE_BORDER = 0xffd166;
+const ROCK_SOLVED_BORDER = 0x8ef0b0;
 const STONE_COLORS = [0x7b8496, 0x5c6475, 0x969fb0, 0x4a5263];
 const HERO_SCALE = 7;
 const LAMP_WARN_MS = 3000;
@@ -115,6 +115,7 @@ class RockView {
   private pressed = false;
   private level = 1;
   private golden = false;
+  private solved = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -174,8 +175,24 @@ class RockView {
     this.refreshStone();
   }
 
+  /** Dobra odpowiedź: bryła znika, a słowo zostaje w zielonej ramce na czas wymowy (W-120). */
+  markSolved(): void {
+    this.solved = true;
+    this.scene.tweens.killTweensOf(this.stone);
+    this.stone.setAlpha(0);
+    this.root.setAlpha(1);
+    this.draw();
+  }
+
+  /** Pozostałe skały przygasają, żeby było widać dobrą odpowiedź. */
+  dim(): void {
+    this.root.setAlpha(0.4);
+  }
+
   /** Nowa skała wyłania się z ciemności (przezroczystość, bez zmiany miejsca). */
   appear(delay: number): void {
+    this.solved = false;
+    this.draw();
     this.scene.tweens.killTweensOf(this.stone);
     this.stone.setAlpha(0);
     this.scene.tweens.add({ targets: this.stone, alpha: 1, duration: 180, delay });
@@ -222,7 +239,8 @@ class RockView {
     if (this.label.text === '') return;
     this.panel.fillStyle(0x14121f, 0.9);
     this.panel.fillRoundedRect(x, y, plateWidth, plateHeight, 8);
-    this.panel.lineStyle(3, this.pressed ? ROCK_ACTIVE_BORDER : 0x1a1220, 1);
+    const border = this.pressed ? ROCK_ACTIVE_BORDER : 0x1a1220;
+    this.panel.lineStyle(3, this.solved ? ROCK_SOLVED_BORDER : border, 1);
     this.panel.strokeRoundedRect(x, y, plateWidth, plateHeight, 8);
   }
 }
@@ -243,7 +261,8 @@ export class MineScene extends Phaser.Scene {
   private words: readonly Word[] = [];
   private sentences: readonly Sentence[] = [];
   private run: MineRun | null = null;
-  private phase: 'playing' | 'reveal' | 'collapse' | 'summary' = 'playing';
+  /** `speaking`: dobra odpowiedź jest czytana, następne słowo czeka (W-120). */
+  private phase: 'playing' | 'speaking' | 'reveal' | 'collapse' | 'summary' = 'playing';
   private answering = false;
   private settled = false;
   private revealToken = 0;
@@ -269,6 +288,7 @@ export class MineScene extends Phaser.Scene {
   private cracksText!: Phaser.GameObjects.Text;
   private hero!: Phaser.GameObjects.Image;
   private backdrop!: MineBackdrop;
+  private upgradeRow!: MineUpgradeBadges;
   private cracksGraphics!: Phaser.GameObjects.Graphics;
   private lampGraphics!: Phaser.GameObjects.Graphics;
   private promptText!: Phaser.GameObjects.Text;
@@ -382,6 +402,7 @@ export class MineScene extends Phaser.Scene {
       .setDepth(10);
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE).setDepth(5);
+    this.upgradeRow = new MineUpgradeBadges(this);
     this.cracksGraphics = this.add.graphics().setDepth(7);
     this.lampGraphics = this.add.graphics().setDepth(8);
 
@@ -928,27 +949,43 @@ export class MineScene extends Phaser.Scene {
       writeSave(this.save);
     }
 
-    this.run = result.run;
-    this.refreshStatus();
-
     if (correct) {
       playSfx(this, 'hit');
       playSfx(this, 'correct', HIT_FOLLOWUP_MS);
-      const rock = this.currentLayout?.rocks[answeredRound.rocks.findIndex((item) => item.correct)];
+      const solvedIndex = answeredRound.rocks.findIndex((item) => item.correct);
+      const rock = this.currentLayout?.rocks[solvedIndex];
       if (rock !== undefined) {
         this.backdrop.smash(rock.x + rock.width / 2, rock.y + rock.height / 2, result.golden);
       }
-      const spoken = this.answerSpeech(answeredRound, result.correctLabel);
-      this.speakAfterHit(spoken);
       const popup = result.golden
         ? text('mine.goldenPopup', { n: result.oreGained })
         : text('mine.orePopup', { n: result.oreGained });
       this.showFeedback(popup, result.golden ? TEXT_COLORS.title : TEXT_COLORS.good);
-      this.showRound(result.run.round);
-      // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
-      if (result.run.round !== null) this.backdrop.descend();
+
+      // Stan wyprawy zmienia się dopiero po wymowie, razem z nowym słowem (W-120).
+      this.phase = 'speaking';
+      this.elevatorButton.setEnabled(false);
+      this.helpButton.setEnabled(false);
+      this.rockViews.forEach((view, index) => {
+        if (index === solvedIndex) view.markSolved();
+        else view.dim();
+      });
+      const token = this.revealToken + 1;
+      this.revealToken = token;
+      this.speakAfterHit(this.answerSpeech(answeredRound, result.correctLabel), () => {
+        if (token !== this.revealToken) return;
+        this.elevatorButton.setEnabled(true);
+        this.helpButton.setEnabled(true);
+        this.run = result.run;
+        this.showRound(result.run.round);
+        // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
+        if (result.run.round !== null) this.backdrop.descend();
+      });
       return;
     }
+
+    this.run = result.run;
+    this.refreshStatus();
 
     // Zła skała albo koniec lampy: pęknięcie stropu i para słów przez min. 2 s.
     if (timedOut) {
@@ -1024,12 +1061,19 @@ export class MineScene extends Phaser.Scene {
     });
   }
 
-  /** Czyta słowo po dobrej skale 200 ms po dotknięciu, żeby stuk go nie zagłuszył (W-107). */
-  private speakAfterHit(english: string): void {
-    if (isMuted() || !isSpeechSupported()) return;
+  /**
+   * Czyta słowo po dobrej skale 200 ms po dotknięciu, żeby stuk go nie zagłuszył (W-107),
+   * i woła `onDone` po końcu wymowy (W-120). Bez głosu następne słowo jest od razu.
+   */
+  private speakAfterHit(english: string, onDone: () => void): void {
+    if (isMuted() || !isSpeechSupported()) {
+      onDone();
+      return;
+    }
     this.time.delayedCall(HIT_SPEECH_DELAY_MS, () => {
-      if (!this.sys.isActive() || isMuted() || !isSpeechSupported()) return;
-      speakEnglish(english, { rate: WORD_RATE_NORMAL });
+      speakThen(this, english, () => {
+        this.time.delayedCall(AFTER_SPEECH_PAUSE_MS, onDone);
+      });
     });
   }
 
@@ -1367,11 +1411,17 @@ export class MineScene extends Phaser.Scene {
       hasTimeLimit: round?.timeLimitSeconds !== null && round?.timeLimitSeconds !== undefined,
       hasProximity: round?.proximity !== null && round?.proximity !== undefined,
       prompt: round?.prompt ?? '',
+      maxCracks: this.mineConfig().cracksToCollapse,
     });
     this.currentLayout = l;
     const level = this.run?.level ?? 1;
     this.backdrop.layout(l, level, this.run !== null);
     this.backdrop.setPickaxeLevel(this.mine.upgrades.pickaxe);
+
+    this.upgradeRow.layout(
+      l.upgrades,
+      this.run === null ? [] : upgradeBadges(MINE_DATA, this.mine.upgrades),
+    );
 
     this.titleText.setPosition(l.title.x, l.title.y + l.title.height / 2);
     this.recordText
