@@ -224,13 +224,12 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 `{cracks}` = `cracksToCollapse`, `{gold}` = `goldEvery`, `{lamp}` = `lampFrom` z `mine.json`. „połowa” odpowiada `collapseDivisor` 2.
 
-### 5.3.1 Lekcja this / that / these / those (W-122)
+### 5.3.1 Lekcja gramatyki (W-122, W-156)
 
-- **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutGrammarLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/systems/grammarLesson.ts`.
+- **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/data/lessons.json`. To samo w Szkole i w kopalni.
 - **Góra:** zdanie po angielsku VT323 40 px (słowo z lekcji żółte), pod nim objaśnienie 26 px; po prawej „Pomiń” 110×48.
-- **Scenka:** niebo, trawa, bohater po lewej; przedmiot obok niego (blisko) albo po prawej w głębi, w skali 0,6 (daleko). Kilka = trzy sztuki. Przejście trwa 0,9 s.
-- **Dół:** w scenkach „Dalej”, w pytaniach cztery odpowiedzi (dobra zielona, zła czerwona i wyłączona), na końcu „Jeszcze raz” i „Gram!”.
-- **Wejście na żądanie:** przycisk „this / that” 170×46 w wierszu tytułu „Jak grać?”.
+- **Scenka:** 680×248, niebo, trawa, dwa drzewa, na nich postacie i przedmioty z Kenney. Miejsca w `lessons.json` liczone od lewego dolnego rogu. Przejście trwa 0,8 s, postać może skakać albo latać.
+- **Dół:** w scenkach „Dalej”, w zadaniach 2–4 odpowiedzi (dobra zielona, zła czerwona i wyłączona), na końcu trzy gwiazdki, „Jeszcze raz” i „Gotowe”.
 
 ### 5.4 Ekran „Postępy” (W-110)
 
@@ -543,6 +542,15 @@ Scena `Bazaar`, miejsca przycisków w `src/systems/bazaarLayout.ts`, widoki w `s
 - **Rozbudowa:** wspólne okienko ulepszeń z dodatkowym przyciskiem wymiany obok „Zamknij”.
 - **Mapa główna:** drzwi bazaru x = 320, stragany w `BAZAAR_STALLS`.
 
+### 5.12 Szkoła (W-155–W-157)
+
+Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
+
+- **Pasek:** „Wstecz” po lewej, tytuł na środku, „Gwiazdki: 5 z 12” po prawej.
+- **Siatka:** 4×4 kafelki na całą szerokość bez marginesów telefonu. Kafelek: nazwa tematu 26 px, przykład po angielsku 21 px, na dole 3 gwiazdki albo „Wkrótce”.
+- **Stany:** gotowa lekcja ma ramkę `PixelButton`, polecana złotą ramkę i napis „Polecana”, lekcja bez treści jest przygaszona i nie reaguje.
+- **Mapa główna:** Szkoła stoi między areną i kuźnią (`schoolTiles` w `worldMapArt.ts`), tablica ABC i dwoje uczniów w `worldMap.ts`. Wszystko od kuźni w prawo przesunięte o 106.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
@@ -578,5 +586,6 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Ekran „Osiągnięcia” z przyciskiem w „Postępach”, komunikat na podsumowaniu trzech gier | cele na dłużej niż jedna gra (W-135–W-137) |
 | 2026-12-24 | Przystań na mapie, pola gier w jednym rzędzie przesuwanym palcem albo strzałkami; w „Postępach” 7. rekord „Album ryb”, wiersze 22 px | nowa mini gra, a cztery pola nie mieszczą się obok siebie na telefonie (W-99, W-144) |
 | 2026-12-24 | Bazar na mapie między kuźnią i kopalnią, szersza wyspa; w „Postępach” 8. rekord „Stali klienci”, wiersze 20 px | nowa mini gra (W-100, W-150) |
+| 2026-12-25 | Szkoła na mapie i ekran 16 lekcji; z „Jak grać?” znika przycisk „this / that” | lekcji pod „Jak grać?” nie dało się znaleźć (W-155) |
 | 2026-12-25 | Wiersz „Muzyka” w „Ustawieniach”, wiersze 44 px zamiast 48 px | muzyka na ekranie głównym ma osobny wyłącznik (W-153) |
 | 2026-12-25 | Wiersz „Głośność muzyki” z „-”, poziomem i „+” zamiast „Muzyka” wł./wył. | gracz sam dobiera głośność (W-154) |

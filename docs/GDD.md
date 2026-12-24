@@ -24,7 +24,7 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 ## 2. Pętla gry
 
 **Dziś:** ekran główny z mapą wyspy (W-109), z niego ekran „Postępy” (W-110) → wybór gry:
-Arena (walka), Kuźnia, Bazar, Kopalnia albo Przystań → wygrana albo przegrana → „Jeszcze raz”.
+Arena (walka), Szkoła, Kuźnia, Bazar, Kopalnia albo Przystań → wygrana albo przegrana → „Jeszcze raz”.
 Wszystkie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
 **Najbliższy krok [plan]:** poziomy na arenie (W-88).
@@ -214,7 +214,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
   (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
-  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar i monety (W-131, W-135, W-139, W-149).
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar, monety i Szkoła (W-131, W-135, W-139, W-149, W-156).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - Ustawienia (język gry, dźwięk, dymki, język okrzyków i kwestii wrogów, język kart i nazw wrogów)
@@ -276,6 +276,7 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 | Przystań (W-99) | rozumienie ze słuchu | ryby, monety, posiłki (8.7) |
 | Bazar (W-100) | prośby, kolory, liczby i ceny | monety, stali klienci (8.8) |
 | Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii (8.5) |
+| Szkoła (W-155) | zasady gramatyki | gwiazdki, bez rudy i monet (8.9) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
 
 ### 8.5 Kuźnia (W-101, W-123–W-134)
@@ -382,3 +383,13 @@ a komplet stałych klientów 16–43 dni. To wyliczenia, do sprawdzenia w grze.
 dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy bazar z innymi grami.
 
 **Towary:** 54, każdy to słówko z `words.json`. Wszystkie liczby, towary i klienci są w `src/data/bazaar.json`.
+
+### 8.9 Szkoła (W-155–W-157)
+
+1. Gracz wybiera jeden z 16 tematów. Wszystkie są otwarte, a gra poleca ten, w którym ostatnio się mylił.
+2. Ogląda 4–6 scenek z głosem: ruch pokazuje zasadę, a krótkie objaśnienie ją nazywa.
+3. Rozwiązuje 5 zadań z luką. Zła odpowiedź daje podpowiedź i kolejną próbę, bez kary.
+4. Gwiazdki: 1 za przejście, 2 bez pomyłki, 3 za powtórkę bez pomyłki innego dnia.
+
+**Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Dziś gotowe są 4 lekcje: liczba mnoga,
+this / that / these / those, can oraz there is / there are.

@@ -20,19 +20,22 @@ const SHEET_COLUMNS = 12;
 const WALK_MS = 520;
 /** Rybak na mapie: postać z paczki Tiny Dungeon. */
 const FISHER_FRAME = 100;
-const HERO_HOME = { x: 169, y: WORLD_GROUND_Y - 2 };
+const HERO_HOME = { x: 161, y: WORLD_GROUND_Y - 2 };
+
+/** Litery „ABC” na tabliczce Szkoły. */
+const ABC_PIXELS = ['.#..##...##', '#.#.#.#.#..', '###.##..#..', '#.#.#.#.#..', '#.#.##...##'];
 
 /** Fale i chmury: miejsce startu w pikselach grafiki. */
 const WAVES: ReadonlyArray<readonly [number, number]> = [
-  [18, 70], [30, 150], [12, 200], [48, 30], [510, 60], [626, 118], [516, 206], [502, 24],
-  [120, 24], [436, 26], [60, 226], [486, 226], [576, 84], [618, 170], [552, 190], [646, 60],
-  [596, 222], [656, 200], [606, 30], [662, 140],
+  [18, 70], [30, 150], [12, 200], [48, 30], [616, 60], [732, 118], [622, 206], [608, 24],
+  [120, 24], [542, 26], [60, 226], [592, 226], [682, 84], [724, 170], [658, 190], [752, 60],
+  [702, 222], [762, 200], [712, 30], [768, 140],
 ];
 const CLOUDS: ReadonlyArray<readonly [number, number, number]> = [
   [20, 62, 46000],
   [210, 50, 60000],
-  [436, 78, 52000],
-  [556, 56, 56000],
+  [542, 78, 52000],
+  [662, 56, 56000],
 ];
 
 /**
@@ -69,8 +72,9 @@ export class WorldMap {
     this.addWaves();
     this.addArena();
     this.addMine();
-    this.root.add(scene.add.image(180, 65, FORGE_ART.house.key).setOrigin(0, 0));
-    this.addSmoke(233, 64);
+    this.root.add(scene.add.image(286, 65, FORGE_ART.house.key).setOrigin(0, 0));
+    this.addSmoke(339, 64);
+    this.addSchool();
     this.addBazaar();
     this.addHarbour();
 
@@ -88,16 +92,32 @@ export class WorldMap {
     this.addClouds();
   }
 
-  /** Wejścia do gier trafiają na środki ich pól (`cardCenters`), a miejsca na ich górę. */
-  layout(gameIds: readonly string[], cardCenters: readonly number[], cardTop: number): void {
-    const offsets = gameIds.flatMap((id, index) => {
+  /**
+   * Wejścia do gier trafiają na środki ich pól (`cardCenters`), a miejsca na ich górę.
+   * Na szerokim ekranie pola stoją rzadziej niż budynki, więc mapa zgadza się
+   * najdokładniej z polem na środku ekranu, a przy przesuwaniu płynnie dopasowuje.
+   */
+  layout(
+    gameIds: readonly string[],
+    cardCenters: readonly number[],
+    cardTop: number,
+    screenCenter: number,
+  ): void {
+    const places = gameIds.flatMap((id, index) => {
       const door = WORLD_DOORS[id];
       const center = cardCenters[index];
-      return door === undefined || center === undefined ? [] : [center - door.x * ART_SCALE];
+      return door === undefined || center === undefined
+        ? []
+        : [{ center, offset: center - door.x * ART_SCALE }];
     });
-    if (offsets.length === 0) return;
-    const average = offsets.reduce((sum, offset) => sum + offset, 0) / offsets.length;
-    this.root.setPosition(Math.round(average), Math.round(cardTop - WORLD_ANCHOR_Y * ART_SCALE));
+    const next = places.findIndex(({ center }) => center >= screenCenter);
+    const right = places[next === -1 ? places.length - 1 : next];
+    if (right === undefined) return;
+    const left = next > 0 ? places[next - 1]! : right;
+    const span = right.center - left.center;
+    const share = span > 0 ? (screenCenter - left.center) / span : 0;
+    const offset = left.offset + (right.offset - left.offset) * share;
+    this.root.setPosition(Math.round(offset), Math.round(cardTop - WORLD_ANCHOR_Y * ART_SCALE));
   }
 
   /** Bohater podbiega do wejścia, potem gra się zaczyna. */
@@ -230,6 +250,44 @@ export class WorldMap {
         repeatDelay: 2600,
       });
     });
+  }
+
+  /** Tabliczka z literami nad drzwiami i dwoje uczniów przed Szkołą (W-155). */
+  private addSchool(): void {
+    const { x, y } = WORLD_DOORS['school']!;
+    const board = this.scene.add.graphics();
+    board.fillStyle(0x3f2631, 1).fillRect(x - 17, y - 32, 34, 15);
+    board.fillStyle(0xb97a4a, 1).fillRect(x - 16, y - 31, 32, 13);
+    board.fillStyle(0x1f6b4a, 1).fillRect(x - 15, y - 30, 30, 11);
+    board.fillStyle(0xfff6e4, 1);
+    ABC_PIXELS.forEach((row, dy) => {
+      [...row].forEach((pixel, dx) => {
+        if (pixel === '#') board.fillRect(x - 6 + dx, y - 27 + dy, 1, 1);
+      });
+    });
+    this.root.add(board);
+
+    const pupils: Array<readonly [number, number, number]> = [
+      [99, x - 26, 0],
+      [100, x + 26, 900],
+    ];
+    for (const [frame, pupilX, delay] of pupils) {
+      const pupil = this.scene.add
+        .image(pupilX, y + 3, TILE_SHEETS.dungeon.key, frame)
+        .setOrigin(0.5, 1)
+        .setFlipX(pupilX > x);
+      this.root.add([this.shadow(pupilX, y + 3), pupil]);
+      this.scene.tweens.add({
+        targets: pupil,
+        y: y - 1,
+        duration: 220,
+        delay,
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: 1700,
+        ease: 'Quad.easeOut',
+      });
+    }
   }
 
   /** Klienci drepczą przy straganach (W-150). */

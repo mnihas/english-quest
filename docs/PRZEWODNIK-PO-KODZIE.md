@@ -48,6 +48,7 @@ przeglądarka
                  BootScene  wczytuje grafiki i dźwięki (na tle w kolorze morza) i sama otwiera Menu
                    └─ MenuScene   ekran główny: mapa wyspy, wybór: Arena (walka) albo Kopalnia
                         ├─ BattleScene   cała walka (walka z wrogami na karcie)
+                        ├─ SchoolScene   szkoła, lekcje gramatyki
                         ├─ ForgeScene    kuźnia zdań
                         ├─ BazaarScene   bazar, prośby klientów i ceny
                         ├─ HarbourScene  przystań, słuchanie i łowienie
@@ -182,7 +183,7 @@ Każdy plik to mała klasa albo funkcja, która dostaje scenę i rysuje jedną r
 `modalPanel.ts`, `questionModal.ts` (okienko pytania i wyboru „Uderz”/„Ryzykuj”),
 `exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek),
 `battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie,
-odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja this / that), `mineTutorial.ts` (samouczek kopalni
+odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja gramatyki, w Szkole i w kopalni), `mineTutorial.ts` (samouczek kopalni
 „Jak grać?”), `sfxPlayer.ts`,
 `wordPairReveal.ts` (para słów po pudle), `speakThen.ts` (czytanie i czekanie na koniec wymowy), `mineUpgradeBadges.ts` (kupione ulepszenia w kopalni), `choicePanel.ts`, `gameCard.ts`,
 `icons.ts`, `cardIcons.ts`, `cardArtGraphics.ts` (ikony rysowane kodem),
@@ -199,6 +200,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 - `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
 - `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i przesuwanym rzędem pól gier.
+- `SchoolScene.ts`: Szkoła (W-155); gwiazdki i polecana lekcja w `systems/school.ts`, okienko lekcji w `ui/grammarLesson.ts`, treść w `data/lessons.json`.
 - `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
 - `BazaarScene.ts`: bazar (W-100); zasady w `systems/bazaar*.ts`, widoki w `ui/bazaar*.ts`, liczby, towary i klienci w `data/bazaar.json`.
 - `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`.
@@ -211,6 +213,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 |---|---|
 | `words.json` | Słówka: `en`, `pl`, `unit` (numer rozdziału gry), `topic`, `level`, `thing` (pasuje do this/that). |
 | `sentences.json` | Zdania z luką `___`, poprawna odpowiedź i 3 błędne. |
+| `lessons.json` | Lekcje gramatyki: scenki (`steps`) i zadania (`tasks`). Nowa lekcja = uzupełnione obie listy; pusta pokazuje „Wkrótce”. |
 | `enemies.json` | Wrogowie w kolejności walk: życie, grafika, głos, okrzyki EN + PL, akcje. |
 | `deck.json` | Karty (`cards`) i talia startowa (`startingDeck`, lista id). |
 | `texts.json` | Wszystkie polskie napisy interfejsu. |

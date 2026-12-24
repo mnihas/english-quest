@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Szkoła na mapie z lekcjami gramatyki, wszystkie tematy otwarte od razu** (W-155–W-157). *Powód:* decyzja Michała
+  po projekcie: lekcji pod „Jak grać?” nie dało się znaleźć. Zmienia miejsce lekcji z W-122; w kopalni nadal
+  sama pokazuje się raz. Najpierw 4 lekcje, pozostałe 12 w kolejnych etapach.
+- **Lekcje dają gwiazdki, ale nie rudę ani monety** (W-156). *Powód:* nauka zasady nie ma być sposobem na zarobek;
+  trzecia gwiazdka za powtórkę innego dnia zachęca do powrotu.
 - **Muzyka na razie tylko na ekranie głównym, z wyłącznikiem w ustawieniach** (W-153). *Powód:* decyzja Michała;
   w mini grach nie zagłusza wymowy. Melodia „Wesoły targ” wybrana przez Michała z trzech.
 - **Muzyka z własnego skryptu, nie z gotowych paczek** (W-153). *Powód:* zero kosztów i czysta licencja, gdyby gra

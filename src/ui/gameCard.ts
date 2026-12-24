@@ -65,7 +65,7 @@ export class GameCard {
       .setOrigin(0.5, 0)
       .setPadding(2);
 
-    this.playLabel = crispText(scene, 0, 0, text('menu.play'), titleStyle(16, PLAY_TEXT, { align: 'center' }))
+    this.playLabel = crispText(scene, 0, 0, text(config.entry.playKey), titleStyle(16, PLAY_TEXT, { align: 'center' }))
       .setOrigin(0.5)
       .setPadding(2);
 
@@ -117,7 +117,7 @@ export class GameCard {
   /** Odświeża teksty po zmianie języka gry (W-93). */
   refresh(detail: string, medal: GameCardMedal | null): void {
     this.title.setText(text(this.config.entry.titleKey));
-    this.playLabel.setText(text('menu.play'));
+    this.playLabel.setText(text(this.config.entry.playKey));
     this.detail.setText(detail);
     this.medal = medal;
     this.medalLabel.setText(medal?.label ?? '');

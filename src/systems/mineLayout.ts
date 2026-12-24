@@ -382,8 +382,6 @@ export interface MineTutorialLayout {
   text: Rect;
   dots: Rect;
   close: Rect;
-  /** Przycisk lekcji this / that w wierszu tytułu (W-122). */
-  lesson: Rect;
   /** Przycisk „Wstecz” — null na pierwszej stronie (W-106). */
   back: Rect | null;
   next: Rect;
@@ -422,7 +420,6 @@ export function layoutMineTutorial(
   const centerX = Math.round(panelLeft + panelWidth / 2);
 
   const title = rect(innerLeft, panelTop + pad, innerWidth, 34);
-  const lesson = rect(innerLeft + innerWidth - 170, panelTop + 12, 170, 46);
   const image = rect(innerLeft, title.y + title.height + 8, innerWidth, 170);
   const text = rect(innerLeft, image.y + image.height + 10, innerWidth, 68);
   const dots = rect(innerLeft, text.y + text.height + 8, innerWidth, 16);
@@ -445,70 +442,10 @@ export function layoutMineTutorial(
     text,
     dots,
     close,
-    lesson,
     back,
     next,
     pageIndex: page,
     pageCount: count,
-  };
-}
-
-export interface GrammarLessonLayout {
-  panel: Rect;
-  /** Zdanie po angielsku i pod nim objaśnienie. */
-  text: Rect;
-  skip: Rect;
-  scene: Rect;
-  /** Punkty na ziemi, na których stoją stopy bohatera i przedmioty. */
-  hero: { x: number; y: number };
-  near: { x: number; y: number };
-  far: { x: number; y: number };
-  next: Rect;
-  answers: Rect[];
-  again: Rect;
-  done: Rect;
-}
-
-/** Okienko lekcji this / that / these / those (W-122): rozmiar jak samouczek kopalni. */
-export function layoutGrammarLesson(
-  width: number,
-  height: number,
-  insets: MineInsets = NO_MINE_INSETS,
-): GrammarLessonLayout {
-  const { panel } = layoutMineTutorial(width, height, insets);
-  const pad = 20;
-  const gap = 12;
-  const left = panel.x + pad;
-  const innerWidth = panel.width - pad * 2;
-  const right = left + innerWidth;
-  const skipWidth = 110;
-  const buttonHeight = 64;
-  const buttonsTop = panel.y + panel.height - pad - buttonHeight;
-
-  // Napis jest na środku okienka, więc po obu stronach zostaje miejsce jak na „Pomiń”.
-  const text = rect(left + skipWidth + gap, panel.y + 14, innerWidth - (skipWidth + gap) * 2, 76);
-  const skip = rect(right - skipWidth, panel.y + 16, skipWidth, 48);
-  const sceneTop = text.y + text.height + 8;
-  const scene = rect(left, sceneTop, innerWidth, buttonsTop - 14 - sceneTop);
-  const groundY = scene.y + scene.height - 20;
-
-  const answerWidth = Math.floor((innerWidth - gap * 3) / 4);
-  const endWidth = 220;
-  const centerX = Math.round(panel.x + panel.width / 2);
-  return {
-    panel,
-    text,
-    skip,
-    scene,
-    hero: { x: scene.x + 80, y: groundY },
-    near: { x: scene.x + 240, y: groundY },
-    far: { x: right - 90, y: scene.y + Math.round(scene.height * 0.52) },
-    next: rect(right - 180, buttonsTop, 180, buttonHeight),
-    answers: [0, 1, 2, 3].map((index) =>
-      rect(left + index * (answerWidth + gap), buttonsTop, answerWidth, buttonHeight),
-    ),
-    again: rect(centerX - gap / 2 - endWidth, buttonsTop, endWidth, buttonHeight),
-    done: rect(centerX + gap / 2, buttonsTop, endWidth, buttonHeight),
   };
 }
 
