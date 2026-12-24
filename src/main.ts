@@ -7,6 +7,7 @@ import { ForgeScene } from './scenes/ForgeScene';
 import { HarbourScene } from './scenes/HarbourScene';
 import { MineScene } from './scenes/MineScene';
 import { StatsScene } from './scenes/StatsScene';
+import { installSpeechUnlock } from './systems/speech';
 import { SEA_COLOR } from './systems/worldMapArt';
 import { FONT_BODY, FONT_TITLE, MIN_BODY_SIZE, MIN_TITLE_SIZE } from './ui/textStyles';
 import './styles.css';
@@ -56,6 +57,7 @@ function updateOrientationOverlay(): void {
  * zanim powstanie pierwsza scena — inaczej na chwilę pojawia się zastępcza.
  */
 async function startGame(): Promise<void> {
+  installSpeechUnlock(window);
   updateOrientationOverlay();
   window.addEventListener('resize', updateOrientationOverlay);
   window.addEventListener('orientationchange', updateOrientationOverlay);

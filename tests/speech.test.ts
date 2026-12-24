@@ -4,6 +4,7 @@ import {
   WORD_RATE_SLOW,
   cancelSpeech,
   estimateSpeechMs,
+  installSpeechUnlock,
   isSpeechSupported,
   pickEnglishVoice,
   pickPolishVoice,
@@ -324,21 +325,70 @@ describe('speakWord', () => {
   });
 });
 
-describe('odblokowanie mowy na ekranie głównym (W-109)', () => {
-  it('woła unlockSpeech przy pierwszym POINTER_DOWN i POINTER_UP, potem już nie', async () => {
-    const fake = installFakeSpeech();
+describe('odblokowanie mowy na iPhonie (W-145)', () => {
+  /** Safari: głos rusza dopiero po dotknięciu, które przeglądarka uzna za stuknięcie. */
+  function installLockedSpeech(): { tap: (counts: boolean) => void; tries: () => number; listeners: () => number } {
+    let locked = true;
+    let counted = false;
+    let tries = 0;
+    const synth = {
+      speaking: false,
+      pending: false,
+      cancel: () => undefined,
+      getVoices: () => [],
+      speak: () => {
+        tries += 1;
+        if (counted) locked = false;
+        if (!locked) synth.speaking = true;
+      },
+    };
+    Object.defineProperty(globalThis, 'window', { value: { speechSynthesis: synth }, configurable: true });
+    (globalThis as Record<string, unknown>).SpeechSynthesisUtterance = class {};
+    const handlers = new Map<string, () => void>();
+    installSpeechUnlock({
+      addEventListener: (name: string, handler: unknown) => handlers.set(name, handler as () => void),
+      removeEventListener: (name: string) => handlers.delete(name),
+    });
+    return {
+      tap: (counts) => {
+        counted = counts;
+        handlers.get('touchend')?.();
+        counted = false;
+      },
+      tries: () => tries,
+      listeners: () => handlers.size,
+    };
+  }
 
+  it('próbuje dalej, gdy pierwszy ruch był przesunięciem mapy', () => {
+    const phone = installLockedSpeech();
     try {
-      vi.resetModules();
-      const speech = await import('../src/systems/speech');
-      expect(speech.unlockSpeechOnPointerDown()).toBe(true);
-      expect(speech.unlockSpeechOnPointerDown()).toBe(false);
-      expect(speech.unlockSpeechOnPointerUp()).toBe(true);
-      expect(speech.unlockSpeechOnPointerUp()).toBe(false);
-      expect(fake.spoken).toHaveLength(2);
+      phone.tap(false);
+      phone.tap(false);
+      expect(phone.listeners()).toBeGreaterThan(0);
+      phone.tap(true);
+      expect(phone.tries()).toBe(3);
+      expect(phone.listeners()).toBe(0);
     } finally {
       removeFakeSpeech();
     }
+  });
+
+  it('po udanym stuknięciu już nie próbuje', () => {
+    const phone = installLockedSpeech();
+    try {
+      phone.tap(true);
+      phone.tap(true);
+      expect(phone.tries()).toBe(1);
+    } finally {
+      removeFakeSpeech();
+    }
+  });
+
+  it('bez mowy w przeglądarce niczego nie nasłuchuje', () => {
+    const add = vi.fn();
+    installSpeechUnlock({ addEventListener: add, removeEventListener: vi.fn() });
+    expect(add).not.toHaveBeenCalled();
   });
 });
 
