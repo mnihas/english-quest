@@ -226,7 +226,7 @@
   {
    "id": "arm",
    "en": "arm",
-   "pl": "ręka",
+   "pl": "ręka (ramię)",
    "unit": 0,
    "topic": "body",
    "level": 1,
@@ -334,6 +334,26 @@
    "thing": true
   },
   {
+   "id": "crocodile",
+   "en": "crocodile",
+   "pl": "krokodyl",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "dinosaur",
+   "en": "dinosaur",
+   "pl": "dinozaur",
+   "unit": 0,
+   "topic": "animals",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
    "id": "foot",
    "en": "foot",
    "pl": "stopa",
@@ -393,6 +413,16 @@
    "thing": true
   },
   {
+   "id": "friend",
+   "en": "friend",
+   "pl": "przyjaciel, przyjaciółka",
+   "unit": 0,
+   "topic": "people",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
    "id": "house",
    "en": "house",
    "pl": "dom",
@@ -436,6 +466,16 @@
    "id": "magazine",
    "en": "magazine",
    "pl": "czasopismo",
+   "unit": 0,
+   "topic": "things",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "lake",
+   "en": "lake",
+   "pl": "jezioro",
    "unit": 0,
    "topic": "things",
    "level": 1,
@@ -490,7 +530,7 @@
   {
    "id": "learn",
    "en": "learn",
-   "pl": "uczyć się",
+   "pl": "nauczyć się (czegoś)",
    "unit": 0,
    "topic": "verbs",
    "level": 1,
@@ -524,9 +564,27 @@
    "icon": null
   },
   {
+   "id": "four",
+   "en": "four",
+   "pl": "cztery",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "five",
    "en": "five",
    "pl": "pięć",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "six",
+   "en": "six",
+   "pl": "sześć",
    "unit": 1,
    "topic": "numbers",
    "level": 1,
@@ -542,6 +600,24 @@
    "icon": null
   },
   {
+   "id": "eight",
+   "en": "eight",
+   "pl": "osiem",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "nine",
+   "en": "nine",
+   "pl": "dziewięć",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "ten",
    "en": "ten",
    "pl": "dziesięć",
@@ -551,45 +627,9 @@
    "icon": null
   },
   {
-   "id": "twelve",
-   "en": "twelve",
-   "pl": "dwanaście",
-   "unit": 1,
-   "topic": "numbers",
-   "level": 1,
-   "icon": null
-  },
-  {
-   "id": "fifteen",
-   "en": "fifteen",
-   "pl": "piętnaście",
-   "unit": 1,
-   "topic": "numbers",
-   "level": 1,
-   "icon": null
-  },
-  {
-   "id": "twenty",
-   "en": "twenty",
-   "pl": "dwadzieścia",
-   "unit": 1,
-   "topic": "numbers",
-   "level": 1,
-   "icon": null
-  },
-  {
-   "id": "fifty",
-   "en": "fifty",
-   "pl": "pięćdziesiąt",
-   "unit": 1,
-   "topic": "numbers",
-   "level": 1,
-   "icon": null
-  },
-  {
-   "id": "one-hundred",
-   "en": "one hundred",
-   "pl": "sto",
+   "id": "eleven",
+   "en": "eleven",
+   "pl": "jedenaście",
    "unit": 1,
    "topic": "numbers",
    "level": 1,
@@ -658,7 +698,7 @@
   {
    "id": "desk",
    "en": "desk",
-   "pl": "ławka",
+   "pl": "biurko, ławka",
    "unit": 1,
    "topic": "classroom",
    "level": 1,
@@ -696,9 +736,9 @@
    "thing": true
   },
   {
-   "id": "eleven",
-   "en": "eleven",
-   "pl": "jedenaście",
+   "id": "twelve",
+   "en": "twelve",
+   "pl": "dwanaście",
    "unit": 1,
    "topic": "numbers",
    "level": 1,
@@ -714,9 +754,63 @@
    "icon": null
   },
   {
+   "id": "fourteen",
+   "en": "fourteen",
+   "pl": "czternaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "fifteen",
+   "en": "fifteen",
+   "pl": "piętnaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "sixteen",
+   "en": "sixteen",
+   "pl": "szesnaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "seventeen",
+   "en": "seventeen",
+   "pl": "siedemnaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "eighteen",
    "en": "eighteen",
    "pl": "osiemnaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "nineteen",
+   "en": "nineteen",
+   "pl": "dziewiętnaście",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "twenty",
+   "en": "twenty",
+   "pl": "dwadzieścia",
    "unit": 1,
    "topic": "numbers",
    "level": 1,
@@ -741,6 +835,33 @@
    "icon": null
   },
   {
+   "id": "fifty",
+   "en": "fifty",
+   "pl": "pięćdziesiąt",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "sixty",
+   "en": "sixty",
+   "pl": "sześćdziesiąt",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "seventy",
+   "en": "seventy",
+   "pl": "siedemdziesiąt",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "eighty",
    "en": "eighty",
    "pl": "osiemdziesiąt",
@@ -748,6 +869,44 @@
    "topic": "numbers",
    "level": 1,
    "icon": null
+  },
+  {
+   "id": "ninety",
+   "en": "ninety",
+   "pl": "dziewięćdziesiąt",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "one-hundred",
+   "en": "a hundred",
+   "pl": "sto",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "pence",
+   "en": "pence",
+   "pl": "pensy",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null,
+   "plural": true
+  },
+  {
+   "id": "pounds",
+   "en": "pounds",
+   "pl": "funty",
+   "unit": 1,
+   "topic": "numbers",
+   "level": 1,
+   "icon": null,
+   "plural": true
   },
   {
    "id": "pencil-case",
@@ -780,8 +939,37 @@
    "thing": true
   },
   {
+   "id": "backpack",
+   "en": "backpack",
+   "pl": "plecak",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "boarding-school",
+   "en": "boarding school",
+   "pl": "szkoła z internatem",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "study",
+   "en": "study",
+   "pl": "uczyć się (do lekcji)",
+   "unit": 1,
+   "topic": "classroom",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "name",
-   "en": "name",
+   "en": "first name",
    "pl": "imię",
    "unit": 1,
    "topic": "about me",
@@ -896,7 +1084,7 @@
   {
    "id": "friendly",
    "en": "friendly",
-   "pl": "przyjazny",
+   "pl": "przyjacielski, życzliwy",
    "unit": 2,
    "topic": "people",
    "level": 1,
@@ -977,7 +1165,7 @@
   {
    "id": "the-usa",
    "en": "the USA",
-   "pl": "USA",
+   "pl": "Stany Zjednoczone",
    "unit": 2,
    "topic": "countries",
    "level": 1,
@@ -995,7 +1183,7 @@
   {
    "id": "kind",
    "en": "kind",
-   "pl": "uprzejmy",
+   "pl": "miły, uprzejmy",
    "unit": 2,
    "topic": "people",
    "level": 1,
@@ -1004,7 +1192,7 @@
   {
    "id": "quiet",
    "en": "quiet",
-   "pl": "cichy",
+   "pl": "cichy, spokojny",
    "unit": 2,
    "topic": "people",
    "level": 1,
@@ -1059,6 +1247,79 @@
    "id": "safe",
    "en": "safe",
    "pl": "bezpieczny",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "genius",
+   "en": "genius",
+   "pl": "geniusz",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "good",
+   "en": "good",
+   "pl": "dobry",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "amazing",
+   "en": "amazing",
+   "pl": "wspaniały",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "perfect",
+   "en": "perfect",
+   "pl": "doskonały",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "crazy",
+   "en": "crazy",
+   "pl": "szalony",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "weird",
+   "en": "weird",
+   "pl": "dziwny",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "latest",
+   "en": "latest",
+   "pl": "najnowszy",
+   "unit": 2,
+   "topic": "people",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "loud",
+   "en": "loud",
+   "pl": "głośny",
    "unit": 2,
    "topic": "people",
    "level": 1,
@@ -1389,7 +1650,7 @@
   {
    "id": "trainers",
    "en": "trainers",
-   "pl": "adidasy",
+   "pl": "buty sportowe",
    "unit": 3,
    "topic": "clothes",
    "level": 2,
@@ -1430,7 +1691,7 @@
   },
   {
    "id": "jumper",
-   "en": "jumper",
+   "en": "sweater",
    "pl": "sweter",
    "unit": 3,
    "topic": "clothes",
@@ -1503,7 +1764,7 @@
   {
    "id": "tissue",
    "en": "tissue",
-   "pl": "chusteczka",
+   "pl": "chusteczka papierowa",
    "unit": 3,
    "topic": "possessions",
    "level": 1,
@@ -1552,6 +1813,16 @@
    "thing": true
   },
   {
+   "id": "smartphone",
+   "en": "smartphone",
+   "pl": "smartfon",
+   "unit": 3,
+   "topic": "possessions",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
    "id": "shirt",
    "en": "shirt",
    "pl": "koszula",
@@ -1570,6 +1841,16 @@
    "level": 1,
    "icon": null,
    "plural": true,
+   "thing": true
+  },
+  {
+   "id": "gown",
+   "en": "gown",
+   "pl": "toga",
+   "unit": 3,
+   "topic": "clothes",
+   "level": 1,
+   "icon": null,
    "thing": true
   },
   {
@@ -1675,7 +1956,7 @@
   {
    "id": "cousin",
    "en": "cousin",
-   "pl": "kuzyn",
+   "pl": "kuzyn, kuzynka",
    "unit": 4,
    "topic": "family",
    "level": 1,
@@ -1786,6 +2067,15 @@
    "icon": null
   },
   {
+   "id": "black-hair",
+   "en": "black hair",
+   "pl": "czarne włosy",
+   "unit": 4,
+   "topic": "hair",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "king",
    "en": "king",
    "pl": "król",
@@ -1866,6 +2156,15 @@
    "thing": true
   },
   {
+   "id": "royal",
+   "en": "royal",
+   "pl": "królewski",
+   "unit": 4,
+   "topic": "castle",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "swim",
    "en": "swim",
    "pl": "pływać",
@@ -1912,7 +2211,7 @@
   },
   {
    "id": "ride-a-bike",
-   "en": "ride a bike",
+   "en": "ride a bicycle",
    "pl": "jeździć na rowerze",
    "unit": 5,
    "topic": "activities",
@@ -1963,6 +2262,34 @@
    "topic": "activities",
    "level": 1,
    "icon": null
+  },
+  {
+   "id": "go",
+   "en": "go",
+   "pl": "iść, chodzić",
+   "unit": 5,
+   "topic": "activities",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "lie",
+   "en": "lie",
+   "pl": "leżeć",
+   "unit": 5,
+   "topic": "activities",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "competition",
+   "en": "competition",
+   "pl": "zawody",
+   "unit": 5,
+   "topic": "activities",
+   "level": 1,
+   "icon": null,
+   "thing": true
   },
   {
    "id": "tell-jokes",
@@ -2055,6 +2382,15 @@
    "icon": null
   },
   {
+   "id": "speak-chinese",
+   "en": "speak Chinese",
+   "pl": "mówić po chińsku",
+   "unit": 5,
+   "topic": "talents",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "well",
    "en": "well",
    "pl": "dobrze",
@@ -2112,6 +2448,15 @@
    "id": "heavy",
    "en": "heavy",
    "pl": "ciężki",
+   "unit": 5,
+   "topic": "how",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "very",
+   "en": "very",
+   "pl": "bardzo",
    "unit": 5,
    "topic": "how",
    "level": 1,
@@ -2298,6 +2643,46 @@
    "thing": true
   },
   {
+   "id": "salad",
+   "en": "salad",
+   "pl": "sałatka",
+   "unit": 6,
+   "topic": "food",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "pie",
+   "en": "pie",
+   "pl": "ciasto z nadzieniem",
+   "unit": 6,
+   "topic": "food",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "soft-drink",
+   "en": "soft drink",
+   "pl": "napój bezalkoholowy",
+   "unit": 6,
+   "topic": "food",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "ice",
+   "en": "ice",
+   "pl": "lód",
+   "unit": 6,
+   "topic": "food",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
    "id": "strawberry",
    "en": "strawberry",
    "pl": "truskawka",
@@ -2461,6 +2846,72 @@
    "thing": true
   },
   {
+   "id": "bean",
+   "en": "bean",
+   "pl": "fasola",
+   "unit": 6,
+   "topic": "vegetables",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "meal",
+   "en": "meal",
+   "pl": "posiłek",
+   "unit": 6,
+   "topic": "meals",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "dish",
+   "en": "dish",
+   "pl": "danie",
+   "unit": 6,
+   "topic": "meals",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "for-lunch",
+   "en": "for lunch",
+   "pl": "na lunch",
+   "unit": 6,
+   "topic": "meals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "for-dessert",
+   "en": "for dessert",
+   "pl": "na deser",
+   "unit": 6,
+   "topic": "meals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "tasty",
+   "en": "tasty",
+   "pl": "smaczny",
+   "unit": 6,
+   "topic": "meals",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "delicious",
+   "en": "delicious",
+   "pl": "pyszny",
+   "unit": 6,
+   "topic": "meals",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "play-volleyball",
    "en": "play volleyball",
    "pl": "grać w siatkówkę",
@@ -2524,6 +2975,33 @@
    "icon": null
   },
   {
+   "id": "go-to-a-dance-class",
+   "en": "go to a dance class",
+   "pl": "chodzić na lekcje tańca",
+   "unit": 7,
+   "topic": "free time",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "hang-out-with-friends",
+   "en": "hang out with friends",
+   "pl": "spędzać czas ze znajomymi",
+   "unit": 7,
+   "topic": "free time",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "chat-on-a-mobile",
+   "en": "chat on a mobile",
+   "pl": "pisać na czacie w telefonie",
+   "unit": 7,
+   "topic": "free time",
+   "level": 1,
+   "icon": null
+  },
+  {
    "id": "get-up",
    "en": "get up",
    "pl": "wstawać",
@@ -2552,7 +3030,7 @@
   },
   {
    "id": "brush-my-teeth",
-   "en": "brush my teeth",
+   "en": "brush your teeth",
    "pl": "myć zęby",
    "unit": 7,
    "topic": "daily routine",
@@ -2608,6 +3086,24 @@
    "id": "go-to-bed",
    "en": "go to bed",
    "pl": "iść spać",
+   "unit": 7,
+   "topic": "daily routine",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "work",
+   "en": "work",
+   "pl": "pracować",
+   "unit": 7,
+   "topic": "daily routine",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "wear",
+   "en": "wear",
+   "pl": "nosić (ubranie)",
    "unit": 7,
    "topic": "daily routine",
    "level": 1,
@@ -2719,6 +3215,26 @@
    "icon": null
   },
   {
+   "id": "day-camp",
+   "en": "day camp",
+   "pl": "półkolonie",
+   "unit": 7,
+   "topic": "camp",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
+   "id": "event",
+   "en": "event",
+   "pl": "wydarzenie",
+   "unit": 7,
+   "topic": "camp",
+   "level": 1,
+   "icon": null,
+   "thing": true
+  },
+  {
    "id": "buy-tickets",
    "en": "buy tickets",
    "pl": "kupować bilety",
@@ -2784,7 +3300,16 @@
   {
    "id": "text",
    "en": "text",
-   "pl": "pisać SMS",
+   "pl": "wysyłać SMS-y",
+   "unit": 8,
+   "topic": "adventures",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "learn-magic-tricks",
+   "en": "learn magic tricks",
+   "pl": "uczyć się sztuczek magicznych",
    "unit": 8,
    "topic": "adventures",
    "level": 1,
@@ -2921,6 +3446,15 @@
    "id": "stop",
    "en": "stop",
    "pl": "zatrzymaj się",
+   "unit": 8,
+   "topic": "directions",
+   "level": 1,
+   "icon": null
+  },
+  {
+   "id": "then",
+   "en": "then",
+   "pl": "potem",
    "unit": 8,
    "topic": "directions",
    "level": 1,

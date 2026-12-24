@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Słówka w grze są takie same jak w `SLOWNICTWO.md`** (W-121). *Powód:* decyzja Michała; test pilnuje,
+  żeby obie listy się nie rozjechały.
 - **Gracz widzi nazwy zestawów („Jedzenie”), nie numery rozdziałów** (W-116). *Powód:* decyzja Michała.
 - **Kopalnia czeka na koniec wymowy dobrej odpowiedzi** (W-120, zastępuje „nie zatrzymując zabawy”
   z W-94). *Powód:* Michał: następne słowo pojawiało się, zanim skończyła się wypowiedź.

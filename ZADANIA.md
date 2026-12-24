@@ -100,6 +100,7 @@ Kolejność: 2.48 → 2.49 → 2.50. Zrobione razem w jednym pull requeście, ka
 - [x] 2.49 Wybór rozdziału: przycisk na górnym pasku w `menuLayout.ts` i `MenuScene.ts`, okienko `src/ui/chapterPicker.ts` (`ModalPanel`) z układem w `src/systems/chapterLayout.ts`, nazwy w `texts.json`, testy. Po 2.48. → W-116
 - [x] 2.50 „Postępy” według rozdziału: strzałki, strony, kafelki z 2 liniami w `statsLayout.ts` i `StatsScene.ts`, potem 10 nowych słówek w `words.json` (popraw listę `plural` w `tests/data.test.ts`), testy. Po 2.49. → W-119
 - [x] 2.51 Poprawki po próbie: nazwy zestawów zamiast numerów rozdziałów, czekanie na koniec wymowy (`src/ui/speakThen.ts`), kupione ulepszenia w czasie wyprawy (`src/ui/mineUpgradeBadges.ts`), rysy obok siebie. Zrobione przez Claude. → W-116, W-120
+- [x] 2.52 Słówka z `docs/SLOWNICTWO.md` w `words.json` (57 nowych) i test zgodności obu list. Zrobione przez Claude. → W-121
 
 ## Nowe wymagania
 

@@ -3,6 +3,10 @@
 Słówka, wyrażenia i zagadnienia gramatyczne, z których korzysta nauka w grze, pogrupowane tematycznie.
 Poziom: A1. Pisownia i wymowa brytyjska.
 
+Wszystkie słówka z rozdziałów 1–13 są w grze (`src/data/words.json`), a słówka z gry są tutaj; pilnuje tego
+test `tests/vocabulary.test.ts`. Nowe słówko dopisz w obu miejscach. Wyrażenia, gramatyka i rozszerzenie
+(rozdziały 14–16) nie są jeszcze listą w grze.
+
 Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła](#3-szkoła) ·
 [Liczby, czas i pieniądze](#4-liczby-czas-i-pieniądze) · [Kolory i cechy](#5-kolory-i-cechy) ·
 [Dom i rzeczy osobiste](#6-dom-i-rzeczy-osobiste) · [Ubrania](#7-ubrania) · [Jedzenie](#8-jedzenie) ·
@@ -71,6 +75,7 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 
 | Angielski | Polski |
 |---|---|
+| head | głowa |
 | hair | włosy |
 | eye | oko |
 | ear | ucho |
@@ -102,6 +107,13 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 |---|---|
 | tall | wysoki |
 | short | niski |
+
+**Wiek**
+
+| Angielski | Polski |
+|---|---|
+| young | młody |
+| old | stary |
 
 ## 3. Szkoła
 
@@ -148,8 +160,8 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 | talk | rozmawiać |
 | listen | słuchać |
 | draw | rysować |
-| learn | uczyć się, nauczyć się |
-| study | uczyć się |
+| learn | nauczyć się (czegoś) |
+| study | uczyć się (do lekcji) |
 
 **Życie szkoły**
 
@@ -308,6 +320,14 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 | key | klucz |
 | umbrella | parasol |
 | smartphone | smartfon |
+| phone | telefon |
+| camera | aparat |
+| watch | zegarek |
+| bag | torba |
+| bike | rower |
+| ball | piłka |
+| comic | komiks |
+| game | gra |
 | charger | ładowarka |
 | headphones | słuchawki |
 | memory stick | pamięć przenośna (pendrive) |
@@ -323,11 +343,15 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 | sweater | sweter |
 | jacket | kurtka |
 | trousers | spodnie |
+| jeans | dżinsy |
 | shorts | szorty |
 | skirt | spódnica |
 | dress | sukienka |
 | gown | toga |
 | cap | czapka z daszkiem |
+| hat | kapelusz |
+| scarf | szalik |
+| gloves | rękawiczki |
 | socks | skarpetki |
 | shoes | buty |
 | trainers | buty sportowe |
@@ -418,6 +442,9 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 | fish | ryba |
 | bird | ptak |
 | snake | wąż |
+| mouse | mysz |
+| rabbit | królik |
+| frog | żaba |
 | crocodile | krokodyl |
 | dinosaur | dinozaur |
 | pet | zwierzę domowe |
@@ -497,7 +524,7 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 |---|---|
 | go to a dance class | chodzić na lekcje tańca |
 | go out | wychodzić z domu |
-| hang out with friends | spędzać czas z przyjaciółmi |
+| hang out with friends | spędzać czas ze znajomymi |
 | do exercise | ćwiczyć |
 | watch TV | oglądać telewizję |
 | take photos | robić zdjęcia |
@@ -535,6 +562,7 @@ Spis: [Ludzie](#1-ludzie) · [Ciało i wygląd](#2-ciało-i-wygląd) · [Szkoła
 | go straight on | idź prosto |
 | turn left | skręć w lewo |
 | turn right | skręć w prawo |
+| stop | zatrzymaj się |
 | then | potem |
 
 **Kraje**

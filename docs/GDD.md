@@ -164,7 +164,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 ## 4. Słówka i trudność
 
-- Dane: `src/data/words.json` (305 słów) i `sentences.json` (90 zdań z luką), rozdziały 0–8.
+- Dane: `src/data/words.json` (362 słówka, zgodne z [SLOWNICTWO.md](SLOWNICTWO.md)) i `sentences.json` (90 zdań z luką), rozdziały 0–8.
   Pole `thing: true` mają rzeczy i osoby, które pasują do this/that/these/those.
 - Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116). Arena i kopalnia
   biorą 3/4 słów z wybranego rozdziału i 1/4 z wcześniejszych (W-117). Rekord, przystanki i medal

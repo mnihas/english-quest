@@ -89,6 +89,7 @@ import {
   bodySize,
   bodyStyle,
   fitBodySize,
+  fitListSize,
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
@@ -1611,11 +1612,11 @@ export class MineScene extends Phaser.Scene {
       .setPosition(l.reviewHeading.x + l.reviewHeading.width / 2, l.reviewHeading.y);
 
     this.advancedList
-      .setFontSize(bodySize(l.listFont))
+      .setFontSize(fitListSize(this.advancedList.text, l.advancedList.width - 4, l.listFont))
       .setWordWrapWidth(l.advancedList.width - 4)
       .setPosition(l.advancedList.x + l.advancedList.width / 2, l.advancedList.y);
     this.reviewList
-      .setFontSize(bodySize(l.listFont))
+      .setFontSize(fitListSize(this.reviewList.text, l.reviewList.width - 4, l.listFont))
       .setWordWrapWidth(l.reviewList.width - 4)
       .setPosition(l.reviewList.x + l.reviewList.width / 2, l.reviewList.y);
 
