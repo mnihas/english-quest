@@ -150,6 +150,8 @@ export function drawChoose(
 
 export interface ListenState {
   readonly round: HarbourRound;
+  /** Gatunek ryby przy każdej odpowiedzi. */
+  readonly shoal: readonly FishSpecies[];
   /** Bez głosu gra pokazuje napis zamiast go czytać. */
   readonly written: boolean;
 }
@@ -163,7 +165,7 @@ export interface ListenHandlers {
 export function drawListen(
   sketch: Sketch,
   frame: HarbourFrame,
-  { round, written }: ListenState,
+  { round, shoal, written }: ListenState,
   handlers: ListenHandlers,
 ): (timeMs: number) => void {
   const { x, y } = frame;
@@ -182,13 +184,12 @@ export function drawListen(
     align: 'center',
   });
 
-  const species = HARBOUR_DATA.fish.filter((fish) => fish.zone === round.zone);
   const swimmers = fishPlaces(round.zone, round.options.length).map((place, index) => {
     const root = sketch.scene.add.container(x + place.x, y + place.y);
     sketch.add(root);
     const inner = new Sketch(sketch.scene, root);
     const label = round.options[index]!;
-    const { id } = species[(index * 2 + round.correct) % species.length]!;
+    const { id } = shoal[index]!;
     let shadow: ReturnType<Sketch['image']>;
     if (round.zone === 'deep') {
       inner.box(0, 4, place.width, 70, { fill: 0x0f2c4a, alpha: 0.9, stroke: 0x5aa9e6, radius: 30 });

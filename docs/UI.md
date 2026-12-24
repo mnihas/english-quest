@@ -514,6 +514,7 @@ Scena `Harbour`, układ w `src/systems/harbourLayout.ts`, widoki w `src/ui/harbo
   „Album ryb”, „Szopa rybacka”, monety. Pod „?” samouczek.
 - **Wyprawa:** góra 62 px: wyjście, numer rzutu, kosz. Najpierw wybór odległości, potem „Słuchaj” i „Wolno”
   i ryby ze znaczeniami na tabliczkach. Ryby kołyszą się o 34 px i nigdy na siebie nie nachodzą.
+  Każda ma cień innego gatunku; wybrany cień to ta sama ryba, którą potem widać w holu i na wyniku (W-152).
 - **Hol:** pionowy tor z zielonym polem i rybą, obok pasek postępu. Działa dotknięcie w dowolnym miejscu ekranu.
 - **Wynik rzutu:** ryba, długość w cm, „Nowy gatunek!” albo „nowy rekord!”, para słów PL i EN.
 - **Album:** 18 pól, po 6 na odległość; niezłowione jako ciemny kształt.

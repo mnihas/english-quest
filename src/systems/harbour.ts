@@ -286,6 +286,31 @@ export function drawFish(
   return pool[pool.length - 1]!.fish;
 }
 
+/**
+ * Gatunki ryb przy odpowiedziach, każdy inny (W-152). Przy dobrej odpowiedzi pływa
+ * wylosowana ryba, a obok inne, które biorą o tej samej porze: cień nie zdradza odpowiedzi.
+ */
+export function drawShoal(
+  config: HarbourData,
+  round: HarbourRound,
+  time: HarbourTime,
+  album: Readonly<Record<string, number>>,
+  rng: Rng,
+): FishSpecies[] {
+  const hooked = drawFish(config, round.zone, time, album, rng);
+  const others = rng.shuffle(
+    config.fish.filter(
+      (fish) =>
+        fish.zone === round.zone &&
+        fish.id !== hooked.id &&
+        (fish.time === 'any' || fish.time === time),
+    ),
+  );
+  const shoal = others.slice(0, round.options.length - 1);
+  shoal.splice(round.correct, 0, hooked);
+  return shoal;
+}
+
 /** Długość ryby; po ponownym słuchaniu ryby są mniejsze. */
 export function drawFishSize(
   config: HarbourData,

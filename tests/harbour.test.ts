@@ -7,6 +7,7 @@ import {
   createTrip,
   drawFish,
   drawFishSize,
+  drawShoal,
   editDistance,
   finishCast,
   isBottleDue,
@@ -151,6 +152,36 @@ describe('gatunki i długość ryb (W-139)', () => {
     const evening = count('evening', { tuna: 1, ray: 1, squid: 1, octopus: 1 });
     expect(evening.shark!).toBeGreaterThan(300);
     expect(evening.swordfish).toBeUndefined();
+  });
+
+  it('przy każdej odpowiedzi pływa inny gatunek, który bierze o tej porze (W-152)', () => {
+    const ctx = context(LAST_CHAPTER, 11);
+    for (const time of ['morning', 'day', 'evening'] as const) {
+      const trip: HarbourTrip = { ...createTrip(8, ctx.rng), time };
+      for (const zone of HARBOUR_ZONES) {
+        for (let i = 0; i < 60; i += 1) {
+          const round = createHarbourRound(ctx, trip, zone);
+          const shoal = drawShoal(HARBOUR_DATA, round, time, {}, ctx.rng);
+          expect(shoal).toHaveLength(round.options.length);
+          expect(new Set(shoal.map((fish) => fish.id)).size).toBe(shoal.length);
+          for (const fish of shoal) {
+            expect(fish.zone).toBe(zone);
+            expect(['any', time]).toContain(fish.time);
+          }
+        }
+      }
+    }
+  });
+
+  it('ryba przy dobrej odpowiedzi to ta wylosowana według szans na gatunek (W-152)', () => {
+    const ctx = context(3);
+    const round = createHarbourRound(ctx, createTrip(8, ctx.rng), 'bay');
+    for (let seed = 0; seed < 100; seed += 1) {
+      const shoal = drawShoal(HARBOUR_DATA, round, 'evening', {}, createRng(seed));
+      expect(shoal[round.correct]).toBe(
+        drawFish(HARBOUR_DATA, 'bay', 'evening', {}, createRng(seed)),
+      );
+    }
   });
 
   it('po ponownym słuchaniu ryba nie bywa największa', () => {

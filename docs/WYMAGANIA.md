@@ -189,6 +189,7 @@ Zasady i liczby: [GDD.md](GDD.md#88-bazar-w-100-w-145w-150), wygląd: [UI.md](UI
 | W-149 | Samouczek bazaru i zapis | ✅ | „Jak grać?” (wzór W-106), 5 stron, sam przed pierwszym dniem, potem pod „?”. Monety i serca trafiają do zapisu od razu po kliencie, wyjście w środku dnia ich nie zabiera, a gwiazdka i rekord liczą się na koniec dnia. Nowe pola `bazaar` i `bazaarTutorialSeen` mają bezpieczne wartości, wersja zapisu bez zmian, uszkodzone wpisy są pomijane (W-42). |
 | W-150 | Bazar na mapie wyspy między kuźnią i kopalnią | ✅ | Trzy stragany z klientami nad swoim polem gry; wyspa jest szersza, pozostałe budynki i drzewa wyglądają jak przedtem. Testy: `artwork`, `gameData`. |
 | W-151 | Głos działa na iPhonie także wtedy, gdy pierwszym ruchem było przesunięcie mapy | ✅ | Safari włącza głos tylko po krótkim stuknięciu; przesunięcie i długie przytrzymanie się nie liczą. Gra próbuje więc po każdym dotknięciu na dowolnym ekranie, aż przeglądarka przyjmie głos (`installSpeechUnlock` w `speech.ts`, wołane w `main.ts`), potem przestaje. Testy: `tests/speech.test.ts`. Na iPhonie sprawdza Michał. |
+| W-152 | Przystań: na haczyku jest ta ryba, której cień gracz wybrał | ✅ | Gatunek losuje się przy zarzuceniu wędki, z tymi samymi szansami co dotąd. Jego cień pływa przy dobrej odpowiedzi, a potem ta sama ryba jest w holu, na ekranie wyniku i w koszu. Przy złych odpowiedziach pływają inne gatunki z tej odległości, które biorą o tej porze, więc cień nie podpowiada. Testy: `tests/harbour.test.ts`. |
 
 ## Postęp, rekordy, zapis
 
