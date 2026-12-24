@@ -58,6 +58,11 @@ export function fitLineSize(label: string, width: number, px: number): number {
   return bodySize(Math.min(px, Math.floor(width / (Math.max(1, label.length) * BODY_CHAR_WIDTH))));
 }
 
+/** Wspólny rozmiar listy, przy którym najdłuższy wiersz mieści się w jednej linii (min. 20 px). */
+export function fitListSize(list: string, width: number, px: number): number {
+  return Math.min(...list.split('\n').map((line) => fitLineSize(line, width, px)));
+}
+
 /**
  * Napis kafelka w jednej linii, a gdy się nie mieści, w dwóch po 20 px (W-119).
  * Dzieli na spacji albo po łączniku („great-” / „grandmother”), możliwie równo.
