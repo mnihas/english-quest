@@ -45,7 +45,7 @@ przeglądarka
        └─ src/main.ts       konfiguracja Phasera, czeka na czcionki, tworzy new Phaser.Game(...)
             ├─ src/pwa.ts   rejestruje service worker (tylko w wersji zbudowanej)
             └─ sceny:
-                 BootScene  wczytuje grafiki i dźwięki, pokazuje tytuł i sama otwiera Menu
+                 BootScene  wczytuje grafiki i dźwięki (na tle w kolorze morza) i sama otwiera Menu
                    └─ MenuScene   ekran główny: mapa wyspy, wybór: Arena (walka) albo Kopalnia
                         ├─ BattleScene   cała walka (walka z wrogami na karcie)
                         └─ MineScene     kopalnia słówek
@@ -190,7 +190,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 
 ### `src/scenes/`
 
-- `BootScene.ts`: wczytanie plików i krótki ekran z tytułem; sama przechodzi do `MenuScene`. Krótka, dobra na początek.
+- `BootScene.ts`: wczytanie plików, bez napisów; od razu przechodzi do `MenuScene`. Krótka, dobra na początek.
 - `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
 - `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i polami Arena/Kopalnia.
