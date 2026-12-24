@@ -6,6 +6,13 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-24
 
+- **Rozdział wybiera się na ekranie głównym i wszystkie są otwarte** (W-116–W-119,
+  propozycja Claude do zatwierdzenia przez Michała w PR). *Powód:* tempo wyznacza szkoła, więc gra
+  nie może zamykać tematu, który syn ma teraz w szkole. Zmienia zapis z W-102: scena historii nie
+  otwiera następnej krainy, tylko należy do swojego rozdziału. Rekord i medal kopalni osobno dla
+  rozdziału, bo nowe słówka wymagają łatwych poziomów; ruda i warsztat wspólne, żeby nic nie przepadło.
+- **Słówka i zdania do wszystkich rozdziałów 0–8** (W-75, W-117): każdy rozdział to kilka tematów
+  na poziomie A1, a zdania są napisane do gry. *Do sprawdzenia:* dobór słówek (K-20).
 - **Bez nazw podręczników i wydawnictw w kodzie i dokumentacji** (W-75). Rozdział to rozdział gry.
   *Powód:* decyzja Michała; gra ma stać na własnej treści. Wyjątkowo poprawiono też starsze wpisy.
 

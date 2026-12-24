@@ -98,7 +98,7 @@ tests/               testy Vitest dla src/systems
 ## Format danych słówek (`src/data/words.json`)
 
 ```json
-{ "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null }
+{ "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null, "thing": true }
 ```
 
 `unit` = numer rozdziału gry (0 = Wstęp). Pytania są generowane z tych danych w `questions.ts`.
