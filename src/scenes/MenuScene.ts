@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { GAMES, chapterWords } from '../systems/gameData';
 import { gameIconTextureKey } from '../systems/assets';
+import { chapterLabel } from '../systems/chapterText';
 import { layoutMenu } from '../systems/menuLayout';
 import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
@@ -13,6 +14,7 @@ import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
 import { countWordStages } from '../systems/wordStages';
+import { ChapterPicker } from '../ui/chapterPicker';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
@@ -20,7 +22,7 @@ import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
-import { TEXT_COLORS, bodyStyle, titleStyle } from '../ui/textStyles';
+import { TEXT_COLORS, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
 import { WorldMap } from '../ui/worldMap';
 
 const GEAR_SIZE = 56;
@@ -36,7 +38,7 @@ const GAME_SCENES: Readonly<Record<string, string>> = { arena: 'Battle', mine: '
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
- * wersją na dole, zębatką ustawień i polami gier z `games.json`
+ * wyborem rozdziału (W-116), wersją na dole, zębatką ustawień i polami gier z `games.json`
  * (Arena i Kopalnia). Pola wskazują miejsca na mapie (W-104).
  */
 export class MenuScene extends Phaser.Scene {
@@ -47,6 +49,8 @@ export class MenuScene extends Phaser.Scene {
   private realmBar!: RealmBar;
   private versionPanel!: Phaser.GameObjects.Graphics;
   private version!: Phaser.GameObjects.Text;
+  private chapterButton!: PixelButton;
+  private chapterPicker!: ChapterPicker;
   private progressButton!: PixelButton;
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
@@ -93,6 +97,10 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(10);
 
     this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
+    this.chapterPicker = new ChapterPicker(this, () => this.refreshTexts());
+    this.chapterButton = new PixelButton(this, { onClick: () => this.openChapterPicker() });
+    this.chapterButton.setTone('accent');
+    this.chapterButton.root.setDepth(20);
     this.progressButton = new PixelButton(this, {
       icon: paintProgressIcon,
       label: text('stats.title'),
@@ -154,7 +162,9 @@ export class MenuScene extends Phaser.Scene {
       l.topBar.height,
       BAR_RADIUS,
     );
-    this.title.setPosition(l.title.x, l.title.y);
+    this.title
+      .setFontSize(titleSize(l.titleSize))
+      .setPosition(l.title.x, l.title.y + Math.round((24 - l.titleSize) / 2));
     this.mastered.setPosition(l.mastered.x + l.mastered.width, l.mastered.y);
     this.realmBar.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
 
@@ -171,6 +181,13 @@ export class MenuScene extends Phaser.Scene {
     );
     this.version.setPosition(versionCenterX, l.version.y + l.version.height / 2);
 
+    this.chapterButton.setRect(
+      l.chapter.x + l.chapter.width / 2,
+      l.chapter.y + l.chapter.height / 2,
+      l.chapter.width,
+      l.chapter.height,
+      26,
+    );
     this.progressButton.setRect(
       l.progress.x + l.progress.width / 2,
       l.progress.y + l.progress.height / 2,
@@ -191,6 +208,7 @@ export class MenuScene extends Phaser.Scene {
       this.cards[index]!.setRect(card.x, card.y, card.width, card.height);
     }
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
+    this.chapterPicker.layout();
   }
 
   /** Odświeża napisy, rekordy i pasek krainy po zmianie języka gry (W-93). */
@@ -198,6 +216,7 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
     const counts = countWordStages(this.save.words, chapterWords(getChapter()));
     this.title.setText(text('app.title'));
+    this.chapterButton.setLabel(chapterLabel(getChapter()));
     this.progressButton.setLabel(text('stats.title'));
     this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
     this.realmBar.update(counts);
@@ -234,19 +253,29 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private openSettings(): void {
-    if (this.starting) return;
+    if (this.isBusy()) return;
     this.settingsOverlay.show();
+  }
+
+  private openChapterPicker(): void {
+    if (this.isBusy()) return;
+    this.chapterPicker.show(this.save);
+  }
+
+  /** Trwa przejście do gry albo otwarte jest okienko: reszta ekranu nie reaguje. */
+  private isBusy(): boolean {
+    return this.starting || this.settingsOverlay.isOpen() || this.chapterPicker.isOpen();
   }
 
   /** Otwiera ekran „Postępy” (W-110). */
   private openProgress(): void {
-    if (this.starting || this.settingsOverlay.isOpen()) return;
+    if (this.isBusy()) return;
     this.starting = true;
     this.scene.start('Stats');
   }
 
   private chooseGame(entry: GameEntry): void {
-    if (this.starting || this.settingsOverlay.isOpen()) return;
+    if (this.isBusy()) return;
     const scene = GAME_SCENES[entry.id];
     // Nieznana gra z danych: zostajemy na ekranie, żeby nic nie zablokowało gry.
     if (scene === undefined) return;

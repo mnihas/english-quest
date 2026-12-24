@@ -35,14 +35,23 @@ describe('layoutMenu (W-109)', () => {
           expect(right(layout.gear)).toBe(layout.width - insets.right - 12);
           expect(layout.gear.y).toBe(insets.top + 12);
           expect(intersects(layout.topBar, layout.gear)).toBe(false);
-          // Pasek kończy się 12 px przed przyciskiem „Postępy” (W-110).
-          expect(right(layout.topBar)).toBe(layout.progress.x - 12);
+          // Pasek kończy się 12 px przed przyciskiem rozdziału (W-116).
+          expect(right(layout.topBar)).toBe(layout.chapter.x - 12);
+
+          expect(layout.chapter.width).toBe(150);
+          expect(layout.chapter.height).toBe(56);
+          expect(right(layout.chapter)).toBe(layout.progress.x - 12);
 
           expect(layout.progress.width).toBe(150);
           expect(layout.progress.height).toBe(56);
           expect(layout.progress.y).toBe(insets.top + 12);
           expect(right(layout.progress)).toBe(layout.gear.x - 12);
           expect(intersects(layout.progress, layout.gear)).toBe(false);
+
+          // „English Quest” (13 znaków) i „Opanowane 52 z 52” mieszczą się obok siebie.
+          expect([16, 24]).toContain(layout.titleSize);
+          expect(layout.title.width).toBeGreaterThanOrEqual(13 * layout.titleSize + 6);
+          expect(layout.mastered.width).toBeGreaterThanOrEqual(17 * 24 * 0.4 + 4);
 
           expect(layout.title.x).toBe(layout.topBar.x + 14);
           expect(layout.title.y).toBe(layout.topBar.y + 10);
@@ -93,6 +102,7 @@ describe('layoutMenu (W-109)', () => {
           for (const other of [
             layout.topBar,
             layout.realm,
+            layout.chapter,
             layout.progress,
             layout.gear,
             layout.version,
@@ -108,6 +118,7 @@ describe('layoutMenu (W-109)', () => {
             layout.title,
             layout.mastered,
             layout.realm,
+            layout.chapter,
             layout.progress,
             layout.gear,
             layout.version,
@@ -124,9 +135,11 @@ describe('layoutMenu (W-109)', () => {
     }
   }
 
-  it('w 960×540 bez marginesów pasek ma 706 px, a wersja stoi 4 px nad dołem', () => {
+  it('w 960×540 bez marginesów pasek ma 544 px, a wersja stoi 4 px nad dołem', () => {
     const layout = layoutMenu(960, 540, NO_MENU_INSETS, 2);
-    expect(layout.topBar).toEqual({ x: 12, y: 8, width: 706, height: 72 });
+    expect(layout.topBar).toEqual({ x: 12, y: 8, width: 544, height: 72 });
+    expect(layout.titleSize).toBe(24);
+    expect(layout.chapter).toEqual({ x: 568, y: 12, width: 150, height: 56 });
     expect(layout.progress).toEqual({ x: 730, y: 12, width: 150, height: 56 });
     expect(layout.gear).toEqual({ x: 892, y: 12, width: 56, height: 56 });
     expect(layout.title.y).toBe(18);
