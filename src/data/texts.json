@@ -1376,6 +1376,262 @@
     "forge.tutorial.page5": {
       "pl": "Postaw kartę na stojaku i zabierz ją na arenę.",
       "en": "Put the card on the rack and take it to the arena."
+    },
+    "achievements.title": {
+      "pl": "Osiągnięcia",
+      "en": "Achievements"
+    },
+    "achievements.back": {
+      "pl": "Wstecz",
+      "en": "Back"
+    },
+    "achievements.count": {
+      "pl": "Zdobyte: {n} z {all}",
+      "en": "Earned: {n} of {all}"
+    },
+    "achievements.button": {
+      "pl": "Osiągnięcia {n}/{all}",
+      "en": "Awards {n}/{all}"
+    },
+    "achievements.hint": {
+      "pl": "Dotknij osiągnięcia, żeby zobaczyć, jak je zdobyć.",
+      "en": "Tap an achievement to see how to earn it."
+    },
+    "achievements.progress": {
+      "pl": "Masz {n} z {all}",
+      "en": "You have {n} of {all}"
+    },
+    "achievements.reward": {
+      "pl": "nagroda: {n} rudy",
+      "en": "reward: {n} ore"
+    },
+    "achievements.earned": {
+      "pl": "Zdobyte!",
+      "en": "Earned!"
+    },
+    "achievements.newOne": {
+      "pl": "Nowe osiągnięcie!",
+      "en": "New achievement!"
+    },
+    "achievements.newMany": {
+      "pl": "Nowe osiągnięcia: {n}",
+      "en": "New achievements: {n}"
+    },
+    "achievements.ore": {
+      "pl": "+{n} rudy",
+      "en": "+{n} ore"
+    },
+    "achievements.seeAll": {
+      "pl": "Zobacz je w „Postępach”.",
+      "en": "See them in Progress."
+    },
+    "achievements.group.arena": {
+      "pl": "Arena",
+      "en": "Arena"
+    },
+    "achievements.group.mine": {
+      "pl": "Kopalnia",
+      "en": "Mine"
+    },
+    "achievements.group.forge": {
+      "pl": "Kuźnia",
+      "en": "Forge"
+    },
+    "achievements.group.learning": {
+      "pl": "Nauka",
+      "en": "Words"
+    },
+    "achievements.winner.name": {
+      "pl": "Zwycięzca",
+      "en": "Champion"
+    },
+    "achievements.winner.goal": {
+      "pl": "Pokonaj wszystkich wrogów na arenie.",
+      "en": "Beat every enemy in the arena."
+    },
+    "achievements.streak5.name": {
+      "pl": "Seria 5",
+      "en": "Streak 5"
+    },
+    "achievements.streak5.goal": {
+      "pl": "Traf 5 razy z rzędu na arenie.",
+      "en": "Get 5 right in a row in the arena."
+    },
+    "achievements.streak15.name": {
+      "pl": "Seria 15",
+      "en": "Streak 15"
+    },
+    "achievements.streak15.goal": {
+      "pl": "Traf 15 razy z rzędu na arenie.",
+      "en": "Get 15 right in a row in the arena."
+    },
+    "achievements.streak30.name": {
+      "pl": "Seria 30",
+      "en": "Streak 30"
+    },
+    "achievements.streak30.goal": {
+      "pl": "Traf 30 razy z rzędu na arenie.",
+      "en": "Get 30 right in a row in the arena."
+    },
+    "achievements.unharmed.name": {
+      "pl": "Bez draśnięcia",
+      "en": "Untouched"
+    },
+    "achievements.unharmed.goal": {
+      "pl": "Wygraj na arenie bez straty serca.",
+      "en": "Win in the arena without losing a heart."
+    },
+    "achievements.forgedDeck.name": {
+      "pl": "Kuta talia",
+      "en": "Forged deck"
+    },
+    "achievements.forgedDeck.goal": {
+      "pl": "Wygraj z 3 kartami na stojaku.",
+      "en": "Win with 3 cards on your rack."
+    },
+    "achievements.level5.name": {
+      "pl": "Poziom 5",
+      "en": "Level 5"
+    },
+    "achievements.level5.goal": {
+      "pl": "Przejdź poziom 5 w kopalni.",
+      "en": "Clear level 5 in the mine."
+    },
+    "achievements.level10.name": {
+      "pl": "Poziom 10",
+      "en": "Level 10"
+    },
+    "achievements.level10.goal": {
+      "pl": "Przejdź poziom 10 w kopalni.",
+      "en": "Clear level 10 in the mine."
+    },
+    "achievements.level20.name": {
+      "pl": "Poziom 20",
+      "en": "Level 20"
+    },
+    "achievements.level20.goal": {
+      "pl": "Przejdź poziom 20 w kopalni.",
+      "en": "Clear level 20 in the mine."
+    },
+    "achievements.level30.name": {
+      "pl": "Poziom 30",
+      "en": "Level 30"
+    },
+    "achievements.level30.goal": {
+      "pl": "Przejdź poziom 30 w kopalni.",
+      "en": "Clear level 30 in the mine."
+    },
+    "achievements.explorer.name": {
+      "pl": "Odkrywca",
+      "en": "Explorer"
+    },
+    "achievements.explorer.goal": {
+      "pl": "Przejdź poziom 5 w 3 zestawach słówek.",
+      "en": "Clear level 5 in 3 word sets."
+    },
+    "achievements.workshop.name": {
+      "pl": "Pełny warsztat",
+      "en": "Full workshop"
+    },
+    "achievements.workshop.goal": {
+      "pl": "Kup wszystkie ulepszenia kopalni.",
+      "en": "Buy every mine upgrade."
+    },
+    "achievements.smith.name": {
+      "pl": "Kowal",
+      "en": "Blacksmith"
+    },
+    "achievements.smith.goal": {
+      "pl": "Wykuj swoją pierwszą kartę.",
+      "en": "Forge your first card."
+    },
+    "achievements.silver.name": {
+      "pl": "Srebro",
+      "en": "Silver"
+    },
+    "achievements.silver.goal": {
+      "pl": "Wykuj srebrną kartę.",
+      "en": "Forge a silver card."
+    },
+    "achievements.gold.name": {
+      "pl": "Złoto",
+      "en": "Gold"
+    },
+    "achievements.gold.goal": {
+      "pl": "Wykuj złotą kartę.",
+      "en": "Forge a gold card."
+    },
+    "achievements.hotWork.name": {
+      "pl": "Gorąca robota",
+      "en": "Hot work"
+    },
+    "achievements.hotWork.goal": {
+      "pl": "Zrób całe kucie bez ostygnięcia.",
+      "en": "Finish a forging with no cold steps."
+    },
+    "achievements.album.name": {
+      "pl": "Cały album",
+      "en": "Full album"
+    },
+    "achievements.album.goal": {
+      "pl": "Wykuj każdą kartę z albumu.",
+      "en": "Forge every card in the album."
+    },
+    "achievements.goldAlbum.name": {
+      "pl": "Złoty album",
+      "en": "Gold album"
+    },
+    "achievements.goldAlbum.goal": {
+      "pl": "Wykuj wszystkie karty ze złota.",
+      "en": "Forge every card in gold."
+    },
+    "achievements.warmUp.name": {
+      "pl": "Rozgrzewka",
+      "en": "Warm-up"
+    },
+    "achievements.warmUp.goal": {
+      "pl": "Poznaj 25 słówek.",
+      "en": "Get to know 25 words."
+    },
+    "achievements.words10.name": {
+      "pl": "10 słówek",
+      "en": "10 words"
+    },
+    "achievements.words10.goal": {
+      "pl": "Opanuj 10 słówek.",
+      "en": "Master 10 words."
+    },
+    "achievements.words50.name": {
+      "pl": "50 słówek",
+      "en": "50 words"
+    },
+    "achievements.words50.goal": {
+      "pl": "Opanuj 50 słówek.",
+      "en": "Master 50 words."
+    },
+    "achievements.words150.name": {
+      "pl": "150 słówek",
+      "en": "150 words"
+    },
+    "achievements.words150.goal": {
+      "pl": "Opanuj 150 słówek.",
+      "en": "Master 150 words."
+    },
+    "achievements.setMaster.name": {
+      "pl": "Mistrz zestawu",
+      "en": "Set master"
+    },
+    "achievements.setMaster.goal": {
+      "pl": "Opanuj wszystkie słówka z jednego zestawu.",
+      "en": "Master every word in one set."
+    },
+    "achievements.days10.name": {
+      "pl": "10 dni nauki",
+      "en": "10 days"
+    },
+    "achievements.days10.goal": {
+      "pl": "Traf coś w 10 różnych dniach.",
+      "en": "Get something right on 10 different days."
     }
   }
 }

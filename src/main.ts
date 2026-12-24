@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { AchievementsScene } from './scenes/AchievementsScene';
 import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -28,7 +29,7 @@ const config: Phaser.Types.Core.GameConfig = {
     width: 960,
     height: 540,
   },
-  scene: [BootScene, BattleScene, MenuScene, MineScene, ForgeScene, StatsScene],
+  scene: [BootScene, BattleScene, MenuScene, MineScene, ForgeScene, StatsScene, AchievementsScene],
 };
 
 /** Telefon trzymany pionowo: pokazujemy ekran „Obróć telefon poziomo”. */

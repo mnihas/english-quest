@@ -152,6 +152,16 @@ w `src/data/forgeSentences.json`, rysunki w `public/assets/forge/` (wszystko got
 | W-133 | Kuźnia na mapie wyspy: trzy gry na ekranie głównym | ✅ | Arena po lewej, kuźnia pośrodku, kopalnia po prawej, trzy pola w jednym rzędzie (min. 280×200). Budynek to gotowy `forge-house.png`, z komina leci dym. Liczby i drzewa w UI.md 5.8. Pole kuźni pokazuje „Album: 7 z 39” i medal. Zastępuje oba domy z mapy. Działa w 960, 1168 i 1280 px. Testy: `artwork`, `menuLayout`, `gameData`. |
 | W-134 | Zamówienia: trzy zadania w kuźni z nagrodą w rudzie | 🔲 | **Dopiero po próbie kuźni z graczem.** Trzy zamówienia naraz, np. „Wykuj 3 gorące pytania”, „Skończ kucie bez miecha”. Nagroda 15–40 rudy, po wykonaniu od razu nowe; nie wygasają i nie ma kar za dni bez grania. Szczegóły dopisujemy po próbie. |
 
+## Osiągnięcia
+
+Lista i nagrody: [GDD.md](GDD.md#86-osiągnięcia-w-135w-137), wygląd: [UI.md](UI.md#59-osiągnięcia-w-135w-137).
+
+| Nr | Wymaganie | Status | Kryteria akceptacji |
+|---|---|---|---|
+| W-135 | 24 osiągnięcia, po 6 z areny, kopalni, kuźni i nauki, każde z jednorazową nagrodą w rudzie | ✅ | Lista w `achievements.json`, sprawdzana przy starcie; nagroda 10, 25 albo 50 rudy. Postęp liczy się z zapisu gry, więc wcześniejsze osiągi też się liczą; tylko „Bez draśnięcia”, „Kuta talia” i „Gorąca robota” liczą się od wdrożenia. Zdobyte nie przepada, nagroda jest raz. Uszkodzony zapis nie wywala gry, `SAVE_VERSION` bez zmian. Testy: `tests/achievements.test.ts`. |
+| W-136 | Ekran „Osiągnięcia” otwierany z „Postępów” | ✅ | Przycisk „Osiągnięcia 7/24” w „Postępach”. Zdobyte kolorowe ze złotą ramką, niezdobyte szare z paskiem postępu. Dotknięcie pokazuje warunek, „Masz 4 z 10” i nagrodę. Otwarcie ekranu dolicza zaległe nagrody i pokazuje ich sumę. Mieści się na telefonie i iPadzie bez przewijania. |
+| W-137 | Komunikat „Nowe osiągnięcie!” po grze | ✅ | Pojawia się tylko na podsumowaniu areny, kopalni i kuźni, nigdy w czasie odpowiadania. Kilka naraz to jeden komunikat z liczbą i sumą rudy. Znika po 6 s albo po dotknięciu i nie zasłania przycisków. |
+
 ## Postęp, rekordy, zapis
 
 | Nr | Wymaganie | Status | Kryteria akceptacji |
