@@ -92,11 +92,18 @@ export function instanceId(card: DeckCard, uid: number): string {
   return `${card.id}#${String(uid)}`;
 }
 
-/** Buduje talię z listy id (talia startowa) i tasuje ją. */
+/** Uderzenie: tę kartę zastępują karty ze stojaka kuźni (W-129). */
+export const STRIKE_ID = 'cios';
+
+/**
+ * Buduje talię z listy id (talia startowa) i tasuje ją. Każda karta z `rack`
+ * zastępuje jedno Uderzenie, więc wielkość talii się nie zmienia (W-129).
+ */
 export function createDeck(
   cards: readonly DeckCard[],
   startingDeck: readonly string[],
   rng: Rng,
+  rack: readonly DeckCard[] = [],
 ): DeckState {
   if (startingDeck.length === 0) {
     throw new RangeError('deck: pusta talia startowa');
@@ -110,8 +117,9 @@ export function createDeck(
     byId.set(card.id, card);
   }
 
+  const waiting = [...rack];
   const pile: CardInstance[] = startingDeck.map((id, index) => {
-    const card = byId.get(id);
+    const card = (id === STRIKE_ID ? waiting.shift() : undefined) ?? byId.get(id);
     if (card === undefined) {
       throw new RangeError(`deck: brak karty "${id}" w deck.json`);
     }

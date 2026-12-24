@@ -325,6 +325,8 @@ export interface DeckCard {
    * inną kartę tej frakcji. Null = karta nie ma bonusu.
    */
   ally: CardEffect | null;
+  /** Jakość z kuźni: 1 brąz, 2 srebro, 3 złoto. Brak = zwykła karta, nie ma jej w deck.json. */
+  quality?: 1 | 2 | 3;
 }
 
 /** Zawartość pliku src/data/deck.json. */

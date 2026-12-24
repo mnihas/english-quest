@@ -5,6 +5,7 @@
 
 import type { Medal } from './mine';
 import type {
+  CardEffectType,
   DeckCard,
   FactionId,
   ForgeData,
@@ -109,6 +110,42 @@ export function cardWithQuality(card: DeckCard, quality: CardQuality): DeckCard 
       : { ...card, effect: { ...card.effect, value: card.effect.value + 1 } };
   if (quality < 3 || stronger.ally === null) return stronger;
   return { ...stronger, ally: { ...stronger.ally, value: stronger.ally.value + 1 } };
+}
+
+/** Co zmienia następna jakość: liczba karty albo jej premii sojuszu. */
+export interface QualityGain {
+  readonly type: CardEffectType;
+  readonly from: number;
+  readonly to: number;
+  readonly ally: boolean;
+}
+
+/** Null dla brązu, który tylko wprowadza kartę do gry, i dla złotej karty. */
+export function qualityGain(card: DeckCard, current: CardQuality): QualityGain | null {
+  if (current === 1) {
+    const type = card.damage > 0 || card.effect === null ? 'damage' : card.effect.type;
+    const effect = card.effect?.type === type ? card.effect.value : 0;
+    const from = (type === 'damage' ? card.damage : 0) + effect;
+    return { type, from, to: from + 1, ally: false };
+  }
+  if (current === 2 && card.ally !== null) {
+    return { type: card.ally.type, from: card.ally.value, to: card.ally.value + 1, ally: true };
+  }
+  return null;
+}
+
+/** Karta z albumu na arenę: silniejsza i z kolorem jakości na ramce (W-129). */
+export function forgedCard(save: ForgeSave, card: DeckCard): DeckCard {
+  const quality = cardQuality(save, card.id);
+  return quality === 0 ? card : { ...cardWithQuality(card, quality), quality };
+}
+
+/** Karty ze stojaka gotowe do talii startowej (W-129). */
+export function rackCards(save: ForgeSave, cards: readonly DeckCard[]): DeckCard[] {
+  return save.rack.flatMap((id) => {
+    const card = cards.find((item) => item.id === id);
+    return card === undefined ? [] : [forgedCard(save, card)];
+  });
 }
 
 /** Co jest potrzebne, żeby wykuć następną jakość karty. */

@@ -8,8 +8,11 @@ import {
   forgeOffer,
   forgeUpgradeOffer,
   forgeUpgradeValue,
+  forgedCard,
   isCardRevealed,
   putOnRack,
+  qualityGain,
+  rackCards,
   raiseQuality,
   recordSentence,
   sanitizeForgeSave,
@@ -17,8 +20,11 @@ import {
   type CardQuality,
   type ForgeSave,
 } from '../src/systems/forgeAlbum';
-import { CARDS, FORGE_DATA } from '../src/systems/gameData';
+import { createDeck } from '../src/systems/deck';
+import { CARDS, FORGE_DATA, STARTING_DECK } from '../src/systems/gameData';
+import { createRng } from '../src/systems/rng';
 import { SAVE_KEY, SAVE_VERSION, loadSave } from '../src/systems/save';
+import type { DeckCard } from '../src/systems/types';
 
 const empty = (): ForgeSave => createEmptyForgeSave(FORGE_DATA);
 const card = (id: string) => CARDS.find((item) => item.id === id)!;
@@ -154,5 +160,53 @@ describe('zapis kuźni (W-131)', () => {
     expect(save.records.longestCombo).toBe(9);
     expect(save.forge).toEqual(empty());
     expect(save.forgeTutorialSeen).toBe(false);
+  });
+});
+
+describe('kute karty na arenie (W-129)', () => {
+  const forge = {
+    ...createEmptyForgeSave(FORGE_DATA),
+    quality: { cios: 1, zaslona: 2, iskry: 3 } as const,
+  };
+
+  it.each([[[]], [['iskry']], [['iskry', 'zaslona']], [['iskry', 'zaslona', 'cios']]])(
+    'talia ma tyle samo kart ze stojakiem %j',
+    (rack: string[]) => {
+      const cards = rackCards({ ...forge, rack }, CARDS);
+      const deck = createDeck(CARDS, STARTING_DECK, createRng(3), cards);
+      expect(deck.drawPile).toHaveLength(STARTING_DECK.length);
+      const forged = deck.drawPile.filter((item) => item.card.quality !== undefined);
+      expect(forged.map((item) => item.card.id).sort()).toEqual([...rack].sort());
+      const strikes = deck.drawPile.filter((item) => item.card.id === 'cios' && !item.card.quality);
+      expect(strikes).toHaveLength(5 - rack.length);
+    },
+  );
+
+  it('pusty stojak niczego nie zmienia w losowaniu talii', () => {
+    expect(createDeck(CARDS, STARTING_DECK, createRng(3), [])).toEqual(
+      createDeck(CARDS, STARTING_DECK, createRng(3)),
+    );
+  });
+
+  it('karta z nagrody ma jakość z albumu, a niewykuta zostaje zwykła', () => {
+    const iskry = CARDS.find((card) => card.id === 'iskry')!;
+    const targ = CARDS.find((card) => card.id === 'targ')!;
+    expect(forgedCard(forge, iskry)).toMatchObject({ quality: 3, damage: iskry.damage + 1 });
+    expect(forgedCard(forge, targ)).toBe(targ);
+  });
+
+  it('zapowiedź następnej jakości zgadza się z prawdziwą kartą', () => {
+    const total = (card: DeckCard, type: string): number =>
+      (type === 'damage' ? card.damage : 0) +
+      (card.effect?.type === type ? card.effect.value : 0);
+    for (const card of CARDS) {
+      const silver = qualityGain(card, 1)!;
+      expect(total(cardWithQuality(card, 1), silver.type)).toBe(silver.from);
+      expect(total(cardWithQuality(card, 2), silver.type)).toBe(silver.to);
+      const gold = qualityGain(card, 2)!;
+      expect(cardWithQuality(card, 3).ally?.value).toBe(gold.to);
+      expect(qualityGain(card, 0)).toBeNull();
+      expect(qualityGain(card, 3)).toBeNull();
+    }
   });
 });
