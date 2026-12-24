@@ -22,8 +22,11 @@ import { sanitizeUpgrades } from './workshop';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
-/** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 8;
+/**
+ * Wersja formatu zapisu. Podnosimy ją, gdy stary zapis trzeba przerobić. Nowe pole,
+ * którego brak daje bezpieczną wartość (np. `demonstrativesSeen` albo `forge`), jej nie zmienia.
+ */
+export const SAVE_VERSION = 7;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -45,6 +48,8 @@ export interface SaveData {
   tutorialSeen: boolean;
   /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
   mineTutorialSeen: boolean;
+  /** Czy gracz widział już lekcję this / that / these / those (W-122). */
+  demonstrativesSeen: boolean;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
   /** Album kart, stojak, rozbudowa i powtórki kuźni (W-131). */
@@ -69,6 +74,7 @@ export function createEmptySave(): SaveData {
     words: {},
     tutorialSeen: false,
     mineTutorialSeen: false,
+    demonstrativesSeen: false,
     mine: createEmptyMineSave(),
     forge: createEmptyForgeSave(FORGE_DATA),
     forgeTutorialSeen: false,
@@ -254,8 +260,9 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
+    demonstrativesSeen: value.demonstrativesSeen === true,
     mine: legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7),
-    // Zapisy sprzed wersji 8 nie mają kuźni: dostają 4 brązowe karty.
+    // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.
     forge: sanitizeForgeSave(value.forge, FORGE_DATA),
     forgeTutorialSeen: value.forgeTutorialSeen === true,
     days: sanitizeDays(value.days),

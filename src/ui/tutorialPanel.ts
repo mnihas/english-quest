@@ -32,6 +32,8 @@ export abstract class TutorialPanel {
   private readonly closeButton: PixelButton;
   private readonly backButton: PixelButton;
   private readonly nextButton: PixelButton;
+  /** Dodatkowy przycisk, np. lekcja gramatyki w kopalni (W-122). */
+  private readonly extraButton: PixelButton | null;
   private page = 0;
   private openState = false;
   private lastLayout: MineTutorialLayout | null = null;
@@ -43,6 +45,7 @@ export abstract class TutorialPanel {
     protected readonly scene: Phaser.Scene,
     private readonly onClose: () => void,
     private readonly pageCount: number,
+    extra: { readonly label: string; readonly onClick: () => void } | null = null,
   ) {
     this.modal = new ModalPanel(scene, { backdropDepth: BACKDROP_DEPTH });
     this.title = crispText(scene, 0, 0, text('mine.tutorial.title'), titleStyle(24, TEXT_COLORS.title, {
@@ -84,6 +87,9 @@ export abstract class TutorialPanel {
       },
     });
     this.nextButton.root.setDepth(BUTTON_DEPTH).setVisible(false);
+
+    this.extraButton = extra === null ? null : new PixelButton(scene, extra);
+    this.extraButton?.root.setDepth(BUTTON_DEPTH).setVisible(false);
   }
 
   /** Zdanie na stronie, w języku gry. */
@@ -108,6 +114,7 @@ export abstract class TutorialPanel {
     this.dots.setVisible(true);
     this.closeButton.setVisible(true);
     this.closeButton.setEnabled(true);
+    this.extraButton?.setVisible(true);
     this.nextButton.setVisible(true);
     this.nextButton.setEnabled(true);
     this.backButton.setEnabled(true);
@@ -126,6 +133,7 @@ export abstract class TutorialPanel {
     this.closeButton.setVisible(false);
     this.backButton.setVisible(false);
     this.nextButton.setVisible(false);
+    this.extraButton?.setVisible(false);
   }
 
   layout(width: number, height: number, insets: SafeAreaInsets): void {
@@ -153,6 +161,13 @@ export abstract class TutorialPanel {
       l.close.y + l.close.height / 2,
       l.close.width,
       l.close.height,
+      24,
+    );
+    this.extraButton?.setRect(
+      l.lesson.x + l.lesson.width / 2,
+      l.lesson.y + l.lesson.height / 2,
+      l.lesson.width,
+      l.lesson.height,
       24,
     );
     this.nextButton.setRect(
