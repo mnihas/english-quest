@@ -27,7 +27,7 @@ export interface GameSettings {
   uiLang: Lang;
   /** Czy dźwięk jest włączony (to samo co przycisk wyciszenia w walce). */
   soundEnabled: boolean;
-  /** Czy gra muzyka na ekranie głównym (W-154); wyłączony dźwięk wycisza także ją. */
+  /** Czy gra muzyka na ekranie głównym (W-153); wyłączony dźwięk wycisza także ją. */
   musicEnabled: boolean;
   /**
    * Czy pokazywać dymki z okrzykami wrogów nad ich głowami.
@@ -212,7 +212,7 @@ export function setSoundEnabled(value: boolean, storage: SettingsStorage | null 
   saveSettings(storage);
 }
 
-/** Czy muzyka na ekranie głównym jest włączona (W-154). */
+/** Czy muzyka na ekranie głównym jest włączona (W-153). */
 export function isMusicEnabled(): boolean {
   return settings.musicEnabled;
 }

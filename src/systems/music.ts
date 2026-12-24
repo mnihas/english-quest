@@ -1,5 +1,5 @@
 /**
- * Muzyka ekranu głównego (W-154): nazwa pliku, pętla i głośność.
+ * Muzyka ekranu głównego (W-153): nazwa pliku, pętla i głośność.
  *
  * Plik powstaje z własnego skryptu `tools/make-music.mjs` (własna melodia, CC0).
  * Ten moduł nie używa Phasera, odtwarzaniem zajmuje się `src/ui/menuMusic.ts`.

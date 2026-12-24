@@ -1,5 +1,5 @@
 /**
- * Generator muzyki w stylu 16-bit (W-154): własna synteza i własna melodia, CC0,
+ * Generator muzyki w stylu 16-bit (W-153): własna synteza i własna melodia, CC0,
  * bez bibliotek i bez cudzych nagrań. Utwór jest pętlą: ogony nut i echo z końca
  * przechodzą na początek, a plik ma po 0,25 s zapasu z obu stron (patrz `music.ts`).
  *

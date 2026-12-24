@@ -9,7 +9,7 @@ const files = import.meta.glob('../public/assets/music/*.mp3', {
   import: 'default',
 }) as Record<string, string>;
 
-describe('muzyka ekranu głównego (W-154)', () => {
+describe('muzyka ekranu głównego (W-153)', () => {
   beforeEach(() => resetSettings(null));
 
   it('gra tylko przy włączonym dźwięku i włączonej muzyce', () => {

@@ -6,9 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
-- **Muzyka na razie tylko na ekranie głównym, z wyłącznikiem w ustawieniach** (W-154). *Powód:* decyzja Michała;
+- **Muzyka na razie tylko na ekranie głównym, z wyłącznikiem w ustawieniach** (W-153). *Powód:* decyzja Michała;
   w mini grach nie zagłusza wymowy. Melodia „Wesoły targ” wybrana przez Michała z trzech.
-- **Muzyka z własnego skryptu, nie z gotowych paczek** (W-154). *Powód:* zero kosztów i czysta licencja, gdyby gra
+- **Muzyka z własnego skryptu, nie z gotowych paczek** (W-153). *Powód:* zero kosztów i czysta licencja, gdyby gra
   była publiczna.
 
 ## 2026-12-24
