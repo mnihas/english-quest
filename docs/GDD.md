@@ -213,7 +213,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 6. Zapis
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
-  (dziś 6): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni, postęp kopalni
+  (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
   z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
@@ -250,7 +250,7 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 | Poziom | Co się zmienia |
 |---|---|
 | 1–5 | 3 skały, słowa z różnych tematów |
-| 6–10 | słowo z this/that/these/those |
+| 6–10 | słowo z this/that/these/those (przed pierwszym takim raz pokazuje się animowana lekcja, W-122) |
 | 11–20 | 4 skały z jednego tematu, lampa gaśnie po 10 s |
 | od 21 | na zmianę słowa i zdania z luką (20 s) |
 

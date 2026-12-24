@@ -224,6 +224,14 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 `{cracks}` = `cracksToCollapse`, `{gold}` = `goldEvery`, `{lamp}` = `lampFrom` z `mine.json`. „połowa” odpowiada `collapseDivisor` 2.
 
+### 5.3.1 Lekcja this / that / these / those (W-122)
+
+- **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutGrammarLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/systems/grammarLesson.ts`.
+- **Góra:** zdanie po angielsku VT323 40 px (słowo z lekcji żółte), pod nim objaśnienie 26 px; po prawej „Pomiń” 110×48.
+- **Scenka:** niebo, trawa, bohater po lewej; przedmiot obok niego (blisko) albo po prawej w głębi, w skali 0,6 (daleko). Kilka = trzy sztuki. Przejście trwa 0,9 s.
+- **Dół:** w scenkach „Dalej”, w pytaniach cztery odpowiedzi (dobra zielona, zła czerwona i wyłączona), na końcu „Jeszcze raz” i „Gram!”.
+- **Wejście na żądanie:** przycisk „this / that” 170×46 w wierszu tytułu „Jak grać?”.
+
 ### 5.4 Ekran „Postępy” (W-110)
 
 Nowa scena `Stats` (`StatsScene.ts`), układ w `src/systems/statsLayout.ts`.
@@ -383,3 +391,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-24 | Bez ekranu z tytułem przy uruchamianiu; do pojawienia się mapy widać tylko kolor morza | ciemny ekran z tytułem mignął na chwilę i nic nie wnosił, tytuł jest na mapie (W-109) |
 | 2026-12-24 | Przycisk „Rozdział 3” i okienko „Wybierz rozdział” na ekranie głównym; w „Postępach” strzałki rozdziałów, strony kafelków i napisy w 2 liniach | gracz ćwiczy temat, który ma teraz w szkole (W-116, W-119) |
 | 2026-12-24 | Nazwy zestawów („Jedzenie”) zamiast „Rozdział 6” na mapie, w okienku wyboru i w „Postępach”; w kopalni rysy obok siebie, kupione ulepszenia pod bohaterem, dobra odpowiedź w zielonej ramce do końca wymowy | numer nic nie mówi graczowi, rysy były rozrzucone po belce, następne słowo zagłuszało wymowę (W-116, W-120) |
+| 2026-12-24 | Animowana lekcja this / that / these / those przed pierwszym takim pytaniem w kopalni i pod przyciskiem w „Jak grać?” | ruch pokazuje różnicę blisko i daleko, jeden i kilka, lepiej niż opis (W-122) |

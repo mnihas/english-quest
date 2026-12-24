@@ -207,7 +207,7 @@ export function oreForLevel(
   return Math.ceil((base * (100 + bonus)) / 100);
 }
 
-function demonstrativeFor(plural: boolean, proximity: Proximity): Demonstrative {
+export function demonstrativeFor(plural: boolean, proximity: Proximity): Demonstrative {
   if (proximity === 'near') return plural ? 'these' : 'this';
   return plural ? 'those' : 'that';
 }

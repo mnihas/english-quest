@@ -265,6 +265,58 @@
       "pl": "Najwyższy poziom!",
       "en": "Top level!"
     },
+    "mine.lesson.skip": {
+      "pl": "Pomiń",
+      "en": "Skip"
+    },
+    "mine.lesson.again": {
+      "pl": "Jeszcze raz",
+      "en": "Again"
+    },
+    "mine.lesson.button": {
+      "pl": "this / that",
+      "en": "this / that"
+    },
+    "mine.lesson.this": {
+      "pl": "Blisko, jeden: this",
+      "en": "Near, one: this"
+    },
+    "mine.lesson.that": {
+      "pl": "Daleko, jeden: that",
+      "en": "Far, one: that"
+    },
+    "mine.lesson.these": {
+      "pl": "Blisko, kilka: these",
+      "en": "Near, more than one: these"
+    },
+    "mine.lesson.those": {
+      "pl": "Daleko, kilka: those",
+      "en": "Far, more than one: those"
+    },
+    "mine.lesson.question": {
+      "pl": "Które słowo pasuje? ({n} z {max})",
+      "en": "Which word fits? ({n} of {max})"
+    },
+    "mine.lesson.hintMany": {
+      "pl": "Policz: jest ich kilka.",
+      "en": "Count them: there is more than one."
+    },
+    "mine.lesson.hintOne": {
+      "pl": "Policz: jest tylko jeden.",
+      "en": "Count: there is only one."
+    },
+    "mine.lesson.hintFar": {
+      "pl": "Popatrz: to jest daleko.",
+      "en": "Look: it is far away."
+    },
+    "mine.lesson.hintNear": {
+      "pl": "Popatrz: to jest blisko.",
+      "en": "Look: it is near."
+    },
+    "mine.lesson.end": {
+      "pl": "Teraz użyj tych słów na skałach.",
+      "en": "Now use these words on the rocks."
+    },
     "mine.tutorial.title": {
       "pl": "Jak grać?",
       "en": "How to play?"
