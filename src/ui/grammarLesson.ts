@@ -38,10 +38,13 @@ const SPRITES: Record<LessonSprite, readonly [sheet: 'town' | 'dungeon', frame: 
   ghost: ['dungeon', 121],
   spider: ['dungeon', 122],
   crab: ['dungeon', 110],
+  girl: ['dungeon', 99],
+  knight: ['dungeon', 96],
   sword: ['dungeon', 104],
   key: ['town', 117],
   mushroom: ['town', 29],
   bomb: ['town', 105],
+  hammer: ['dungeon', 117],
 };
 const TREE_FRAME = 28;
 
@@ -49,6 +52,8 @@ const SENTENCE_SIZE = 40;
 const NOTE_SIZE = 26;
 /** Marginesy obu części zdania, żeby kolory stykały się bez przerwy. */
 const TEXT_PAD = 2;
+const BUBBLE_SIZE = 26;
+const BUBBLE_INK = '#3f2631';
 const GAP_WORD = '____';
 const MAX_ANSWERS = 4;
 const MOVE_MS = 800;
@@ -63,6 +68,7 @@ type Stage = { readonly kind: 'step' | 'task'; readonly index: number } | { read
 interface Actor {
   readonly root: Phaser.GameObjects.Container;
   readonly image: Phaser.GameObjects.Image;
+  bubble: Phaser.GameObjects.Container | null;
 }
 
 export interface GrammarLessonHandlers {
@@ -300,14 +306,14 @@ export class GrammarLesson {
           .setScale(item.scale)
           .setAlpha(0);
         this.stage.add(root);
-        actor = { root, image };
+        actor = { root, image, bubble: null };
         this.actors.set(id, actor);
         tweens.add({ targets: root, alpha: 1, duration: FADE_MS });
       } else {
         actor.image.setTexture(TILE_SHEETS[sheet].key, frame);
         tweens.killTweensOf([actor.root, actor.image]);
         actor.root.setAlpha(1);
-        actor.image.setPosition(0, 0);
+        actor.image.setPosition(0, 0).setAngle(0).setScale(1).setFlipX(false);
         tweens.add({
           targets: actor.root,
           x: item.x,
@@ -318,7 +324,24 @@ export class GrammarLesson {
         });
       }
       this.animate(actor.image, item.move);
+      actor.bubble?.destroy(true);
+      actor.bubble = item.bubble === undefined ? null : this.makeBubble(item.bubble, item.scale);
+      if (actor.bubble !== null) actor.root.add(actor.bubble);
     }
+  }
+
+  /** Dymek nad głową; skala odwrotna do postaci, żeby napis miał zawsze ten sam rozmiar. */
+  private makeBubble(label: string, actorScale: number): Phaser.GameObjects.Container {
+    const caption = crispText(
+      this.scene, 0, -26, label, bodyStyle(BUBBLE_SIZE, BUBBLE_INK),
+    ).setOrigin(0.5);
+    const width = Math.ceil(caption.width) + 24;
+    const shape = this.scene.add.graphics();
+    shape.fillStyle(0xffffff, 1).lineStyle(3, 0x3f2631, 1);
+    shape.fillRoundedRect(-width / 2, -44, width, 36, 8);
+    shape.strokeRoundedRect(-width / 2, -44, width, 36, 8);
+    shape.fillTriangle(-8, -10, 8, -10, 0, 0);
+    return this.scene.add.container(0, -17, [shape, caption]).setScale(1 / actorScale);
   }
 
   private animate(image: Phaser.GameObjects.Image, move: LessonActor['move']): void {
@@ -341,6 +364,37 @@ export class GrammarLesson {
         repeat: -1,
         repeatDelay: 500,
         ease: 'Quad.easeOut',
+      });
+    } else if (move === 'run') {
+      this.scene.tweens.add({
+        targets: image,
+        x: { from: -12, to: 12 },
+        duration: 900,
+        yoyo: true,
+        repeat: -1,
+        onYoyo: () => image.setFlipX(true),
+        onRepeat: () => image.setFlipX(false),
+      });
+      this.scene.tweens.add({ targets: image, y: -2, duration: 110, yoyo: true, repeat: -1 });
+    } else if (move === 'dance') {
+      this.scene.tweens.add({
+        targets: image,
+        angle: { from: -14, to: 14 },
+        duration: 320,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    } else if (move === 'sleep') {
+      // Obrót wokół stóp kładzie postać na boku; przesunięcie zostawia ją w tym samym miejscu.
+      image.setAngle(90).setPosition(-8, -8);
+      this.scene.tweens.add({
+        targets: image,
+        scaleX: 1.06,
+        duration: 1100,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
       });
     }
   }

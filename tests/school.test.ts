@@ -36,11 +36,11 @@ const fittedWidth = (label: string, width: number, size: number): number =>
   label.length * fitLineSize(label, width, size) * 0.4;
 
 describe('lekcje w lessons.json (W-156)', () => {
-  it('jest 16 różnych lekcji, a 4 mają już treść', () => {
+  it('jest 16 różnych lekcji, a 8 ma już treść', () => {
     expect(LESSONS).toHaveLength(16);
     expect(new Set(LESSONS.map((lesson) => lesson.id)).size).toBe(16);
     expect(READY.map((lesson) => lesson.id)).toEqual([
-      'plural', DEMONSTRATIVES_LESSON, 'can', 'thereIs',
+      'plural', 'be', DEMONSTRATIVES_LESSON, 'haveGot', 'can', 'thereIs', 'heShe', 'continuous',
     ]);
   });
 
@@ -64,7 +64,11 @@ describe('lekcje w lessons.json (W-156)', () => {
       for (const { actors } of [...lesson.steps, ...lesson.tasks]) {
         for (const actor of Object.values(actors)) {
           expect(LESSON_SPRITES).toContain(actor.sprite);
-          const half = actor.scale * 8;
+          // Bieg wychodzi o 12 pikseli postaci w każdą stronę.
+          const half = actor.scale * (actor.move === 'run' ? 20 : 8);
+          if (actor.bubble !== undefined) {
+            expect(actor.y + actor.scale * 17 + 46, lesson.id).toBeLessThanOrEqual(scene.height);
+          }
           const lift = actor.move === undefined ? 0 : actor.scale * 7;
           expect(actor.x - half, lesson.id).toBeGreaterThanOrEqual(0);
           expect(actor.x + half, lesson.id).toBeLessThanOrEqual(scene.width);
@@ -114,6 +118,7 @@ describe('lekcje w lessons.json (W-156)', () => {
       for (const grammar of lesson.grammar) expect(known.has(grammar), grammar).toBe(true);
     }
     expect(lessonForGrammar('there is / there are')).toBe('thereIs');
+    expect(lessonForGrammar('present simple')).toBe('heShe');
     expect(lessonForGrammar('family')).toBeNull();
   });
 });
@@ -132,15 +137,16 @@ describe('gwiazdki (W-156)', () => {
     expect(lessonStars(save, 'can')).toBe(3);
     save = finishLesson(save, 'can', false, '2026-12-27');
     expect(lessonStars(save, 'can')).toBe(3);
-    expect(schoolProgress(save)).toEqual({ n: 1, total: 4, stars: 3, maxStars: 12 });
+    expect(schoolProgress(save)).toEqual({ n: 1, total: 8, stars: 3, maxStars: 24 });
   });
 });
 
 describe('polecana lekcja (W-157)', () => {
   it('najpierw temat z pomyłkami, potem nowa lekcja z wybranego zestawu', () => {
     expect(recommendedLesson(EMPTY, 0)).toBe('plural');
-    expect(recommendedLesson(EMPTY, 4)).toBe(DEMONSTRATIVES_LESSON);
-    expect(recommendedLesson(EMPTY, 8)).toBe('thereIs');
+    expect(recommendedLesson(EMPTY, 3)).toBe(DEMONSTRATIVES_LESSON);
+    expect(recommendedLesson(EMPTY, 4)).toBe('haveGot');
+    expect(recommendedLesson(EMPTY, 8)).toBe('continuous');
 
     let save = recordGrammarAnswer(EMPTY, 'can', false);
     expect(recommendedLesson(save, 8)).toBe('can');
@@ -150,7 +156,7 @@ describe('polecana lekcja (W-157)', () => {
   });
 
   it('lekcja bez treści nie jest polecana, a przejście kasuje pomyłki', () => {
-    const waiting = recordGrammarAnswer(EMPTY, 'haveGot', false);
+    const waiting = recordGrammarAnswer(EMPTY, 'article', false);
     expect(recommendedLesson(waiting, 0)).toBe('plural');
     const missed = recordGrammarAnswer(EMPTY, 'can', false);
     expect(finishLesson(missed, 'can', false, '2026-12-25').misses).toEqual({});
