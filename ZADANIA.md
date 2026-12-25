@@ -159,7 +159,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 Zrobił Claude na prośbę Michała (2026-12-25).
 
 - [x] 2.76 Szkoła na mapie, ekran lekcji, gwiazdki i 4 lekcje: `SchoolScene.ts`, `school.ts`, `schoolLayout.ts`, `lessons.json`, `grammarLesson.ts`. → W-155, W-156, W-157
-- [ ] 2.77 Lekcje, etap 2: am / is / are, mam i nie mam, he plays, co robi teraz. → W-156
+- [x] 2.77 Lekcje, etap 2: am / is / are, mam i nie mam, he plays, co robi teraz. → W-156
 - [ ] 2.78 Lekcje, etap 3: a / an, czyje to, some / any, do i does. → W-156
 - [ ] 2.79 Lekcje, etap 4: zrób to, kto / co / gdzie, in / on / at, teraz czy zwykle. → W-156
 

@@ -11,7 +11,7 @@ import { isDateKey } from './wordStages';
 
 export const LESSON_SPRITES = [
   'hero', 'man', 'smith', 'chest', 'chestOpen', 'bat', 'ghost', 'spider', 'crab',
-  'sword', 'key', 'mushroom', 'bomb',
+  'girl', 'knight', 'sword', 'key', 'mushroom', 'bomb', 'hammer',
 ] as const;
 export type LessonSprite = (typeof LESSON_SPRITES)[number];
 
@@ -22,8 +22,10 @@ export interface LessonActor {
   readonly x: number;
   readonly y: number;
   readonly scale: number;
-  /** Ruch w miejscu: podskoki albo latanie. */
-  readonly move?: 'hop' | 'fly';
+  /** Ruch w miejscu: podskoki, latanie, bieg tam i z powrotem, taniec albo sen na leżąco. */
+  readonly move?: 'hop' | 'fly' | 'run' | 'dance' | 'sleep';
+  /** Krótki napis w dymku nad głową: kto mówi albo śpi. Po angielsku. */
+  readonly bubble?: string;
 }
 
 export interface LessonStep {
