@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **„Dotknij, aby zacząć” wraca, ale jako napis na gotowej mapie** (W-158, zmienia W-109). *Powód:* Michał zgłosił,
+  że muzyki nie słychać od początku, a przeglądarka wymaga dotknięcia.
 - **Szkoła na mapie z lekcjami gramatyki, wszystkie tematy otwarte od razu** (W-155–W-157). *Powód:* decyzja Michała
   po projekcie: lekcji pod „Jak grać?” nie dało się znaleźć. Zmienia miejsce lekcji z W-122; w kopalni nadal
   sama pokazuje się raz. Najpierw 4 lekcje, pozostałe 12 w kolejnych etapach.

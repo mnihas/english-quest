@@ -63,10 +63,11 @@ na zbudowany plik JS.
 (wysokość zawsze 540, na szerszym ekranie gra się poszerza), `pixelArt: true` (bez rozmywania)
 i listę scen. Pierwsza na liście (`BootScene`) startuje automatycznie.
 
-Dlaczego nie ma już ekranu „Dotknij, aby zacząć”? iPhone i iPad pozwalają włączyć dźwięk i mowę
+Skąd napis „Dotknij, aby zacząć” na mapie (`src/ui/startPrompt.ts`, W-158)? iPhone i iPad pozwalają włączyć dźwięk i mowę
 dopiero w reakcji na dotknięcie. `installSpeechUnlock(window)` z `systems/speech.ts` próbuje w tle
 po każdym dotknięciu, aż Safari przyjmie głos (W-151): przesunięcie palcem i długie przytrzymanie
-się nie liczą, więc jedna próba nie wystarcza.
+się nie liczą, więc jedna próba nie wystarcza. Muzykę odblokowuje Phaser, a napis pilnuje, żeby
+pierwszym stuknięciem nie było pole gry. Gdy muzyka jest wyłączona, napisu nie ma.
 
 ---
 

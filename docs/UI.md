@@ -589,3 +589,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Szkoła na mapie i ekran 16 lekcji; z „Jak grać?” znika przycisk „this / that” | lekcji pod „Jak grać?” nie dało się znaleźć (W-155) |
 | 2026-12-25 | Wiersz „Muzyka” w „Ustawieniach”, wiersze 44 px zamiast 48 px | muzyka na ekranie głównym ma osobny wyłącznik (W-153) |
 | 2026-12-25 | Wiersz „Głośność muzyki” z „-”, poziomem i „+” zamiast „Muzyka” wł./wył. | gracz sam dobiera głośność (W-154) |
+| 2026-12-25 | Napis „Dotknij, aby zacząć” (ramka 620×96) na przyciemnionej mapie po uruchomieniu gry | bez pierwszego dotknięcia iPhone nie gra muzyki (W-158) |

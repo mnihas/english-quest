@@ -5,6 +5,10 @@
       "pl": "English Quest",
       "en": "English Quest"
     },
+    "menu.start": {
+      "pl": "Dotknij, aby zacząć",
+      "en": "Tap to start"
+    },
     "menu.arena": {
       "pl": "Arena",
       "en": "Arena"
