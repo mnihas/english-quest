@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_SHEETS } from '../systems/assets';
 import { gapFor } from '../systems/gap';
+import type { GoodColor } from '../systems/bazaarData';
 import { localizedText, type LocalizedText } from '../systems/i18n';
 import {
   MAX_STARS,
@@ -24,6 +25,7 @@ import {
 } from '../systems/speech';
 import { text } from '../systems/texts';
 import { singleMushroomTexture } from './lessonTextures';
+import { goodTexture } from './bazaarTextures';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 import type { SafeAreaInsets } from './safeArea';
@@ -34,8 +36,30 @@ const BACKDROP_DEPTH = 1600;
 const CONTENT_DEPTH = 1602;
 const BUTTON_DEPTH = 1603;
 
+/** Towary narysowane dla bazaru: id z `bazaar.json` i kolor. */
+const GOOD_SPRITES = {
+  book: ['book', 'blue'],
+  umbrella: ['umbrella', 'red'],
+  iceCream: ['ice-cream', null],
+  lemon: ['lemon', null],
+  bag: ['bag', 'purple'],
+  bagGreen: ['bag', 'green'],
+  cap: ['cap', 'blue'],
+  dog: ['dog', 'yellow'],
+  cat: ['cat', 'pink'],
+  ball: ['ball', 'red'],
+  bread: ['bread', null],
+  cheese: ['cheese', null],
+  grapes: ['grapes', null],
+  pizza: ['pizza', null],
+} as const satisfies Partial<Record<LessonSprite, readonly [id: string, color: GoodColor | null]>>;
+
 /** Klatki arkuszy Kenney dla postaci i rzeczy w lekcjach; grzyb ma własny obrazek (W-165). */
-const SPRITES: Record<Exclude<LessonSprite, 'mushroom'>, readonly [sheet: 'town' | 'dungeon', frame: number]> = {
+type GoodSprite = keyof typeof GOOD_SPRITES;
+const SPRITES: Record<
+  Exclude<LessonSprite, GoodSprite | 'mushroom'>,
+  readonly [sheet: 'town' | 'dungeon', frame: number]
+> = {
   hero: ['dungeon', 85],
   man: ['dungeon', 86],
   smith: ['dungeon', 88],
@@ -54,8 +78,16 @@ const SPRITES: Record<Exclude<LessonSprite, 'mushroom'>, readonly [sheet: 'town'
 };
 const TREE_FRAME = 28;
 
+function isGoodSprite(sprite: LessonSprite): sprite is GoodSprite {
+  return sprite in GOOD_SPRITES;
+}
+
 function spriteTexture(scene: Phaser.Scene, sprite: LessonSprite): readonly [key: string, frame?: number] {
   if (sprite === 'mushroom') return [singleMushroomTexture(scene)];
+  if (isGoodSprite(sprite)) {
+    const [id, color] = GOOD_SPRITES[sprite];
+    return [goodTexture(scene, id, color)];
+  }
   const [sheet, frame] = SPRITES[sprite];
   return [TILE_SHEETS[sheet].key, frame];
 }

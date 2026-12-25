@@ -9,7 +9,7 @@ import {
 } from '../systems/bazaarArt';
 import { TILE_SHEETS, TILE_SIZE } from '../systems/assets';
 import type { ShelfItem } from '../systems/bazaar';
-import type { BazaarUpgradeId, Gift, Regular } from '../systems/bazaarData';
+import type { BazaarUpgradeId, Gift, GoodColor, Regular } from '../systems/bazaarData';
 import { PixelBuffer } from '../systems/pixelBuffer';
 import { ensureArtTexture } from './artTextures';
 import type { Sketch } from './sketch';
@@ -97,6 +97,11 @@ export function drawPerson(
   drawCentered(sketch, personTexture(sketch.scene, regular, silhouette), centerX, centerY, TILE_SIZE * scale);
 }
 
+/** Towar z bazaru; bez podanego koloru, np. w samouczku, ma zwykłe barwy. */
+export function goodTexture(scene: Phaser.Scene, id: string, color: GoodColor | null): string {
+  return ensureArtTexture(scene, `bazaar-good-${id}-${color ?? 'plain'}`, () => paintGood(id, color));
+}
+
 export function drawGood(
   sketch: Sketch,
   { good, color }: ShelfItem,
@@ -104,11 +109,7 @@ export function drawGood(
   centerY: number,
   scale: number,
 ): Phaser.GameObjects.Image {
-  // Rzecz bez podanego koloru, np. w samouczku, ma zwykłe barwy.
-  const key = ensureArtTexture(sketch.scene, `bazaar-good-${good.id}-${color ?? 'plain'}`, () =>
-    paintGood(good.id, color),
-  );
-  return drawCentered(sketch, key, centerX, centerY, GOOD_ART_SIZE * scale);
+  return drawCentered(sketch, goodTexture(sketch.scene, good.id, color), centerX, centerY, GOOD_ART_SIZE * scale);
 }
 
 export function giftTexture(scene: Phaser.Scene, { kind, color }: Gift): string {
