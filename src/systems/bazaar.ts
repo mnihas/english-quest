@@ -209,7 +209,7 @@ export function createMorning(context: BazaarContext): Morning {
   return best!;
 }
 
-// --- Wybór dla klientów (W-158) ---
+// --- Wybór dla klientów (W-159) ---
 
 /** Numer towaru z oferty dla każdej karteczki; null = jeszcze nic. */
 export type MorningPicks = ReadonlyArray<number | null>;

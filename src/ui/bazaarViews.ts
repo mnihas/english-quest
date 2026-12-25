@@ -404,7 +404,7 @@ function drawTitle(sketch: Sketch, frame: HarbourFrame, title: string, onBack: (
   sketch.text(left + 84, top + 10, 330, 56, title, { size: 24, color: GOLD, title: true });
 }
 
-/** Poranek (W-145, W-158): trzy karteczki i po jednym towarze dla każdej. */
+/** Poranek (W-145, W-159): trzy karteczki i po jednym towarze dla każdej. */
 export function drawMorning(
   sketch: Sketch,
   frame: HarbourFrame,

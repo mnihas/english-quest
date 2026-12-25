@@ -144,7 +144,7 @@ Zrobił Claude na prośbę Michała (2026-12-24), wszystko w jednym pull requeś
 - [x] 2.71 Bazar na mapie i w „Postępach”: `worldMapArt.ts`, `worldMap.ts`, `MenuScene.ts`, `StatsScene.ts`. → W-147, W-150
 - [x] 2.72 Poprawka: głos na iPhonie po przesunięciu mapy, `installSpeechUnlock` w `speech.ts`. → W-151
 - [x] 2.73 Poprawka: złowiona ryba ma ten sam kształt co wybrany cień, `drawShoal` w `harbour.ts`. → W-152
-- [x] 2.80 Czytelny poranek: jedna rzecz dla każdego klienta, `packStall` i `pickGood` w `bazaar.ts`, okienka na karteczkach. → W-158
+- [x] 2.81 Czytelny poranek: jedna rzecz dla każdego klienta, `packStall` i `pickGood` w `bazaar.ts`, okienka na karteczkach. → W-159
 
 ## Muzyka
 
@@ -152,6 +152,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 
 - [x] 2.74 Muzyka na ekranie głównym: `tools/make-music.mjs`, `music.ts`, `menuMusic.ts`, wiersz „Muzyka” w ustawieniach, testy. → W-153
 - [x] 2.75 Głośność muzyki w ustawieniach: `musicLevel` w `settings.ts`, `musicGain` w `music.ts`, „-” i „+” w `SettingsOverlay.ts`, testy. → W-154
+- [x] 2.80 Napis „Dotknij, aby zacząć” na mapie: `startPrompt.ts`, `MenuScene.ts`. → W-158
 
 ## Szkoła
 

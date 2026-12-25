@@ -111,7 +111,7 @@ describe('poranek (W-145)', () => {
   });
 });
 
-describe('wybór dla klientów (W-158)', () => {
+describe('wybór dla klientów (W-159)', () => {
   it('towar trafia do wskazanej karteczki, a wybór przechodzi do pustej', () => {
     let picks: MorningPicks = [null, null, null];
     picks = pickGood(picks, 1, 7);
