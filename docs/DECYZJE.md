@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Ochrona przed złośliwymi bibliotekami npm** (`.npmrc`, AGENTS.md): bez skryptów instalacyjnych, nowe wersje dopiero
+  po 7 dniach, instalacja przez `npm ci`. *Powód:* złośliwe wydania bibliotek często wykrywa się w ciągu kilku dni,
+  a skrypty instalacyjne to częsta droga ataku. Decyzja Michała po przeglądzie bezpieczeństwa.
 - **Gra nazywa się „WordHill”** (W-166, zastępuje „Wordholm” z tego samego dnia). *Powód:* Michał: brzmi lepiej.
   „Hill” to wzgórze, więc ikona z literą W i górą zostaje bez zmian.
 - **Gra nazywa się „Wordholm”, a ikona to złota litera W na wyspie** (W-166). *Powód:* w App Store jest już aplikacja

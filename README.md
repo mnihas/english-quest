@@ -14,7 +14,7 @@ Wdrożenie robi się samo po każdym pushu na `main` (`.github/workflows/deploy.
 ## Uruchomienie
 
 ```
-npm install
+npm ci
 npm run dev -- --host
 ```
 
