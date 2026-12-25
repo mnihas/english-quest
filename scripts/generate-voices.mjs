@@ -112,6 +112,8 @@ function buildJobs() {
         const lineId = `${prefix}-${index + 1}`;
         const relFile = `${enemy.id}/${lineId}.mp3`;
         const input = String(text);
+        // Niewyraźna kwestia może mieć w voices.json własne tempo i instrukcje.
+        const { speed = 1, instructions } = { ...preset, ...preset.lines?.[lineId] };
         jobs.push({
           key: `${enemy.id}/${lineId}`,
           enemyId: enemy.id,
@@ -119,16 +121,16 @@ function buildJobs() {
           lang,
           input,
           voiceId: enemy.voiceId,
-          speed: preset.speed ?? 1,
-          instructions: preset.instructions,
+          speed,
+          instructions,
           label: preset.label ?? enemy.id,
           relFile,
           absFile: join(VOICES_DIR, relFile),
           hash: hashOf({
             model,
             voice: enemy.voiceId,
-            speed: preset.speed ?? 1,
-            instructions: preset.instructions,
+            speed,
+            instructions,
             input,
           }),
           chars: input.length,

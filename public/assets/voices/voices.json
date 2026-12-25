@@ -2761,8 +2761,8 @@
       "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
       "text": "Ryby też czekają.",
       "chars": 17,
-      "hash": "7292c6d2c0064b7c59b8bd926e2d814721cbf5251310d26636f19919d1035f7f",
-      "bytes": 18285
+      "hash": "8b5d0d77adf99aa471983a22fa59cd8eb873ab92db468e0dfd70c1e61aa0e0c3",
+      "bytes": 19437
     },
     "visitor/mine-1": {
       "enemy": "visitor",
@@ -2891,8 +2891,8 @@
       "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
       "text": "Ładny młot! Otworzysz mi sok?",
       "chars": 29,
-      "hash": "68983e8678604e554d7f308dd65fe0a6df8d042193a0743358a515bbdf1c800b",
-      "bytes": 32685
+      "hash": "5580e5e47d04ce6c8acb3aa69ab3d9041b81def8f9244ebd6789e1adf11fff2d",
+      "bytes": 36525
     },
     "visitor/forge-pl-3": {
       "enemy": "visitor",
@@ -3001,8 +3001,8 @@
       "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
       "text": "Moja ryba ma moje zadanie domowe!",
       "chars": 33,
-      "hash": "4c3c5520d265043002bd895e80efeac52e0f35988269f9145ba9792166bb1965",
-      "bytes": 30765
+      "hash": "2f46690929dd974b8350b692f193b9779ae9cfdbec26c2f532a8828c8bc9d726",
+      "bytes": 28845
     },
     "visitor/school-pl-2": {
       "enemy": "visitor",
