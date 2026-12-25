@@ -25,6 +25,7 @@ import { PixelButton } from '../ui/pixelButton';
 import { pauseMenuMusic, updateMenuMusic } from '../ui/menuMusic';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
+import { StartPrompt } from '../ui/startPrompt';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
@@ -72,6 +73,7 @@ export class MenuScene extends Phaser.Scene {
   private progressButton!: PixelButton;
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
+  private startPrompt!: StartPrompt;
   private cards: GameCard[] = [];
   private save!: SaveData;
   private starting = false;
@@ -125,6 +127,7 @@ export class MenuScene extends Phaser.Scene {
       this.refreshTexts();
       updateMenuMusic(this);
     });
+    this.startPrompt = new StartPrompt(this);
     this.chapterPicker = new ChapterPicker(this, () => this.refreshTexts());
     this.chapterButton = new PixelButton(this, { onClick: () => this.openChapterPicker() });
     this.chapterButton.setTone('accent');
@@ -271,6 +274,7 @@ export class MenuScene extends Phaser.Scene {
     this.setScroll(this.drag === null ? snapScroll(this.scroll, l) : this.scroll);
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
     this.chapterPicker.layout();
+    this.startPrompt.layout();
   }
 
   /** Odświeża napisy, rekordy i pasek krainy po zmianie języka gry (W-93). */
@@ -401,7 +405,12 @@ export class MenuScene extends Phaser.Scene {
 
   /** Trwa przejście do gry albo otwarte jest okienko: reszta ekranu nie reaguje. */
   private isBusy(): boolean {
-    return this.starting || this.settingsOverlay.isOpen() || this.chapterPicker.isOpen();
+    return (
+      this.starting ||
+      this.startPrompt.isOpen() ||
+      this.settingsOverlay.isOpen() ||
+      this.chapterPicker.isOpen()
+    );
   }
 
   /** Otwiera ekran „Postępy” (W-110). */
