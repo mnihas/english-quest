@@ -58,7 +58,7 @@ async function synthesize({ slug, lang, input, voice }) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
-      'X-Title': 'Wordholm',
+      'X-Title': 'WordHill',
     },
     body: JSON.stringify({
       model: config.model,

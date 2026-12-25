@@ -1,4 +1,4 @@
-# Przewodnik po kodzie Wordholm
+# Przewodnik po kodzie WordHill
 
 Dla kogo: dla Michała, który programował ponad 20 lat temu i chce rozumieć, co pisze Hermes.
 Ten plik tłumaczy narzędzia (TypeScript, Vite, Phaser, PWA, Vitest, GitHub Actions),

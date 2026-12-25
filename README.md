@@ -1,4 +1,4 @@
-# Wordholm
+# WordHill
 
 Karciana gra do nauki angielskiego (pixel-art). Projekt w Phaser 4 + TypeScript + Vite.
 Zasady projektu opisuje `AGENTS.md`, listę zadań `ZADANIA.md`.
