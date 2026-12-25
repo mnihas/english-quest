@@ -1146,8 +1146,8 @@
       "en": "to gold"
     },
     "forge.hotLabel": {
-      "pl": "gorące",
-      "en": "hot"
+      "pl": "na czas",
+      "en": "on time"
     },
     "forge.hotCount": {
       "pl": "{n} z {need}",
@@ -1230,8 +1230,8 @@
       "en": "Almost! You keep your ore."
     },
     "forge.result.hot": {
-      "pl": "Gorące zdania",
-      "en": "Hot sentences"
+      "pl": "Zdania na czas",
+      "en": "On time"
     },
     "forge.result.paid": {
       "pl": "Zapłacona ruda",
@@ -1274,12 +1274,16 @@
       "en": "Gold"
     },
     "forge.hotNeeded": {
-      "pl": "{n} z {all} gorących",
-      "en": "{n} of {all} hot"
+      "pl": "Ułóż na czas: {n} z {all}",
+      "en": "On time: {n} of {all}"
     },
     "forge.unlocks": {
       "pl": "krok do srebra",
       "en": "a step to silver"
+    },
+    "forge.joinsDeck": {
+      "pl": "wejdzie do talii",
+      "en": "joins your deck"
     },
     "forge.top": {
       "pl": "Karta jest złota!",
@@ -1309,9 +1313,21 @@
       "pl": "Serce",
       "en": "Heart"
     },
-    "forge.arenaHint": {
-      "pl": "Srebro i złoto od razu wzmacniają kartę na arenie.",
-      "en": "Silver and gold make the card stronger in the arena right away."
+    "forge.inDeck": {
+      "pl": "w talii",
+      "en": "in deck"
+    },
+    "forge.deckHint.in": {
+      "pl": "W talii na arenie. Srebro i złoto od razu ją wzmacniają.",
+      "en": "In your arena deck. Silver and gold make it stronger right away."
+    },
+    "forge.deckHint.out": {
+      "pl": "Poza talią: masz 3 lepsze. Ulepsz ją, żeby weszła.",
+      "en": "Not in the deck: 3 cards are better. Upgrade it to get in."
+    },
+    "forge.deckHint.new": {
+      "pl": "3 najlepsze wykute karty zastępują Uderzenia na arenie.",
+      "en": "Your 3 best forged cards replace Strikes in the arena."
     },
     "forge.exit.title": {
       "pl": "Przerwać kucie?",
@@ -1354,20 +1370,20 @@
       "en": "Read the Polish sentence and tap the English words in order."
     },
     "forge.tutorial.page2": {
-      "pl": "Zdążysz, zanim żelazo wystygnie? Wtedy zdanie jest gorące!",
-      "en": "Finish before the iron gets cold and the sentence is hot!"
+      "pl": "Ułóż zdanie na czas, zanim żelazo wystygnie!",
+      "en": "Finish the sentence on time, before the iron gets cold!"
     },
     "forge.tutorial.page3": {
       "pl": "Miech rozgrzewa żelazo i czyta całe zdanie.",
       "en": "The bellows heat the iron and read the sentence aloud."
     },
     "forge.tutorial.page4": {
-      "pl": "Zbierz {need} gorące z {all}, a karta będzie brązowa.",
-      "en": "Get {need} hot out of {all} to forge a bronze card."
+      "pl": "Zrób na czas {need} z {all} zdań, a karta będzie lepsza.",
+      "en": "Finish {need} of {all} sentences on time to make the card better."
     },
     "forge.tutorial.page5": {
-      "pl": "Srebrna i złota karta jest od razu mocniejsza na arenie.",
-      "en": "A silver or gold card is stronger in the arena right away."
+      "pl": "Trzy najlepsze wykute karty same wchodzą do talii na arenie.",
+      "en": "Your three best forged cards join your arena deck by themselves."
     },
     "achievements.title": {
       "pl": "Osiągnięcia",

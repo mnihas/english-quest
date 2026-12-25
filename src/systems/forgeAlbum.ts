@@ -140,35 +140,61 @@ export function forgedCard(save: ForgeSave, card: DeckCard): DeckCard {
   return quality === 0 ? card : { ...cardWithQuality(card, quality), quality };
 }
 
+/**
+ * Wykute karty spoza talii startowej, które wchodzą do niej same (W-161): najwyżej
+ * `deckSlots`, najpierw najlepsza jakość, a przy remisie karta dalsza w wierszu albumu.
+ */
+export function forgedDeckCards(
+  save: ForgeSave,
+  config: ForgeData,
+  startingDeck: readonly string[],
+): string[] {
+  const position = (id: string): number =>
+    Math.max(...Object.values(config.albumOrder).map((row) => row.indexOf(id)));
+  return Object.values(config.albumOrder)
+    .flat()
+    .filter((id) => cardQuality(save, id) > 0 && !startingDeck.includes(id))
+    .sort(
+      (a, b) => cardQuality(save, b) - cardQuality(save, a) || position(b) - position(a),
+    )
+    .slice(0, config.deckSlots);
+}
+
+/** Talia na start areny: wykute karty zastępują po jednym Uderzeniu, liczba kart bez zmian (W-161). */
+export function arenaDeck(
+  save: ForgeSave,
+  config: ForgeData,
+  startingDeck: readonly string[],
+): string[] {
+  const waiting = forgedDeckCards(save, config, startingDeck);
+  return startingDeck.map((id) => (id === config.replacedCard ? (waiting.shift() ?? id) : id));
+}
+
 /** Co jest potrzebne, żeby wykuć następną jakość karty. */
 export interface ForgeOffer {
   readonly cardId: string;
   readonly current: CardQuality;
   /** Dane następnej jakości; null = karta jest już złota. */
   readonly next: ForgeQualityData | null;
-  readonly blockedBy: 'hidden' | 'max' | 'words' | 'ore' | null;
+  readonly blockedBy: 'hidden' | 'max' | 'ore' | null;
   readonly oreMissing: number;
-  readonly masteredWords: number;
 }
 
-/** Kolejność powodów: zakryta karta, złoto, słówka, ruda. */
+/** Kolejność powodów: zakryta karta, złoto, ruda. */
 export function forgeOffer(
   save: ForgeSave,
   config: ForgeData,
   cardId: string,
   ore: number,
-  masteredWords: number,
 ): ForgeOffer {
   const current = cardQuality(save, cardId);
   const next = config.qualities[current] ?? null;
-  const mastered = safeCount(masteredWords);
   const oreMissing = Math.max(0, (next?.cost ?? 0) - safeCount(ore));
   let blockedBy: ForgeOffer['blockedBy'] = null;
   if (!isCardRevealed(save, config, cardId)) blockedBy = 'hidden';
   else if (next === null) blockedBy = 'max';
-  else if (mastered < next.masteredWords) blockedBy = 'words';
   else if (oreMissing > 0) blockedBy = 'ore';
-  return { cardId, current, next, blockedBy, oreMissing, masteredWords: mastered };
+  return { cardId, current, next, blockedBy, oreMissing };
 }
 
 /** Udane kucie: karta ma jakość o jeden wyższą. */

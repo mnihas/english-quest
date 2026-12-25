@@ -1,6 +1,7 @@
 import { cardArtTextureKey } from '../systems/cardArt';
 import { cardName } from '../systems/cardText';
 import type { CardQuality } from '../systems/forgeAlbum';
+import { text } from '../systems/texts';
 import type { DeckCard } from '../systems/types';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { FACTION_STYLES, QUALITY_COLORS } from './factions';
@@ -15,6 +16,8 @@ export interface ForgeCardOptions {
   readonly nameSize?: number;
   /** Mała karta: bez nazwy i kwadracików jakości. */
   readonly mini?: boolean;
+  /** Żółty napis „w talii”: karta jest w talii na start areny. */
+  readonly inDeck?: boolean;
 }
 
 /** Karta w albumie, nad beczką i w wyniku kucia (UI.md 5.7). */
@@ -57,7 +60,7 @@ export function drawForgeCard(
   }
   if (hidden) return;
 
-  const dotsHeight = mini ? 0 : 24;
+  const dotsHeight = mini ? 0 : options.inDeck === true ? 40 : 24;
   const artTop = y + 4 + barHeight;
   const centerY = Math.round((artTop + y + height - dotsHeight) / 2);
   const centerX = Math.round(x + width / 2);
@@ -72,6 +75,14 @@ export function drawForgeCard(
     if (quality === 0) art.setAlpha(0.45);
   }
   if (mini) return;
+  if (options.inDeck === true) {
+    sketch.box(centerX - 33, y + height - 45, 66, 18, { fill: 0xffd166, radius: 4 });
+    sketch.text(centerX - 33, y + height - 46, 66, 18, text('forge.inDeck'), {
+      size: 18,
+      color: '#14121f',
+      align: 'center',
+    });
+  }
   for (const level of [1, 2, 3] as const) {
     sketch.box(centerX - 33 + (level - 1) * 24, y + height - 24, 18, 14, {
       fill: quality >= level ? QUALITY_COLORS[level] : 0x14121f,

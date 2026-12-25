@@ -379,7 +379,7 @@ jako „lewy” i „prawy brzeg” trzymają się marginesów iPhone'a. Napisy 
 |---|---|---|
 | Wyjście | lewy brzeg + 12, 10, 56×56 | `PixelButton`, strzałka w lewo rysowana w kodzie |
 | Karta i jakość | lewy brzeg + 80, 10, 300×56 | tło `#14121f` 0.85, „Kuję: Iskry” w kolorze drużyny, pod spodem „na brąz” |
-| Postęp | prawy brzeg − 312, 10, 300×56 | 5 kwadratów 26×28 i koło (hartowanie) co 34 px: gorące `#ff9a3d`, wystygłe `#6b7a94`, bieżące `#ffd166` z białą ramką, reszta `#3a3358`; po prawej „gorące 2 z 3” (licznik staje na potrzebnej liczbie) |
+| Postęp | prawy brzeg − 312, 10, 300×56 | 5 kwadratów 26×28 i koło (hartowanie) co 34 px: gorące `#ff9a3d`, wystygłe `#6b7a94`, bieżące `#ffd166` z białą ramką, reszta `#3a3358`; po prawej „na czas 2 z 3” (licznik staje na potrzebnej liczbie) |
 | „?” i głośnik | prawy brzeg − 368 i − 424, 14, 48×48 | samouczek i wyciszenie |
 | Tablica | 265, 80, 430×96 | drewno `#7d492e`/`#c98450`, środek `#2b2338`, zdanie 32 px (dłuższe niż 32 znaki w 2 liniach 26 px) |
 | Forma | 370, 72, 220×28 | tło w kolorze drużyny, napis `#14121f` |
@@ -408,7 +408,7 @@ i płytek. Karta 92×112 nad beczką (719, 92), po dobrej odpowiedzi zjeżdża 6
 (kwadraty 12–20 px, `#e8f4ff`). Bohater 640, 310. Cztery odpowiedzi 308×54: x 164 i 488, y 412 i 474.
 
 **Wynik:** przyciemnione tło 0.6, panel 150, 46, 660×448. Po lewej karta 164×226 (218, 134), po prawej wiersze
-26 px: gorące zdania, zmiana działania karty („2”, trójkąt, „3”), zapłacona ruda, ile zostało, do 2 zdań do powtórki.
+26 px: zdania na czas, zmiana działania karty („2”, trójkąt, „3”), zapłacona ruda, ile zostało, do 2 zdań do powtórki.
 Przyciski 270×68 na y 444: „Kuj dalej” (żółty) i „Album”. Po nieudanym kuciu zamiast karty wystygłe żelazo, „Ruda zostaje”
 i przycisk „Jeszcze raz”.
 
@@ -417,7 +417,8 @@ i przycisk „Jeszcze raz”.
 karty 102×132 od x 136 co 110. Karta: pasek drużyny 26 px (nazwa 20 px; w 2 liniach 38 px), rysunek 48×48, na dole
 trzy kwadraciki 18×14 jakości. Ramka 4 px: brąz `#c97b3f`, srebro `#c6d2e6`, złoto `#ffc53d`, niewykuta `#4a4270` z szarym
 rysunkiem; „?” ma przezroczystość 0.75. Wybrana ma dodatkową ramkę `#ffd166`. Po prawej panel karty 696, 80, 244×416:
-karta, następna jakość (y + 154), napis o arenie (y + 216), ile gorących (y + 308) i przycisk „Kuj” (y + 346).
+karta, następna jakość (y + 154), napis o arenie (y + 216), ile na czas (y + 308) i przycisk „Kuj” (y + 346).
+Karta z talii na arenie ma nad kwadracikami żółty napis „w talii” 66×18 (W-161).
 
 **Rozbudowa:** okienko jak warsztat (5.5), tytuł „Rozbudowa kuźni”, dwie karty na środku, rysunki 96×96 z `forge-upgrades.png`.
 
@@ -433,7 +434,9 @@ karta, następna jakość (y + 154), napis o arenie (y + 216), ile gorących (y 
 | Kuźnia | Forge |
 | Album: {n} z {all} | Album: {n} of {all} |
 | Kuję: {card} / na brąz, na srebro, na złoto | Forging: {card} / bronze, silver, gold |
-| gorące {n} z {need} | hot {n} of {need} |
+| na czas {n} z {need} | on time {n} of {need} |
+| Ułóż na czas: {n} z {all} | On time: {n} of {all} |
+| w talii / wejdzie do talii | in deck / joins your deck |
 | Zdanie / Przeczenie / Pytanie | Sentence / Negative / Question |
 | Zdania / Przeczenia / Pytania (album) | Sentences / Negatives / Questions |
 | rozgrzej i posłuchaj | heat up and listen |
@@ -445,7 +448,9 @@ karta, następna jakość (y + 154), napis o arenie (y + 216), ile gorących (y 
 | Kuj dalej / Jeszcze raz / Album | Keep forging / Try again / Album |
 | Kuj: {cost} | Forge: {cost} |
 | krok do srebra (przy brązie) | a step to silver |
-| Srebro i złoto od razu wzmacniają kartę na arenie. | Silver and gold make the card stronger in the arena right away. |
+| W talii na arenie. Srebro i złoto od razu ją wzmacniają. | In your arena deck. Silver and gold make it stronger right away. |
+| Poza talią: masz 3 lepsze. Ulepsz ją, żeby weszła. | Not in the deck: 3 cards are better. Upgrade it to get in. |
+| 3 najlepsze wykute karty zastępują Uderzenia na arenie. | Your 3 best forged cards replace Strikes in the arena. |
 | Przerwać kucie? Ruda zostaje. / Kuj dalej / Wyjdź | Stop forging? You keep your ore. / Keep forging / Leave |
 
 „Pytanie” jest tu nazwą formy gramatycznej, więc W-25 tego nie zabrania.
@@ -455,10 +460,10 @@ karta, następna jakość (y + 154), napis o arenie (y + 216), ile gorących (y 
 | Strona | Po polsku | Po angielsku |
 |---|---|---|
 | 1 | Przeczytaj polskie zdanie i dotykaj angielskich słów po kolei. | Read the Polish sentence and tap the English words in order. |
-| 2 | Zdążysz, zanim żelazo wystygnie? Wtedy zdanie jest gorące! | Finish before the iron gets cold and the sentence is hot! |
+| 2 | Ułóż zdanie na czas, zanim żelazo wystygnie! | Finish the sentence on time, before the iron gets cold! |
 | 3 | Miech rozgrzewa żelazo i czyta całe zdanie. | The bellows heat the iron and read the sentence aloud. |
-| 4 | Zbierz {need} gorące z {all}, a karta będzie brązowa. | Get {need} hot out of {all} to forge a bronze card. |
-| 5 | Srebrna i złota karta jest od razu mocniejsza na arenie. | A silver or gold card is stronger in the arena right away. |
+| 4 | Zrób na czas {need} z {all} zdań, a karta będzie lepsza. | Finish {need} of {all} sentences on time to make the card better. |
+| 5 | Trzy najlepsze wykute karty same wchodzą do talii na arenie. | Your three best forged cards join your arena deck by themselves. |
 
 ### 5.8 Mapa z trzema grami (W-133)
 

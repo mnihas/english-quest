@@ -1,16 +1,18 @@
 import { effectLabel, factionName } from '../systems/cardText';
 import {
   FACTION_ORDER,
+  arenaDeck,
   cardQuality,
   cardWithQuality,
   forgeOffer,
   isCardRevealed,
   qualityGain,
+  raiseQuality,
   type ForgeOffer,
   type ForgeSave,
 } from '../systems/forgeAlbum';
 import type { ForgeFrame } from '../systems/forgeLayout';
-import { CARDS, FORGE_DATA } from '../systems/gameData';
+import { CARDS, FORGE_DATA, STARTING_DECK } from '../systems/gameData';
 import { text } from '../systems/texts';
 import type { DeckCard } from '../systems/types';
 import { factionColor } from './factions';
@@ -25,7 +27,6 @@ const GOOD = '#8ef0b0';
 export interface ForgeAlbumState {
   readonly forge: ForgeSave;
   readonly ore: number;
-  readonly masteredWords: number;
   readonly selectedId: string;
 }
 
@@ -66,6 +67,7 @@ export function drawForgeAlbum(
     [String(state.ore), GOLD],
   ]);
 
+  const deck = arenaDeck(state.forge, FORGE_DATA, STARTING_DECK);
   let y = top + 80;
   for (const faction of FACTION_ORDER) {
     sketch.text(left, y + 34, 112, 30, factionName(faction), { size: 26, color: factionColor(faction) });
@@ -79,6 +81,7 @@ export function drawForgeAlbum(
         quality: cardQuality(state.forge, id),
         hidden: !isCardRevealed(state.forge, FORGE_DATA, id),
         selected: id === state.selectedId,
+        inDeck: deck.includes(id),
       });
       sketch.tap(x, y, 102, 132, () => handlers.onSelect(id));
     });
@@ -101,7 +104,6 @@ function drawSelectedCard(
     FORGE_DATA,
     state.selectedId,
     state.ore,
-    state.masteredWords,
   );
   const base = forgeCardById(state.selectedId);
   if (offer.blockedBy === 'hidden') {
@@ -147,6 +149,8 @@ function drawSelectedCard(
     return;
   }
   const gain = qualityGain(base, offer.current);
+  // Czy po udanym kuciu karta będzie w talii na start areny (W-161).
+  const joins = arenaDeck(raiseQuality(state.forge, base.id), FORGE_DATA, STARTING_DECK).includes(base.id);
   const change =
     gain === null
       ? ''
@@ -156,10 +160,10 @@ function drawSelectedCard(
     [gain?.ally === true ? text('forge.ally', { effect: change }) : change, GOOD],
   ]);
   if (gain === null) {
-    sketch.text(x + 16, y + 180, 214, 24, text('forge.unlocks'), { size: 22, color: GOOD });
+    sketch.text(x + 16, y + 180, 214, 24, text(joins ? 'forge.joinsDeck' : 'forge.unlocks'), { size: 22, color: GOOD });
   }
   sketch
-    .text(x + 16, y + 216, 214, 72, text('forge.arenaHint'), { size: 22, color: MUTED, wrap: true })
+    .text(x + 16, y + 216, 214, 72, text(deckHint(state)), { size: 22, color: MUTED, wrap: true })
     .setLineSpacing(-4);
   sketch.text(
     x + 16,
@@ -185,12 +189,14 @@ function drawSelectedCard(
     .setLineSpacing(-4);
 }
 
-function blockedLabel(offer: ForgeOffer): string {
-  if (offer.blockedBy === 'words') {
-    return text('mine.workshop.needWords', {
-      need: offer.next?.masteredWords ?? 0,
-      n: offer.masteredWords,
-    });
+/** Napis o arenie: karta w talii, wykuta poza talią albo jeszcze niewykuta (W-161). */
+function deckHint(state: ForgeAlbumState): string {
+  if (arenaDeck(state.forge, FORGE_DATA, STARTING_DECK).includes(state.selectedId)) {
+    return 'forge.deckHint.in';
   }
+  return cardQuality(state.forge, state.selectedId) > 0 ? 'forge.deckHint.out' : 'forge.deckHint.new';
+}
+
+function blockedLabel(offer: ForgeOffer): string {
   return text('mine.workshop.needOre', { cost: offer.next?.cost ?? 0, n: offer.oreMissing });
 }

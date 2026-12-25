@@ -6,6 +6,10 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Trzy najlepsze wykute karty same wchodzą do talii na arenie** (W-161). *Powód:* bez stojaka nowa karta była tylko
+  nagrodą po walce, więc jej wykucie niewiele dawało. Decyzja Michała.
+- **Każde kucie: 3 z 6 zdań na czas, bez warunku słówek na złoto** (W-162, zmienia W-101 i W-128). *Powód:* różne
+  progi i słowo „gorące” były niezrozumiałe. Decyzja Michała.
 - **Kuźnia bez stojaka: ulepszona karta działa na arenie od razu** (W-160, zastępuje W-129, zmienia W-130).
   *Powód:* Michał: wykuwanie i stawianie na stojaku było przekombinowane. Srebrna karta startowa bez stojaka nie
   dawała nic. Ruda wydana na stojak wraca do gracza.

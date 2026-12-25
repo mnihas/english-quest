@@ -430,7 +430,6 @@ export interface ForgeQualityData {
   slag: boolean;
   /** Płytki bez wielkiej litery na początku i znaku na końcu. */
   plainTiles: boolean;
-  masteredWords: number;
 }
 
 /** Rozbudowa kuźni: ceny poziomów i wartości dla poziomu 0, 1, 2… (W-130). */
@@ -448,6 +447,9 @@ export interface ForgeUpgrades {
 
 /** Zawartość pliku `src/data/forge.json` (W-101). */
 export interface ForgeData {
+  /** Ile wykutych kart wchodzi samo do talii startowej i którą kartę zastępują (W-161). */
+  deckSlots: number;
+  replacedCard: string;
   version: number;
   sentencesPerForging: number;
   /** Ile zdań z listy powtórek może trafić do jednego kucia. */

@@ -42,6 +42,7 @@ import {
   CARDS,
   EFFECTS,
   ENEMIES,
+  FORGE_DATA,
   STARTING_DECK,
   wordsUpToChapter,
 } from '../systems/gameData';
@@ -61,7 +62,7 @@ import { AchievementBanner } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { forgedCard } from '../systems/forgeAlbum';
+import { arenaDeck, forgedCard } from '../systems/forgeAlbum';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { addRightAnswer } from '../systems/stats';
@@ -312,7 +313,7 @@ export class BattleScene extends Phaser.Scene {
     this.deck = createDeck(
       // Wykuta jakość działa od razu, także w talii startowej (W-160).
       CARDS.map((card) => forgedCard(this.save.forge, card)),
-      STARTING_DECK,
+      arenaDeck(this.save.forge, FORGE_DATA, STARTING_DECK),
       this.rng,
     );
     this.runStartedAt = this.time.now;
