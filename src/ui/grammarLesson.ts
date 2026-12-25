@@ -15,13 +15,18 @@ import {
 } from '../systems/school';
 import { layoutLesson, layoutLessonAnswers, type LessonLayout } from '../systems/schoolLayout';
 import { getUiLang } from '../systems/settings';
-import { cancelSpeech, isSpeechSupported } from '../systems/speech';
+import { isMuted } from '../systems/sfx';
+import {
+  WORD_RATE_NORMAL,
+  cancelSpeech,
+  isSpeechSupported,
+  speakEnglish,
+} from '../systems/speech';
 import { text } from '../systems/texts';
 import { singleMushroomTexture } from './lessonTextures';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 import type { SafeAreaInsets } from './safeArea';
-import { speakThen } from './speakThen';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodyStyle, fitLineSize } from './textStyles';
 
@@ -64,10 +69,8 @@ const BUBBLE_INK = '#3f2631';
 const MAX_ANSWERS = 4;
 const MOVE_MS = 800;
 const FADE_MS = 300;
-/** Najkrótszy czas scenki; dłuższa wymowa ją wydłuża. */
-const STEP_MIN_MS = 2800;
-const STEP_PAUSE_MS = 600;
-const ANSWER_MIN_MS = 1500;
+/** Po dobrej odpowiedzi „Dalej” pojawia się z opóźnieniem, żeby drugie stuknięcie jej nie ominęło. */
+const NEXT_DELAY_MS = 900;
 
 type Stage = { readonly kind: 'step' | 'task'; readonly index: number } | { readonly kind: 'end' };
 
@@ -84,8 +87,8 @@ export interface GrammarLessonHandlers {
 }
 
 /**
- * Animowana lekcja gramatyki (W-122, W-156): scenki z głosem, które zmieniają się
- * same, potem zadania i gwiazdki. „Pomiń” zamyka ją w każdej chwili. Treść jest
+ * Animowana lekcja gramatyki (W-122, W-156): scenki z głosem, potem
+ * zadania i gwiazdki. Następny ekran dopiero po „Dalej”. „Pomiń” zamyka ją w każdej chwili. Treść jest
  * w `lessons.json`, więc nowa lekcja nie wymaga zmian tutaj.
  */
 export class GrammarLesson {
@@ -106,7 +109,7 @@ export class GrammarLesson {
   private lesson: Lesson | null = null;
   private at: Stage = { kind: 'step', index: 0 };
   private clean = true;
-  /** Rośnie przy każdej zmianie sceny; stara wymowa ani czas nie ruszą nowej. */
+  /** Rośnie przy każdej zmianie sceny; spóźniony „Dalej” nie trafi do nowej. */
   private token = 0;
   private lastLayout: LessonLayout | null = null;
 
@@ -253,7 +256,7 @@ export class GrammarLesson {
     this.setActors(step.actors);
     this.showWhole(step);
     this.setNote(localized(step.note));
-    this.speakAndWait(lessonSentence(step), STEP_MIN_MS);
+    this.speak(lessonSentence(step));
   }
 
   private currentTask(): LessonTask | null {
@@ -275,22 +278,18 @@ export class GrammarLesson {
     button.setTone('correct');
     this.showWhole(task);
     this.setNote(text('mine.lesson.good'));
-    this.speakAndWait(lessonSentence(task), ANSWER_MIN_MS);
+    this.speak(lessonSentence(task));
+    // Zielona odpowiedź zostaje na chwilę, potem w jej miejscu czeka „Dalej”.
+    const { token } = this;
+    this.scene.time.delayedCall(NEXT_DELAY_MS, () => {
+      if (token !== this.token) return;
+      for (const other of this.answerButtons) other.setVisible(false);
+      this.nextButton.setVisible(true);
+    });
   }
 
-  /** Idzie dalej, gdy skończy się i wymowa, i najkrótszy czas scenki (także bez głosu). */
-  private speakAndWait(english: string, minMs: number): void {
-    const { token } = this;
-    let waiting = 2;
-    const ready = (): void => {
-      waiting -= 1;
-      if (waiting > 0 || token !== this.token) return;
-      this.scene.time.delayedCall(STEP_PAUSE_MS, () => {
-        if (token === this.token) this.advance();
-      });
-    };
-    this.scene.time.delayedCall(minMs, ready);
-    speakThen(this.scene, english, ready);
+  private speak(english: string): void {
+    if (!isMuted()) speakEnglish(english, { rate: WORD_RATE_NORMAL });
   }
 
   /** Ta sama postać przechodzi na nowe miejsce, nowe się pojawiają, zbędne znikają. */

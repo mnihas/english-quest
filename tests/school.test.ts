@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import lessonView from '../src/ui/grammarLesson.ts?raw';
 import { sentencesUpToChapter } from '../src/systems/gameData';
 import { SUPPORTED_LANGS, localizedText } from '../src/systems/i18n';
 import type { Rect } from '../src/systems/layout';
@@ -242,5 +243,12 @@ describe('układ Szkoły i lekcji', () => {
         expect(answers[1]!.x).toBeGreaterThanOrEqual(answers[0]!.x + answers[0]!.width);
       }
     }
+  });
+});
+
+describe('tempo lekcji (W-156)', () => {
+  it('następny ekran pojawia się tylko po „Dalej”', () => {
+    expect(lessonView.match(/this\.advance\(\)/g)).toHaveLength(1);
+    expect(lessonView).toContain("button(text('mine.tutorial.next'), () => this.advance())");
   });
 });
