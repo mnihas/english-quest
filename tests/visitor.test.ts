@@ -4,6 +4,8 @@ import { SAVE_KEY, createEmptySave, loadSave } from '../src/systems/save';
 import {
   VISITOR_DATA,
   VISITOR_PLACES,
+  PEEK_PLACES,
+  isPeekTime,
   isVisitorHere,
   pickVisitorLine,
   meetVisitor,
@@ -19,6 +21,16 @@ describe('Czekuś (W-167)', () => {
     for (let i = 0; i < 6000; i += 1) if (isVisitorHere(rng)) visits += 1;
     expect(visits).toBeGreaterThan(850);
     expect(visits).toBeLessThan(1150);
+  });
+
+  it('w minigrze wygląda tak często, jak mówią dane (W-169)', () => {
+    const rng = createRng(3);
+    for (const place of PEEK_PLACES) {
+      let peeks = 0;
+      for (let i = 0; i < 6000; i += 1) if (isPeekTime(rng, place)) peeks += 1;
+      const expected = 6000 / VISITOR_DATA.peekOneIn[place];
+      expect(Math.abs(peeks - expected)).toBeLessThan(expected * 0.15);
+    }
   });
 
   it('w każdym miejscu ma zdania po polsku i angielsku i nie powtarza ich od razu', () => {

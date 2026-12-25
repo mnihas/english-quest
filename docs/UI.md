@@ -556,11 +556,12 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Stany:** gotowa lekcja ma ramkę `PixelButton`, polecana złotą ramkę i napis „Polecana”, lekcja bez treści jest przygaszona i nie reaguje.
 - **Mapa główna:** Szkoła stoi między areną i kuźnią (`schoolTiles` w `worldMapArt.ts`), tablica ABC i dwoje uczniów w `worldMap.ts`. Wszystko od kuźni w prawo przesunięte o 106.
 
-### 5.13 Czekuś (W-167, W-168)
+### 5.13 Czekuś (W-167–W-169)
 
 - **Rysunek:** 26×26 pikseli w skali 3 (78 px), oddycha i mruga co ok. 3 s.
 - **Mapa:** x = 274 między Szkołą i kuźnią, nad polami gier. **Arena:** między bohaterem a stołem, dół za murem (y = 131); na nagrodzie i końcu runy go nie ma. **Przystań:** x = 40 przy szopie, w albumie ryb go nie ma.
-- **Dymek:** kremowy z obrysem, zdanie EN 26 px, tłumaczenie 20 px, nagrody 22 px („Nowa czapka!”, „+25 rudy”), licznik „Spotkania do nagrody: 2” 20 px; znika po 4,5 s. Na mapie nad głową, na arenie i w przystani po prawej, żeby nie zasłaniał serc ani powrotu.
+- **Minigry:** `ui/visitorPeek.ts`; wjeżdża z prawej w 350 ms, 6 px od krawędzi, góra na y = 74, dymek pod nim, żeby nie zasłaniał pytania.
+- **Dymek:** kremowy z obrysem, zdanie EN 26 px, tłumaczenie 20 px, zawijane do 280 px, nagrody 22 px („Nowa czapka!”, „+25 rudy”), licznik „Spotkania do nagrody: 2” 20 px; znika po 4,5 s. Na mapie nad głową, na arenie i w przystani po prawej, żeby nie zasłaniał serc ani powrotu.
 
 ## 6. Dziennik drobnych zmian UI
 

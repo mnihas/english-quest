@@ -29,6 +29,8 @@ const BUBBLE_MS = 4500;
 const BUBBLE_DEPTH = 1000;
 const BUBBLE_PAD = 12;
 const BUBBLE_MARGIN = 8;
+/** Dłuższe zdanie zawija się w dymku. */
+const BUBBLE_TEXT_WIDTH = 280;
 const BUBBLE_FILL = 0xfff6e4;
 const BUBBLE_LINE = 0x3f2631;
 
@@ -37,10 +39,12 @@ export interface VisitorOptions {
   readonly depth: number;
   /** Ile dolnych wierszy rysunku nie widać, np. za murem areny; ostatni jest zawsze pusty. */
   readonly hiddenRows?: number;
-  /** Dymek nad głową (domyślnie) albo po prawej stronie. */
-  readonly bubbleSide?: 'top' | 'right';
+  /** Dymek nad głową (domyślnie), po prawej albo pod postacią. */
+  readonly bubbleSide?: 'top' | 'right' | 'bottom';
   /** Czy może się teraz odezwać; gdy nie, dotknięty tylko mruga. */
   readonly canTalk: () => boolean;
+  /** Dymek zniknął sam, po przeczytaniu. */
+  readonly onQuiet?: () => void;
   /** Dotknięcie, na które nie mógł odpowiedzieć. */
   readonly onMissed?: () => void;
   readonly getSave: () => SaveData;
@@ -62,7 +66,7 @@ export class Visitor {
     return isVisitorHere(rng) ? new Visitor(scene, options, rng) : null;
   }
 
-  private constructor(
+  constructor(
     private readonly scene: Phaser.Scene,
     private readonly options: VisitorOptions,
     private readonly rng: Rng,
@@ -116,6 +120,13 @@ export class Visitor {
     );
   }
 
+  /** Mówi zdanie sam od siebie; za spotkanie liczy się dopiero dotknięcie. */
+  chat(): void {
+    this.line = pickVisitorLine(this.options.place, this.line, this.rng);
+    this.showBubble(this.line, null);
+    if (!isMuted()) speakEnglish(this.line.en);
+  }
+
   /** Mówi zdanie i daje to, co należy się za spotkanie. */
   talk(): void {
     const { place, getSave, setSave } = this.options;
@@ -155,24 +166,14 @@ export class Visitor {
     this.scene.time.delayedCall(BLINK_MS, () => this.image.setTexture(this.openKey));
   }
 
-  private showBubble(line: VisitorLine, { save, ore, coins, prize }: VisitorMeeting): void {
+  private showBubble(line: VisitorLine, meeting: VisitorMeeting | null): void {
     this.hideBubble();
     const rows = [
       crispText(this.scene, 0, 0, line.en, bodyStyle(26, '#3f2631')),
       crispText(this.scene, 0, 0, line.pl, bodyStyle(20, '#6b4a55')),
     ];
-    const gifts: string[] = [];
-    if (prize !== null) {
-      gifts.push(text(prize.hat === 'crown' ? 'visitor.crown' : 'visitor.newHat'));
-    }
-    if (ore > 0) gifts.push(text('mine.orePopup', { n: ore }));
-    if (coins > 0) gifts.push(text('visitor.coins', { n: coins }));
-    for (const gift of gifts) rows.push(crispText(this.scene, 0, 0, gift, bodyStyle(22, '#8a4b00')));
-    const left = meetingsToPrize(save.visitor);
-    if (left !== null) {
-      const label = text('visitor.nextPrize', { n: left });
-      rows.push(crispText(this.scene, 0, 0, label, bodyStyle(20, '#5a4a8a')));
-    }
+    if (meeting !== null) this.addGiftRows(rows, meeting);
+    for (const row of rows) row.setAlign('center').setWordWrapWidth(BUBBLE_TEXT_WIDTH);
     const width = Math.ceil(Math.max(...rows.map((row) => row.width))) + BUBBLE_PAD * 2;
     const height = Math.ceil(rows.reduce((sum, row) => sum + row.height, 0)) + BUBBLE_PAD;
     const box = this.scene.add.graphics();
@@ -188,7 +189,28 @@ export class Visitor {
       .setSize(width, height)
       .setDepth(BUBBLE_DEPTH);
     this.placeBubble();
-    this.bubbleTimer = this.scene.time.delayedCall(BUBBLE_MS, () => this.hideBubble());
+    this.bubbleTimer = this.scene.time.delayedCall(BUBBLE_MS, () => {
+      this.hideBubble();
+      this.options.onQuiet?.();
+    });
+  }
+
+  private addGiftRows(
+    rows: Phaser.GameObjects.Text[],
+    { save, ore, coins, prize }: VisitorMeeting,
+  ): void {
+    const gifts: string[] = [];
+    if (prize !== null) {
+      gifts.push(text(prize.hat === 'crown' ? 'visitor.crown' : 'visitor.newHat'));
+    }
+    if (ore > 0) gifts.push(text('mine.orePopup', { n: ore }));
+    if (coins > 0) gifts.push(text('visitor.coins', { n: coins }));
+    for (const gift of gifts) rows.push(crispText(this.scene, 0, 0, gift, bodyStyle(22, '#8a4b00')));
+    const left = meetingsToPrize(save.visitor);
+    if (left !== null) {
+      const label = text('visitor.nextPrize', { n: left });
+      rows.push(crispText(this.scene, 0, 0, label, bodyStyle(20, '#5a4a8a')));
+    }
   }
 
   /** Dymek przy postaci, cały na ekranie. */
@@ -196,13 +218,15 @@ export class Visitor {
     const { bubble, image } = this;
     if (bubble === null) return;
     const half = bubble.width / 2 + BUBBLE_MARGIN;
-    const beside = this.options.bubbleSide === 'right';
-    const wantedX = beside ? image.x + VISITOR_SIZE / 2 + half : image.x;
+    const side = this.options.bubbleSide ?? 'top';
+    const wantedX = side === 'right' ? image.x + VISITOR_SIZE / 2 + half : image.x;
     const x = Phaser.Math.Clamp(wantedX, half, Math.max(half, this.scene.scale.width - half));
     const top = image.y - image.originY * VISITOR_SIZE;
-    bubble.setPosition(
-      Math.round(x),
-      Math.round(Math.max(bubble.height + BUBBLE_MARGIN, beside ? top + bubble.height : top - 8)),
-    );
+    const bottom = {
+      top: Math.max(bubble.height + BUBBLE_MARGIN, top - 8),
+      right: top + bubble.height,
+      bottom: image.y + 8 + bubble.height,
+    }[side];
+    bubble.setPosition(Math.round(x), Math.round(bottom));
   }
 }

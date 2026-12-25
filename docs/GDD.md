@@ -401,10 +401,13 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Dziś gotowe jest 8 lekcji: liczba mnoga,
 am / is / are, this / that / these / those, have got, can, there is / there are, he plays i present continuous.
 
-### 8.10 Czekuś (W-167, W-168)
+### 8.10 Czekuś (W-167–W-169)
 
 Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 6 wejść).
-Dotknięty mówi jedno z trzech zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
+Dotknięty mówi jedno ze zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
+
+W kopalni, kuźni, na bazarze i w Szkole czasem wychyla się z prawego górnego rogu i mówi coś śmiesznego,
+np. „My fish has got my homework!”. Robi to tylko wtedy, gdy nic nie mierzy czasu.
 
 Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
 

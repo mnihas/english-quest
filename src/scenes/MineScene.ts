@@ -107,6 +107,7 @@ import {
   titleSize,
   titleStyle,
 } from '../ui/textStyles';
+import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
 const BACKGROUND = 0x14121f;
@@ -303,6 +304,7 @@ export class MineScene extends Phaser.Scene {
   private cracksText!: Phaser.GameObjects.Text;
   private hero!: Phaser.GameObjects.Image;
   private backdrop!: MineBackdrop;
+  private peek!: VisitorPeek;
   private upgradeRow!: MineUpgradeBadges;
   private cracksGraphics!: Phaser.GameObjects.Graphics;
   private lampGraphics!: Phaser.GameObjects.Graphics;
@@ -399,6 +401,14 @@ export class MineScene extends Phaser.Scene {
       this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
     this.backdrop = new MineBackdrop(this);
+    this.peek = new VisitorPeek(this, {
+      place: 'mine',
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
 
     this.titleText = crispText(this, 0, 0, text('mine.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'left',
@@ -971,6 +981,7 @@ export class MineScene extends Phaser.Scene {
     }
     if (!isInputReady(this.time.now, this.inputReadyAt)) return;
     this.answering = true;
+    this.peek.leave();
     this.setRocksEnabled(false);
     const round = this.run.round;
     const result = answerMineRock(this.run, this.makeContext(), index);
@@ -1069,6 +1080,8 @@ export class MineScene extends Phaser.Scene {
         this.showRound(result.run.round);
         // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
         if (result.run.round !== null) this.backdrop.descend();
+        // Czekuś zagaduje tylko wtedy, gdy nie gaśnie lampa (W-169).
+        if (this.lampTotalMs === null && !this.tutorialOpen) this.peek.maybeShow();
       });
       return;
     }

@@ -12,7 +12,10 @@ import { safeCount } from './upgrades';
 import { VISITOR_HATS, type VisitorHat } from './visitorArt';
 import { isDateKey } from './wordStages';
 
-export const VISITOR_PLACES = ['map', 'arena', 'harbour'] as const;
+/** Minigry, w których wygląda z prawego górnego rogu (W-169). */
+export const PEEK_PLACES = ['mine', 'forge', 'bazaar', 'school'] as const;
+export type PeekPlace = (typeof PEEK_PLACES)[number];
+export const VISITOR_PLACES = ['map', 'arena', 'harbour', ...PEEK_PLACES] as const;
 export type VisitorPlace = (typeof VISITOR_PLACES)[number];
 
 /** Zdanie do nauki: zawsze para PL i EN, jak w `sentences.json`. */
@@ -33,6 +36,8 @@ export interface VisitorData {
   readonly version: number;
   /** Czekuś jest średnio raz na tyle wejść na ekran. */
   readonly oneIn: number;
+  /** W minigrze wygląda średnio raz na tyle spokojnych chwil. */
+  readonly peekOneIn: Readonly<Record<PeekPlace, number>>;
   /** Ruda za pierwsze spotkanie danego dnia. */
   readonly giftOre: number;
   /** Od najmniejszej liczby spotkań. */
@@ -93,6 +98,14 @@ export function sanitizeVisitorSave(value: unknown): VisitorSave {
 
 export function isVisitorHere(rng: Rng, data: VisitorData = VISITOR_DATA): boolean {
   return rng.chance(1 / data.oneIn);
+}
+
+export function isPeekTime(
+  rng: Rng,
+  place: PeekPlace,
+  data: VisitorData = VISITOR_DATA,
+): boolean {
+  return rng.chance(1 / data.peekOneIn[place]);
 }
 
 /** Losuje zdanie, inne niż poprzednie. */
