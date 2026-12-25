@@ -8,8 +8,11 @@ import { text } from '../systems/texts';
 import {
   isVisitorHere,
   pickVisitorLine,
-  takeVisitorGift,
+  meetVisitor,
+  meetingsToPrize,
+  visitorHat,
   type VisitorLine,
+  type VisitorMeeting,
   type VisitorPlace,
 } from '../systems/visitor';
 import { VISITOR_ART_SIZE, paintVisitor } from '../systems/visitorArt';
@@ -47,8 +50,8 @@ export interface VisitorOptions {
 /** Czekuś na ekranie gry (W-167): mruga, a dotknięty pokazuje dymek ze zdaniem. */
 export class Visitor {
   private readonly image: Phaser.GameObjects.Image;
-  private readonly openKey: string;
-  private readonly closedKey: string;
+  private openKey = '';
+  private closedKey = '';
   private bubble: Phaser.GameObjects.Container | null = null;
   private bubbleTimer: Phaser.Time.TimerEvent | null = null;
   private line: VisitorLine | null = null;
@@ -64,8 +67,7 @@ export class Visitor {
     private readonly options: VisitorOptions,
     private readonly rng: Rng,
   ) {
-    this.openKey = ensureArtTexture(scene, 'visitor-open', () => paintVisitor(false));
-    this.closedKey = ensureArtTexture(scene, 'visitor-closed', () => paintVisitor(true));
+    this.wearHat();
     const visibleRows = VISITOR_ART_SIZE - (options.hiddenRows ?? 1);
     this.image = scene.add
       .image(0, 0, this.openKey)
@@ -103,16 +105,32 @@ export class Visitor {
     if (!visible) this.hideBubble();
   }
 
-  /** Mówi zdanie, a przy pierwszym spotkaniu dnia daje rudę. */
+  /** Bierze rysunki z czapką z ostatniej nagrody (W-168). */
+  private wearHat(): void {
+    const hat = visitorHat(this.options.getSave().visitor);
+    this.openKey = ensureArtTexture(this.scene, `visitor-${hat}-open`, () =>
+      paintVisitor(false, hat),
+    );
+    this.closedKey = ensureArtTexture(this.scene, `visitor-${hat}-closed`, () =>
+      paintVisitor(true, hat),
+    );
+  }
+
+  /** Mówi zdanie i daje to, co należy się za spotkanie. */
   talk(): void {
     const { place, getSave, setSave } = this.options;
     this.line = pickVisitorLine(place, this.line, this.rng);
-    const gift = takeVisitorGift(getSave(), localDateKey(new Date()));
-    if (gift.ore > 0) {
-      setSave(gift.save);
-      playSfx(this.scene, 'stars');
+    const before = getSave();
+    const meeting = meetVisitor(before, place, localDateKey(new Date()));
+    if (meeting.save !== before) {
+      setSave(meeting.save);
+      playSfx(this.scene, meeting.prize === null ? 'stars' : 'win');
     }
-    this.showBubble(this.line, gift.ore);
+    if (meeting.prize !== null) {
+      this.wearHat();
+      this.image.setTexture(this.openKey);
+    }
+    this.showBubble(this.line, meeting);
     if (!isMuted()) speakEnglish(this.line.en);
   }
 
@@ -137,16 +155,23 @@ export class Visitor {
     this.scene.time.delayedCall(BLINK_MS, () => this.image.setTexture(this.openKey));
   }
 
-  private showBubble(line: VisitorLine, ore: number): void {
+  private showBubble(line: VisitorLine, { save, ore, coins, prize }: VisitorMeeting): void {
     this.hideBubble();
     const rows = [
       crispText(this.scene, 0, 0, line.en, bodyStyle(26, '#3f2631')),
       crispText(this.scene, 0, 0, line.pl, bodyStyle(20, '#6b4a55')),
     ];
-    if (ore > 0) {
-      rows.push(
-        crispText(this.scene, 0, 0, text('mine.orePopup', { n: ore }), bodyStyle(22, '#8a4b00')),
-      );
+    const gifts: string[] = [];
+    if (prize !== null) {
+      gifts.push(text(prize.hat === 'crown' ? 'visitor.crown' : 'visitor.newHat'));
+    }
+    if (ore > 0) gifts.push(text('mine.orePopup', { n: ore }));
+    if (coins > 0) gifts.push(text('visitor.coins', { n: coins }));
+    for (const gift of gifts) rows.push(crispText(this.scene, 0, 0, gift, bodyStyle(22, '#8a4b00')));
+    const left = meetingsToPrize(save.visitor);
+    if (left !== null) {
+      const label = text('visitor.nextPrize', { n: left });
+      rows.push(crispText(this.scene, 0, 0, label, bodyStyle(20, '#5a4a8a')));
     }
     const width = Math.ceil(Math.max(...rows.map((row) => row.width))) + BUBBLE_PAD * 2;
     const height = Math.ceil(rows.reduce((sum, row) => sum + row.height, 0)) + BUBBLE_PAD;

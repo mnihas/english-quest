@@ -2,6 +2,12 @@
   "version": 1,
   "oneIn": 6,
   "giftOre": 5,
+  "prizes": [
+    { "meetings": 3, "hat": "blue", "ore": 20, "coins": 0 },
+    { "meetings": 7, "hat": "green", "ore": 0, "coins": 60 },
+    { "meetings": 12, "hat": "purple", "ore": 50, "coins": 0 },
+    { "meetings": 20, "hat": "crown", "ore": 100, "coins": 100 }
+  ],
   "lines": {
     "map": [
       { "en": "Hi! I'm Mr Wait.", "pl": "Cześć! Jestem Czekuś." },

@@ -129,6 +129,22 @@
       "pl": "Złota żyła! +{n}",
       "en": "Golden vein! +{n}"
     },
+    "visitor.coins": {
+      "pl": "+{n} monet",
+      "en": "+{n} coins"
+    },
+    "visitor.newHat": {
+      "pl": "Nowa czapka!",
+      "en": "A new hat!"
+    },
+    "visitor.crown": {
+      "pl": "Złota korona!",
+      "en": "A golden crown!"
+    },
+    "visitor.nextPrize": {
+      "pl": "Spotkania do nagrody: {n}",
+      "en": "Meetings to next prize: {n}"
+    },
     "mine.orePopup": {
       "pl": "+{n} rudy",
       "en": "+{n} ore"

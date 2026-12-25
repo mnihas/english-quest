@@ -6,9 +6,11 @@ import {
   VISITOR_PLACES,
   isVisitorHere,
   pickVisitorLine,
-  takeVisitorGift,
+  meetVisitor,
+  meetingsToPrize,
+  visitorHat,
 } from '../src/systems/visitor';
-import { VISITOR_ART_SIZE, paintVisitor } from '../src/systems/visitorArt';
+import { VISITOR_ART_SIZE, VISITOR_HATS, paintVisitor } from '../src/systems/visitorArt';
 
 describe('Czekuś (W-167)', () => {
   it('pojawia się mniej więcej raz na sześć wejść', () => {
@@ -32,14 +34,38 @@ describe('Czekuś (W-167)', () => {
     }
   });
 
-  it('daje rudę raz dziennie', () => {
-    const first = takeVisitorGift(createEmptySave(), '2026-12-25');
+  it('daje rudę raz dziennie, a spotkanie liczy raz dziennie w każdym miejscu', () => {
+    const first = meetVisitor(createEmptySave(), 'map', '2026-12-25');
     expect(first.ore).toBe(5);
-    expect(first.save.mine.ore).toBe(5);
-    const again = takeVisitorGift(first.save, '2026-12-25');
-    expect(again.ore).toBe(0);
-    expect(again.save).toBe(first.save);
-    expect(takeVisitorGift(first.save, '2026-12-26').save.mine.ore).toBe(10);
+    expect(first.save.visitor.meetings).toBe(1);
+    const again = meetVisitor(first.save, 'map', '2026-12-25');
+    expect(again).toEqual({ save: first.save, ore: 0, coins: 0, prize: null });
+    const arena = meetVisitor(first.save, 'arena', '2026-12-25');
+    expect(arena.ore).toBe(0);
+    expect(arena.save.visitor.meetings).toBe(2);
+    const next = meetVisitor(arena.save, 'map', '2026-12-26');
+    expect(next.save.visitor.meetings).toBe(3);
+  });
+
+  it('za kolejne spotkania daje każdą nagrodę raz i zmienia czapkę (W-168)', () => {
+    let save = createEmptySave();
+    expect(visitorHat(save.visitor)).toBe('red');
+    expect(meetingsToPrize(save.visitor)).toBe(3);
+    const hats: string[] = [];
+    for (let day = 1; day <= 25; day += 1) {
+      const meeting = meetVisitor(save, 'map', `2027-01-${String(day).padStart(2, '0')}`);
+      save = meeting.save;
+      if (meeting.prize !== null) {
+        hats.push(meeting.prize.hat);
+        expect(visitorHat(save.visitor)).toBe(meeting.prize.hat);
+      }
+    }
+    expect(hats).toEqual(['blue', 'green', 'purple', 'crown']);
+    expect(meetingsToPrize(save.visitor)).toBeNull();
+    const sum = (key: 'ore' | 'coins'): number =>
+      VISITOR_DATA.prizes.reduce((total, prize) => total + prize[key], 0);
+    expect(save.mine.ore).toBe(25 * VISITOR_DATA.giftOre + sum('ore'));
+    expect(save.coins).toBe(sum('coins'));
   });
 
   it('stary zapis bez Czekusia i zła data wczytują się bez utraty postępu', () => {
@@ -47,16 +73,26 @@ describe('Czekuś (W-167)', () => {
       const raw = JSON.stringify({ ...createEmptySave(), coins: 12, visitor });
       return loadSave({ getItem: (key) => (key === SAVE_KEY ? raw : null), setItem: () => undefined });
     };
-    expect(load(undefined)).toMatchObject({ coins: 12, visitor: { lastGift: null } });
+    expect(load(undefined)).toMatchObject({ coins: 12, visitor: { lastGift: null, meetings: 0, met: {} } });
+    expect(load({ meetings: -2, met: { map: 'x', arena: '2026-12-25', inne: '2026-12-25' } }).visitor).toEqual({
+      lastGift: null,
+      meetings: 0,
+      met: { arena: '2026-12-25' },
+    });
     expect(load({ lastGift: 'wczoraj' }).visitor.lastGift).toBeNull();
     expect(load({ lastGift: '2026-12-25' }).visitor.lastGift).toBe('2026-12-25');
   });
 
   it('rysunek mieści się w ramce, a zamknięte oczy zmieniają obrazek', () => {
-    const open = paintVisitor(false);
+    const open = paintVisitor(false, 'red');
     expect([open.width, open.height]).toEqual([VISITOR_ART_SIZE, VISITOR_ART_SIZE]);
     expect(open.alphaAt(0, 0)).toBe(0);
     expect(open.alphaAt(13, 13)).toBe(255);
-    expect(paintVisitor(true).data).not.toEqual(open.data);
+    expect(paintVisitor(true, 'red').data).not.toEqual(open.data);
+  });
+
+  it('każda czapka wygląda inaczej', () => {
+    const looks = VISITOR_HATS.map((hat) => paintVisitor(false, hat).data.join());
+    expect(new Set(looks).size).toBe(VISITOR_HATS.length);
   });
 });

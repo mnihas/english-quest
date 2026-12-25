@@ -7,11 +7,24 @@ import { PixelBuffer } from './pixelBuffer';
 
 export const VISITOR_ART_SIZE = 26;
 
+/** Czapki Czekusia: czerwoną ma od początku, resztę dostaje za spotkania (W-168). */
+export const VISITOR_HATS = ['red', 'blue', 'green', 'purple', 'crown'] as const;
+export type VisitorHat = (typeof VISITOR_HATS)[number];
+
+/** Kolor i cień czapki; w koronie to klejnot. */
+const HAT_COLORS: Readonly<Record<VisitorHat, readonly [number, number]>> = {
+  red: [0xe2443c, 0xa52a35],
+  blue: [0x3f8fe0, 0x2a5ba8],
+  green: [0x4fb559, 0x2f7d46],
+  purple: [0xa064d8, 0x6c3fa0],
+  crown: [0xe2443c, 0xa52a35],
+};
+
 const PALETTE: Readonly<Record<string, number>> = {
   o: 0x3f2631, // obrys
   w: 0xfff6e4, // biel
-  r: 0xe2443c, // czapka
-  d: 0xa52a35, // cień czapki
+  y: 0xffd166, // złoto
+  g: 0xd08a22, // cień złota
   l: 0xd4c8be, // światło
   b: 0xb2a49e, // skóra
   s: 0x88787a, // cień
@@ -47,17 +60,29 @@ const ROWS: readonly string[] = [
   '..........................',
 ];
 
+/** Górne wiersze z koroną zamiast czapki. */
+const CROWN_ROWS: readonly string[] = [
+  '..........................',
+  '.......oo...oo...oo.......',
+  '.......oyo.oyyo.oyo.......',
+  '.......oyyoyrryoyyo.......',
+  '.......oggyggggyggo.......',
+];
+
 /** Wiersze z oczami, gdy postać mruga albo drzemie. */
 const CLOSED_EYES: Readonly<Record<number, string>> = {
   6: '.......ollbbbbbbsso.......',
 };
 
-export function paintVisitor(eyesClosed: boolean): PixelBuffer {
+export function paintVisitor(eyesClosed: boolean, hat: VisitorHat): PixelBuffer {
   const buffer = new PixelBuffer(VISITOR_ART_SIZE, VISITOR_ART_SIZE);
-  ROWS.forEach((open, y) => {
+  const [hatColor, hatShade] = HAT_COLORS[hat];
+  const palette: Readonly<Record<string, number>> = { ...PALETTE, r: hatColor, d: hatShade };
+  ROWS.forEach((normal, y) => {
+    const open = hat === 'crown' ? (CROWN_ROWS[y] ?? normal) : normal;
     const row = eyesClosed ? (CLOSED_EYES[y] ?? open) : open;
     [...row].forEach((pixel, x) => {
-      const color = PALETTE[pixel];
+      const color = palette[pixel];
       if (color !== undefined) buffer.set(x, y, color);
     });
   });

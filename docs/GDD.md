@@ -401,9 +401,18 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Dziś gotowe jest 8 lekcji: liczba mnoga,
 am / is / are, this / that / these / those, have got, can, there is / there are, he plays i present continuous.
 
-### 8.10 Czekuś (W-167)
+### 8.10 Czekuś (W-167, W-168)
 
 Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 6 wejść).
 Dotknięty mówi jedno z trzech zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
+
+Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
+
+| Spotkania | Czapka Czekusia | Nagroda |
+|---|---|---|
+| 3 | niebieska | 20 rudy |
+| 7 | zielona | 60 monet |
+| 12 | fioletowa | 50 rudy |
+| 20 | złota korona | 100 rudy i 100 monet |
 
 **Po co:** mała niespodzianka i powód, żeby się rozglądać, a przy okazji krótkie zwroty, których inne gry nie ćwiczą.
