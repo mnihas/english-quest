@@ -14,7 +14,6 @@ import { UpgradePanel } from './upgradePanel';
 const ITEMS: ReadonlyArray<{ readonly id: ForgeUpgradeId; readonly column: number }> = [
   { id: 'hearth', column: 1 },
   { id: 'bellows', column: 0 },
-  { id: 'rack', column: 2 },
 ];
 const ART_COLUMNS = 3;
 
@@ -30,12 +29,13 @@ export interface ForgeWorkshopCallbacks {
   onClose: () => void;
 }
 
-/** Rozbudowa kuźni (W-130): palenisko, miech i stojak. */
+/** Rozbudowa kuźni (W-130): palenisko i miech. */
 export class ForgeWorkshop extends UpgradePanel {
   constructor(scene: Phaser.Scene, callbacks: ForgeWorkshopCallbacks) {
     super(scene, {
       titleKey: 'forge.workshop.title',
       artScale: 4,
+      cardCount: ITEMS.length,
       getOre: callbacks.getOre,
       getItems: () => {
         const forge = callbacks.getForge();

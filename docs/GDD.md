@@ -279,7 +279,7 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 | Szkoła (W-155) | zasady gramatyki | gwiazdki, bez rudy i monet (8.9) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
 
-### 8.5 Kuźnia (W-101, W-123–W-134)
+### 8.5 Kuźnia (W-101, W-123–W-134, W-160)
 
 1. Gracz wybiera w albumie kartę do wykucia. Drużyna karty wyznacza, co się kuje: Kowale zdania,
    Strażnicy przeczenia, Kupcy pytania.
@@ -300,8 +300,16 @@ stały cel, a wykute karty pomagają na wyższych poziomach areny (W-88).
 
 **Liczby z symulacji** (do sprawdzenia w grze): szansa na udane kucie bez rozbudowy dla słabszego gracza to
 95% (brąz), 47% (srebro) i 2% (złoto), z pełną rozbudową 96–100%; dla dobrego gracza od razu ok. 98%.
-Pełny album kosztuje ok. 2390 rudy i ok. 1,5 godziny kucia, rozbudowa 1900 rudy. Trzy złote karty na stojaku
-podnoszą szansę wygranej na poziomie 7 areny z 27% do 43% przy celności 80%.
+Pełny album kosztuje ok. 2390 rudy i ok. 1,5 godziny kucia, rozbudowa 1380 rudy.
+
+**Na arenie** (W-160): jakość z albumu działa od razu, w talii startowej i w nagrodach. Nie ma stojaka ani
+wybierania kart. Symulacja obecnej areny (1500 rund na wariant), procent wygranych:
+
+| Celność | Bez ulepszeń | Srebrne Uderzenie | Wszystkie karty złote | Dawny stojak z 3 złotymi |
+|---|---|---|---|---|
+| 90% | 98 | 99 | 99 | 99 |
+| 80% | 78 | 85 | 88 | 89 |
+| 70% | 42 | 50 | 61 | 64 |
 
 ### 8.6 Osiągnięcia (W-135–W-137)
 
@@ -316,7 +324,7 @@ a nie szczęście: opanowane słówka, cały zestaw i liczbę dni, które nie mu
 | Arena | Seria 15 | Traf 15 razy z rzędu na arenie. | 25 |
 | Arena | Seria 30 | Traf 30 razy z rzędu na arenie. | 50 |
 | Arena | Bez draśnięcia | Wygraj na arenie bez straty serca. | 50 |
-| Arena | Kuta talia | Wygraj z 3 kartami na stojaku. | 50 |
+| Arena | Kuta talia | Wygraj z 3 różnymi srebrnymi lub złotymi kartami w talii. | 50 |
 | Kopalnia | Poziom 5 | Przejdź poziom 5 w kopalni. | 10 |
 | Kopalnia | Poziom 10 | Przejdź poziom 10 w kopalni. | 25 |
 | Kopalnia | Poziom 20 | Przejdź poziom 20 w kopalni. | 50 |

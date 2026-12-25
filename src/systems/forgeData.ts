@@ -87,11 +87,10 @@ export function parseForge(data: ForgeData, cards: readonly DeckCard[]): ForgeDa
   for (const id of data.startingBronze) {
     if (!album.includes(id)) throw new RangeError(`forge: nieznana karta startowa ${id}`);
   }
-  const { hearth, bellows, rack } = data.upgrades;
+  const { hearth, bellows } = data.upgrades;
   for (const [prices, values] of [
     [hearth.prices, hearth.timePercent],
     [bellows.prices, bellows.uses],
-    [rack.prices, rack.slots],
   ] as const) {
     if (values.length !== prices.length + 1) throw new RangeError('forge: złe poziomy rozbudowy');
   }

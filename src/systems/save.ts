@@ -17,7 +17,7 @@ import type { BazaarSave } from './bazaarSave';
 import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
 import { createEmptyMineSave, isMedal } from './mine';
 import type { MineChapterState, MineSave } from './mine';
-import { createEmptyForgeSave, sanitizeForgeSave } from './forgeAlbum';
+import { createEmptyForgeSave, oldRackRefund, sanitizeForgeSave } from './forgeAlbum';
 import type { ForgeSave } from './forgeAlbum';
 import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
 import { createEmptyHarbourSave, sanitizeHarbourSave } from './harbourSave';
@@ -63,7 +63,7 @@ export interface SaveData {
   school: SchoolSave;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
-  /** Album kart, stojak, rozbudowa i powtórki kuźni (W-131). */
+  /** Album kart, rozbudowa i powtórki kuźni (W-131). */
   forge: ForgeSave;
   /** Czy gracz widział już samouczek kuźni (W-132). */
   forgeTutorialSeen: boolean;
@@ -284,6 +284,8 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
       ? records.fastestRunMs
       : null;
 
+  const mine = legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7);
+
   return {
     version: SAVE_VERSION,
     records: { longestCombo, fastestRunMs },
@@ -292,7 +294,8 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     mineTutorialSeen: value.mineTutorialSeen === true,
     demonstrativesSeen: value.demonstrativesSeen === true,
     school: sanitizeSchoolSave(value.school),
-    mine: legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7),
+    // Pierwszy zapis po zmianie nie ma już stojaka, więc zwrot rudy jest raz (W-160).
+    mine: { ...mine, ore: mine.ore + oldRackRefund(value.forge) },
     // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.
     forge: sanitizeForgeSave(value.forge, FORGE_DATA),
     forgeTutorialSeen: value.forgeTutorialSeen === true,

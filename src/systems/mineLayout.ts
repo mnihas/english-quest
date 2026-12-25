@@ -605,6 +605,7 @@ export function layoutMineWorkshop(
   width: number,
   height: number,
   insets: MineInsets = NO_MINE_INSETS,
+  cardCount = 3,
 ): MineWorkshopLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
@@ -635,7 +636,7 @@ export function layoutMineWorkshop(
   const scale = Math.min(1, innerWidth / 840);
   const gap = Math.max(8, Math.round(24 * scale));
   const cardWidth = Math.max(240, Math.floor((innerWidth - gap * 2) / 3));
-  const rowWidth = cardWidth * 3 + gap * 2;
+  const rowWidth = cardWidth * cardCount + gap * (cardCount - 1);
   const cardsLeft = Math.round(innerLeft + (innerWidth - rowWidth) / 2);
   const cardsTop = panelTop + 64;
   const cardHeight = 290;
@@ -647,7 +648,7 @@ export function layoutMineWorkshop(
   const cardDesc: Rect[] = [];
   const cardValues: Rect[] = [];
   const cardButtons: Rect[] = [];
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < cardCount; index += 1) {
     const card = rect(cardsLeft + index * (cardWidth + gap), cardsTop, cardWidth, cardHeight);
     cards.push(card);
     cardArt.push(rect(card.x + Math.round((cardWidth - 96) / 2), card.y + 10, 96, 96));

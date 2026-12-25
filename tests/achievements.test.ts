@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACHIEVEMENTS,
   ACHIEVEMENT_GROUPS,
+  FORGED_DECK_CARDS,
   achievementProgress,
   awardAchievements,
   countAchievements,
@@ -12,7 +13,13 @@ import {
 import { ACHIEVEMENTS_PER_ROW, layoutAchievements } from '../src/systems/achievementsLayout';
 import { CHAPTERS } from '../src/systems/chapters';
 import type { CardQuality } from '../src/systems/forgeAlbum';
-import { ALL_WORDS, FORGE_DATA, MINE_DATA, chapterWords } from '../src/systems/gameData';
+import {
+  ALL_WORDS,
+  FORGE_DATA,
+  MINE_DATA,
+  STARTING_DECK,
+  chapterWords,
+} from '../src/systems/gameData';
 import { createEmptySave, loadSave, writeSave, type SaveData } from '../src/systems/save';
 import { hasText } from '../src/systems/texts';
 import { createEmptyWordProgress, type WordProgressMap } from '../src/systems/wordStages';
@@ -67,7 +74,7 @@ describe('lista osiągnięć (W-135)', () => {
     expect(get('goldAlbum').target).toBe(cards);
     expect(get('words150').target).toBeLessThanOrEqual(ALL_WORDS.length);
     expect(get('explorer').target).toBeLessThanOrEqual(CHAPTERS.length);
-    expect(FORGE_DATA.upgrades.rack.slots.at(-1)).toBeGreaterThanOrEqual(3);
+    expect(new Set(STARTING_DECK).size).toBeGreaterThanOrEqual(FORGED_DECK_CARDS);
   });
 
   it('odrzuca zły wpis', () => {

@@ -24,6 +24,7 @@ import {
   addCard,
   addMistakeWord,
   blockCard,
+  countUpgradedCards,
   createDeck,
   deckGroups,
   discardHand,
@@ -60,7 +61,7 @@ import { AchievementBanner } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
-import { forgedCard, rackCards } from '../systems/forgeAlbum';
+import { forgedCard } from '../systems/forgeAlbum';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { addRightAnswer } from '../systems/stats';
@@ -309,10 +310,10 @@ export class BattleScene extends Phaser.Scene {
       playerMaxHp: PLAYER_MAX_HP + (soup.eaten ? 1 : 0),
     });
     this.deck = createDeck(
-      CARDS,
+      // Wykuta jakość działa od razu, także w talii startowej (W-160).
+      CARDS.map((card) => forgedCard(this.save.forge, card)),
       STARTING_DECK,
       this.rng,
-      rackCards(this.save.forge, CARDS),
     );
     this.runStartedAt = this.time.now;
     this.heartLost = false;
@@ -1562,7 +1563,7 @@ export class BattleScene extends Phaser.Scene {
     });
     let finished: SaveData = { ...this.save, records: update.records, words: this.progress };
     if (won && !this.heartLost) finished = withAchievementFlag(finished, 'cleanWin');
-    if (won && finished.forge.rack.length >= FORGED_DECK_CARDS) {
+    if (won && countUpgradedCards(this.deck) >= FORGED_DECK_CARDS) {
       finished = withAchievementFlag(finished, 'forgedWin');
     }
     const award = awardAchievements(finished, localDateKey(new Date()));

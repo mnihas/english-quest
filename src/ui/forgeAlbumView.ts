@@ -6,7 +6,6 @@ import {
   forgeOffer,
   isCardRevealed,
   qualityGain,
-  rackSlots,
   type ForgeOffer,
   type ForgeSave,
 } from '../systems/forgeAlbum';
@@ -36,15 +35,13 @@ export interface ForgeAlbumHandlers {
   onWorkshop: () => void;
   onSelect: (cardId: string) => void;
   onForge: () => void;
-  onPutOnRack: () => void;
-  onTakeFromRack: (cardId: string) => void;
 }
 
 export function forgeCardById(id: string): DeckCard {
   return CARDS.find((card) => card.id === id) ?? CARDS[0]!;
 }
 
-/** Pierwszy ekran kuźni: 13 kart, wybrana karta i stojak (W-128, W-129). */
+/** Pierwszy ekran kuźni: 13 kart i wybrana karta (W-128, W-160). */
 export function drawForgeAlbum(
   sketch: Sketch,
   frame: ForgeFrame,
@@ -87,10 +84,8 @@ export function drawForgeAlbum(
     });
     y += 142;
   }
-  sketch.text(left, top + 508, 660, 26, text('forge.rackHint'), { size: 22, color: MUTED });
 
   drawSelectedCard(sketch, left + 676, top + 80, state, handlers);
-  drawRack(sketch, left + 676, top + 364, state, handlers);
 }
 
 function drawSelectedCard(
@@ -100,7 +95,7 @@ function drawSelectedCard(
   state: ForgeAlbumState,
   handlers: ForgeAlbumHandlers,
 ): void {
-  sketch.panel(x, y, 244, 274);
+  sketch.panel(x, y, 244, 416);
   const offer = forgeOffer(
     state.forge,
     FORGE_DATA,
@@ -110,8 +105,8 @@ function drawSelectedCard(
   );
   const base = forgeCardById(state.selectedId);
   if (offer.blockedBy === 'hidden') {
-    sketch.text(x + 14, y + 60, 216, 60, '?', { size: 56, align: 'center' });
-    sketch.text(x + 14, y + 130, 216, 90, text('forge.hidden'), {
+    sketch.text(x + 14, y + 120, 216, 60, '?', { size: 56, align: 'center' });
+    sketch.text(x + 14, y + 190, 216, 90, text('forge.hidden'), {
       size: 24,
       color: MUTED,
       align: 'center',
@@ -143,7 +138,7 @@ function drawSelectedCard(
   }
 
   if (offer.next === null) {
-    sketch.text(x + 14, y + 160, 216, 60, text('forge.top'), {
+    sketch.text(x + 14, y + 200, 216, 60, text('forge.top'), {
       size: 26,
       color: GOLD,
       align: 'center',
@@ -156,16 +151,19 @@ function drawSelectedCard(
     gain === null
       ? ''
       : `${text(`forge.stat.${gain.type}`)} ${String(gain.from)} > ${String(gain.to)}`;
-  sketch.line(x + 16, y + 136, gain?.ally === true ? 20 : 24, [
+  sketch.line(x + 16, y + 154, gain?.ally === true ? 20 : 24, [
     [`${text(`forge.quality.${offer.next.id}`)}: `, '#ffffff'],
     [gain?.ally === true ? text('forge.ally', { effect: change }) : change, GOOD],
   ]);
   if (gain === null) {
-    sketch.text(x + 16, y + 158, 214, 24, text('forge.unlocks'), { size: 22, color: GOOD });
+    sketch.text(x + 16, y + 180, 214, 24, text('forge.unlocks'), { size: 22, color: GOOD });
   }
+  sketch
+    .text(x + 16, y + 216, 214, 72, text('forge.arenaHint'), { size: 22, color: MUTED, wrap: true })
+    .setLineSpacing(-4);
   sketch.text(
     x + 16,
-    y + 182,
+    y + 308,
     214,
     24,
     text('forge.hotNeeded', { n: offer.next.hotNeeded, all: FORGE_DATA.sentencesPerForging + 1 }),
@@ -173,12 +171,12 @@ function drawSelectedCard(
   );
 
   if (offer.blockedBy === null) {
-    sketch.gold(x + 16, y + 210, 212, 52, text('forge.forge', { cost: offer.next.cost }), handlers.onForge);
+    sketch.gold(x + 16, y + 346, 212, 52, text('forge.forge', { cost: offer.next.cost }), handlers.onForge);
     return;
   }
-  sketch.box(x + 16, y + 210, 212, 52, { fill: 0x2a2545, stroke: 0x4a4270, strokeWidth: 2, radius: 10 });
+  sketch.box(x + 16, y + 346, 212, 52, { fill: 0x2a2545, stroke: 0x4a4270, strokeWidth: 2, radius: 10 });
   sketch
-    .text(x + 22, y + 210, 200, 52, blockedLabel(offer), {
+    .text(x + 22, y + 346, 200, 52, blockedLabel(offer), {
       size: 20,
       color: MUTED,
       align: 'center',
@@ -195,70 +193,4 @@ function blockedLabel(offer: ForgeOffer): string {
     });
   }
   return text('mine.workshop.needOre', { cost: offer.next?.cost ?? 0, n: offer.oreMissing });
-}
-
-function drawRack(
-  sketch: Sketch,
-  x: number,
-  y: number,
-  state: ForgeAlbumState,
-  handlers: ForgeAlbumHandlers,
-): void {
-  sketch.panel(x, y, 244, 142);
-  const slots = rackSlots(state.forge, FORGE_DATA);
-  sketch.text(x + 14, y + 7, 216, 26, text(slots === 1 ? 'forge.rack.one' : 'forge.rack.few', { n: slots }), {
-    color: GOLD,
-  });
-
-  const all = FORGE_DATA.upgrades.rack.slots.length;
-  const canPut =
-    cardQuality(state.forge, state.selectedId) > 0 && !state.forge.rack.includes(state.selectedId);
-  for (let index = 0; index < all; index += 1) {
-    const slotX = x + 16 + index * 74;
-    const slotY = y + 36;
-    const cardId = state.forge.rack[index];
-    if (cardId !== undefined) {
-      drawForgeCard(sketch, slotX, slotY, 64, 98, forgeCardById(cardId), {
-        quality: cardQuality(state.forge, cardId),
-        mini: true,
-      });
-      sketch.tap(slotX, slotY, 64, 98, () => handlers.onTakeFromRack(cardId));
-    } else if (index < slots) {
-      sketch.box(slotX, slotY, 64, 98, {
-        fill: 0x14121f,
-        stroke: canPut ? 0xffd166 : 0x6b5bb0,
-        radius: 8,
-      });
-      sketch.text(slotX, slotY, 64, 98, '+', {
-        size: 48,
-        color: canPut ? GOLD : '#a59ad6',
-        align: 'center',
-      });
-      sketch.tap(slotX, slotY, 64, 98, handlers.onPutOnRack);
-    } else {
-      drawDashedBox(sketch, slotX, slotY, 64, 98);
-      sketch.text(
-        slotX + 2,
-        slotY,
-        60,
-        98,
-        text('forge.rackPrice', { n: FORGE_DATA.upgrades.rack.prices[index - 1] ?? 0 }),
-        { size: 20, color: '#a59ad6', align: 'center', wrap: true },
-      );
-      sketch.tap(slotX, slotY, 64, 98, handlers.onWorkshop);
-    }
-  }
-}
-
-function drawDashedBox(sketch: Sketch, x: number, y: number, width: number, height: number): void {
-  const g = sketch.paint();
-  g.fillStyle(0x4a4270, 1);
-  for (let dx = 0; dx < width; dx += 12) {
-    g.fillRect(x + dx, y, Math.min(7, width - dx), 3);
-    g.fillRect(x + dx, y + height - 3, Math.min(7, width - dx), 3);
-  }
-  for (let dy = 0; dy < height; dy += 12) {
-    g.fillRect(x, y + dy, 3, Math.min(7, height - dy));
-    g.fillRect(x + width - 3, y + dy, 3, Math.min(7, height - dy));
-  }
 }
