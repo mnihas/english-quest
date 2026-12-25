@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TILE_SHEETS } from '../systems/assets';
+import { gapFor } from '../systems/gap';
 import { localizedText, type LocalizedText } from '../systems/i18n';
 import {
   MAX_STARS,
@@ -54,7 +55,6 @@ const NOTE_SIZE = 26;
 const TEXT_PAD = 2;
 const BUBBLE_SIZE = 26;
 const BUBBLE_INK = '#3f2631';
-const GAP_WORD = '____';
 const MAX_ANSWERS = 4;
 const MOVE_MS = 800;
 const FADE_MS = 300;
@@ -231,7 +231,7 @@ export class GrammarLesson {
     if (at.kind === 'task') {
       const task = lesson.tasks[at.index]!;
       this.setActors(task.actors);
-      this.setSentence(task.before, GAP_WORD, task.after);
+      this.setSentence(task.before, gapFor(task.word), task.after);
       this.setNote(text('mine.lesson.question', { n: at.index + 1, max: lesson.tasks.length }));
       task.options.forEach((option, index) => {
         const button = this.answerButtons[index]!;

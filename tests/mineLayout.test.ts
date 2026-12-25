@@ -12,6 +12,7 @@ import {
   truncateWordList,
   type MineInsets,
 } from '../src/systems/mineLayout';
+import { withGap } from '../src/systems/gap';
 import { sentencesUpToChapter } from '../src/systems/gameData';
 const WIDTHS = [960, 1168, 1280];
 const INSETS: Array<[string, MineInsets]> = [
@@ -20,11 +21,9 @@ const INSETS: Array<[string, MineInsets]> = [
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
-const MINE_SENTENCES = sentencesUpToChapter(8);
-const longestSentence = MINE_SENTENCES.reduce(
-  (longest, sentence) => (sentence.text.length > longest.text.length ? sentence : longest),
-  MINE_SENTENCES[0]!,
-).text;
+const longestSentence = sentencesUpToChapter(8)
+  .map((sentence) => withGap(sentence.text, sentence.answer))
+  .reduce((longest, line) => (line.length > longest.length ? line : longest), '');
 
 describe('layoutMine (W-94, W-95)', () => {
   for (const width of WIDTHS) {

@@ -86,8 +86,9 @@ export interface MineLayout {
 }
 
 /** Owija tekst do `maxLines` linii o podanej szerokości znaku (VT323 ~0.4 em). */
+/** Dzieli tylko przy zwykłej spacji, jak Phaser: luka z twardymi spacjami zostaje w całości (W-163). */
 function wrapLines(text: string, maxCharsPerLine: number, maxLines: number): string[] {
-  const words = text.trim().split(/\s+/).filter((word) => word.length > 0);
+  const words = text.trim().split(/ +/).filter((word) => word.length > 0);
   if (words.length === 0) return [''];
   const lines: string[] = [];
   let current = '';
@@ -204,7 +205,7 @@ export function layoutMine(
   const lamp = rect(lampLeft, contentTop, lampWidth, LAMP_HEIGHT);
   const promptTop = lamp.y + lamp.height + 10;
   const prompt = rect(centerLeft, promptTop, centerWidth, PROMPT_HEIGHT);
-  const promptFont = fitPromptFont(options.prompt, centerWidth - 12, PROMPT_HEIGHT - 8);
+  const promptFont = fitPromptFont(options.prompt, centerWidth - 32, PROMPT_HEIGHT - 8);
 
   const proximity = rect(
     centerLeft,

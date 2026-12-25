@@ -597,3 +597,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Wiersz „Głośność muzyki” z „-”, poziomem i „+” zamiast „Muzyka” wł./wył. | gracz sam dobiera głośność (W-154) |
 | 2026-12-25 | Poranek bazaru: okienko na towar na każdej karteczce, licznik „z 3” zamiast „z 6” | nie było wiadomo, co zaznaczyć (W-159) |
 | 2026-12-25 | Napis „Dotknij, aby zacząć” (ramka 620×96) na przyciemnionej mapie po uruchomieniu gry | bez pierwszego dotknięcia iPhone nie gra muzyki (W-158) |
+| 2026-12-25 | Luka w zdaniu: jedno podkreślenie na każdy znak wyrazu, z odstępami | widać, jak długiego wyrazu brakuje (W-163) |
