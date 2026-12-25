@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
+import { voiceManifestUrl } from '../systems/assets';
 import { createRng, type Rng } from '../systems/rng';
 import type { SaveData } from '../systems/save';
 import { isPeekTime, type PeekPlace } from '../systems/visitor';
+import { getVoiceManifest } from '../systems/voices';
 import { readSafeAreaInsets } from './safeArea';
 import { VISITOR_SIZE, Visitor } from './visitor';
 
@@ -35,6 +37,8 @@ export class VisitorPeek {
     private readonly scene: Phaser.Scene,
     private readonly options: VisitorPeekOptions,
   ) {
+    // Lista nagrań pobiera się od razu, żeby Czekuś nie czekał z pierwszym zdaniem.
+    void getVoiceManifest(voiceManifestUrl());
     const leaveNow = (): void => this.leave(true);
     scene.scale.on(Phaser.Scale.Events.RESIZE, leaveNow);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
