@@ -1,4 +1,4 @@
-# English Quest: kwestie otwarte
+# Wordholm: kwestie otwarte
 
 Rzeczy zauważone przy pracy, o których Michał ma zdecydować: niejasności, ryzyka, dług techniczny,
 rozjazdy kodu z `docs/`, pomysły na później. Hermes aktualizuje ten plik po wdrożeniu każdego wymagania (W-82).

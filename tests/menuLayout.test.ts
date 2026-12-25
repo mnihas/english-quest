@@ -50,9 +50,9 @@ describe('layoutMenu (W-109)', () => {
           expect(right(layout.progress)).toBe(layout.gear.x - 12);
           expect(intersects(layout.progress, layout.gear)).toBe(false);
 
-          // „English Quest” (13 znaków) i „Opanowane 52 z 52” mieszczą się obok siebie.
+          // „Wordholm” (8 znaków) i „Opanowane 52 z 52” mieszczą się obok siebie.
           expect([16, 24]).toContain(layout.titleSize);
-          expect(layout.title.width).toBeGreaterThanOrEqual(13 * layout.titleSize + 6);
+          expect(layout.title.width).toBeGreaterThanOrEqual(8 * layout.titleSize + 6);
           expect(layout.mastered.width).toBeGreaterThanOrEqual(17 * 24 * 0.4 + 4);
 
           expect(layout.title.x).toBe(layout.topBar.x + 14);

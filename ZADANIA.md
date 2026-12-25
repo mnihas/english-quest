@@ -154,6 +154,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.75 Głośność muzyki w ustawieniach: `musicLevel` w `settings.ts`, `musicGain` w `music.ts`, „-” i „+” w `SettingsOverlay.ts`, testy. → W-154
 - [x] 2.80 Napis „Dotknij, aby zacząć” na mapie: `startPrompt.ts`, `MenuScene.ts`. → W-158
 - [x] 2.86 Poprawka: muzyka od razu z głośnością z ustawień, `menuMusic.ts`, test. → W-164
+- [x] 2.88 Tytuł „Wordholm” i nowa ikona: `texts.json`, `index.html`, `vite.config.ts`, `menuLayout.ts`, `tools/make-icons.mjs`. → W-166
 
 ## Kuźnia bez stojaka
 
