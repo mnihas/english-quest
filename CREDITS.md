@@ -5,14 +5,14 @@ Każdy plik musi mieć wpis: autor, link i licencja.
 
 ## Ikony PWA (`public/icons/`)
 
-Wykonane na potrzeby projektu skryptem, bez użycia cudzych grafik.
+Wykonane na potrzeby projektu skryptem `tools/make-icons.mjs` (`npm run icons`), bez użycia cudzych grafik.
 
 | Plik | Autor | Licencja |
 | --- | --- | --- |
-| `public/icons/icon-192.png` | English Quest (własne) | CC0 |
-| `public/icons/icon-512.png` | English Quest (własne) | CC0 |
-| `public/icons/icon-maskable-512.png` | English Quest (własne) | CC0 |
-| `public/icons/apple-touch-icon.png` | English Quest (własne) | CC0 |
+| `public/icons/icon-192.png` | Wordholm (własne) | CC0 |
+| `public/icons/icon-512.png` | Wordholm (własne) | CC0 |
+| `public/icons/icon-maskable-512.png` | Wordholm (własne) | CC0 |
+| `public/icons/apple-touch-icon.png` | Wordholm (własne) | CC0 |
 
 ## Grafiki: paczki Kenney (`public/assets/`)
 
@@ -28,25 +28,25 @@ Do repozytorium trafiły tylko pliki PNG (kafelki) i tekst licencji; pliki źró
 ## Grafiki kuźni (`public/assets/forge/`)
 
 Tło, ogień, rysunki ulepszeń i budynek na mapie (`forge-backdrop.png`, `forge-fire.png`, `forge-upgrades.png`,
-`forge-house.png`): English Quest, własne, CC0.
+`forge-house.png`): Wordholm, własne, CC0.
 
 ## Grafiki przystani (`public/assets/harbour/`)
 
-Ikona ryby (`fish-icon.png`): English Quest, własna, CC0. Ryby, wędki, morze i pomost rysuje kod gry
-(`src/systems/harbourArt.ts`, `src/ui/harbourBackdrop.ts`; English Quest, własne, CC0).
+Ikona ryby (`fish-icon.png`): Wordholm, własna, CC0. Ryby, wędki, morze i pomost rysuje kod gry
+(`src/systems/harbourArt.ts`, `src/ui/harbourBackdrop.ts`; Wordholm, własne, CC0).
 
 ## Grafiki bazaru
 
 Towary, prezenty, ulepszenia, lada i stragany rysuje kod gry (`src/systems/bazaarArt.ts`, `src/ui/bazaarBackdrop.ts`;
-English Quest, własne, CC0). Klienci (niektórzy z innym kolorem stroju albo włosów), domy, drzewa i ikona bazaru:
+Wordholm, własne, CC0). Klienci (niektórzy z innym kolorem stroju albo włosów), domy, drzewa i ikona bazaru:
 kafelki Kenney Tiny Dungeon i Tiny Town, CC0.
 
 ## Mapa i pozostałe rysunki
 
 Mapa wyspy na ekranie wyboru i rekwizyty w kopalni używają arkuszy `Tilemap/tilemap_packed.png`
 z obu paczek (Kenney, CC0). Teren wyspy, góry, ściany kopalni i skały rysuje kod gry
-(`src/systems/worldMapArt.ts`, `src/systems/mineArt.ts`; English Quest, własne, CC0).
-Rysunki komór kopalni są w `src/data/mineRooms.json` (English Quest, własne, CC0).
+(`src/systems/worldMapArt.ts`, `src/systems/mineArt.ts`; Wordholm, własne, CC0).
+Rysunki komór kopalni są w `src/data/mineRooms.json` (Wordholm, własne, CC0).
 
 Tekst licencji dołączony w paczkach: `public/assets/kenney-tiny-dungeon/License.txt`
 oraz `public/assets/kenney-tiny-town/License.txt` (Tiny Dungeon 1.0 z 05.07.2022,
@@ -70,19 +70,19 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 
 | Plik | Zastosowanie | Autor | Licencja |
 | --- | --- | --- | --- |
-| `public/assets/sfx/correct.wav` | poprawna odpowiedź | English Quest (własne) | CC0 |
-| `public/assets/sfx/wrong.wav` | błędna odpowiedź | English Quest (własne) | CC0 |
-| `public/assets/sfx/special.wav` | cios specjalny | English Quest (własne) | CC0 |
-| `public/assets/sfx/win.wav` | wygrana | English Quest (własne) | CC0 |
-| `public/assets/sfx/squash.wav` | efekt „naleśnik” | English Quest (własne) | CC0 |
-| `public/assets/sfx/stars.wav` | efekt „gwiazdki” | English Quest (własne) | CC0 |
-| `public/assets/sfx/comic.wav` | efekt „komiks” | English Quest (własne) | CC0 |
-| `public/assets/sfx/flight.wav` | efekt „odlot” | English Quest (własne) | CC0 |
-| `public/assets/sfx/hit.wav` | uderzenie młota w dobrą skałę | English Quest (własne) | CC0 |
-| `public/assets/sfx/hitDull.wav` | uderzenie młota w złą skałę | English Quest (własne) | CC0 |
-| `public/assets/sfx/bellows.wav` | podmuch miecha w kuźni | English Quest (własne) | CC0 |
-| `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | English Quest (własne) | CC0 |
-| `public/assets/sfx/splash.wav` | plusk spławika i ryby w przystani | English Quest (własne) | CC0 |
+| `public/assets/sfx/correct.wav` | poprawna odpowiedź | Wordholm (własne) | CC0 |
+| `public/assets/sfx/wrong.wav` | błędna odpowiedź | Wordholm (własne) | CC0 |
+| `public/assets/sfx/special.wav` | cios specjalny | Wordholm (własne) | CC0 |
+| `public/assets/sfx/win.wav` | wygrana | Wordholm (własne) | CC0 |
+| `public/assets/sfx/squash.wav` | efekt „naleśnik” | Wordholm (własne) | CC0 |
+| `public/assets/sfx/stars.wav` | efekt „gwiazdki” | Wordholm (własne) | CC0 |
+| `public/assets/sfx/comic.wav` | efekt „komiks” | Wordholm (własne) | CC0 |
+| `public/assets/sfx/flight.wav` | efekt „odlot” | Wordholm (własne) | CC0 |
+| `public/assets/sfx/hit.wav` | uderzenie młota w dobrą skałę | Wordholm (własne) | CC0 |
+| `public/assets/sfx/hitDull.wav` | uderzenie młota w złą skałę | Wordholm (własne) | CC0 |
+| `public/assets/sfx/bellows.wav` | podmuch miecha w kuźni | Wordholm (własne) | CC0 |
+| `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | Wordholm (własne) | CC0 |
+| `public/assets/sfx/splash.wav` | plusk spławika i ryby w przystani | Wordholm (własne) | CC0 |
 
 ## Muzyka (`public/assets/music/`)
 
@@ -91,7 +91,7 @@ nagrań i próbek. Można ją odtworzyć komendą `npm run music`.
 
 | Plik | Zastosowanie | Autor | Licencja |
 | --- | --- | --- | --- |
-| `public/assets/music/menu.mp3` | „Wesoły targ”, ekran główny | English Quest (własne) | CC0 |
+| `public/assets/music/menu.mp3` | „Wesoły targ”, ekran główny | Wordholm (własne) | CC0 |
 
 ## Głosy wrogów (`public/assets/voices/`)
 

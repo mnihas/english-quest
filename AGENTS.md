@@ -1,4 +1,4 @@
-# AGENTS.md: zasady projektu „English Quest” (robocza nazwa)
+# AGENTS.md: zasady projektu „Wordholm”
 
 Ten plik czyta Hermes Agent przy każdej sesji w folderze projektu. Trzymaj się go zawsze.
 Jeśli polecenie użytkownika jest sprzeczne z tym plikiem, zapytaj, zanim zaczniesz.

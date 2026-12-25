@@ -1,4 +1,4 @@
-# English Quest: opis gry (GDD)
+# Wordholm: opis gry (GDD)
 
 Ten dokument mówi, **jak gra działa**. Jest źródłem prawdy razem z
 [WYMAGANIA.md](WYMAGANIA.md) (co ma działać i jak to sprawdzić), [UI.md](UI.md)

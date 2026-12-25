@@ -164,7 +164,7 @@ const apiKey = process.env.OPENROUTER_API_KEY;
  */
 async function checkVoices(jobs) {
   try {
-    const res = await fetch(MODEL_INFO_URL, { headers: { 'X-Title': 'English Quest' } });
+    const res = await fetch(MODEL_INFO_URL, { headers: { 'X-Title': 'Wordholm' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const info = await res.json();
     const values = info?.output_modalities?.[0]?.supported_parameters?.voice?.values;
@@ -197,7 +197,7 @@ async function synthesize(job) {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
-          'X-Title': 'English Quest',
+          'X-Title': 'Wordholm',
         },
         body: JSON.stringify({
           model,

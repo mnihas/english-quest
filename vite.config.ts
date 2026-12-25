@@ -41,8 +41,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'English Quest',
-        short_name: 'English Quest',
+        name: 'Wordholm',
+        short_name: 'Wordholm',
         description: 'Karciana gra do nauki angielskiego',
         lang: 'pl',
         start_url: base,
