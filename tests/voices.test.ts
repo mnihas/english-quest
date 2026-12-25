@@ -4,7 +4,7 @@ import rawManifest from '../public/assets/voices/voices.json';
 import { parseEnemies, stripAudioTags } from '../src/systems/enemies';
 import { createRng } from '../src/systems/rng';
 import { resetSettings, setEnemyCryLang, setEnemyLineLang } from '../src/systems/settings';
-import { VISITOR_DATA, VISITOR_PLACES, visitorVoiceKey } from '../src/systems/visitor';
+import { VISITOR_DATA, VISITOR_PLACES, visitorVoiceFile } from '../src/systems/visitor';
 import type { EnemiesData } from '../src/systems/types';
 import type { EnemyVoiceLine } from '../src/systems/voices';
 import {
@@ -107,11 +107,11 @@ describe('manifest voices.json', () => {
     for (const place of VISITOR_PLACES) {
       for (const line of VISITOR_DATA.lines[place]) {
         for (const lang of ['en', 'pl'] as const) {
-          const key = visitorVoiceKey(place, line, lang);
-          const file = voiceFileFor(manifest, { key, lang });
+          const file = visitorVoiceFile(place, line, lang);
+          const key = file.replace(/\.mp3$/, '');
           const recorded = (rawManifest.lines as Record<string, { text: string }>)[key]?.text;
           if (
-            file === null ||
+            voiceFileFor(manifest, { key, lang }) !== file ||
             audioFiles[`../public/assets/voices/${file}`] === undefined ||
             recorded !== line[lang]
           ) {

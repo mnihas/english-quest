@@ -118,15 +118,15 @@ export function pickVisitorLine(
   return rng.pick(data.lines[place].filter((line) => line !== previous));
 }
 
-/** Klucz nagrania w manifeście głosów (W-170), np. `visitor/map-1` albo `visitor/map-pl-1`. */
-export function visitorVoiceKey(
+/** Plik nagrania (W-170), np. `visitor/map-1.mp3` albo `visitor/map-pl-1.mp3`. */
+export function visitorVoiceFile(
   place: VisitorPlace,
   line: VisitorLine,
   lang: 'en' | 'pl',
   data: VisitorData = VISITOR_DATA,
 ): string {
   const number = data.lines[place].indexOf(line) + 1;
-  return `visitor/${place}${lang === 'pl' ? '-pl' : ''}-${String(number)}`;
+  return `visitor/${place}${lang === 'pl' ? '-pl' : ''}-${String(number)}.mp3`;
 }
 
 /** Czapka z ostatniej zdobytej nagrody. */
