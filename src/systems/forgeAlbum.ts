@@ -1,5 +1,5 @@
 /**
- * Postęp kuźni bez Phasera: album kart, stojak, rozbudowa, powtórki i medal
+ * Postęp kuźni bez Phasera: album kart, rozbudowa, powtórki i medal
  * (W-128–W-131). Ruda jest wspólna z kopalnią (`mine.ore`).
  */
 
@@ -17,7 +17,7 @@ import { clampUpgradeLevel, levelOffer, safeCount, type LevelOffer } from './upg
 /** Jakość karty: 0 = niewykuta, 1 = brąz, 2 = srebro, 3 = złoto. */
 export type CardQuality = 0 | 1 | 2 | 3;
 
-export const FORGE_UPGRADE_IDS = ['hearth', 'bellows', 'rack'] as const;
+export const FORGE_UPGRADE_IDS = ['hearth', 'bellows'] as const;
 export type ForgeUpgradeId = (typeof FORGE_UPGRADE_IDS)[number];
 
 export const FACTION_ORDER: readonly FactionId[] = ['kowale', 'straznicy', 'kupcy'];
@@ -26,8 +26,6 @@ export const FACTION_ORDER: readonly FactionId[] = ['kowale', 'straznicy', 'kupc
 export interface ForgeSave {
   /** Id karty → jakość; brak wpisu = niewykuta. */
   quality: Record<string, CardQuality>;
-  /** Karty, które zastępują Uderzenia w talii startowej (W-129). */
-  rack: string[];
   upgrades: ForgeUpgrades;
   /** Zdania do powtórki, od najstarszego. */
   retry: string[];
@@ -42,8 +40,7 @@ function asQuality(value: unknown): CardQuality {
 export function createEmptyForgeSave(config: ForgeData): ForgeSave {
   return {
     quality: Object.fromEntries(config.startingBronze.map((id) => [id, 1 as CardQuality])),
-    rack: [],
-    upgrades: { hearth: 0, bellows: 0, rack: 0 },
+    upgrades: { hearth: 0, bellows: 0 },
     retry: [],
     recent: [],
   };
@@ -53,8 +50,14 @@ export function cardQuality(save: ForgeSave, cardId: string): CardQuality {
   return save.quality[cardId] ?? 0;
 }
 
-export function rackSlots(save: ForgeSave, config: ForgeData): number {
-  return config.upgrades.rack.slots[save.upgrades.rack] ?? 1;
+/** Ceny miejsc na dawnym stojaku (do W-160). */
+const OLD_RACK_PRICES = [120, 400] as const;
+
+/** Ruda do zwrotu ze starego zapisu za miejsca na stojaku, którego już nie ma (W-160). */
+export function oldRackRefund(value: unknown): number {
+  const upgrades = (value as { upgrades?: { rack?: unknown } | null } | null | undefined)?.upgrades;
+  const level = clampUpgradeLevel(upgrades?.rack, OLD_RACK_PRICES.length);
+  return OLD_RACK_PRICES.slice(0, level).reduce((sum, price) => sum + price, 0);
 }
 
 /** Sprawdza zapis: nieznane karty i złe wartości są pomijane (W-42). */
@@ -81,13 +84,10 @@ export function sanitizeForgeSave(value: unknown, config: ForgeData): ForgeSave 
   const upgrades: ForgeUpgrades = {
     hearth: clampUpgradeLevel(storedUpgrades.hearth, config.upgrades.hearth.prices.length),
     bellows: clampUpgradeLevel(storedUpgrades.bellows, config.upgrades.bellows.prices.length),
-    rack: clampUpgradeLevel(storedUpgrades.rack, config.upgrades.rack.prices.length),
   };
-  const slots = config.upgrades.rack.slots[upgrades.rack] ?? 1;
   return {
     quality,
     upgrades,
-    rack: strings(entry.rack, 99).filter((id) => (quality[id] ?? 0) > 0).slice(0, slots),
     retry: strings(entry.retry, config.retryLimit),
     recent: strings(entry.recent, config.recentLimit),
   };
@@ -134,18 +134,10 @@ export function qualityGain(card: DeckCard, current: CardQuality): QualityGain |
   return null;
 }
 
-/** Karta z albumu na arenę: silniejsza i z kolorem jakości na ramce (W-129). */
+/** Karta z albumu na arenę: silniejsza i z kolorem jakości na ramce (W-160). */
 export function forgedCard(save: ForgeSave, card: DeckCard): DeckCard {
   const quality = cardQuality(save, card.id);
   return quality === 0 ? card : { ...cardWithQuality(card, quality), quality };
-}
-
-/** Karty ze stojaka gotowe do talii startowej (W-129). */
-export function rackCards(save: ForgeSave, cards: readonly DeckCard[]): DeckCard[] {
-  return save.rack.flatMap((id) => {
-    const card = cards.find((item) => item.id === id);
-    return card === undefined ? [] : [forgedCard(save, card)];
-  });
 }
 
 /** Co jest potrzebne, żeby wykuć następną jakość karty. */
@@ -183,22 +175,6 @@ export function forgeOffer(
 export function raiseQuality(save: ForgeSave, cardId: string): ForgeSave {
   const next = asQuality(cardQuality(save, cardId) + 1);
   return next === 0 ? save : { ...save, quality: { ...save.quality, [cardId]: next } };
-}
-
-/** Stawia kartę na wolnym miejscu stojaka; pełny stojak albo powtórka nic nie zmienia. */
-export function putOnRack(save: ForgeSave, config: ForgeData, cardId: string): ForgeSave {
-  if (
-    cardQuality(save, cardId) === 0 ||
-    save.rack.includes(cardId) ||
-    save.rack.length >= rackSlots(save, config)
-  ) {
-    return save;
-  }
-  return { ...save, rack: [...save.rack, cardId] };
-}
-
-export function takeFromRack(save: ForgeSave, cardId: string): ForgeSave {
-  return { ...save, rack: save.rack.filter((id) => id !== cardId) };
 }
 
 /** Zapamiętuje zdanie po kuciu: gorące znika z powtórek, wystygłe do nich trafia. */
@@ -250,10 +226,10 @@ export function forgeUpgradeOffer(
   );
 }
 
-/** Wartość ulepszenia na danym poziomie: % czasu, użycia miecha albo miejsca na stojaku. */
+/** Wartość ulepszenia na danym poziomie: % czasu albo użycia miecha. */
 export function forgeUpgradeValue(config: ForgeData, id: ForgeUpgradeId, level: number): number {
-  const { hearth, bellows, rack } = config.upgrades;
-  const values = { hearth: hearth.timePercent, bellows: bellows.uses, rack: rack.slots }[id];
+  const { hearth, bellows } = config.upgrades;
+  const values = { hearth: hearth.timePercent, bellows: bellows.uses }[id];
   return values[clampUpgradeLevel(level, values.length - 1)] ?? 0;
 }
 

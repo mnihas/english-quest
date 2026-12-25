@@ -22,12 +22,9 @@ import {
   cardQuality,
   forgeOffer,
   forgeUpgradeValue,
-  putOnRack,
   raiseQuality,
   recordSentence,
-  takeFromRack,
   type CardQuality,
-  type ForgeSave,
   type ForgeUpgradeId,
 } from '../systems/forgeAlbum';
 import { layoutForgeFrame } from '../systems/forgeLayout';
@@ -250,12 +247,6 @@ export class ForgeScene extends Phaser.Scene {
     this.waiting = null;
     this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
     this.dirty = true;
-  }
-
-  private changeRack(next: ForgeSave): void {
-    if (!this.canTap()) return;
-    playSfx(this, next === this.save.forge ? 'hitDull' : 'hit');
-    this.setSave({ forge: next });
   }
 
   private buyUpgrade(id: ForgeUpgradeId): boolean {
@@ -588,9 +579,6 @@ export class ForgeScene extends Phaser.Scene {
         onForge: () => {
           if (this.canTap()) this.startForging(this.selectedId);
         },
-        onPutOnRack: () =>
-          this.changeRack(putOnRack(this.save.forge, FORGE_DATA, this.selectedId)),
-        onTakeFromRack: (cardId) => this.changeRack(takeFromRack(this.save.forge, cardId)),
       },
     );
   }

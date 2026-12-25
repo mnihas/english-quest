@@ -51,7 +51,9 @@ export interface UpgradePanelConfig {
   /** Skala rysunku, który ma zająć 96×96. */
   readonly artScale: number;
   readonly getOre: () => number;
-  /** Trzy karty w kolejności z ekranu, zawsze z bieżącego zapisu. */
+  /** Ile kart stoi obok siebie; domyślnie 3. */
+  readonly cardCount?: number;
+  /** Karty w kolejności z ekranu, zawsze z bieżącego zapisu. */
   readonly getItems: () => readonly UpgradeItem[];
   /** Kupuje ulepszenie i zapisuje stan; zwraca true, gdy zakup się udał. */
   readonly onBuy: (index: number) => boolean;
@@ -67,7 +69,7 @@ export interface UpgradePanelConfig {
 /** Szerokość dodatkowego przycisku i odstęp od „Zamknij”. */
 const EXTRA_WIDTH = 330;
 const EXTRA_GAP = 24;
-const CARD_COUNT = 3;
+const DEFAULT_CARD_COUNT = 3;
 const DEFAULT_CURRENCY = 'mine.workshop.oreLabel';
 
 /** Przycisk ulepszenia w karcie warsztatu (kolory i czcionki z UI.md 5.5). */
@@ -165,6 +167,8 @@ export class UpgradePanel {
   private readonly closeButton: PixelButton;
   private readonly extraButton: PixelButton | null;
 
+  private readonly cardCount: number;
+
   private openState = false;
   private buyReadyAt = 0;
   private unlockTimer: Phaser.Time.TimerEvent | null = null;
@@ -174,6 +178,7 @@ export class UpgradePanel {
     private readonly scene: Phaser.Scene,
     private readonly config: UpgradePanelConfig,
   ) {
+    this.cardCount = config.cardCount ?? DEFAULT_CARD_COUNT;
     this.modal = new ModalPanel(scene, {
       backdropDepth: BACKDROP_DEPTH,
       panelDepth: PANEL_DEPTH,
@@ -202,7 +207,7 @@ export class UpgradePanel {
 
     this.cardsGraphics = scene.add.graphics().setDepth(CONTENT_DEPTH).setVisible(false);
 
-    for (let index = 0; index < CARD_COUNT; index += 1) {
+    for (let index = 0; index < this.cardCount; index += 1) {
       this.artImages.push(
         scene.add
           .image(0, 0, '__DEFAULT')
@@ -320,7 +325,7 @@ export class UpgradePanel {
 
   layout(width: number, height: number, insets: SafeAreaInsets): void {
     if (!this.openState) return;
-    const l = layoutMineWorkshop(width, height, insets);
+    const l = layoutMineWorkshop(width, height, insets, this.cardCount);
     this.lastLayout = l;
     this.modal.setBackdropSize(width, height);
     this.modal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);

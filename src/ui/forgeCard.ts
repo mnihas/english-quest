@@ -13,11 +13,11 @@ export interface ForgeCardOptions {
   readonly selected?: boolean;
   readonly artScale?: number;
   readonly nameSize?: number;
-  /** Mała karta na stojaku: bez nazwy i kwadracików jakości. */
+  /** Mała karta: bez nazwy i kwadracików jakości. */
   readonly mini?: boolean;
 }
 
-/** Karta w albumie, nad beczką, na stojaku i w wyniku kucia (UI.md 5.7). */
+/** Karta w albumie, nad beczką i w wyniku kucia (UI.md 5.7). */
 export function drawForgeCard(
   sketch: Sketch,
   x: number,

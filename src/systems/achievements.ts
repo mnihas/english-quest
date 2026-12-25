@@ -23,7 +23,7 @@ export type AchievementFlag = (typeof ACHIEVEMENT_FLAGS)[number];
 
 /** Poziom kopalni, który liczy się do „Odkrywcy”. */
 const EXPLORER_LEVEL = 5;
-/** Ile kutych kart na stojaku wymaga „Kuta talia”. */
+/** Ile różnych srebrnych i złotych kart w talii wymaga „Kuta talia”. */
 export const FORGED_DECK_CARDS = 3;
 
 type Counter = (save: SaveData) => number;

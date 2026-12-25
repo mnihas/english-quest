@@ -9,21 +9,19 @@ import {
   forgeUpgradeOffer,
   forgeUpgradeValue,
   forgedCard,
+  oldRackRefund,
   isCardRevealed,
-  putOnRack,
   qualityGain,
-  rackCards,
   raiseQuality,
   recordSentence,
   sanitizeForgeSave,
-  takeFromRack,
   type CardQuality,
   type ForgeSave,
 } from '../src/systems/forgeAlbum';
-import { createDeck } from '../src/systems/deck';
+import { countUpgradedCards, createDeck } from '../src/systems/deck';
 import { CARDS, FORGE_DATA, STARTING_DECK } from '../src/systems/gameData';
 import { createRng } from '../src/systems/rng';
-import { SAVE_KEY, SAVE_VERSION, loadSave } from '../src/systems/save';
+import { SAVE_KEY, SAVE_VERSION, createEmptySave, loadSave, writeSave } from '../src/systems/save';
 import type { DeckCard } from '../src/systems/types';
 
 const empty = (): ForgeSave => createEmptyForgeSave(FORGE_DATA);
@@ -84,19 +82,7 @@ describe('album kuźni (W-128)', () => {
   });
 });
 
-describe('stojak i rozbudowa (W-129, W-130)', () => {
-  it('na stojak wchodzi tylko wykuta karta, raz i do liczby miejsc', () => {
-    const save = empty();
-    expect(putOnRack(save, FORGE_DATA, 'kowadlo').rack).toEqual([]);
-    const one = putOnRack(save, FORGE_DATA, 'zaslona');
-    expect(one.rack).toEqual(['zaslona']);
-    expect(putOnRack(one, FORGE_DATA, 'grosz').rack).toEqual(['zaslona']);
-    const bigger = { ...one, upgrades: { ...one.upgrades, rack: 1 } };
-    expect(putOnRack(bigger, FORGE_DATA, 'zaslona').rack).toEqual(['zaslona']);
-    expect(putOnRack(bigger, FORGE_DATA, 'grosz').rack).toEqual(['zaslona', 'grosz']);
-    expect(takeFromRack(one, 'zaslona').rack).toEqual([]);
-  });
-
+describe('rozbudowa (W-130)', () => {
   it('zakup zmniejsza rudę, a najwyższy poziom wymaga 10 słówek', () => {
     const bought = buyForgeUpgrade(empty(), FORGE_DATA, 'bellows', 120, 0);
     expect(bought).toMatchObject({ ore: 20, purchased: true });
@@ -129,15 +115,15 @@ describe('zapis kuźni (W-131)', () => {
     const save = sanitizeForgeSave(
       {
         quality: { cios: 7, kowadlo: 2, smok: 3 },
-        rack: ['kowadlo', 'iskry', 'kowadlo', 4, 'cios'],
-        upgrades: { hearth: 99, bellows: -1 },
+        rack: ['kowadlo'],
+        upgrades: { hearth: 99, bellows: -1, rack: 1 },
         retry: 'x',
       },
       FORGE_DATA,
     );
     expect(save.quality).toEqual({ ...empty().quality, kowadlo: 2 });
-    expect(save.rack).toEqual(['kowadlo']);
-    expect(save.upgrades).toEqual({ hearth: 3, bellows: 0, rack: 0 });
+    expect(save).not.toHaveProperty('rack');
+    expect(save.upgrades).toEqual({ hearth: 3, bellows: 0 });
     expect(save.retry).toEqual([]);
   });
 
@@ -163,29 +149,57 @@ describe('zapis kuźni (W-131)', () => {
   });
 });
 
-describe('kute karty na arenie (W-129)', () => {
+describe('zwrot rudy za stojak (W-160)', () => {
+  it('liczy cenę kupionych miejsc, a zły zapis daje 0', () => {
+    expect([0, 1, 2].map((rack) => oldRackRefund({ upgrades: { rack } }))).toEqual([0, 120, 520]);
+    for (const bad of [undefined, null, 'x', {}, { upgrades: null }, { upgrades: { rack: 'x' } }]) {
+      expect(oldRackRefund(bad)).toBe(0);
+    }
+  });
+
+  it('ruda wraca tylko raz', () => {
+    let raw = JSON.stringify({
+      ...createEmptySave(),
+      mine: { ore: 30, upgrades: {}, chapters: {} },
+      forge: { quality: { kowadlo: 3 }, rack: ['kowadlo'], upgrades: { hearth: 1, rack: 2 } },
+    });
+    const storage = {
+      getItem: () => raw,
+      setItem: (_key: string, value: string) => {
+        raw = value;
+      },
+    };
+    const first = loadSave(storage);
+    expect(first.mine.ore).toBe(550);
+    expect(first.forge.quality.kowadlo).toBe(3);
+    expect(first.forge.upgrades.hearth).toBe(1);
+    writeSave(first, storage);
+    expect(loadSave(storage).mine.ore).toBe(550);
+  });
+});
+
+describe('kute karty na arenie (W-160)', () => {
   const forge = {
     ...createEmptyForgeSave(FORGE_DATA),
     quality: { cios: 1, zaslona: 2, iskry: 3 } as const,
   };
 
-  it.each([[[]], [['iskry']], [['iskry', 'zaslona']], [['iskry', 'zaslona', 'cios']]])(
-    'talia ma tyle samo kart ze stojakiem %j',
-    (rack: string[]) => {
-      const cards = rackCards({ ...forge, rack }, CARDS);
-      const deck = createDeck(CARDS, STARTING_DECK, createRng(3), cards);
-      expect(deck.drawPile).toHaveLength(STARTING_DECK.length);
-      const forged = deck.drawPile.filter((item) => item.card.quality !== undefined);
-      expect(forged.map((item) => item.card.id).sort()).toEqual([...rack].sort());
-      const strikes = deck.drawPile.filter((item) => item.card.id === 'cios' && !item.card.quality);
-      expect(strikes).toHaveLength(5 - rack.length);
-    },
-  );
+  it('wykuta jakość działa od razu w talii startowej', () => {
+    const cards = CARDS.map((item) => forgedCard(forge, item));
+    const deck = createDeck(cards, STARTING_DECK, createRng(3));
+    const find = (id: string) => deck.drawPile.filter((item) => item.card.id === id);
+    expect(deck.drawPile).toHaveLength(STARTING_DECK.length);
+    expect(find('cios')).toHaveLength(5);
+    expect(find('zaslona')[0]?.card).toMatchObject({
+      quality: 2,
+      effect: { type: 'shield', value: 3 },
+    });
+  });
 
-  it('pusty stojak niczego nie zmienia w losowaniu talii', () => {
-    expect(createDeck(CARDS, STARTING_DECK, createRng(3), [])).toEqual(
-      createDeck(CARDS, STARTING_DECK, createRng(3)),
-    );
+  it('liczy różne srebrne i złote karty w talii', () => {
+    const upgraded = { ...forge, quality: { cios: 2, zaslona: 3, grosz: 1 } as const };
+    const cards = CARDS.map((item) => forgedCard(upgraded, item));
+    expect(countUpgradedCards(createDeck(cards, STARTING_DECK, createRng(3)))).toBe(2);
   });
 
   it('karta z nagrody ma jakość z albumu, a niewykuta zostaje zwykła', () => {

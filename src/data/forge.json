@@ -52,8 +52,7 @@
   "upgrades": {
     "masteredWordsForTop": 10,
     "hearth": { "prices": [80, 250, 600], "timePercent": [0, 20, 40, 60] },
-    "bellows": { "prices": [100, 350], "uses": [1, 2, 3] },
-    "rack": { "prices": [120, 400], "slots": [1, 2, 3] }
+    "bellows": { "prices": [100, 350], "uses": [1, 2, 3] }
   },
   "medalCards": 5
 }

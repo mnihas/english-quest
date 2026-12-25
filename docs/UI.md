@@ -370,7 +370,7 @@ jako „lewy” i „prawy brzeg” trzymają się marginesów iPhone'a. Napisy 
 |---|---|---|
 | `forge-backdrop.png` | 428×240 | tło, środek x = 214 pliku na środku ekranu, góra na 0; poza nim kolor `#1a1220` |
 | `forge-fire.png` | 3 klatki 46×34 | ogień w palenisku: lewy górny róg 66, 192; klatka co 140 ms |
-| `forge-upgrades.png` | 3×4 pola 24×24 | kolumny: miech, palenisko, stojak; wiersze: poziom 0–3 |
+| `forge-upgrades.png` | 3×4 pola 24×24 | kolumny: miech, palenisko, stojak (nieużywany od W-160); wiersze: poziom 0–3 |
 | `forge-house.png` | 68×80 | budynek na mapie (5.8) |
 
 **Kucie:**
@@ -416,16 +416,15 @@ i przycisk „Jeszcze raz”.
 „Rozbudowa” 170×56 przy prawym brzegu. Wiersze drużyn na y 80, 222, 364: po lewej (x 20, szer. 112) nazwa drużyny i forma,
 karty 102×132 od x 136 co 110. Karta: pasek drużyny 26 px (nazwa 20 px; w 2 liniach 38 px), rysunek 48×48, na dole
 trzy kwadraciki 18×14 jakości. Ramka 4 px: brąz `#c97b3f`, srebro `#c6d2e6`, złoto `#ffc53d`, niewykuta `#4a4270` z szarym
-rysunkiem; „?” ma przezroczystość 0.75. Wybrana ma dodatkową ramkę `#ffd166`. Po prawej panel karty 696, 80, 244×274
-i stojak 696, 364, 244×142 z miejscami 64×98 co 74 px; zamknięte miejsce ma przerywaną ramkę i cenę.
+rysunkiem; „?” ma przezroczystość 0.75. Wybrana ma dodatkową ramkę `#ffd166`. Po prawej panel karty 696, 80, 244×416:
+karta, następna jakość (y + 154), napis o arenie (y + 216), ile gorących (y + 308) i przycisk „Kuj” (y + 346).
 
-**Rozbudowa:** okienko jak warsztat (5.5), tytuł „Rozbudowa kuźni”, rysunki 96×96 z `forge-upgrades.png`.
+**Rozbudowa:** okienko jak warsztat (5.5), tytuł „Rozbudowa kuźni”, dwie karty na środku, rysunki 96×96 z `forge-upgrades.png`.
 
 | Ulepszenie | Nazwa | Opis | Wartości |
 |---|---|---|---|
 | hearth | Palenisko / Hearth | Żelazo stygnie wolniej: / Iron cools slower: | +0%, +20%, +40%, +60% |
 | bellows | Miech / Bellows | Rozgrzania w jednym kuciu: / Reheats per forging: | 1, 2, 3 |
-| rack | Stojak / Rack | Kute karty na arenie: / Forged cards in the arena: | 1, 2, 3 |
 
 **Teksty:**
 
@@ -445,8 +444,8 @@ i stojak 696, 364, 244×142 z miejscami 64×98 co 74 px; zamknięte miejsce ma p
 | Do powtórki wróci: | Coming back to practise: |
 | Kuj dalej / Jeszcze raz / Album | Keep forging / Try again / Album |
 | Kuj: {cost} | Forge: {cost} |
-| Stojak: {n} (1 miejsce, 2 miejsca, 3 miejsca) | Rack: {n} (1 slot, 2 slots, 3 slots) |
-| Karty ze stojaka zastępują Uderzenia na arenie | Rack cards replace Strikes in the arena |
+| krok do srebra (przy brązie) | a step to silver |
+| Srebro i złoto od razu wzmacniają kartę na arenie. | Silver and gold make the card stronger in the arena right away. |
 | Przerwać kucie? Ruda zostaje. / Kuj dalej / Wyjdź | Stop forging? You keep your ore. / Keep forging / Leave |
 
 „Pytanie” jest tu nazwą formy gramatycznej, więc W-25 tego nie zabrania.
@@ -459,7 +458,7 @@ i stojak 696, 364, 244×142 z miejscami 64×98 co 74 px; zamknięte miejsce ma p
 | 2 | Zdążysz, zanim żelazo wystygnie? Wtedy zdanie jest gorące! | Finish before the iron gets cold and the sentence is hot! |
 | 3 | Miech rozgrzewa żelazo i czyta całe zdanie. | The bellows heat the iron and read the sentence aloud. |
 | 4 | Zbierz {need} gorące z {all}, a karta będzie brązowa. | Get {need} hot out of {all} to forge a bronze card. |
-| 5 | Postaw kartę na stojaku i zabierz ją na arenę. | Put the card on the rack and take it to the arena. |
+| 5 | Srebrna i złota karta jest od razu mocniejsza na arenie. | A silver or gold card is stronger in the arena right away. |
 
 ### 5.8 Mapa z trzema grami (W-133)
 

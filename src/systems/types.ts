@@ -438,14 +438,12 @@ export interface ForgeUpgradesData {
   masteredWordsForTop: number;
   hearth: { prices: number[]; timePercent: number[] };
   bellows: { prices: number[]; uses: number[] };
-  rack: { prices: number[]; slots: number[] };
 }
 
 /** Kupione poziomy rozbudowy kuźni (0 = brak). */
 export interface ForgeUpgrades {
   hearth: number;
   bellows: number;
-  rack: number;
 }
 
 /** Zawartość pliku `src/data/forge.json` (W-101). */

@@ -28,7 +28,7 @@ export class ForgeTutorial extends TutorialPanel {
     else if (page === 1) this.paintHeat(sketch);
     else if (page === 2) this.paintBellows(sketch);
     else if (page === 3) this.paintResults(sketch);
-    else this.paintRack(sketch);
+    else this.paintArena(sketch);
   }
 
   private tile(sketch: Sketch, x: number, y: number, width: number, label: string, glow = false): void {
@@ -78,11 +78,9 @@ export class ForgeTutorial extends TutorialPanel {
     drawForgeCard(sketch, 80, -76, 110, 146, forgeCardById('kowadlo'), { quality: 1 });
   }
 
-  private paintRack(sketch: Sketch): void {
-    drawForgeCard(sketch, -250, -76, 110, 146, forgeCardById('kowadlo'), { quality: 1 });
-    this.addArrow(sketch.root, 'right', -110, 0, 70);
-    sketch.image(FORGE_ART.upgrades.key, -20, -60, 5, 2);
-    this.addArrow(sketch.root, 'right', 120, 0, 70);
-    sketch.image(HERO_TEXTURE, 215, -34, 4);
+  private paintArena(sketch: Sketch): void {
+    drawForgeCard(sketch, -200, -76, 110, 146, forgeCardById('zaslona'), { quality: 2 });
+    this.addArrow(sketch.root, 'right', -40, 0, 70);
+    sketch.image(HERO_TEXTURE, 90, -34, 4);
   }
 }

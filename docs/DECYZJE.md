@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Kuźnia bez stojaka: ulepszona karta działa na arenie od razu** (W-160, zastępuje W-129, zmienia W-130).
+  *Powód:* Michał: wykuwanie i stawianie na stojaku było przekombinowane. Srebrna karta startowa bez stojaka nie
+  dawała nic. Ruda wydana na stojak wraca do gracza.
 - **Na bazarze gracz wybiera rano 3 rzeczy, po jednej dla klienta, a resztę dobiera gra** (W-159). *Powód:* uwaga Michała:
   klientów z karteczkami jest 3, a trzeba było zaznaczyć 6 towarów, więc nie było wiadomo, co wybrać. Zmienia W-145.
 - **„Dotknij, aby zacząć” wraca, ale jako napis na gotowej mapie** (W-158, zmienia W-109). *Powód:* Michał zgłosił,

@@ -154,6 +154,12 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.75 Głośność muzyki w ustawieniach: `musicLevel` w `settings.ts`, `musicGain` w `music.ts`, „-” i „+” w `SettingsOverlay.ts`, testy. → W-154
 - [x] 2.80 Napis „Dotknij, aby zacząć” na mapie: `startPrompt.ts`, `MenuScene.ts`. → W-158
 
+## Kuźnia bez stojaka
+
+Zrobił Claude na prośbę Michała (2026-12-25).
+
+- [x] 2.82 Usunięcie stojaka, jakość kart w talii startowej, zwrot rudy ze starego zapisu, testy: `forgeAlbum.ts`, `deck.ts`, `save.ts`, `forgeAlbumView.ts`. → W-160
+
 ## Szkoła
 
 Zrobił Claude na prośbę Michała (2026-12-25).
