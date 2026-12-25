@@ -228,7 +228,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 - **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/data/lessons.json`. To samo w Szkole i w kopalni.
 - **Góra:** zdanie po angielsku VT323 40 px (słowo z lekcji żółte), pod nim objaśnienie 26 px; po prawej „Pomiń” 110×48.
-- **Scenka:** 680×248, niebo, trawa, dwa drzewa, na nich postacie i przedmioty z Kenney. Miejsca w `lessons.json` liczone od lewego dolnego rogu. Przejście trwa 0,8 s, postać może skakać, latać, biegać, tańczyć albo spać na boku. Nad głową może mieć biały dymek z krótkim słowem („Hi!”, „Zzz”), VT323 26 px.
+- **Scenka:** 680×248, niebo, trawa, dwa drzewa, na nich postacie i przedmioty z Kenney oraz towary narysowane dla bazaru (książka, parasol, pies…). Miejsca w `lessons.json` liczone od lewego dolnego rogu. Przejście trwa 0,8 s, postać może skakać, latać, biegać, tańczyć albo spać na boku. Nad głową może mieć biały dymek z krótkim słowem („Hi!”, „Zzz”), VT323 26 px.
 - **Dół:** w scenkach „Dalej”, w zadaniach 2–4 odpowiedzi (dobra zielona, zła czerwona i wyłączona), 0,9 s po dobrej w ich miejscu „Dalej”; na końcu trzy gwiazdki, „Jeszcze raz” i „Gotowe”.
 
 ### 5.4 Ekran „Postępy” (W-110)

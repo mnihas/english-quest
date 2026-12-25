@@ -12,6 +12,8 @@ import { isDateKey } from './wordStages';
 export const LESSON_SPRITES = [
   'hero', 'man', 'smith', 'chest', 'chestOpen', 'bat', 'ghost', 'spider', 'crab',
   'girl', 'knight', 'sword', 'key', 'mushroom', 'bomb', 'hammer',
+  'book', 'umbrella', 'iceCream', 'lemon', 'bag', 'bagGreen', 'cap', 'dog', 'cat', 'ball',
+  'bread', 'cheese', 'grapes', 'pizza',
 ] as const;
 export type LessonSprite = (typeof LESSON_SPRITES)[number];
 
