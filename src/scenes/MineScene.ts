@@ -6,6 +6,7 @@ import {
   sentencesUpToChapter,
   wordsUpToChapter,
 } from '../systems/gameData';
+import { withGap } from '../systems/gap';
 import { eatMeal } from '../systems/harbourSave';
 import {
   answerMineRock,
@@ -881,7 +882,7 @@ export class MineScene extends Phaser.Scene {
     this.hideReveal();
     this.showGameplay();
 
-    this.promptText.setText(round.prompt);
+    this.promptText.setText(withGap(round.prompt, round.answer));
     this.proximityText
       .setText(round.proximity !== null ? text(`mine.proximity.${round.proximity}`) : '')
       .setVisible(round.proximity !== null);
@@ -1504,7 +1505,7 @@ export class MineScene extends Phaser.Scene {
       rockCount: round?.rocks.length ?? MINE_DATA.rocks,
       hasTimeLimit: round?.timeLimitSeconds !== null && round?.timeLimitSeconds !== undefined,
       hasProximity: round?.proximity !== null && round?.proximity !== undefined,
-      prompt: round?.prompt ?? '',
+      prompt: round === null ? '' : withGap(round.prompt, round.answer),
       maxCracks: this.mineConfig().cracksToCollapse,
     });
     this.currentLayout = l;
@@ -1545,7 +1546,7 @@ export class MineScene extends Phaser.Scene {
     this.promptText
       .setFontSize(promptFont)
       .setPadding(Math.max(3, Math.round(promptFont * 0.12)))
-      .setWordWrapWidth(l.prompt.width - 12)
+      .setWordWrapWidth(l.prompt.width - 32)
       .setPosition(l.prompt.x + l.prompt.width / 2, l.prompt.y);
     this.backdrop.drawPromptBoard(
       l.prompt.x + l.prompt.width / 2,

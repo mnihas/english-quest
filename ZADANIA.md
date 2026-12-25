@@ -184,3 +184,9 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.25 Uderz albo ryzykuj, logika: 1–3 słowa na kartę, siła x1–x3, pudło przy ryzyku, KRYTYK +1, seria bez mnożnika, kolejka pomylonych słów, nowe życie wrogów w `enemies.json`; tylko `src/systems/` i dane, z testami; stare testy combo i KRYTYKA dostosowane do nowych zasad. → W-85, W-86
 - [x] 2.26 Uderz albo ryzykuj, ekran: okienko z wyborem „Uderz” / „Ryzykuj” i podglądem działania, kropki słów, para słów z wymową po pudle, jedna animacja i jedna kwestia wroga po karcie, „Seria: N” na pasku, podpowiedź w pierwszej walce (W-41); test układu. Wdrażać razem z 2.25, żeby na `main` nie trafiła połowa zmiany. → W-85, W-87
 - [x] 2.31 Gra w dwóch językach: `src/systems/i18n.ts` z `SUPPORTED_LANGS`, dane na mapach językowych, ustawienie „Język gry” (`uiLang`), angielskie wersje wszystkich napisów, test kompletności tłumaczeń, bez ponownego nagrywania istniejących głosów. → W-92, W-93
+
+## Luka w zdaniu
+
+Zrobił Claude na prośbę Michała (2026-12-25).
+
+- [x] 2.85 Tyle podkreśleń, ile znaków ma wyraz: `gap.ts`, `MineScene.ts`, `forgeWorkView.ts`, `grammarLesson.ts`, testy. → W-163

@@ -18,6 +18,7 @@ import {
   layoutIron,
   type ForgeFrame,
 } from '../systems/forgeLayout';
+import { withGap } from '../systems/gap';
 import { text } from '../systems/texts';
 import type { DeckCard, ForgeQualityData, SentenceForm } from '../systems/types';
 import { FACTION_STYLES, QUALITY_COLORS, factionColor } from './factions';
@@ -408,7 +409,7 @@ export function drawForgeQuench(
     frame,
     0xaad4ff,
     text('forge.quench'),
-    answered ? quenchSentence(quench) : quench.sentence.text.replace(/_{2,}/u, '_____'),
+    answered ? quenchSentence(quench) : withGap(quench.sentence.text, quench.sentence.answer),
   );
   sketch
     .text(
