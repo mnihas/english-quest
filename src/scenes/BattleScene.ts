@@ -92,6 +92,7 @@ import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { BattleTutorial } from '../ui/battleTutorial';
+import { VISITOR_SIZE, Visitor } from '../ui/visitor';
 import { ArenaBackdrop } from '../ui/arenaBackdrop';
 import { BattleAnimations } from '../ui/battleAnimations';
 import type { HandSlot } from '../ui/battleAnimations';
@@ -132,6 +133,8 @@ import {
 } from '../ui/textStyles';
 
 const BACKGROUND = 0x14121f;
+/** Górna krawędź muru areny: tu kończy się widoczna część Czekusia (W-167). */
+const VISITOR_WALL_Y = 131;
 const QUESTION_COLOR = TEXT_COLORS.question;
 const ENEMY_NAME_COLOR = TEXT_COLORS.title;
 const FEEDBACK_GOOD = TEXT_COLORS.good;
@@ -253,6 +256,7 @@ export class BattleScene extends Phaser.Scene {
 
   private tutorial!: BattleTutorial;
   private backdrop!: ArenaBackdrop;
+  private visitor: Visitor | null = null;
   private cardTip!: HintBubble;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
@@ -320,6 +324,23 @@ export class BattleScene extends Phaser.Scene {
     this.heartLost = false;
 
     this.backdrop = new ArenaBackdrop(this);
+    this.visitor = Visitor.maybe(this, {
+      place: 'arena',
+      depth: -8.5,
+      hiddenRows: 5,
+      // Nad głową są serca gracza.
+      bubbleSide: 'right',
+      canTalk: () =>
+        this.mode === 'hand' &&
+        !this.turnEnding &&
+        !this.deckOverlay.isOpen() &&
+        !this.exitConfirm.isOpen(),
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        this.persistSave();
+      },
+    });
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
@@ -805,6 +826,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Dotknięcie „Koniec tury” — koniec tury gracza i przejście do tury wroga. */
   private onEndTurn(): void {
+    this.visitor?.hideBubble();
     if (this.mode !== 'hand' || this.turnEnding) return;
     this.finishTurn();
   }
@@ -1044,6 +1066,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Dotknięcie karty: w walce zagrywa kartę, po walce bierze nagrodę. */
   private onCardButton(index: number): void {
+    this.visitor?.hideBubble();
     if (this.mode === 'reward') {
       this.pickReward(index);
       return;
@@ -1632,6 +1655,14 @@ export class BattleScene extends Phaser.Scene {
 
     // --- Tło areny pod wszystkimi obiektami sceny (W-114) ---
     this.backdrop.layout(l, height, this.mode === 'reward' || this.mode === 'end');
+
+    // --- Czekuś na widowni, między bohaterem a stołem (W-167) ---
+    const visitorLeft = l.hero.x + l.hero.width;
+    const visitorRight = l.table.x - 8;
+    this.visitor?.setVisible(
+      this.mode !== 'reward' && this.mode !== 'end' && visitorRight - visitorLeft >= VISITOR_SIZE,
+    );
+    this.visitor?.setPosition((visitorLeft + visitorRight) / 2, VISITOR_WALL_Y);
 
     // --- Górny pasek y 0–50: serca, tarcza, combo | Talia, dźwięk (44×44) ---
     this.muteButton.setRect(

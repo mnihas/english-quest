@@ -198,3 +198,4 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 Zrobił Claude na prośbę Michała (2026-12-25).
 
 - [x] 2.87 Jeden grzyb na obrazku w lekcjach: `lessonTextures.ts`, `grammarLesson.ts`. → W-165
+- [x] 2.89 Czekuś, losowy gość na mapie, arenie i w przystani: `visitor.ts`, `visitorArt.ts`, `visitor.json`. → W-167

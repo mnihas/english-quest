@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "oneIn": 6,
+  "giftOre": 5,
+  "lines": {
+    "map": [
+      { "en": "Hi! I'm Mr Wait.", "pl": "Cześć! Jestem Czekuś." },
+      { "en": "I'm waiting.", "pl": "Czekam." },
+      { "en": "Take your time.", "pl": "Nie spiesz się." }
+    ],
+    "arena": [
+      { "en": "Good luck!", "pl": "Powodzenia!" },
+      { "en": "You can do it!", "pl": "Dasz radę!" },
+      { "en": "I'm waiting for you.", "pl": "Czekam na ciebie." }
+    ],
+    "harbour": [
+      { "en": "I'm waiting for a fish.", "pl": "Czekam na rybę." },
+      { "en": "I'm sleepy.", "pl": "Chce mi się spać." },
+      { "en": "What a nice day!", "pl": "Jaki ładny dzień!" }
+    ]
+  }
+}

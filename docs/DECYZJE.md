@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Czekuś pojawia się losowo, najpierw w trzech miejscach** (W-167): mapa, arena i przystań. *Powód:* mała niespodzianka,
+  a trzy miejsca wystarczą, żeby sprawdzić, czy szukanie go bawi. Postać jest własna, narysowana dla gry. Decyzja Michała.
 - **Ochrona przed złośliwymi bibliotekami npm** (`.npmrc`, AGENTS.md): bez skryptów instalacyjnych, nowe wersje dopiero
   po 7 dniach, instalacja przez `npm ci`. *Powód:* złośliwe wydania bibliotek często wykrywa się w ciągu kilku dni,
   a skrypty instalacyjne to częsta droga ataku. Decyzja Michała po przeglądzie bezpieczeństwa.

@@ -41,6 +41,10 @@ Towary, prezenty, ulepszenia, lada i stragany rysuje kod gry (`src/systems/bazaa
 WordHill, własne, CC0). Klienci (niektórzy z innym kolorem stroju albo włosów), domy, drzewa i ikona bazaru:
 kafelki Kenney Tiny Dungeon i Tiny Town, CC0.
 
+## Czekuś
+
+Postać gościa rysuje kod gry (`src/systems/visitorArt.ts`; WordHill, własne, CC0).
+
 ## Mapa i pozostałe rysunki
 
 Mapa wyspy na ekranie wyboru i rekwizyty w kopalni używają arkuszy `Tilemap/tilemap_packed.png`

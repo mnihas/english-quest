@@ -27,6 +27,8 @@ import type { SchoolSave } from './school';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
 import { safeCount } from './upgrades';
+import { createEmptyVisitorSave, sanitizeVisitorSave } from './visitor';
+import type { VisitorSave } from './visitor';
 import { sanitizeUpgrades } from './workshop';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
@@ -81,6 +83,8 @@ export interface SaveData {
   days: DaysMap;
   /** Zdobyte osiągnięcia i znaczniki do nich (W-135). */
   achievements: AchievementsSave;
+  /** Ostatni prezent od Czekusia (W-167). */
+  visitor: VisitorSave;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -109,6 +113,7 @@ export function createEmptySave(): SaveData {
     coins: 0,
     days: {},
     achievements: createEmptyAchievements(),
+    visitor: createEmptyVisitorSave(),
   };
 }
 
@@ -306,6 +311,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     coins: safeCount(value.coins),
     days: sanitizeDays(value.days),
     achievements: sanitizeAchievements(value.achievements),
+    visitor: sanitizeVisitorSave(value.visitor),
   };
 }
 

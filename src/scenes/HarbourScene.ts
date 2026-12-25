@@ -74,9 +74,12 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { updateTextResolution } from '../ui/textResolution';
+import { Visitor } from '../ui/visitor';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
 const BACKGROUND = 0x153f64;
+/** Środek Czekusia przy szopie, obok panelu pomostu (W-167). */
+const VISITOR_X = 40;
 /** Najpierw plusk spławika, potem głos ryby. */
 const SPLASH_SPEECH_DELAY_MS = 350;
 /** Gdy głos nie ruszy w tym czasie, gra pokazuje napis (np. brak głosu w telefonie). */
@@ -119,6 +122,9 @@ export class HarbourScene extends Phaser.Scene {
 
   private frame!: HarbourFrame;
   private backdrop!: HarbourBackdrop;
+  private visitor: Visitor | null = null;
+  /** Dotknięty podczas wyprawy odzywa się dopiero po powrocie na pomost. */
+  private visitorWaits = false;
   private view!: Phaser.GameObjects.Container;
   private tutorial!: HarbourTutorial;
   private shed!: HarbourShed;
@@ -153,6 +159,19 @@ export class HarbourScene extends Phaser.Scene {
     this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
 
     this.backdrop = new HarbourBackdrop(this);
+    this.visitorWaits = false;
+    this.visitor = Visitor.maybe(this, {
+      place: 'harbour',
+      depth: 5,
+      // Nad głową jest przycisk powrotu.
+      bubbleSide: 'right',
+      canTalk: () => !this.isFishing() && !this.isOverlayOpen(),
+      onMissed: () => {
+        this.visitorWaits = this.isFishing();
+      },
+      getSave: () => this.save,
+      setSave: (save) => this.setSave(save),
+    });
     this.view = this.add.container(0, 0).setDepth(10);
     this.tutorial = new HarbourTutorial(this, () => this.closeTutorial());
     this.shed = new HarbourShed(this, {
@@ -261,10 +280,13 @@ export class HarbourScene extends Phaser.Scene {
     this.clearCast();
     this.bottle = null;
     this.setPhase('pier');
+    if (this.visitorWaits) this.visitor?.talk();
+    this.visitorWaits = false;
   }
 
   private startTrip(): void {
     this.token += 1;
+    this.visitor?.hideBubble();
     this.achievementBanner.hide();
     this.trip = createTrip(this.castCount(), this.rng);
     this.clearCast();
@@ -573,6 +595,9 @@ export class HarbourScene extends Phaser.Scene {
     const frame = layoutHarbour(width, height, insets);
     this.frame = frame;
     this.backdrop.layout(frame, this.isFishing() ? this.trip.time : 'day');
+
+    this.visitor?.setPosition(frame.x + VISITOR_X, frame.y + SEA_LEVEL - 42);
+    this.visitor?.setVisible(this.phase !== 'album');
 
     this.view.removeAll(true);
     this.animate = null;

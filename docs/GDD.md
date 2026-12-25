@@ -400,3 +400,10 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Dziś gotowe jest 8 lekcji: liczba mnoga,
 am / is / are, this / that / these / those, have got, can, there is / there are, he plays i present continuous.
+
+### 8.10 Czekuś (W-167)
+
+Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 6 wejść).
+Dotknięty mówi jedno z trzech zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
+
+**Po co:** mała niespodzianka i powód, żeby się rozglądać, a przy okazji krótkie zwroty, których inne gry nie ćwiczą.
