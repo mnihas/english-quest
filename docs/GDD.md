@@ -398,8 +398,7 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 3. Rozwiązuje 5 zadań z luką. Zła odpowiedź daje podpowiedź i kolejną próbę, bez kary.
 4. Gwiazdki: 1 za przejście, 2 bez pomyłki, 3 za powtórkę bez pomyłki innego dnia.
 
-**Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Dziś gotowe jest 12 z 16 lekcji;
-lista gotowych i brakujących jest w W-156.
+**Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
 
 ### 8.10 Czekuś (W-167–W-170)
 

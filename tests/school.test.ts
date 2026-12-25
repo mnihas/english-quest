@@ -37,13 +37,10 @@ const fittedWidth = (label: string, width: number, size: number): number =>
   label.length * fitLineSize(label, width, size) * 0.4;
 
 describe('lekcje w lessons.json (W-156)', () => {
-  it('jest 16 różnych lekcji, a 12 ma już treść', () => {
+  it('jest 16 różnych lekcji, każda z treścią', () => {
     expect(LESSONS).toHaveLength(16);
     expect(new Set(LESSONS.map((lesson) => lesson.id)).size).toBe(16);
-    expect(READY.map((lesson) => lesson.id)).toEqual([
-      'plural', 'article', 'be', DEMONSTRATIVES_LESSON, 'possession', 'haveGot', 'can', 'thereIs',
-      'someAny', 'heShe', 'doDoes', 'continuous',
-    ]);
+    expect(READY).toHaveLength(16);
   });
 
   it('każde zadanie ma jedną dobrą odpowiedź wśród 2–4 różnych', () => {
@@ -140,7 +137,7 @@ describe('gwiazdki (W-156)', () => {
     expect(lessonStars(save, 'can')).toBe(3);
     save = finishLesson(save, 'can', false, '2026-12-27');
     expect(lessonStars(save, 'can')).toBe(3);
-    expect(schoolProgress(save)).toEqual({ n: 1, total: 12, stars: 3, maxStars: 36 });
+    expect(schoolProgress(save)).toEqual({ n: 1, total: 16, stars: 3, maxStars: 48 });
   });
 });
 
@@ -158,9 +155,7 @@ describe('polecana lekcja (W-157)', () => {
     expect(recordGrammarAnswer(EMPTY, null, false)).toBe(EMPTY);
   });
 
-  it('lekcja bez treści nie jest polecana, a przejście kasuje pomyłki', () => {
-    const waiting = recordGrammarAnswer(EMPTY, 'time', false);
-    expect(recommendedLesson(waiting, 0)).toBe('plural');
+  it('przejście lekcji kasuje pomyłki', () => {
     const missed = recordGrammarAnswer(EMPTY, 'can', false);
     expect(finishLesson(missed, 'can', false, '2026-12-25').misses).toEqual({});
   });

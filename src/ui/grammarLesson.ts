@@ -52,6 +52,7 @@ const GOOD_SPRITES = {
   cheese: ['cheese', null],
   grapes: ['grapes', null],
   pizza: ['pizza', null],
+  watch: ['watch', 'blue'],
 } as const satisfies Partial<Record<LessonSprite, readonly [id: string, color: GoodColor | null]>>;
 
 /** Klatki arkuszy Kenney dla postaci i rzeczy w lekcjach; grzyb ma własny obrazek (W-165). */
