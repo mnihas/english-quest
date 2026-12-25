@@ -1,4 +1,4 @@
-# Wordholm: dziennik decyzji
+# WordHill: dziennik decyzji
 
 Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na górze.
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Gra nazywa się „WordHill”** (W-166, zastępuje „Wordholm” z tego samego dnia). *Powód:* Michał: brzmi lepiej.
+  „Hill” to wzgórze, więc ikona z literą W i górą zostaje bez zmian.
 - **Gra nazywa się „Wordholm”, a ikona to złota litera W na wyspie** (W-166). *Powód:* w App Store jest już aplikacja
   o nazwie podobnej do „English Quest”. „Holm” to po angielsku wysepka. Adres gry, nazwa repo i klucze zapisu zostają,
   żeby nikt nie stracił postępów ani skrótu do gry.

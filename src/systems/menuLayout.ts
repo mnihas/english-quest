@@ -23,7 +23,7 @@ export interface MenuLayout {
   height: number;
   /** Pasek górny: tło z tytułem, „Opanowane X z Y” i paskiem krainy. */
   topBar: Rect;
-  /** Miejsce na tytuł „Wordholm” po lewej stronie paska. */
+  /** Miejsce na tytuł „WordHill” po lewej stronie paska. */
   title: Rect;
   /** Rozmiar tytułu: 24 px, a gdy pasek jest za wąski, 16 px. */
   titleSize: number;
@@ -72,7 +72,7 @@ const REALM_BOTTOM_PAD = 10;
 const TITLE_LINE_HEIGHT = 30;
 /** Najdłuższy napis to „Opanowane 52 z 52” (VT323 24 px). */
 const MASTERED_WIDTH = 170;
-/** Szerokość „Wordholm” w Press Start 2P 24 px (8 znaków) z marginesem. */
+/** Szerokość „WordHill” w Press Start 2P 24 px (8 znaków) z marginesem. */
 const TITLE_WIDTH = 198;
 const CARD_MIN_WIDTH = 280;
 const CARD_MIN_HEIGHT = 200;

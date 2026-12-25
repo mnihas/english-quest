@@ -1,4 +1,4 @@
-# Wordholm: interfejs (UI)
+# WordHill: interfejs (UI)
 
 Jak wyglądają ekrany. Liczby odpowiadają kodowi (`src/systems/layout.ts`,
 `src/ui/textStyles.ts`, `src/ui/factions.ts`). Gdy zmieniasz wygląd, zmień też ten plik.
@@ -155,7 +155,7 @@ Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 be
 | Element | x, y, szerokość × wysokość | Wygląd |
 |---|---|---|
 | Pasek górny | 12, 8, 544×72; na szerszym ekranie rośnie do przycisku rozdziału | tło `#14121f` 0.88, róg 10 |
-| Tytuł „Wordholm” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
+| Tytuł „WordHill” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
 | „Opanowane 9 z 39” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
 | Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
 | Przycisk rozdziału | 568, 12, 150×56 | nazwa zestawu, np. „Jedzenie” (dłuższa w 2 liniach), ramka 3 px `#ffd166`, otwiera okienko wyboru (5.6) |
@@ -600,3 +600,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Luka w zdaniu: jedno podkreślenie na każdy znak wyrazu, z odstępami | widać, jak długiego wyrazu brakuje (W-163) |
 | 2026-12-25 | Obrazek grzyba w lekcjach ma jednego grzyba zamiast dużego i małego | dwa grzyby na obrazku myliły przy liczeniu (W-165) |
 | 2026-12-25 | Tytuł „Wordholm” na pasku górnym i nowa ikona gry | nowa nazwa gry (W-166) |
+| 2026-12-25 | Tytuł „WordHill” zamiast „Wordholm”, ikona bez zmian | lepiej brzmi (W-166) |
