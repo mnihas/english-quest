@@ -3,8 +3,15 @@ import { voiceManifestUrl } from '../systems/assets';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { createRng, type Rng } from '../systems/rng';
 import type { SaveData } from '../systems/save';
+import { getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
-import { cancelSpeech, getSpeechCount, isSpeechSupported, speakEnglish } from '../systems/speech';
+import {
+  cancelSpeech,
+  getSpeechCount,
+  isSpeechSupported,
+  speakEnglish,
+  speakPolish,
+} from '../systems/speech';
 import { text } from '../systems/texts';
 import {
   isVisitorHere,
@@ -151,7 +158,7 @@ export class Visitor {
   chat(): void {
     this.line = pickVisitorLine(this.options.place, this.line, this.rng);
     this.showBubble(this.line, null);
-    this.say(this.line, ['en']);
+    this.say(this.line);
   }
 
   /** Mówi zdanie i daje to, co należy się za spotkanie. */
@@ -169,14 +176,15 @@ export class Visitor {
       this.image.setTexture(this.openKey);
     }
     this.showBubble(this.line, meeting);
-    this.say(this.line, ['en', 'pl']);
+    this.say(this.line);
   }
 
-  /** Puszcza nagrania po kolei (W-170); bez angielskiego nagrania mówi przeglądarka. */
-  private say(line: VisitorLine, langs: ReadonlyArray<'en' | 'pl'>): void {
+  /** Puszcza nagranie (W-170); gdy go brak, mówi przeglądarka. */
+  private say(line: VisitorLine): void {
     this.stopVoice();
     if (isMuted()) return;
     if (isSpeechSupported()) cancelSpeech();
+    const lang = getEnemyLineLang();
     const turn = this.speechTurn;
     this.speechCount = getSpeechCount();
     this.talking = true;
@@ -184,23 +192,15 @@ export class Visitor {
     const finish = (): void => {
       if (isCurrent()) this.talking = false;
     };
-    const next = (index: number): void => {
-      if (!isCurrent()) return;
-      const lang = langs[index];
-      if (lang === undefined) {
-        finish();
-        return;
-      }
-      const fallback = (): void => {
-        finish();
-        if (lang === 'en') speakEnglish(line.en);
-      };
-      const key = visitorVoiceKey(this.options.place, line, lang);
-      const file = voiceFileFor(this.manifest, { key, lang });
-      if (file === null) fallback();
-      else this.voice.play(file, isCurrent, fallback, () => next(index + 1));
+    const fallback = (): void => {
+      finish();
+      if (lang === 'en') speakEnglish(line.en);
+      else speakPolish(line.pl);
     };
-    next(0);
+    const key = visitorVoiceKey(this.options.place, line, lang);
+    const file = voiceFileFor(this.manifest, { key, lang });
+    if (file === null) fallback();
+    else this.voice.play(file, isCurrent, fallback, finish);
   }
 
   private stopVoice(): void {
@@ -240,8 +240,7 @@ export class Visitor {
   private showBubble(line: VisitorLine, meeting: VisitorMeeting | null): void {
     this.hideBubble();
     const rows = [
-      crispText(this.scene, 0, 0, line.en, bodyStyle(26, '#3f2631')),
-      crispText(this.scene, 0, 0, line.pl, bodyStyle(20, '#6b4a55')),
+      crispText(this.scene, 0, 0, line[getEnemyLineLang()], bodyStyle(26, '#3f2631')),
     ];
     if (meeting !== null) this.addGiftRows(rows, meeting);
     for (const row of rows) row.setAlign('center').setWordWrapWidth(BUBBLE_TEXT_WIDTH);

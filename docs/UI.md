@@ -174,7 +174,7 @@ Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 panel z żółtą ramką, tytuł „Ustawienia”, 7 wierszy (nazwa po lewej, duży
 przełącznik po prawej): Język gry (przełącznik po kolei przez wszystkie języki
 z `SUPPORTED_LANGS`, W-92, W-93), Dźwięk wł./wył. (zielony, gdy włączony),
-Głośność muzyki („-”, liczba 0–10, „+”; W-154), Dymki wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
+Głośność muzyki („-”, liczba 0–10, „+”; W-154), Dymki wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie postaci polski/angielski (wrogowie i Czekuś, W-170),
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
 Napisy okienka zmieniają się od razu po zmianie języka gry. Wiersze mają 44 px
 i odstęp 4 px, żeby 7 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
@@ -561,7 +561,7 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Rysunek:** 26×26 pikseli w skali 3 (78 px), oddycha i mruga co ok. 3 s.
 - **Mapa:** x = 274 między Szkołą i kuźnią, nad polami gier. **Arena:** między bohaterem a stołem, dół za murem (y = 131); na nagrodzie i końcu runy go nie ma. **Przystań:** x = 40 przy szopie, w albumie ryb go nie ma.
 - **Minigry:** `ui/visitorPeek.ts`; wjeżdża z prawej w 350 ms, 6 px od krawędzi, góra na y = 74, dymek pod nim, żeby nie zasłaniał pytania.
-- **Dymek:** kremowy z obrysem, zdanie EN 26 px, tłumaczenie 20 px, zawijane do 280 px, nagrody 22 px („Nowa czapka!”, „+25 rudy”), licznik „Spotkania do nagrody: 2” 20 px; znika po 4,5 s, ale nie wcześniej niż skończy się nagranie. Na mapie nad głową, na arenie i w przystani po prawej, żeby nie zasłaniał serc ani powrotu.
+- **Dymek:** kremowy z obrysem, zdanie 26 px w języku z ustawienia „Kwestie postaci”, zawijane do 280 px, nagrody 22 px („Nowa czapka!”, „+25 rudy”), licznik „Spotkania do nagrody: 2” 20 px; znika po 4,5 s, ale nie wcześniej niż skończy się nagranie. Na mapie nad głową, na arenie i w przystani po prawej, żeby nie zasłaniał serc ani powrotu.
 
 ## 6. Dziennik drobnych zmian UI
 

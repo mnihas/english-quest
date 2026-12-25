@@ -1,6 +1,6 @@
 /**
  * Czekuś, cierpliwy gość (W-167): czasem siedzi na mapie, na widowni areny albo na
- * pomoście przystani. Dotknięty mówi zdanie po angielsku i raz dziennie daje rudę,
+ * pomoście przystani. Dotknięty mówi zdanie i raz dziennie daje rudę,
  * a za kolejne spotkania są nagrody i nowe czapki (W-168).
  * Czysty TypeScript bez Phasera; rysuje go `ui/visitor.ts`.
  */

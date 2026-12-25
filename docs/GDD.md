@@ -409,7 +409,8 @@ Dotknięty mówi jedno ze zdań dla tego miejsca, np. „I'm waiting.”, a raz 
 W kopalni, kuźni, na bazarze i w Szkole czasem wychyla się z prawego górnego rogu i mówi coś śmiesznego,
 np. „My fish has got my homework!”. Robi to tylko wtedy, gdy nic nie mierzy czasu.
 
-Ma własny, nagrany głos, komiczny i nosowy. Dotknięty mówi zdanie po angielsku, a potem po polsku.
+Ma własny, nagrany głos, komiczny i nosowy. Mówi i ma dymek w jednym języku,
+wybranym w ustawieniach („Kwestie postaci”).
 
 Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
 
