@@ -26,6 +26,8 @@ export interface Good {
   readonly group: string;
   /** Czy towar ma kolory; pozostałe wyglądają zawsze tak samo. */
   readonly colors: boolean;
+  /** Barwy towaru bez kolorów: taki towar też pasuje do prośby „something red”. */
+  readonly looks?: readonly GoodColor[];
   /** Cena w funtach; monety liczy `basePay`. */
   readonly price: number;
   /** Zagadka po angielsku. */
@@ -57,7 +59,7 @@ export interface BazaarData {
   readonly version: number;
   /** Klienci na jeden dzień targowy. */
   readonly customers: number;
-  /** Ile towarów jest do wyboru rano i ile mieści stragan. */
+  /** Ile towarów jest do wyboru rano i ile mieści stragan (wybrane przez gracza i dobrane przez grę). */
   readonly offer: number;
   readonly pack: number;
   /** Ile spakowanych towarów ma na ladzie drugi kolor. */
