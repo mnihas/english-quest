@@ -279,37 +279,36 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 | Szkoła (W-155) | zasady gramatyki | gwiazdki, bez rudy i monet (8.9) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
 
-### 8.5 Kuźnia (W-101, W-123–W-134, W-160)
+### 8.5 Kuźnia (W-101, W-123–W-134, W-160–W-162)
 
 1. Gracz wybiera w albumie kartę do wykucia. Drużyna karty wyznacza, co się kuje: Kowale zdania,
    Strażnicy przeczenia, Kupcy pytania.
 2. Układa 5 angielskich zdań, słowo po słowie. Każde dobre słowo to uderzenie młota w gorące żelazo.
-3. Żelazo stygnie. Zdanie skończone na czas jest „gorące”. Pomyłka zabiera 20% ciepła.
+3. Żelazo stygnie. Zdanie skończone wcześniej jest „na czas”. Pomyłka zabiera 20% ciepła.
 4. Miech raz na kucie (po rozbudowie do 3 razy) rozgrzewa żelazo i czyta zdanie na głos.
-5. Hartowanie: zdanie z luką. Gdy gorących jest dość, karta dostaje wyższą jakość, a ruda znika
+5. Hartowanie: zdanie z luką. Gdy 3 z 6 są na czas, karta dostaje wyższą jakość, a ruda znika
    dopiero wtedy.
 
-| Jakość | Ruda | Gorące z 6 | Czas zdania z 5 słów | Dodatkowo | Działanie karty |
+| Jakość | Ruda | Na czas z 6 | Czas zdania z 5 słów | Dodatkowo | Działanie karty |
 |---|---|---|---|---|---|
 | Brązowa | 20 | 3 | 23,5 s | | liczby z `deck.json` |
-| Srebrna | 50 | 4 | 20 s | żużel, płytki bez wielkiej litery i kropki | +1 do głównej liczby |
-| Złota | 120 | 5 | 16,5 s | jak srebrna, 10 opanowanych słówek | jeszcze +1 do premii sojuszu |
+| Srebrna | 50 | 3 | 20 s | żużel, płytki bez wielkiej litery i kropki | +1 do głównej liczby |
+| Złota | 120 | 3 | 16,5 s | jak srebrna | jeszcze +1 do premii sojuszu |
 
 **Po co:** kopalnia uczy pojedynczych słów, kuźnia budowania zdań, a arena korzysta z obu. Ruda ma
 stały cel, a wykute karty pomagają na wyższych poziomach areny (W-88).
 
-**Liczby z symulacji** (do sprawdzenia w grze): szansa na udane kucie bez rozbudowy dla słabszego gracza to
-95% (brąz), 47% (srebro) i 2% (złoto), z pełną rozbudową 96–100%; dla dobrego gracza od razu ok. 98%.
-Pełny album kosztuje ok. 2390 rudy i ok. 1,5 godziny kucia, rozbudowa 1380 rudy.
+Pełny album kosztuje ok. 2390 rudy, rozbudowa 1380 rudy.
 
-**Na arenie** (W-160): jakość z albumu działa od razu, w talii startowej i w nagrodach. Nie ma stojaka ani
-wybierania kart. Symulacja obecnej areny (1500 rund na wariant), procent wygranych:
+**Na arenie** (W-160, W-161): jakość z albumu działa od razu, w talii startowej i w nagrodach. Trzy najlepsze
+wykute karty spoza talii startowej same zastępują po jednym Uderzeniu. Symulacja obecnej areny (1000 rund na
+wariant), procent wygranych:
 
-| Celność | Bez ulepszeń | Srebrne Uderzenie | Wszystkie karty złote | Dawny stojak z 3 złotymi |
+| Celność | Bez kucia | 3 nowe brązowe karty | Wszystkie srebrne | Wszystkie złote |
 |---|---|---|---|---|
 | 90% | 98 | 99 | 99 | 99 |
-| 80% | 78 | 85 | 88 | 89 |
-| 70% | 42 | 50 | 61 | 64 |
+| 80% | 79 | 90 | 93 | 94 |
+| 70% | 41 | 63 | 72 | 72 |
 
 ### 8.6 Osiągnięcia (W-135–W-137)
 

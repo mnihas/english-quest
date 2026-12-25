@@ -87,6 +87,9 @@ export function parseForge(data: ForgeData, cards: readonly DeckCard[]): ForgeDa
   for (const id of data.startingBronze) {
     if (!album.includes(id)) throw new RangeError(`forge: nieznana karta startowa ${id}`);
   }
+  if (!album.includes(data.replacedCard) || !Number.isInteger(data.deckSlots) || data.deckSlots < 0) {
+    throw new RangeError('forge: złe karty talii areny');
+  }
   const { hearth, bellows } = data.upgrades;
   for (const [prices, values] of [
     [hearth.prices, hearth.timePercent],

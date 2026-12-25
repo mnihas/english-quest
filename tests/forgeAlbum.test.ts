@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   albumProgress,
+  arenaDeck,
   buyForgeUpgrade,
   cardWithQuality,
   createEmptyForgeSave,
@@ -53,19 +54,19 @@ describe('album kuźni (W-128)', () => {
     expect(cardWithQuality(card('zaslona'), 2).effect).toEqual({ type: 'shield', value: 3 });
   });
 
-  it('powody blokady: zakryta karta, złoto, słówka, ruda', () => {
+  it('powody blokady: zakryta karta, złoto, ruda', () => {
     const save = empty();
-    const blocked = (s: ForgeSave, id: string, ore: number, words: number) =>
-      forgeOffer(s, FORGE_DATA, id, ore, words).blockedBy;
-    expect(blocked(save, 'mlot', 999, 99)).toBe('hidden');
-    expect(blocked(save, 'cios', 49, 0)).toBe('ore');
-    expect(forgeOffer(save, FORGE_DATA, 'cios', 30, 0).oreMissing).toBe(20);
-    expect(blocked(save, 'cios', 50, 0)).toBeNull();
+    const blocked = (s: ForgeSave, id: string, ore: number) =>
+      forgeOffer(s, FORGE_DATA, id, ore).blockedBy;
+    expect(blocked(save, 'mlot', 999)).toBe('hidden');
+    expect(blocked(save, 'cios', 49)).toBe('ore');
+    expect(forgeOffer(save, FORGE_DATA, 'cios', 30).oreMissing).toBe(20);
+    expect(blocked(save, 'cios', 50)).toBeNull();
     const silver = raiseQuality(save, 'cios');
-    expect(blocked(silver, 'cios', 0, 9)).toBe('words');
-    expect(blocked(silver, 'cios', 120, 10)).toBeNull();
+    expect(blocked(silver, 'cios', 119)).toBe('ore');
+    expect(blocked(silver, 'cios', 120)).toBeNull();
     const gold = raiseQuality(silver, 'cios');
-    expect(blocked(gold, 'cios', 999, 99)).toBe('max');
+    expect(blocked(gold, 'cios', 999)).toBe('max');
     expect(raiseQuality(gold, 'cios')).toEqual(gold);
   });
 
@@ -194,6 +195,25 @@ describe('kute karty na arenie (W-160)', () => {
       quality: 2,
       effect: { type: 'shield', value: 3 },
     });
+  });
+
+  it('trzy najlepsze wykute karty zastępują Uderzenia (W-161)', () => {
+    const deck = (quality: Record<string, CardQuality>) =>
+      arenaDeck({ ...forge, quality: { ...empty().quality, ...quality } }, FORGE_DATA, STARTING_DECK);
+    expect(deck({})).toEqual(STARTING_DECK);
+    const one = deck({ kowadlo: 1 });
+    expect(one).toHaveLength(STARTING_DECK.length);
+    expect(one).toContain('kowadlo');
+    expect(one.filter((id) => id === 'cios')).toHaveLength(4);
+    const many = deck({ kowadlo: 3, wlocznia: 1, sakiewka: 1, iskry: 2, ziola: 1 });
+    expect(many.filter((id) => id === 'cios')).toHaveLength(2);
+    expect(many).toEqual(expect.arrayContaining(['kowadlo', 'iskry', 'ziola', 'zaslona', 'grosz']));
+    expect(many).not.toContain('sakiewka');
+  });
+
+  it('każda jakość ma ten sam próg 3 z 6 (W-162)', () => {
+    expect(FORGE_DATA.qualities.map((item) => item.hotNeeded)).toEqual([3, 3, 3]);
+    expect(FORGE_DATA.sentencesPerForging + 1).toBe(6);
   });
 
   it('liczy różne srebrne i złote karty w talii', () => {

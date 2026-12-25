@@ -159,6 +159,8 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 Zrobił Claude na prośbę Michała (2026-12-25).
 
 - [x] 2.82 Usunięcie stojaka, jakość kart w talii startowej, zwrot rudy ze starego zapisu, testy: `forgeAlbum.ts`, `deck.ts`, `save.ts`, `forgeAlbumView.ts`. → W-160
+- [x] 2.83 Wykute karty same w talii: `arenaDeck` w `forgeAlbum.ts`, `BattleScene.ts`, napis „w talii” w albumie, testy. → W-161
+- [x] 2.84 Jeden próg kucia i napisy „na czas”: `forge.json`, `texts.json`, testy. → W-162
 
 ## Szkoła
 

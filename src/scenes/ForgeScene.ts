@@ -220,7 +220,6 @@ export class ForgeScene extends Phaser.Scene {
       FORGE_DATA,
       cardId,
       this.save.mine.ore,
-      this.masteredWords(),
     );
   }
 
@@ -560,7 +559,6 @@ export class ForgeScene extends Phaser.Scene {
       {
         forge: this.save.forge,
         ore: this.save.mine.ore,
-        masteredWords: this.masteredWords(),
         selectedId: this.selectedId,
       },
       {

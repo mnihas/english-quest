@@ -19,30 +19,29 @@
       "baseSeconds": 6,
       "wordSeconds": 3.5,
       "slag": false,
-      "plainTiles": false,
-      "masteredWords": 0
+      "plainTiles": false
     },
     {
       "id": "silver",
       "cost": 50,
-      "hotNeeded": 4,
+      "hotNeeded": 3,
       "baseSeconds": 5,
       "wordSeconds": 3,
       "slag": true,
-      "plainTiles": true,
-      "masteredWords": 0
+      "plainTiles": true
     },
     {
       "id": "gold",
       "cost": 120,
-      "hotNeeded": 5,
+      "hotNeeded": 3,
       "baseSeconds": 4,
       "wordSeconds": 2.5,
       "slag": true,
-      "plainTiles": true,
-      "masteredWords": 10
+      "plainTiles": true
     }
   ],
+  "deckSlots": 3,
+  "replacedCard": "cios",
   "startingBronze": ["cios", "podwojny-cios", "zaslona", "grosz"],
   "albumOrder": {
     "kowale": ["cios", "podwojny-cios", "kowadlo", "iskry", "mlot"],
