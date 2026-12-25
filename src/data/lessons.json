@@ -135,8 +135,117 @@
       "grammar": ["imperatives"],
       "title": {"pl": "Zrób to!", "en": "Do it!"},
       "sample": "Open it! Let's go!",
-      "steps": [],
-      "tasks": []
+      "steps": [
+        {
+          "actors": {
+            "knight": {"sprite": "knight", "x": 200, "y": 20, "scale": 6, "bubble": "Jump!"},
+            "hero": {"sprite": "hero", "x": 450, "y": 20, "scale": 6, "move": "hop"}
+          },
+          "before": "",
+          "word": "Jump",
+          "after": "!",
+          "note": {"pl": "Polecenie: samo słowo", "en": "An order: just the word"}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 250, "y": 20, "scale": 6},
+            "chest": {"sprite": "chestOpen", "x": 430, "y": 14, "scale": 6}
+          },
+          "before": "",
+          "word": "Open",
+          "after": " the box, please.",
+          "note": {"pl": "Grzeczniej: dodaj please", "en": "To be polite add please"}
+        },
+        {
+          "actors": {
+            "knight": {"sprite": "knight", "x": 200, "y": 20, "scale": 6, "bubble": "Stop!"},
+            "hero": {"sprite": "hero", "x": 450, "y": 20, "scale": 6}
+          },
+          "before": "",
+          "word": "Don't run",
+          "after": "!",
+          "note": {"pl": "Zakaz: don't i słowo", "en": "Not allowed: don't and the word"}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 240, "y": 20, "scale": 6, "move": "dance"},
+            "girl": {"sprite": "girl", "x": 440, "y": 20, "scale": 6, "move": "dance"}
+          },
+          "before": "",
+          "word": "Let's dance",
+          "after": "!",
+          "note": {"pl": "Zróbmy to razem: let's", "en": "We do it together: let's"}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 140, "y": 20, "scale": 6, "bubble": "Shh!"},
+            "a": {"sprite": "hero", "x": 360, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"},
+            "b": {"sprite": "man", "x": 540, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"}
+          },
+          "before": "",
+          "word": "Be",
+          "after": " quiet!",
+          "note": {"pl": "Zamiast am, is, are: be", "en": "Not am, is, are but be"}
+        }
+      ],
+      "tasks": [
+        {
+          "actors": {
+            "knight": {"sprite": "knight", "x": 200, "y": 20, "scale": 6, "bubble": "Hey!"},
+            "chest": {"sprite": "chest", "x": 430, "y": 14, "scale": 6}
+          },
+          "before": "",
+          "word": "Open",
+          "after": " the box, please.",
+          "options": ["Opens", "Open", "Opening"],
+          "hint": {"pl": "Polecenie to samo słowo.", "en": "An order is just the word."}
+        },
+        {
+          "actors": {
+            "knight": {"sprite": "knight", "x": 200, "y": 20, "scale": 6, "bubble": "No!"},
+            "spider": {"sprite": "spider", "x": 450, "y": 16, "scale": 6, "move": "hop"}
+          },
+          "before": "",
+          "word": "Don't",
+          "after": " touch the spider!",
+          "options": ["Don't", "Doesn't", "Isn't"],
+          "hint": {"pl": "Zakaz zaczyna się od don't.", "en": "Not allowed: start with don't."}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 200, "y": 20, "scale": 6, "move": "run"},
+            "girl": {"sprite": "girl", "x": 480, "y": 20, "scale": 6, "move": "run"}
+          },
+          "before": "",
+          "word": "Let's",
+          "after": " run!",
+          "options": ["Lets", "We", "Let's"],
+          "hint": {"pl": "Zróbmy to razem: let's.", "en": "We do it together: let's."}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 140, "y": 20, "scale": 6, "bubble": "Shh!"},
+            "a": {"sprite": "hero", "x": 360, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"},
+            "b": {"sprite": "man", "x": 540, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"}
+          },
+          "before": "",
+          "word": "Be",
+          "after": " quiet!",
+          "options": ["Is", "Be", "Are"],
+          "hint": {"pl": "W poleceniu jest be.", "en": "An order has be."}
+        },
+        {
+          "actors": {
+            "knight": {"sprite": "knight", "x": 200, "y": 20, "scale": 6, "bubble": "Hey!"},
+            "hero": {"sprite": "hero", "x": 450, "y": 20, "scale": 6, "move": "hop"}
+          },
+          "before": "",
+          "word": "Jump",
+          "after": "!",
+          "options": ["Jumps", "Jumping", "Jump"],
+          "hint": {"pl": "Polecenie to samo słowo.", "en": "An order is just the word."}
+        }
+      ]
     },
     {
       "id": "article",
@@ -374,8 +483,118 @@
       "grammar": ["wh-questions"],
       "title": {"pl": "Kto? Co? Gdzie?", "en": "Who? What? Where?"},
       "sample": "Who is that boy?",
-      "steps": [],
-      "tasks": []
+      "steps": [
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 200, "y": 20, "scale": 6, "bubble": "?"},
+            "girl": {"sprite": "girl", "x": 450, "y": 20, "scale": 6}
+          },
+          "before": "",
+          "word": "Who",
+          "after": " is that? It's Anna.",
+          "note": {"pl": "Who: kto", "en": "Who: a person"}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 220, "y": 20, "scale": 6, "bubble": "?"},
+            "ball": {"sprite": "ball", "x": 430, "y": 20, "scale": 4}
+          },
+          "before": "",
+          "word": "What",
+          "after": " is that? It's a ball.",
+          "note": {"pl": "What: co", "en": "What: a thing"}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 130, "y": 20, "scale": 6, "bubble": "?"},
+            "chest": {"sprite": "chestOpen", "x": 360, "y": 14, "scale": 7},
+            "cat": {"sprite": "cat", "x": 360, "y": 130, "scale": 5}
+          },
+          "before": "",
+          "word": "Where",
+          "after": " is the cat? It's in the box.",
+          "note": {"pl": "Where: gdzie", "en": "Where: a place"}
+        },
+        {
+          "actors": {
+            "thing0": {"sprite": "key", "x": 230, "y": 20, "scale": 5},
+            "thing1": {"sprite": "key", "x": 340, "y": 20, "scale": 5},
+            "thing2": {"sprite": "key", "x": 450, "y": 20, "scale": 5}
+          },
+          "before": "",
+          "word": "How many",
+          "after": " keys? Three keys.",
+          "note": {"pl": "How many: ile", "en": "How many: a number"}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 200, "y": 20, "scale": 6, "bubble": "?"},
+            "hero": {"sprite": "hero", "x": 450, "y": 20, "scale": 6, "bubble": "I'm ten!"}
+          },
+          "before": "",
+          "word": "How old",
+          "after": " are you? I'm ten.",
+          "note": {"pl": "How old: ile masz lat", "en": "How old: your age"}
+        }
+      ],
+      "tasks": [
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 200, "y": 20, "scale": 6, "bubble": "?"},
+            "knight": {"sprite": "knight", "x": 450, "y": 20, "scale": 6}
+          },
+          "before": "",
+          "word": "Who",
+          "after": " is that? It's a knight.",
+          "options": ["Where", "How", "Who"],
+          "hint": {"pl": "Pytasz o osobę: who.", "en": "You ask about a person: who."}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 130, "y": 20, "scale": 6, "bubble": "?"},
+            "chest": {"sprite": "chestOpen", "x": 360, "y": 14, "scale": 7},
+            "dog": {"sprite": "dog", "x": 360, "y": 130, "scale": 5}
+          },
+          "before": "",
+          "word": "Where",
+          "after": " is the dog? It's in the box.",
+          "options": ["What", "Who", "Where"],
+          "hint": {"pl": "Odpowiedź mówi, gdzie jest pies.", "en": "The answer tells you a place."}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 220, "y": 20, "scale": 6, "bubble": "?"},
+            "thing0": {"sprite": "umbrella", "x": 430, "y": 20, "scale": 4}
+          },
+          "before": "",
+          "word": "What",
+          "after": " is that? It's an umbrella.",
+          "options": ["Who", "What", "Where"],
+          "hint": {"pl": "Pytasz o rzecz: what.", "en": "You ask about a thing: what."}
+        },
+        {
+          "actors": {
+            "thing0": {"sprite": "book", "x": 280, "y": 20, "scale": 5},
+            "thing1": {"sprite": "book", "x": 400, "y": 20, "scale": 5}
+          },
+          "before": "How ",
+          "word": "many",
+          "after": " books? Two books.",
+          "options": ["old", "many", "much"],
+          "hint": {"pl": "Odpowiedź to liczba rzeczy.", "en": "The answer is a number of things."}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 200, "y": 20, "scale": 6, "bubble": "?"},
+            "girl": {"sprite": "girl", "x": 450, "y": 20, "scale": 6, "bubble": "I'm nine!"}
+          },
+          "before": "",
+          "word": "How",
+          "after": " old are you? I'm nine.",
+          "options": ["How", "What", "Who"],
+          "hint": {"pl": "O wiek pytasz: how old.", "en": "To ask about age say: how old."}
+        }
+      ]
     },
     {
       "id": "demonstratives",
@@ -1300,8 +1519,113 @@
       "grammar": ["prepositions of time"],
       "title": {"pl": "in, on, at", "en": "in, on, at"},
       "sample": "at six, on Monday",
-      "steps": [],
-      "tasks": []
+      "steps": [
+        {
+          "actors": {
+            "thing0": {"sprite": "watch", "x": 340, "y": 20, "scale": 6, "bubble": "3:00"}
+          },
+          "before": "I read ",
+          "word": "at",
+          "after": " three.",
+          "note": {"pl": "Godzina: at", "en": "Clock time: at"}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 300, "y": 20, "scale": 6, "bubble": "Monday"},
+            "ball": {"sprite": "ball", "x": 395, "y": 20, "scale": 4}
+          },
+          "before": "I play ",
+          "word": "on",
+          "after": " Monday.",
+          "note": {"pl": "Dzień tygodnia: on", "en": "A day: on"}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 300, "y": 20, "scale": 6, "bubble": "July"},
+            "thing0": {"sprite": "iceCream", "x": 395, "y": 20, "scale": 4}
+          },
+          "before": "It is hot ",
+          "word": "in",
+          "after": " July.",
+          "note": {"pl": "Miesiąc i pora roku: in", "en": "A month or a season: in"}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 300, "y": 20, "scale": 6},
+            "thing0": {"sprite": "bread", "x": 395, "y": 20, "scale": 4}
+          },
+          "before": "I eat bread ",
+          "word": "in",
+          "after": " the morning.",
+          "note": {"pl": "in the morning, in the evening", "en": "in the morning, in the evening"}
+        },
+        {
+          "actors": {
+            "bat": {"sprite": "bat", "x": 340, "y": 116, "scale": 6, "move": "fly"}
+          },
+          "before": "Bats fly ",
+          "word": "at",
+          "after": " night.",
+          "note": {"pl": "Zapamiętaj: at night", "en": "Remember: at night"}
+        }
+      ],
+      "tasks": [
+        {
+          "actors": {
+            "thing0": {"sprite": "watch", "x": 340, "y": 20, "scale": 6, "bubble": "3:00"}
+          },
+          "before": "I eat ",
+          "word": "at",
+          "after": " three.",
+          "options": ["in", "on", "at"],
+          "hint": {"pl": "To godzina: at.", "en": "It is clock time: at."}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 230, "y": 20, "scale": 6, "bubble": "Friday"},
+            "girl": {"sprite": "girl", "x": 450, "y": 20, "scale": 6},
+            "ball": {"sprite": "ball", "x": 340, "y": 20, "scale": 4}
+          },
+          "before": "We play ",
+          "word": "on",
+          "after": " Friday.",
+          "options": ["on", "at", "in"],
+          "hint": {"pl": "To dzień tygodnia: on.", "en": "It is a day: on."}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 300, "y": 20, "scale": 6, "bubble": "May"},
+            "thing0": {"sprite": "umbrella", "x": 395, "y": 20, "scale": 4}
+          },
+          "before": "It rains ",
+          "word": "in",
+          "after": " May.",
+          "options": ["at", "in", "on"],
+          "hint": {"pl": "To miesiąc: in.", "en": "It is a month: in."}
+        },
+        {
+          "actors": {
+            "a": {"sprite": "hero", "x": 240, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"},
+            "b": {"sprite": "girl", "x": 440, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"}
+          },
+          "before": "They sleep ",
+          "word": "at",
+          "after": " night.",
+          "options": ["on", "in", "at"],
+          "hint": {"pl": "Zapamiętaj: at night.", "en": "Remember: at night."}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 300, "y": 20, "scale": 6},
+            "thing0": {"sprite": "book", "x": 395, "y": 20, "scale": 4}
+          },
+          "before": "She reads ",
+          "word": "in",
+          "after": " the morning.",
+          "options": ["in", "on", "at"],
+          "hint": {"pl": "Pora dnia: in the morning.", "en": "Part of the day: in the morning."}
+        }
+      ]
     },
     {
       "id": "continuous",
@@ -1418,8 +1742,97 @@
       "grammar": [],
       "title": {"pl": "Teraz czy zwykle?", "en": "Now or usually?"},
       "sample": "He runs, he is running",
-      "steps": [],
-      "tasks": []
+      "steps": [
+        {
+          "actors": {
+            "man": {"sprite": "man", "x": 340, "y": 20, "scale": 6, "bubble": "Every day"}
+          },
+          "before": "He ",
+          "word": "runs",
+          "after": " every day.",
+          "note": {"pl": "Zwykle: runs. Teraz stoi", "en": "Usually: runs. Now he stands"}
+        },
+        {
+          "actors": {
+            "man": {"sprite": "man", "x": 340, "y": 20, "scale": 6, "move": "run"}
+          },
+          "before": "He ",
+          "word": "is running",
+          "after": " now.",
+          "note": {"pl": "Teraz, w tej chwili: is running", "en": "Now, at this moment: is running"}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 340, "y": 20, "scale": 6, "bubble": "Every day"}
+          },
+          "before": "I ",
+          "word": "dance",
+          "after": " every day.",
+          "note": {"pl": "every day, always, often: zwykle", "en": "every day, always, often: usually"}
+        },
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 340, "y": 20, "scale": 6, "move": "dance"}
+          },
+          "before": "Look! I ",
+          "word": "am dancing",
+          "after": ".",
+          "note": {"pl": "now, look: teraz", "en": "now, look: at this moment"}
+        }
+      ],
+      "tasks": [
+        {
+          "actors": {
+            "girl": {"sprite": "girl", "x": 340, "y": 20, "scale": 6, "move": "run"}
+          },
+          "before": "Look! She ",
+          "word": "is running",
+          "after": ".",
+          "options": ["runs", "is running", "run"],
+          "hint": {"pl": "Look! To dzieje się teraz.", "en": "Look! It happens now."}
+        },
+        {
+          "actors": {
+            "man": {"sprite": "man", "x": 340, "y": 20, "scale": 6, "bubble": "Every day"}
+          },
+          "before": "He ",
+          "word": "jumps",
+          "after": " every day.",
+          "options": ["jumps", "is jumping", "jump"],
+          "hint": {"pl": "every day mówi: zwykle.", "en": "every day means usually."}
+        },
+        {
+          "actors": {
+            "bat": {"sprite": "bat", "x": 340, "y": 116, "scale": 6, "move": "fly"}
+          },
+          "before": "It ",
+          "word": "is flying",
+          "after": " now.",
+          "options": ["fly", "flies", "is flying"],
+          "hint": {"pl": "now mówi: teraz.", "en": "now means at this moment."}
+        },
+        {
+          "actors": {
+            "hero": {"sprite": "hero", "x": 340, "y": 20, "scale": 6, "bubble": "Every day"}
+          },
+          "before": "I ",
+          "word": "run",
+          "after": " every day.",
+          "options": ["am running", "run", "runs"],
+          "hint": {"pl": "every day mówi: zwykle.", "en": "every day means usually."}
+        },
+        {
+          "actors": {
+            "a": {"sprite": "hero", "x": 240, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"},
+            "b": {"sprite": "girl", "x": 440, "y": 24, "scale": 5, "move": "sleep", "bubble": "Zzz"}
+          },
+          "before": "They ",
+          "word": "are sleeping",
+          "after": " now.",
+          "options": ["sleep", "sleeps", "are sleeping"],
+          "hint": {"pl": "now mówi: teraz.", "en": "now means at this moment."}
+        }
+      ]
     }
   ]
 }
