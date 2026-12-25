@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-22T07:43:38.597Z",
+  "generatedAt": "2026-12-25T16:01:28.689Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -2523,6 +2523,506 @@
       "chars": 37,
       "hash": "f50632ea66de769f49af4c4f4599339d38cf48fd7de0d990e159764e2aef5864",
       "bytes": 36333
+    },
+    "visitor/map-1": {
+      "enemy": "visitor",
+      "file": "visitor/map-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Hi! I'm Mr Wait.",
+      "chars": 16,
+      "hash": "9152a5ffef016fadb2d90d2c20037311c1b319a8e0975d31c613ff1cf07641f0",
+      "bytes": 21933
+    },
+    "visitor/map-2": {
+      "enemy": "visitor",
+      "file": "visitor/map-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm waiting.",
+      "chars": 12,
+      "hash": "f9133fee0832bc6a3e81ae599809bd931a80e13f31d029b9193d572ac4d41c6e",
+      "bytes": 14829
+    },
+    "visitor/map-3": {
+      "enemy": "visitor",
+      "file": "visitor/map-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Take your time.",
+      "chars": 15,
+      "hash": "f1a681cb6dab73036601ed0c6d6f9559775b745d9abb5997982ab5ff9d7aa447",
+      "bytes": 14829
+    },
+    "visitor/map-4": {
+      "enemy": "visitor",
+      "file": "visitor/map-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm not sleeping. I'm waiting!",
+      "chars": 30,
+      "hash": "1d8546724f1289fdd2f8818fdc2de10004ac4063257d81f9393cab7c98f70fec",
+      "bytes": 30765
+    },
+    "visitor/map-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/map-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Cześć! Jestem Czekuś.",
+      "chars": 21,
+      "hash": "4af9d39c05a5a19304e72f08fa34a1b60be5fc7bdc6401648b89b271752a970e",
+      "bytes": 23853
+    },
+    "visitor/map-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/map-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czekam.",
+      "chars": 7,
+      "hash": "f62a7b8489916fb08991fbff3483ff62891acdbe599fee1d4e464aa8a859a6b3",
+      "bytes": 11181
+    },
+    "visitor/map-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/map-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie spiesz się.",
+      "chars": 15,
+      "hash": "f06675d46befa6ac4f7b582017979df1a06bcd0d7017805762434aa2da1b84c7",
+      "bytes": 14637
+    },
+    "visitor/map-pl-4": {
+      "enemy": "visitor",
+      "file": "visitor/map-pl-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie śpię. Czekam!",
+      "chars": 17,
+      "hash": "83f15a4c8db1097b61b1464ec436e210cc81fd3425a318cf4fdb62b0ae2086c9",
+      "bytes": 20205
+    },
+    "visitor/arena-1": {
+      "enemy": "visitor",
+      "file": "visitor/arena-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Good luck!",
+      "chars": 10,
+      "hash": "c7da3ee16573acdf404bded26ca646377af41b0ff9c6b09e3cb1dbfc140908c3",
+      "bytes": 13101
+    },
+    "visitor/arena-2": {
+      "enemy": "visitor",
+      "file": "visitor/arena-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "You can do it!",
+      "chars": 14,
+      "hash": "bdee0ec6ace8e67b18f967381e2e16320d0523c58f0fa3f52811b4babfe4cd1a",
+      "bytes": 14829
+    },
+    "visitor/arena-3": {
+      "enemy": "visitor",
+      "file": "visitor/arena-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm waiting for you.",
+      "chars": 20,
+      "hash": "500a09902f85e9c69e95472918a5c62bfab0bc82f4fb1ba6f90e4196f47024cb",
+      "bytes": 20013
+    },
+    "visitor/arena-4": {
+      "enemy": "visitor",
+      "file": "visitor/arena-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "You fight, I eat popcorn!",
+      "chars": 25,
+      "hash": "739d7dbae99554e65447c4a91476de1a9d02cc0a5230466c7c563465c1fe3952",
+      "bytes": 25389
+    },
+    "visitor/arena-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/arena-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Powodzenia!",
+      "chars": 11,
+      "hash": "62610d538e04698d8305452824668f8d33d290b26f6c06fa4d7812f86aded1b9",
+      "bytes": 14829
+    },
+    "visitor/arena-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/arena-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Dasz radę!",
+      "chars": 10,
+      "hash": "62012f904286743a5d2da8457b3a79237471d98571328024d2b2daf80b454715",
+      "bytes": 14829
+    },
+    "visitor/arena-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/arena-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czekam na ciebie.",
+      "chars": 17,
+      "hash": "35a422dec1194aba05ec0428a7e653cf18b83898135e8ae72912703348a58751",
+      "bytes": 16557
+    },
+    "visitor/arena-pl-4": {
+      "enemy": "visitor",
+      "file": "visitor/arena-pl-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ty walczysz, ja jem popcorn!",
+      "chars": 28,
+      "hash": "ee438675148c486a2c2aa0572569215afd0c505a93dde0f0b8ba502d6ea74f7b",
+      "bytes": 32685
+    },
+    "visitor/harbour-1": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm waiting for a fish.",
+      "chars": 23,
+      "hash": "b510364ce6b37239c78b18b6ce17497a121d9d5a8c8f75eabd323912eb8d6e5a",
+      "bytes": 21933
+    },
+    "visitor/harbour-2": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm sleepy.",
+      "chars": 11,
+      "hash": "2bba125a6031bc783ab69be409c1ea6e4e60a94a537415ec84895b4180f16845",
+      "bytes": 16557
+    },
+    "visitor/harbour-3": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "What a nice day!",
+      "chars": 16,
+      "hash": "002431a779494bf2555270d1999601e73f74af2282f3ecdefc8d2e0a53f3040c",
+      "bytes": 16557
+    },
+    "visitor/harbour-4": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "The fish are waiting too.",
+      "chars": 25,
+      "hash": "d3c9b256bea0ac46109ba4576982f3f30960d257aca434d24a3783b9e538b48d",
+      "bytes": 20205
+    },
+    "visitor/harbour-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czekam na rybę.",
+      "chars": 15,
+      "hash": "544b3e9c6bb19cec7307c3ebdd9dd7869e7e3e63665ed3c1cc1223718babcb25",
+      "bytes": 16557
+    },
+    "visitor/harbour-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Chce mi się spać.",
+      "chars": 17,
+      "hash": "c9d825be8673e0cf75d4bf8152d4cdfcd529a166002a8d12342cfa27cece04ca",
+      "bytes": 20013
+    },
+    "visitor/harbour-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Jaki ładny dzień!",
+      "chars": 17,
+      "hash": "1093a6839306671538544b421b85d654011ae03e51a71b378f4158c93e44c0bd",
+      "bytes": 18285
+    },
+    "visitor/harbour-pl-4": {
+      "enemy": "visitor",
+      "file": "visitor/harbour-pl-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ryby też czekają.",
+      "chars": 17,
+      "hash": "8b5d0d77adf99aa471983a22fa59cd8eb873ab92db468e0dfd70c1e61aa0e0c3",
+      "bytes": 19437
+    },
+    "visitor/mine-1": {
+      "enemy": "visitor",
+      "file": "visitor/mine-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I like rocks. They wait too!",
+      "chars": 28,
+      "hash": "e131a1ce526f024d95e89678cacd0044aaf160bb92a5c70f0ec323c6adfe8a44",
+      "bytes": 27117
+    },
+    "visitor/mine-2": {
+      "enemy": "visitor",
+      "file": "visitor/mine-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "It's dark. Is it Monday?",
+      "chars": 24,
+      "hash": "583846bc5425b72b06b3be3a737720c26091c979b5d9fcbe41792b42ba0104c2",
+      "bytes": 23661
+    },
+    "visitor/mine-3": {
+      "enemy": "visitor",
+      "file": "visitor/mine-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "You work. I watch. Good team!",
+      "chars": 29,
+      "hash": "cdd0f4ea52eb900d26306b325250e049c4f7f20f12d443367f8a5fe47657160a",
+      "bytes": 37869
+    },
+    "visitor/mine-4": {
+      "enemy": "visitor",
+      "file": "visitor/mine-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Is there pizza down there?",
+      "chars": 26,
+      "hash": "117c4993a559117bf0aa8acb99fc46a833dd3dc519a8ff49b532c83c9f4454b0",
+      "bytes": 18285
+    },
+    "visitor/mine-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/mine-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Lubię skały. Też czekają!",
+      "chars": 25,
+      "hash": "b66a36558ff2d3f2c50a4df387f776f68392ed02e7367228909497ea54f6e990",
+      "bytes": 28845
+    },
+    "visitor/mine-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/mine-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ciemno tu. Czy to poniedziałek?",
+      "chars": 31,
+      "hash": "02969cf148c81947a5fdad1010fe7929475a6773f9f8a43bf177022728b65340",
+      "bytes": 32493
+    },
+    "visitor/mine-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/mine-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ty pracujesz. Ja patrzę. Dobra drużyna!",
+      "chars": 39,
+      "hash": "f2e2fb3afc49a261f3f8707b5cdf6271e867fe59cb1658ef6b41b425e10c6c33",
+      "bytes": 39789
+    },
+    "visitor/mine-pl-4": {
+      "enemy": "visitor",
+      "file": "visitor/mine-pl-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czy tam na dole jest pizza?",
+      "chars": 27,
+      "hash": "4eb5c0492b87692a556022b0c947b30caef01808d36046a6d33f982ca0e7a4a3",
+      "bytes": 25389
+    },
+    "visitor/forge-1": {
+      "enemy": "visitor",
+      "file": "visitor/forge-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "It's hot! Where is my ice cream?",
+      "chars": 32,
+      "hash": "a34e234936824b3bc436de963208c00c1d9dee15468204dbae1502474aef5044",
+      "bytes": 30765
+    },
+    "visitor/forge-2": {
+      "enemy": "visitor",
+      "file": "visitor/forge-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nice hammer! Can you open my juice?",
+      "chars": 35,
+      "hash": "5a984d6eac0853436c003396740705d7a6c070e8e2729429a0aaac66bf0b6d91",
+      "bytes": 30765
+    },
+    "visitor/forge-3": {
+      "enemy": "visitor",
+      "file": "visitor/forge-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm not slow. I'm on holiday!",
+      "chars": 29,
+      "hash": "ffce7205feaa501f3d2f5d6474bc0490264a385420fe69627f926da5ea181e94",
+      "bytes": 30765
+    },
+    "visitor/forge-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/forge-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Gorąco! Gdzie są moje lody?",
+      "chars": 27,
+      "hash": "32a060b69becf52a5ffe5f936088ad4001830d08a89dd9aa5bd7320957412009",
+      "bytes": 25389
+    },
+    "visitor/forge-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/forge-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ładny młot! Otworzysz mi sok?",
+      "chars": 29,
+      "hash": "5580e5e47d04ce6c8acb3aa69ab3d9041b81def8f9244ebd6789e1adf11fff2d",
+      "bytes": 36525
+    },
+    "visitor/forge-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/forge-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie jestem powolny. Jestem na wakacjach!",
+      "chars": 40,
+      "hash": "40dd2bdecf30194285487e49417216b54aad43b1286d3203dad105920d73473a",
+      "bytes": 36141
+    },
+    "visitor/bazaar-1": {
+      "enemy": "visitor",
+      "file": "visitor/bazaar-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "One banana for me, one for my belly!",
+      "chars": 36,
+      "hash": "3fcbd3d7c285ed57d32a14e13338a4a328bfa89f20303956dad343d63786a54a",
+      "bytes": 30765
+    },
+    "visitor/bazaar-2": {
+      "enemy": "visitor",
+      "file": "visitor/bazaar-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I haven't got money. I've got a big nose!",
+      "chars": 41,
+      "hash": "dd6cd75592caaff191b6d2eb5dcc1baac0a49f5fc4e4f708fe24ad6e52ff447b",
+      "bytes": 39597
+    },
+    "visitor/bazaar-3": {
+      "enemy": "visitor",
+      "file": "visitor/bazaar-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I love queues!",
+      "chars": 14,
+      "hash": "849ae74a49558d19304ca46ae49955c1a8bf3ecfb2dcd13addcfd147e3c53943",
+      "bytes": 18477
+    },
+    "visitor/bazaar-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/bazaar-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Jeden banan dla mnie, jeden dla brzucha!",
+      "chars": 40,
+      "hash": "6a2b82714d667f01287c4b62e6bad95a33123ec5b4e8033fd245bc2327a33024",
+      "bytes": 32685
+    },
+    "visitor/bazaar-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/bazaar-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie mam pieniędzy. Mam duży nos!",
+      "chars": 32,
+      "hash": "844d21e6537ef7e55442433dab34ffbfc64dc7202d859cc4cd66472e2c218f56",
+      "bytes": 30765
+    },
+    "visitor/bazaar-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/bazaar-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Uwielbiam kolejki!",
+      "chars": 18,
+      "hash": "d6ffd7be63c4d6e5fefe8f6e47fb417397acf174cc269b91a2235c4b81c10a42",
+      "bytes": 18285
+    },
+    "visitor/school-1": {
+      "enemy": "visitor",
+      "file": "visitor/school-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "My fish has got my homework!",
+      "chars": 28,
+      "hash": "7b5732123a57d430b68f45a721bdaa85281a497a55007be7d98ab7ff6e35afc2",
+      "bytes": 25389
+    },
+    "visitor/school-2": {
+      "enemy": "visitor",
+      "file": "visitor/school-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Two and two is pizza!",
+      "chars": 21,
+      "hash": "7cbcc2d1f44920e1736d252c3fb2eb25d296dc774e36155655c9de50f740cc98",
+      "bytes": 21933
+    },
+    "visitor/school-3": {
+      "enemy": "visitor",
+      "file": "visitor/school-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I can sleep with open eyes. Look!",
+      "chars": 33,
+      "hash": "34e469af7352ad44320e496f5447de09d7b8c6e70d837dc09653a83211594de0",
+      "bytes": 28845
+    },
+    "visitor/school-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/school-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Moja ryba ma moje zadanie domowe!",
+      "chars": 33,
+      "hash": "2f46690929dd974b8350b692f193b9779ae9cfdbec26c2f532a8828c8bc9d726",
+      "bytes": 28845
+    },
+    "visitor/school-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/school-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Dwa i dwa to pizza!",
+      "chars": 19,
+      "hash": "567cb573f44afde6700302e5accff9223250d68ab6116e2954415c413d2050ff",
+      "bytes": 23661
+    },
+    "visitor/school-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/school-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Umiem spać z otwartymi oczami. Patrz!",
+      "chars": 37,
+      "hash": "0255860feba2a5387e32d4603de8d7fd9ba185f05dc90b0c9ab57c68612664d3",
+      "bytes": 30765
     }
   }
 }

@@ -97,17 +97,18 @@ nagrań i próbek. Można ją odtworzyć komendą `npm run music`.
 | --- | --- | --- | --- |
 | `public/assets/music/menu.mp3` | „Wesoły targ”, ekran główny | WordHill (własne) | CC0 |
 
-## Głosy wrogów (`public/assets/voices/`)
+## Głosy wrogów i Czekusia (`public/assets/voices/`)
 
 Nagrania wygenerowane AI: Seed-TTS 3.0 (ByteDance) przez OpenRouter,
 https://openrouter.ai/bytedance-seed/seed-tts-3-0. Nie są to nagrania żadnej
 prawdziwej osoby — to głosy presetowe modelu, użyte na potrzeby tego projektu.
 Skrypt `scripts/generate-voices.mjs` (`npm run voices`) tworzy pliki z kwestii
-w `src/data/enemies.json` i manifest `public/assets/voices/voices.json`.
+w `src/data/enemies.json` i `src/data/visitor.json` oraz manifest `public/assets/voices/voices.json`.
 
 | Folder | Zawartość | Autor | Źródło | Licencja |
 | --- | --- | --- | --- | --- |
 | `public/assets/voices/<wróg>/` | okrzyki (EN) i kwestie po trafieniu (PL) każdego wroga, MP3 | wygenerowane AI (Seed-TTS 3.0, głosy presetowe ByteDance) | https://openrouter.ai/bytedance-seed/seed-tts-3-0 | według warunków ByteDance/OpenRouter, nagrania na potrzeby tego projektu |
+| `public/assets/voices/visitor/` | zdania Czekusia (EN i PL), MP3 | wygenerowane AI (Seed-TTS 3.0, głos presetowy ByteDance) | https://openrouter.ai/bytedance-seed/seed-tts-3-0 | według warunków ByteDance/OpenRouter, nagrania na potrzeby tego projektu |
 
 ## Czcionki (`public/fonts/`)
 

@@ -1,6 +1,6 @@
 /**
  * Czekuś, cierpliwy gość (W-167): czasem siedzi na mapie, na widowni areny albo na
- * pomoście przystani. Dotknięty mówi zdanie po angielsku i raz dziennie daje rudę,
+ * pomoście przystani. Dotknięty mówi zdanie i raz dziennie daje rudę,
  * a za kolejne spotkania są nagrody i nowe czapki (W-168).
  * Czysty TypeScript bez Phasera; rysuje go `ui/visitor.ts`.
  */
@@ -116,6 +116,17 @@ export function pickVisitorLine(
   data: VisitorData = VISITOR_DATA,
 ): VisitorLine {
   return rng.pick(data.lines[place].filter((line) => line !== previous));
+}
+
+/** Klucz nagrania w manifeście głosów (W-170), np. `visitor/map-1` albo `visitor/map-pl-1`. */
+export function visitorVoiceKey(
+  place: VisitorPlace,
+  line: VisitorLine,
+  lang: 'en' | 'pl',
+  data: VisitorData = VISITOR_DATA,
+): string {
+  const number = data.lines[place].indexOf(line) + 1;
+  return `visitor/${place}${lang === 'pl' ? '-pl' : ''}-${String(number)}`;
 }
 
 /** Czapka z ostatniej zdobytej nagrody. */

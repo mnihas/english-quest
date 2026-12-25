@@ -1,9 +1,17 @@
 import Phaser from 'phaser';
+import { voiceManifestUrl } from '../systems/assets';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { createRng, type Rng } from '../systems/rng';
 import type { SaveData } from '../systems/save';
+import { getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
-import { speakEnglish } from '../systems/speech';
+import {
+  cancelSpeech,
+  getSpeechCount,
+  isSpeechSupported,
+  speakEnglish,
+  speakPolish,
+} from '../systems/speech';
 import { text } from '../systems/texts';
 import {
   isVisitorHere,
@@ -11,21 +19,30 @@ import {
   meetVisitor,
   meetingsToPrize,
   visitorHat,
+  visitorVoiceKey,
   type VisitorLine,
   type VisitorMeeting,
   type VisitorPlace,
 } from '../systems/visitor';
 import { VISITOR_ART_SIZE, paintVisitor } from '../systems/visitorArt';
+import {
+  emptyVoiceManifest,
+  getVoiceManifest,
+  voiceFileFor,
+  type VoiceManifest,
+} from '../systems/voices';
 import { localDateKey } from '../systems/wordStages';
 import { ensureArtTexture } from './artTextures';
 import { playSfx } from './sfxPlayer';
 import { crispText } from './textResolution';
 import { bodyStyle } from './textStyles';
+import { VoiceFilePlayer } from './voiceFilePlayer';
 
 export const VISITOR_SIZE = VISITOR_ART_SIZE * ART_SCALE;
 
 const BLINK_MS = 160;
 const BUBBLE_MS = 4500;
+const TALK_CHECK_MS = 250;
 const BUBBLE_DEPTH = 1000;
 const BUBBLE_PAD = 12;
 const BUBBLE_MARGIN = 8;
@@ -59,6 +76,13 @@ export class Visitor {
   private bubble: Phaser.GameObjects.Container | null = null;
   private bubbleTimer: Phaser.Time.TimerEvent | null = null;
   private line: VisitorLine | null = null;
+  private readonly voice: VoiceFilePlayer;
+  private manifest: VoiceManifest = emptyVoiceManifest();
+  /** Numer wypowiedzi; po zmianie dalszy ciąg poprzedniej jest pomijany. */
+  private speechTurn = 0;
+  private talking = false;
+  /** Licznik mowy przeglądarki, gdy Czekuś zaczął mówić. */
+  private speechCount = 0;
 
   /** Losuje, czy Czekuś dziś tu siedzi; własny los nie zmienia ziarna walki. */
   static maybe(scene: Phaser.Scene, options: VisitorOptions): Visitor | null {
@@ -92,6 +116,16 @@ export class Visitor {
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
+    this.voice = new VoiceFilePlayer(scene);
+    void getVoiceManifest(voiceManifestUrl()).then((manifest) => {
+      this.manifest = manifest;
+    });
+    scene.events.on(Phaser.Scenes.Events.UPDATE, this.keepQuiet, this);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.events.off(Phaser.Scenes.Events.UPDATE, this.keepQuiet, this);
+      this.speechTurn += 1;
+      this.voice.destroy();
+    });
     scene.time.addEvent({ delay: 3200, loop: true, callback: () => this.blink() });
   }
 
@@ -124,7 +158,7 @@ export class Visitor {
   chat(): void {
     this.line = pickVisitorLine(this.options.place, this.line, this.rng);
     this.showBubble(this.line, null);
-    if (!isMuted()) speakEnglish(this.line.en);
+    this.say(this.line);
   }
 
   /** Mówi zdanie i daje to, co należy się za spotkanie. */
@@ -142,10 +176,47 @@ export class Visitor {
       this.image.setTexture(this.openKey);
     }
     this.showBubble(this.line, meeting);
-    if (!isMuted()) speakEnglish(this.line.en);
+    this.say(this.line);
   }
 
+  /** Puszcza nagranie (W-170); gdy go brak, mówi przeglądarka. */
+  private say(line: VisitorLine): void {
+    this.stopVoice();
+    if (isMuted()) return;
+    if (isSpeechSupported()) cancelSpeech();
+    const lang = getEnemyLineLang();
+    const turn = this.speechTurn;
+    this.speechCount = getSpeechCount();
+    this.talking = true;
+    const isCurrent = (): boolean => turn === this.speechTurn && this.scene.sys.isActive();
+    const finish = (): void => {
+      if (isCurrent()) this.talking = false;
+    };
+    const fallback = (): void => {
+      finish();
+      if (lang === 'en') speakEnglish(line.en);
+      else speakPolish(line.pl);
+    };
+    const key = visitorVoiceKey(this.options.place, line, lang);
+    const file = voiceFileFor(this.manifest, { key, lang });
+    if (file === null) fallback();
+    else this.voice.play(file, isCurrent, fallback, finish);
+  }
+
+  private stopVoice(): void {
+    this.speechTurn += 1;
+    this.talking = false;
+    this.voice.stop();
+  }
+
+  /** Milknie po wyciszeniu i gdy gra zaczyna czytać coś innego. */
+  private keepQuiet(): void {
+    if (this.talking && (isMuted() || getSpeechCount() !== this.speechCount)) this.stopVoice();
+  }
+
+  /** Chowa dymek i ucina zdanie. */
   hideBubble(): void {
+    this.stopVoice();
     this.bubbleTimer?.remove();
     this.bubbleTimer = null;
     this.bubble?.destroy();
@@ -169,8 +240,7 @@ export class Visitor {
   private showBubble(line: VisitorLine, meeting: VisitorMeeting | null): void {
     this.hideBubble();
     const rows = [
-      crispText(this.scene, 0, 0, line.en, bodyStyle(26, '#3f2631')),
-      crispText(this.scene, 0, 0, line.pl, bodyStyle(20, '#6b4a55')),
+      crispText(this.scene, 0, 0, line[getEnemyLineLang()], bodyStyle(26, '#3f2631')),
     ];
     if (meeting !== null) this.addGiftRows(rows, meeting);
     for (const row of rows) row.setAlign('center').setWordWrapWidth(BUBBLE_TEXT_WIDTH);
@@ -189,7 +259,16 @@ export class Visitor {
       .setSize(width, height)
       .setDepth(BUBBLE_DEPTH);
     this.placeBubble();
-    this.bubbleTimer = this.scene.time.delayedCall(BUBBLE_MS, () => {
+    this.closeBubbleAfter(BUBBLE_MS);
+  }
+
+  /** Dymek czeka, aż Czekuś skończy mówić. */
+  private closeBubbleAfter(delay: number): void {
+    this.bubbleTimer = this.scene.time.delayedCall(delay, () => {
+      if (this.talking) {
+        this.closeBubbleAfter(TALK_CHECK_MS);
+        return;
+      }
       this.hideBubble();
       this.options.onQuiet?.();
     });

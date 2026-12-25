@@ -1,11 +1,11 @@
 /**
- * Nagrania głosów wrogów (manifest `public/assets/voices/voices.json`).
+ * Nagrania głosów wrogów i Czekusia (manifest `public/assets/voices/voices.json`).
  *
  * Manifest tworzy `scripts/generate-voices.mjs`. Klucz wpisu to
  * `<wróg>/cry-<numer>` / `<wróg>/cry-pl-<numer>` (okrzyk EN / PL),
  * `<wróg>/hit-<numer>` / `<wróg>/hit-en-<numer>` (kwestia PL / EN)
  * albo `<wróg>/taunt-<numer>` / `<wróg>/taunt-en-<numer>` (przechwałka PL / EN);
- * wartość podaje plik MP3 i język.
+ * wartość podaje plik MP3 i język. Kluczami Czekusia zajmuje się `visitorVoiceKey`.
  *
  * Moduł jest czysty (bez Phasera): sprawdza manifest, składa listę kwestii
  * wroga razem z tłumaczeniem i losuje następną. Scena walki tylko odtwarza
@@ -235,7 +235,10 @@ export function buildEnemyTauntLines(
 }
 
 /** Plik MP3 dla kwestii albo `null`, gdy manifest go nie zna. */
-export function voiceFileFor(manifest: VoiceManifest, line: EnemyVoiceLine): string | null {
+export function voiceFileFor(
+  manifest: VoiceManifest,
+  line: Pick<EnemyVoiceLine, 'key' | 'lang'>,
+): string | null {
   const entry = manifest.entries.get(line.key);
   if (entry === undefined) return null;
   // Język musi się zgadzać — inaczej puścilibyśmy angielski plik przy polskiej kwestii.
