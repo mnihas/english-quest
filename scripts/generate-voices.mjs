@@ -1,6 +1,6 @@
-// Generator nagrań głosów wrogów (zadanie 2.2).
+// Generator nagrań głosów wrogów (zadanie 2.2) i Czekusia (W-170).
 //
-// Czyta src/data/enemies.json (kwestie z tagami emocji + voiceId) i scripts/voices.json
+// Czyta src/data/enemies.json (kwestie z tagami emocji + voiceId), src/data/visitor.json i scripts/voices.json
 // (tempo i instrukcje dla modelu), a potem nagrywa przez Seed-TTS 3.0 (OpenRouter) po jednym
 // pliku MP3 na kwestię: public/assets/voices/<wróg>/<kwestia>.mp3.
 //
@@ -10,7 +10,7 @@
 //
 // Uruchomienie (Michał, ręcznie):  npm run voices
 //   npm run voices -- --dry-run          pokaż plan i koszt, nic nie nagrywaj
-//   npm run voices -- --only=slime,bat   tylko wybrani wrogowie
+//   npm run voices -- --only=slime,bat   tylko wybrane postacie (visitor = Czekuś)
 //   npm run voices -- --force            nagraj wszystko od nowa (ignoruj hash)
 //
 // Klucz: OPENROUTER_API_KEY z .env.local (tak jak `npm run tts:test`). Klucz nie jest wypisywany.
@@ -33,6 +33,7 @@ const PRICE_USD_PER_MILLION_CHARS = 20;
 const MANIFEST_VERSION = 1;
 
 const enemiesData = JSON.parse(await readFile(join(ROOT, 'src/data/enemies.json'), 'utf8'));
+const visitorData = JSON.parse(await readFile(join(ROOT, 'src/data/visitor.json'), 'utf8'));
 const config = JSON.parse(await readFile(join(ROOT, 'scripts/voices.json'), 'utf8'));
 
 const model = config.model ?? 'bytedance-seed/seed-tts-3-0';
@@ -58,6 +59,18 @@ const only = (option('only') ?? '')
 
 // ---------------------------------------------------------------- lista kwestii
 
+/** Czekuś: klucze `visitor/<miejsce>-1`… po angielsku i `visitor/<miejsce>-pl-1`… po polsku. */
+function visitorSpeaker() {
+  return {
+    id: 'visitor',
+    voiceId: config.voices.visitor?.voice,
+    groups: Object.entries(visitorData.lines).flatMap(([place, lines]) => [
+      [place, 'en', lines.map((line) => line.en)],
+      [`${place}-pl`, 'pl', lines.map((line) => line.pl)],
+    ]),
+  };
+}
+
 /**
  * Buduje listę wszystkich kwestii do nagrania.
  * Identyfikator kwestii w ramach wroga to `cry-1`…, `hit-1`… albo `taunt-1`… — stały, więc nazwa pliku
@@ -67,7 +80,7 @@ function buildJobs() {
   const jobs = [];
   const problems = [];
 
-  for (const enemy of enemiesData.enemies) {
+  for (const enemy of [...enemiesData.enemies, visitorSpeaker()]) {
     if (only.length > 0 && !only.includes(enemy.id)) continue;
 
     const preset = config.voices[enemy.id];
@@ -76,11 +89,11 @@ function buildJobs() {
       continue;
     }
     if (typeof enemy.voiceId !== 'string' || enemy.voiceId.trim() === '') {
-      problems.push(`${enemy.id}: brak voiceId w enemies.json`);
+      problems.push(`${enemy.id}: brak identyfikatora głosu`);
       continue;
     }
 
-    const groups = [
+    const groups = enemy.groups ?? [
       // Stare nazwy (cry, hit, taunt) zostają: te nagrania już są i nie płacimy drugi raz.
       // Kwestie leżą w danych jako mapy języków (W-92).
       ['cry', 'en', enemy.cries?.en],
@@ -176,7 +189,7 @@ async function checkVoices(jobs) {
     const unknown = used.filter((voice) => !known.has(voice));
     for (const voice of unknown) {
       const owners = jobs.filter((job) => job.voiceId === voice).map((job) => job.enemyId);
-      console.error(`BŁĄD nieznany głos "${voice}" (${[...new Set(owners)].join(', ')}) — popraw voiceId w enemies.json`);
+      console.error(`BŁĄD nieznany głos "${voice}" (${[...new Set(owners)].join(', ')}) — popraw voiceId w enemies.json albo voice w scripts/voices.json`);
     }
     if (unknown.length > 0) process.exit(1);
     console.log(`Głosy sprawdzone w modelu: ${used.length} (wszystkie znane)\n`);
@@ -260,7 +273,7 @@ if (problems.length > 0) {
 if (jobs.length === 0) {
   console.error(
     only.length > 0
-      ? `Żaden wróg nie pasuje do --only ${only.join(',')}. Dostępni: ${enemiesData.enemies.map((e) => e.id).join(', ')}`
+      ? `Żaden wróg nie pasuje do --only ${only.join(',')}. Dostępni: ${enemiesData.enemies.map((e) => e.id).join(', ')}, visitor`
       : 'enemies.json nie ma żadnych kwestii do nagrania.',
   );
   process.exit(1);

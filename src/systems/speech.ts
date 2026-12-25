@@ -32,6 +32,8 @@ export type WordSpeechMode = 'normal' | 'slow';
  */
 const SPEECH_VOLUME = 1;
 
+let speechCount = 0;
+
 export function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
@@ -177,7 +179,13 @@ function speak(
   }
 
   synth.speak(utterance);
+  speechCount += 1;
   return true;
+}
+
+/** Ile razy mowa przeglądarki już ruszyła; po zmianie Czekuś milknie, żeby jej nie zagłuszać. */
+export function getSpeechCount(): number {
+  return speechCount;
 }
 
 /**

@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Czekuś ma nagrany głos, komiczny i nosowy** (W-170). *Powód:* wybór Michała z czterech próbek. Polskie zdanie słychać
+  dopiero po dotknięciu, żeby w minigrach nie zagadywał gracza.
 - **Czekuś zagląda też do minigier, w prawym górnym rogu, i żartuje** (W-169). *Powód:* pomysł Michała. Odzywa się tylko
   w chwilach bez czasu, żeby nie zagłuszał słówek i nie odbierał sekund.
 - **Za spotkania z Czekusiem są nagrody: ruda, monety i jego nowe czapki** (W-168). *Powód:* Michał chce dodatkowych nagród;

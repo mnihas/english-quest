@@ -118,6 +118,17 @@ export function pickVisitorLine(
   return rng.pick(data.lines[place].filter((line) => line !== previous));
 }
 
+/** Klucz nagrania w manifeście głosów (W-170), np. `visitor/map-1` albo `visitor/map-pl-1`. */
+export function visitorVoiceKey(
+  place: VisitorPlace,
+  line: VisitorLine,
+  lang: 'en' | 'pl',
+  data: VisitorData = VISITOR_DATA,
+): string {
+  const number = data.lines[place].indexOf(line) + 1;
+  return `visitor/${place}${lang === 'pl' ? '-pl' : ''}-${String(number)}`;
+}
+
 /** Czapka z ostatniej zdobytej nagrody. */
 export function visitorHat(save: VisitorSave, data: VisitorData = VISITOR_DATA): VisitorHat {
   return data.prizes.filter((prize) => save.meetings >= prize.meetings).at(-1)?.hat ?? 'red';

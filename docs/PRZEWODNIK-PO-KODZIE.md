@@ -32,7 +32,7 @@ npm run dev -- --host  # serwer deweloperski, gra pod http://localhost:5173
 npm test             # wszystkie testy Vitest
 npm run build        # sprawdzenie typów (tsc) + build do dist/
 npm run preview      # podgląd zbudowanej wersji (jak na Pages)
-npm run voices       # nagranie głosów wrogów przez OpenRouter (kosztuje, uruchamiasz ręcznie)
+npm run voices       # nagranie głosów wrogów i Czekusia przez OpenRouter (kosztuje, uruchamiasz ręcznie)
 ```
 
 ---
@@ -182,7 +182,7 @@ Każdy plik to mała klasa albo funkcja, która dostaje scenę i rysuje jedną r
 `statusBar.ts` + `hearts.ts` (serca, tarcza, combo), `pixelButton.ts` (przycisk),
 `hitEffects.ts`, `floatingText.ts` (wylatujące „-2”), `speechBubble.ts`, `hintBubble.ts`,
 `modalPanel.ts`, `questionModal.ts` (okienko pytania i wyboru „Uderz”/„Ryzykuj”),
-`exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek),
+`exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek), `voiceFilePlayer.ts` (odtwarzanie nagrań głosów),
 `battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie,
 odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja gramatyki, w Szkole i w kopalni), `mineTutorial.ts` (samouczek kopalni
 „Jak grać?”), `sfxPlayer.ts`,

@@ -1,6 +1,6 @@
 {
   "model": "bytedance-seed/seed-tts-3-0",
-  "note": "Konfiguracja Seed-TTS 3.0: narrator + po jednym charakterze na wroga z enemies.json. Sam głos (voiceId) jest w src/data/enemies.json — tutaj tylko tempo, instrukcje dla modelu i opis. scripts/tts-test.mjs nagrywa próbki do tts-test/, a scripts/generate-voices.mjs (`npm run voices`) wszystkie kwestie do public/assets/voices/.",
+  "note": "Konfiguracja Seed-TTS 3.0: narrator + po jednym charakterze na wroga z enemies.json. Sam głos (voiceId) wrogów jest w src/data/enemies.json, a Czekusia tutaj, w polu voice — tutaj tylko tempo, instrukcje dla modelu i opis. scripts/tts-test.mjs nagrywa próbki do tts-test/, a scripts/generate-voices.mjs (`npm run voices`) wszystkie kwestie do public/assets/voices/.",
   "voices": {
     "narrator": {
       "label": "Tom Hiddleston (narrator)",
@@ -48,6 +48,13 @@
       "speed": 0.85,
       "instructions": "Very deep, slow, dumb giant voice. Simple words, long pauses.",
       "why": "Troll mówi wolno i prosto („Me angry!”) — najniższy, najwolniejszy głos w zestawie."
+    },
+    "visitor": {
+      "label": "Zhubajie (komiczny, nosowy)",
+      "voice": "multi_male_zhubajie_v3_uranus_bigtts",
+      "speed": 0.9,
+      "instructions": "Slow, sleepy, gentle and very patient creature who has been waiting for ages. Deadpan funny. Clear English for a beginner. Comic, nasal voice of someone with a huge nose.",
+      "why": "Czekuś ma duży nos i nigdzie się nie spieszy. Głos wybrany przez Michała z czterech próbek."
     }
   }
 }
