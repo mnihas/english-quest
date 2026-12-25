@@ -9,16 +9,21 @@ import {
   giveItem,
   handOver,
   isHinted,
+  isPicked,
+  nextNote,
   numberWordId,
   numberWords,
+  packStall,
   patienceSeconds,
   payment,
+  pickGood,
   practicedWords,
   sameItem,
   sayHaveNot,
   startService,
   takeBack,
   type BazaarContext,
+  type MorningPicks,
   type Order,
   type ShelfItem,
 } from '../src/systems/bazaar';
@@ -95,11 +100,45 @@ describe('poranek (W-145)', () => {
         for (const { text, target } of notes) {
           const { good, color } = offered[target]!;
           const matching = offered.filter((entry) =>
-            text === good.note ? entry.good.group === good.group : entry.color === color,
+            text === good.note
+              ? entry.good.group === good.group
+              : entry.color === color || (entry.good.looks ?? []).includes(color!),
           );
           expect(matching).toHaveLength(1);
         }
       }
+    }
+  });
+});
+
+describe('wybór dla klientów (W-159)', () => {
+  it('towar trafia do wskazanej karteczki, a wybór przechodzi do pustej', () => {
+    let picks: MorningPicks = [null, null, null];
+    picks = pickGood(picks, 1, 7);
+    expect(picks).toEqual([null, 7, null]);
+    expect(nextNote(picks, 1)).toBe(0);
+    picks = pickGood(pickGood(picks, 0, 2), 2, 5);
+    expect(isPicked(picks)).toBe(true);
+    expect(nextNote(picks, 2)).toBe(2);
+    expect(pickGood(picks, 2, 9)).toEqual([2, 7, 9]);
+    expect(pickGood(picks, 0, 7)).toEqual([2, null, 5]);
+  });
+
+  it('gra dobiera resztę do 6 i nie dokłada towaru, którego gracz nie trafił', () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const ctx = context(3, 2, seed);
+      const morning = createMorning(ctx);
+      const [first, second, third] = morning.notes.map(({ target }) => target);
+      const wrong = [...morning.offered.keys()].find((i) => ![first, second, third].includes(i))!;
+      const packed = packStall(ctx, morning, [first!, second!, wrong]);
+      expect(new Set(packed).size).toBe(BAZAAR_DATA.pack);
+      expect(packed).toEqual(expect.arrayContaining([first, second, wrong]));
+      expect(packed).not.toContain(third);
+      const day = createDay(ctx, morning, packed);
+      const asked = morning.notes.map(
+        ({ regular }) => day.customers.find((customer) => customer.regular.id === regular.id)!.order,
+      );
+      expect(asked.map(({ available }) => available)).toEqual([true, true, false]);
     }
   });
 });

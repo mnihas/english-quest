@@ -359,9 +359,9 @@ jeszcze w albumie, trafia się 3 razy częściej. Na haczyku jest ta ryba,
 której cień gracz wybrał (W-152). Wszystkie liczby są w `src/data/harbour.json`.
 Ceny i trudność holu pochodzą z wyliczeń, do sprawdzenia w grze.
 
-### 8.8 Bazar (W-100, W-145–W-150)
+### 8.8 Bazar (W-100, W-145–W-150, W-159)
 
-1. Rano gracz czyta 3 karteczki („I can't open my door!”) i pakuje na stragan 6 z 10 towarów.
+1. Rano gracz czyta 3 karteczki („I can't open my door!”) i do każdej wybiera jedną rzecz z 10. Resztę straganu (do 6 towarów) dobiera gra (W-159).
 2. Przychodzi 8 klientów. Każdy prosi po angielsku, a gracz podaje towar z lady.
 3. Gdy towaru nie ma, trzeba powiedzieć „Sorry, I haven't.”. Klient nic nie kupi, ale da napiwek za uprzejmość.
 4. Po zapłacie gracz wybiera: „Goodbye!” albo „Anything else?”, czyli podwójny napiwek albo żaden.

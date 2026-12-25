@@ -1974,16 +1974,16 @@
       "en": "Who is coming today?"
     },
     "bazaar.pack": {
-      "pl": "Co bierzesz na stragan?",
-      "en": "What will you sell today?"
+      "pl": "Wybierz towar dla: {name}",
+      "en": "Pick one thing for {name}"
     },
     "bazaar.packed": {
       "pl": "{n} z {all}",
       "en": "{n} of {all}"
     },
     "bazaar.packHint": {
-      "pl": "Gdy czegoś nie masz, klient odejdzie bez zakupu.",
-      "en": "If you haven't got it, the customer buys nothing."
+      "pl": "Każdemu jedna rzecz. Resztę straganu dobierze gra.",
+      "en": "One thing for each. The game adds the rest."
     },
     "bazaar.open": {
       "pl": "Otwórz stragan",
@@ -2186,8 +2186,8 @@
       "en": "Close"
     },
     "bazaar.tutorial.page1": {
-      "pl": "Rano przeczytaj karteczki i spakuj to, czego szukają klienci.",
-      "en": "In the morning read the notes and pack what the customers need."
+      "pl": "Rano przeczytaj trzy karteczki i do każdej wybierz jedną rzecz.",
+      "en": "In the morning read three notes and pick one thing for each."
     },
     "bazaar.tutorial.page2": {
       "pl": "Klient prosi po angielsku. Dotknij towaru, o który mu chodzi.",

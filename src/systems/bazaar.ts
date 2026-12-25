@@ -176,7 +176,10 @@ function writeNotes({ config, rng }: BazaarContext, offered: readonly ShelfItem[
     if (notes.length >= config.notes) break;
     const { color, topic } = regular.likes;
     const colored = offered.findIndex((item) => color !== undefined && item.color === color);
-    const onlyOne = offered.filter((item) => item.color === color).length === 1;
+    const onlyOne =
+      offered.filter(
+        (item) => color !== undefined && (item.color === color || item.good.looks?.includes(color)),
+      ).length === 1;
     if (colored >= 0 && onlyOne && !taken.has(colored)) {
       taken.add(colored);
       notes.push({ regular, text: `I love ${color!}. Have you got something ${color!}?`, target: colored });
@@ -204,6 +207,40 @@ export function createMorning(context: BazaarContext): Morning {
     if (notes.length >= context.config.notes) break;
   }
   return best!;
+}
+
+// --- Wybór dla klientów (W-159) ---
+
+/** Numer towaru z oferty dla każdej karteczki; null = jeszcze nic. */
+export type MorningPicks = ReadonlyArray<number | null>;
+
+export function isPicked(picks: MorningPicks): boolean {
+  return picks.every((pick) => pick !== null);
+}
+
+/** Pierwsza pusta karteczka, a gdy wszystkie są pełne, ta sama co dotąd. */
+export function nextNote(picks: MorningPicks, current: number): number {
+  const empty = picks.indexOf(null);
+  return empty < 0 ? current : empty;
+}
+
+/** Dotknięty towar trafia do wskazanej karteczki; już wybrany wraca na półkę. */
+export function pickGood(picks: MorningPicks, note: number, offer: number): MorningPicks {
+  if (picks.includes(offer)) return picks.map((pick) => (pick === offer ? null : pick));
+  return picks.map((pick, index) => (index === note ? offer : pick));
+}
+
+/**
+ * Numery wszystkich towarów na stragan: wybór gracza i reszta dobrana przez grę.
+ * Gra nie dokłada towaru z karteczki, którego gracz nie wybrał, bo zdradziłaby pomyłkę.
+ */
+export function packStall({ config, rng }: BazaarContext, morning: Morning, picks: MorningPicks): number[] {
+  const chosen = picks.filter((pick) => pick !== null);
+  const wanted = new Set(morning.notes.map(({ target }) => target));
+  const free = [...morning.offered.keys()].filter(
+    (index) => !chosen.includes(index) && !wanted.has(index),
+  );
+  return [...chosen, ...rng.shuffle(free).slice(0, config.pack - chosen.length)];
 }
 
 // --- Dzień ---
@@ -297,7 +334,7 @@ function likesItem({ likes }: Regular, item: ShelfItem): boolean {
   return likes.color === undefined ? item.good.topic === likes.topic : item.color === likes.color;
 }
 
-/** Układa dzień z towarów spakowanych rano (`packed` to numery z oferty). */
+/** Układa dzień z towarów spakowanych rano (`packed` to numery z `packStall`). */
 export function createDay(
   context: BazaarContext,
   morning: Morning,

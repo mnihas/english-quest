@@ -529,7 +529,8 @@ Scena `Bazaar`, miejsca przycisków w `src/systems/bazaarLayout.ts`, widoki w `s
 
 - **Tło:** plac z domami i straganami, u góry pasiasty daszek, na dole lada (y od 339). Prezenty: lampiony i proporczyki
   pod daszkiem po lewej, kwiaty na blacie.
-- **Poranek:** po lewej tablica z 3 karteczkami, po prawej 10 towarów 102×138 z kwadracikiem wyboru, niżej
+- **Poranek (W-159):** po lewej tablica z 3 karteczkami, każda z okienkiem 68×68 na wybrany towar („?”, gdy puste), bieżąca
+  w złotej ramce. Po prawej „Wybierz towar dla: Lily”, licznik „1 z 3” i 10 towarów 102×138 z kwadracikiem wyboru, niżej
   „Otwórz stragan”. Na pasku: gwiazdki, monety, „Stali klienci”, „Rozbudowa”, „?”.
 - **Klient:** postać 128 px z imieniem, za nią kolejka; dymek 556×100 z głośnikiem 56×56, pod nim pasek cierpliwości
   z podpisem (zielony, żółty poniżej połowy, czerwony poniżej 20%).
@@ -589,4 +590,5 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Szkoła na mapie i ekran 16 lekcji; z „Jak grać?” znika przycisk „this / that” | lekcji pod „Jak grać?” nie dało się znaleźć (W-155) |
 | 2026-12-25 | Wiersz „Muzyka” w „Ustawieniach”, wiersze 44 px zamiast 48 px | muzyka na ekranie głównym ma osobny wyłącznik (W-153) |
 | 2026-12-25 | Wiersz „Głośność muzyki” z „-”, poziomem i „+” zamiast „Muzyka” wł./wył. | gracz sam dobiera głośność (W-154) |
+| 2026-12-25 | Poranek bazaru: okienko na towar na każdej karteczce, licznik „z 3” zamiast „z 6” | nie było wiadomo, co zaznaczyć (W-159) |
 | 2026-12-25 | Napis „Dotknij, aby zacząć” (ramka 620×96) na przyciemnionej mapie po uruchomieniu gry | bez pierwszego dotknięcia iPhone nie gra muzyki (W-158) |

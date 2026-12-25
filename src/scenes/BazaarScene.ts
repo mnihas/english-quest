@@ -9,9 +9,13 @@ import {
   createTally,
   giveItem,
   handOver,
+  isPicked,
+  nextNote,
   numberWordId,
+  packStall,
   patienceSeconds,
   payment,
+  pickGood,
   practicedWords,
   sayHaveNot,
   startService,
@@ -21,6 +25,7 @@ import {
   type DayTally,
   type MarketDay,
   type Morning,
+  type MorningPicks,
   type Payment,
   type PriceRound,
   type Service,
@@ -100,7 +105,9 @@ export class BazaarScene extends Phaser.Scene {
   private rng!: Rng;
   private phase: Phase = 'morning';
   private morning!: Morning;
-  private packed: number[] = [];
+  private picks: MorningPicks = [];
+  /** Karteczka, dla której gracz teraz wybiera towar. */
+  private note = 0;
   private day: MarketDay | null = null;
   private index = 0;
   private service: Service | null = null;
@@ -281,25 +288,30 @@ export class BazaarScene extends Phaser.Scene {
     this.day = null;
     this.service = null;
     this.morning = createMorning(this.context());
-    this.packed = [];
+    this.picks = this.morning.notes.map(() => null);
+    this.note = 0;
     this.setPhase('morning');
   }
 
-  private togglePacked(index: number): void {
-    if (this.packed.includes(index)) {
-      this.packed = this.packed.filter((item) => item !== index);
-    } else if (this.packed.length < BAZAAR_DATA.pack) {
-      this.packed = [...this.packed, index];
-    } else {
-      return;
-    }
+  private pickForNote(index: number): void {
+    this.picks = pickGood(this.picks, this.note, index);
+    this.note = nextNote(this.picks, this.note);
     playSfx(this, 'hitDull');
     this.dirty = true;
   }
 
+  /** Dotknięcie karteczki czyta ją na głos i wybiera klienta. */
+  private selectNote(index: number): void {
+    this.note = index;
+    this.dirty = true;
+    if (!isMuted()) speakEnglish(this.morning.notes[index]!.text);
+  }
+
   private openStall(): void {
+    if (!isPicked(this.picks)) return;
     this.achievementBanner.hide();
-    this.day = createDay(this.context(), this.morning, this.packed);
+    const context = this.context();
+    this.day = createDay(context, this.morning, packStall(context, this.morning, this.picks));
     this.tally = createTally();
     this.newRegulars = [];
     this.index = 0;
@@ -597,7 +609,8 @@ export class BazaarScene extends Phaser.Scene {
       this.frame,
       {
         morning: this.morning,
-        packed: this.packed,
+        picks: this.picks,
+        note: this.note,
         bazaar: this.save.bazaar,
         coins: this.save.coins,
       },
@@ -609,11 +622,11 @@ export class BazaarScene extends Phaser.Scene {
           this.shop.open();
           this.dirty = true;
         }),
-        onToggle: (index) => {
-          if (this.canTap()) this.togglePacked(index);
+        onPick: (index) => {
+          if (this.canTap()) this.pickForNote(index);
         },
-        onRead: (note) => {
-          if (this.canTap() && !isMuted()) speakEnglish(note);
+        onNote: (index) => {
+          if (this.canTap()) this.selectNote(index);
         },
         onOpen: this.tapped(() => this.openStall()),
       },

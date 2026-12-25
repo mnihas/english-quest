@@ -1,5 +1,14 @@
-import type { DayTally, MarketDay, Morning, Payment, PriceRound, Service, ShelfItem } from '../systems/bazaar';
-import { isHinted, sameItem } from '../systems/bazaar';
+import type {
+  DayTally,
+  MarketDay,
+  Morning,
+  MorningPicks,
+  Payment,
+  PriceRound,
+  Service,
+  ShelfItem,
+} from '../systems/bazaar';
+import { isHinted, isPicked, sameItem } from '../systems/bazaar';
 import type { Regular } from '../systems/bazaarData';
 import {
   BUBBLE,
@@ -371,7 +380,9 @@ export function drawPaid(
 
 export interface MorningState {
   readonly morning: Morning;
-  readonly packed: readonly number[];
+  readonly picks: MorningPicks;
+  /** Karteczka, dla której gracz teraz wybiera. */
+  readonly note: number;
   readonly bazaar: BazaarSave;
   readonly coins: number;
 }
@@ -381,8 +392,8 @@ export interface MorningHandlers {
   onHelp: () => void;
   onRegulars: () => void;
   onShop: () => void;
-  onToggle: (index: number) => void;
-  onRead: (note: string) => void;
+  onPick: (index: number) => void;
+  onNote: (index: number) => void;
   onOpen: () => void;
 }
 
@@ -393,11 +404,11 @@ function drawTitle(sketch: Sketch, frame: HarbourFrame, title: string, onBack: (
   sketch.text(left + 84, top + 10, 330, 56, title, { size: 24, color: GOLD, title: true });
 }
 
-/** Poranek (W-145): karteczki klientów i pakowanie straganu. */
+/** Poranek (W-145, W-159): trzy karteczki i po jednym towarze dla każdej. */
 export function drawMorning(
   sketch: Sketch,
   frame: HarbourFrame,
-  { morning, packed, bazaar, coins }: MorningState,
+  { morning, picks, note: active, bazaar, coins }: MorningState,
   handlers: MorningHandlers,
 ): void {
   const { x, y, left, right, top } = frame;
@@ -412,17 +423,35 @@ export function drawMorning(
   sketch.text(x + 30, y + 84, 336, 36, text('bazaar.notes'), { size: 28, color: '#fff6e4', align: 'center' });
   morning.notes.forEach(({ regular, text: note }, index) => {
     const at = y + 124 + index * 128;
-    sketch.box(x + 34, at, 328, 120, { fill: CREAM, stroke: EDGE });
+    const pick = picks[index] ?? null;
+    const current = index === active;
+    sketch.box(x + 34, at, 328, 120, {
+      fill: CREAM,
+      stroke: current ? ACCENT : EDGE,
+      strokeWidth: current ? 6 : 3,
+    });
     drawPerson(sketch, regular, x + 76, at + 46, 4);
     sketch.text(x + 38, at + 84, 80, 28, regular.name, { size: 21, color: INK, align: 'center' });
     sketch
-      .text(x + 122, at + 4, 234, 112, note, { size: 26, color: INK, wrap: true })
-      .setLineSpacing(-4);
-    sketch.tap(x + 34, at, 328, 120, () => handlers.onRead(note));
+      .text(x + 120, at + 4, 162, 112, note, { size: 24, color: INK, wrap: true })
+      .setLineSpacing(-5);
+    // Okienko na towar: widać, że każdy klient dostaje jedną rzecz.
+    sketch.box(x + 286, at + 26, 68, 68, {
+      fill: pick === null ? 0xe8d6b8 : 0x3b3050,
+      stroke: current || pick !== null ? 0xc8962e : 0xa98f6a,
+      strokeWidth: 4,
+      radius: 8,
+    });
+    if (pick === null) {
+      sketch.text(x + 290, at + 28, 60, 62, '?', { size: 40, color: '#8a6a44', align: 'center' });
+    } else {
+      drawGood(sketch, morning.offered[pick]!, x + 320, at + 60, 3.5);
+    }
+    sketch.tap(x + 34, at, 328, 120, () => handlers.onNote(index));
   });
 
-  sketch.text(x + 396, y + 76, 400, 32, text('bazaar.pack'), { size: 28 });
-  sketch.text(x + 806, y + 76, 130, 32, text('bazaar.packed', { n: packed.length, all: BAZAAR_DATA.pack }), {
+  sketch.text(x + 396, y + 76, 400, 32, text('bazaar.pack', { name: morning.notes[active]!.regular.name }), { size: 28 });
+  sketch.text(x + 806, y + 76, 130, 32, text('bazaar.packed', { n: picks.filter((pick) => pick !== null).length, all: picks.length }), {
     size: 28,
     color: GOLD,
     align: 'right',
@@ -430,7 +459,7 @@ export function drawMorning(
   const places = offerPlaces(morning.offered.length);
   morning.offered.forEach((item, index) => {
     const place = places[index]!;
-    const chosen = packed.includes(index);
+    const chosen = picks.includes(index);
     sketch.box(x + place.x, y + place.y, place.width, place.height, {
       fill: chosen ? 0x3b3050 : 0x1c1830,
       stroke: chosen ? ACCENT : EMPTY,
@@ -449,11 +478,11 @@ export function drawMorning(
         .lineBetween(boxLeft + 5, boxTop + 12, boxLeft + 10, boxTop + 18)
         .lineBetween(boxLeft + 10, boxTop + 18, boxLeft + 19, boxTop + 6);
     }
-    sketch.tap(x + place.x, y + place.y, place.width, place.height, () => handlers.onToggle(index));
+    sketch.tap(x + place.x, y + place.y, place.width, place.height, () => handlers.onPick(index));
   });
 
   sketch.text(x + 396, y + 430, 220, 84, text('bazaar.packHint'), { size: 22, color: NOTE, wrap: true });
-  if (packed.length === BAZAAR_DATA.pack) {
+  if (isPicked(picks)) {
     sketch.gold(x + 636, y + 438, 300, 72, text('bazaar.open'), handlers.onOpen);
   } else {
     sketch.box(x + 636, y + 438, 300, 72, { fill: 0x2a2545, stroke: EMPTY, radius: 10 });
