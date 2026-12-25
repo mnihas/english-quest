@@ -15,12 +15,12 @@ import {
 import { VISITOR_ART_SIZE, VISITOR_HATS, paintVisitor } from '../src/systems/visitorArt';
 
 describe('Czekuś (W-167)', () => {
-  it('pojawia się mniej więcej raz na sześć wejść', () => {
+  it('pojawia się mniej więcej raz na dwa wejścia (W-171)', () => {
     const rng = createRng(7);
     let visits = 0;
     for (let i = 0; i < 6000; i += 1) if (isVisitorHere(rng)) visits += 1;
-    expect(visits).toBeGreaterThan(850);
-    expect(visits).toBeLessThan(1150);
+    expect(visits).toBeGreaterThan(2850);
+    expect(visits).toBeLessThan(3150);
   });
 
   it('w minigrze wygląda tak często, jak mówią dane (W-169)', () => {
