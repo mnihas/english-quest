@@ -25,12 +25,7 @@ import {
   type VisitorPlace,
 } from '../systems/visitor';
 import { VISITOR_ART_SIZE, paintVisitor } from '../systems/visitorArt';
-import {
-  emptyVoiceManifest,
-  getVoiceManifest,
-  voiceFileFor,
-  type VoiceManifest,
-} from '../systems/voices';
+import { getVoiceManifest, voiceFileFor } from '../systems/voices';
 import { localDateKey } from '../systems/wordStages';
 import { ensureArtTexture } from './artTextures';
 import { playSfx } from './sfxPlayer';
@@ -43,6 +38,8 @@ export const VISITOR_SIZE = VISITOR_ART_SIZE * ART_SCALE;
 const BLINK_MS = 160;
 const BUBBLE_MS = 4500;
 const TALK_CHECK_MS = 250;
+/** Ile czekamy na listę nagrań, zanim odezwie się przeglądarka. */
+const MANIFEST_TIMEOUT_MS = 4000;
 const BUBBLE_DEPTH = 1000;
 const BUBBLE_PAD = 12;
 const BUBBLE_MARGIN = 8;
@@ -77,7 +74,6 @@ export class Visitor {
   private bubbleTimer: Phaser.Time.TimerEvent | null = null;
   private line: VisitorLine | null = null;
   private readonly voice: VoiceFilePlayer;
-  private manifest: VoiceManifest = emptyVoiceManifest();
   /** Numer wypowiedzi; po zmianie dalszy ciąg poprzedniej jest pomijany. */
   private speechTurn = 0;
   private talking = false;
@@ -117,9 +113,6 @@ export class Visitor {
       ease: 'Sine.easeInOut',
     });
     this.voice = new VoiceFilePlayer(scene);
-    void getVoiceManifest(voiceManifestUrl()).then((manifest) => {
-      this.manifest = manifest;
-    });
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.keepQuiet, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       scene.events.off(Phaser.Scenes.Events.UPDATE, this.keepQuiet, this);
@@ -198,9 +191,18 @@ export class Visitor {
       else speakPolish(line.pl);
     };
     const key = visitorVoiceKey(this.options.place, line, lang);
-    const file = voiceFileFor(this.manifest, { key, lang });
-    if (file === null) fallback();
-    else this.voice.play(file, isCurrent, fallback, finish);
+    // Lista nagrań może się jeszcze pobierać, gdy Czekuś odzywa się pierwszy raz.
+    let started = false;
+    const start = (file: string | null): void => {
+      if (started || !isCurrent()) return;
+      started = true;
+      if (file === null) fallback();
+      else this.voice.play(file, isCurrent, fallback, finish);
+    };
+    void getVoiceManifest(voiceManifestUrl()).then((manifest) =>
+      start(voiceFileFor(manifest, { key, lang })),
+    );
+    this.scene.time.delayedCall(MANIFEST_TIMEOUT_MS, () => start(null));
   }
 
   private stopVoice(): void {

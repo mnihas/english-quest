@@ -202,3 +202,4 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.90 Nagrody i czapki za spotkania z Czekusiem: `visitor.ts`, `visitorArt.ts`, `visitor.json`. → W-168
 - [x] 2.91 Czekuś w kopalni, kuźni, na bazarze i w Szkole: `visitorPeek.ts`, `visitor.json`. → W-169
 - [x] 2.92 Nagrany głos Czekusia: `generate-voices.mjs`, `voiceFilePlayer.ts`, `visitor.ts`. → W-170
+- [x] 2.93 Czekuś czeka na listę nagrań zamiast od razu mówić syntezatorem: `visitor.ts`, `visitorPeek.ts`. → W-170
