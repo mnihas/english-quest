@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-25
 
+- **Czekuś nigdy nie mówi syntezatorem** (W-172): bez wczytanego nagrania zostaje sam dymek. *Powód:* kobiecy głos
+  z telefonu nie pasuje do postaci (Michał).
 - **Czekuś pojawia się częściej** (W-171): na mapie, arenie i w przystani raz na 2 wejścia zamiast raz na 6, w minigrach
   też częściej. *Powód:* Michał prawie go nie spotykał.
 - **Czekuś ma nagrany głos, komiczny i nosowy** (W-170). *Powód:* wybór Michała z czterech próbek. Głos i dymek są

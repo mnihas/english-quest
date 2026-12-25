@@ -66,9 +66,12 @@ export function updateMenuMusic(scene: Phaser.Scene): void {
   }
 
   if (!scene.cache.audio.exists(MUSIC_KEY)) {
-    if (scene.load.isLoading()) return;
+    // W tle mogą się już wczytywać zdania Czekusia, więc pilnujemy tylko samej muzyki.
+    const loaded = `filecomplete-audio-${MUSIC_KEY}`;
+    if (scene.load.isLoading() && scene.load.listenerCount(loaded) > 0) return;
+    scene.load.off(loaded);
     scene.load.audio(MUSIC_KEY, assetUrl(MUSIC_SOURCE));
-    scene.load.once(`filecomplete-audio-${MUSIC_KEY}`, () => updateMenuMusic(scene));
+    scene.load.once(loaded, () => updateMenuMusic(scene));
     scene.load.start();
     return;
   }

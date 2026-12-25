@@ -1,17 +1,11 @@
 import Phaser from 'phaser';
-import { voiceManifestUrl } from '../systems/assets';
+import { voiceAudioKey, voiceFileUrl } from '../systems/assets';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { createRng, type Rng } from '../systems/rng';
 import type { SaveData } from '../systems/save';
 import { getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
-import {
-  cancelSpeech,
-  getSpeechCount,
-  isSpeechSupported,
-  speakEnglish,
-  speakPolish,
-} from '../systems/speech';
+import { cancelSpeech, getSpeechCount, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import {
   isVisitorHere,
@@ -19,13 +13,13 @@ import {
   meetVisitor,
   meetingsToPrize,
   visitorHat,
-  visitorVoiceKey,
+  visitorVoiceFile,
+  VISITOR_DATA,
   type VisitorLine,
   type VisitorMeeting,
   type VisitorPlace,
 } from '../systems/visitor';
 import { VISITOR_ART_SIZE, paintVisitor } from '../systems/visitorArt';
-import { getVoiceManifest, voiceFileFor } from '../systems/voices';
 import { localDateKey } from '../systems/wordStages';
 import { ensureArtTexture } from './artTextures';
 import { playSfx } from './sfxPlayer';
@@ -38,8 +32,6 @@ export const VISITOR_SIZE = VISITOR_ART_SIZE * ART_SCALE;
 const BLINK_MS = 160;
 const BUBBLE_MS = 4500;
 const TALK_CHECK_MS = 250;
-/** Ile czekamy na listę nagrań, zanim odezwie się przeglądarka. */
-const MANIFEST_TIMEOUT_MS = 4000;
 const BUBBLE_DEPTH = 1000;
 const BUBBLE_PAD = 12;
 const BUBBLE_MARGIN = 8;
@@ -65,6 +57,17 @@ export interface VisitorOptions {
   readonly setSave: (save: SaveData) => void;
 }
 
+/** Pobiera zdania z tego miejsca z góry, żeby pierwsze nie czekało na internet (W-172). */
+export function preloadVisitorVoice(scene: Phaser.Scene, place: VisitorPlace): void {
+  if (scene.sound instanceof Phaser.Sound.NoAudioSoundManager) return;
+  for (const line of VISITOR_DATA.lines[place]) {
+    const file = visitorVoiceFile(place, line, getEnemyLineLang());
+    const key = voiceAudioKey(file);
+    if (!scene.cache.audio.exists(key)) scene.load.audio(key, voiceFileUrl(file));
+  }
+  scene.load.start();
+}
+
 /** Czekuś na ekranie gry (W-167): mruga, a dotknięty pokazuje dymek ze zdaniem. */
 export class Visitor {
   private readonly image: Phaser.GameObjects.Image;
@@ -83,7 +86,9 @@ export class Visitor {
   /** Losuje, czy Czekuś dziś tu siedzi; własny los nie zmienia ziarna walki. */
   static maybe(scene: Phaser.Scene, options: VisitorOptions): Visitor | null {
     const rng = createRng(Date.now() >>> 0);
-    return isVisitorHere(rng) ? new Visitor(scene, options, rng) : null;
+    if (!isVisitorHere(rng)) return null;
+    preloadVisitorVoice(scene, options.place);
+    return new Visitor(scene, options, rng);
   }
 
   constructor(
@@ -172,12 +177,11 @@ export class Visitor {
     this.say(this.line);
   }
 
-  /** Puszcza nagranie (W-170); gdy go brak, mówi przeglądarka. */
+  /** Puszcza nagranie (W-170); gdy się nie wczyta, zostaje sam dymek, nigdy syntezator (W-172). */
   private say(line: VisitorLine): void {
     this.stopVoice();
     if (isMuted()) return;
     if (isSpeechSupported()) cancelSpeech();
-    const lang = getEnemyLineLang();
     const turn = this.speechTurn;
     this.speechCount = getSpeechCount();
     this.talking = true;
@@ -185,24 +189,8 @@ export class Visitor {
     const finish = (): void => {
       if (isCurrent()) this.talking = false;
     };
-    const fallback = (): void => {
-      finish();
-      if (lang === 'en') speakEnglish(line.en);
-      else speakPolish(line.pl);
-    };
-    const key = visitorVoiceKey(this.options.place, line, lang);
-    // Lista nagrań może się jeszcze pobierać, gdy Czekuś odzywa się pierwszy raz.
-    let started = false;
-    const start = (file: string | null): void => {
-      if (started || !isCurrent()) return;
-      started = true;
-      if (file === null) fallback();
-      else this.voice.play(file, isCurrent, fallback, finish);
-    };
-    void getVoiceManifest(voiceManifestUrl()).then((manifest) =>
-      start(voiceFileFor(manifest, { key, lang })),
-    );
-    this.scene.time.delayedCall(MANIFEST_TIMEOUT_MS, () => start(null));
+    const file = visitorVoiceFile(this.options.place, line, getEnemyLineLang());
+    this.voice.play(file, isCurrent, finish, finish);
   }
 
   private stopVoice(): void {

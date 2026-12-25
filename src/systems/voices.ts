@@ -5,7 +5,7 @@
  * `<wróg>/cry-<numer>` / `<wróg>/cry-pl-<numer>` (okrzyk EN / PL),
  * `<wróg>/hit-<numer>` / `<wróg>/hit-en-<numer>` (kwestia PL / EN)
  * albo `<wróg>/taunt-<numer>` / `<wróg>/taunt-en-<numer>` (przechwałka PL / EN);
- * wartość podaje plik MP3 i język. Kluczami Czekusia zajmuje się `visitorVoiceKey`.
+ * wartość podaje plik MP3 i język. Kluczami Czekusia zajmuje się `visitorVoiceFile`.
  *
  * Moduł jest czysty (bez Phasera): sprawdza manifest, składa listę kwestii
  * wroga razem z tłumaczeniem i losuje następną. Scena walki tylko odtwarza

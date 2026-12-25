@@ -204,3 +204,4 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.92 Nagrany głos Czekusia: `generate-voices.mjs`, `voiceFilePlayer.ts`, `visitor.ts`. → W-170
 - [x] 2.93 Czekuś czeka na listę nagrań zamiast od razu mówić syntezatorem: `visitor.ts`, `visitorPeek.ts`. → W-170
 - [x] 2.94 Czekuś pojawia się częściej: `visitor.json`. → W-171
+- [x] 2.95 Czekuś bez syntezatora, nagrania pobierane z góry: `visitor.ts`, `visitorPeek.ts`. → W-172
