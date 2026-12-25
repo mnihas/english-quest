@@ -29,6 +29,7 @@ Zasady:
 | K-19 | 2026-12-23 | W-113 (drzewa na mapie) | Jedno drzewo `smallGold` z `worldTrees.json` (x 272, y 52) stoi prawą krawędzią na zboczu góry (punkt stopy x 284, y 52 leży na pomalowanej górze), choć wymaganie mówi „poza górą”. Pozycji nie zmieniałem, bo zadanie 2.46 zabraniało zmieniać układ. | Zostać przy obecnym układzie, jeśli drzewo na tle szczytu wygląda dobrze, albo przesunąć ten jeden wpis o kilka pikseli w lewo w `worldTrees.json`. |
 | K-20 | 2026-12-24 | W-117 (słówka) | Przy doborze słówek rozdziałów 0–2 i 4–8 korzystano z zewnętrznej listy, więc przed szerszym udostępnieniem gry trzeba go przejrzeć (W-75). Od W-121 gra i `SLOWNICTWO.md` mają te same słówka (np. „sweater” zamiast „jumper”). | Przejrzeć i ułożyć dobór słówek po swojemu, według tematów poziomu A1; poprawić `words.json`. |
 | K-21 | 2026-12-24 | W-146–W-148 (bazar) | Cierpliwość 25 s, napiwki, ceny rozbudowy i 6 wizyt na stałego klienta są z symulacji, a nie z gry z graczem. Liczby są w `src/data/bazaar.json`. | Zagrać kilka dni i w razie potrzeby zmienić same liczby w tym pliku. |
+| K-22 | 2026-12-25 | W-167–W-169 (Czekuś) | Częstość (raz na 6 wejść), 5 rudy dziennie i progi nagród (3, 7, 12, 20 spotkań) są z wyliczenia, a nie z gry z graczem. Częstość w minigrach (`peekOneIn`) też. | Sprawdzić w grze, czy nie pojawia się za rzadko; zmienić same liczby w `src/data/visitor.json`. |
 
 ## Zamknięte
 

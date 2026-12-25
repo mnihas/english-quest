@@ -70,6 +70,7 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { updateTextResolution } from '../ui/textResolution';
+import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
 const BACKGROUND = 0x1a1220;
@@ -113,6 +114,7 @@ export class ForgeScene extends Phaser.Scene {
   private result: ForgeResult | null = null;
 
   private backdrop!: ForgeBackdrop;
+  private peek!: VisitorPeek;
   private view!: Phaser.GameObjects.Container;
   private tutorial!: ForgeTutorial;
   private workshop!: ForgeWorkshop;
@@ -153,6 +155,11 @@ export class ForgeScene extends Phaser.Scene {
 
     this.backdrop = new ForgeBackdrop(this);
     this.view = this.add.container(0, 0).setDepth(10);
+    this.peek = new VisitorPeek(this, {
+      place: 'forge',
+      getSave: () => this.save,
+      setSave: (save) => this.setSave(save),
+    });
     this.tutorial = new ForgeTutorial(this, () => this.closeTutorial());
     this.workshop = new ForgeWorkshop(this, {
       getForge: () => this.save.forge,
@@ -237,6 +244,7 @@ export class ForgeScene extends Phaser.Scene {
 
   private showAlbum(): void {
     this.achievementBanner.hide();
+    this.peek.leave();
     this.token += 1;
     cancelSpeech();
     this.phase = 'album';
@@ -324,6 +332,7 @@ export class ForgeScene extends Phaser.Scene {
     });
     this.token += 1;
     this.achievementBanner.hide();
+    this.peek.leave();
     this.selectedId = cardId;
     this.result = null;
     this.busy = false;
@@ -445,6 +454,8 @@ export class ForgeScene extends Phaser.Scene {
     const next = forging.sentences[forging.results.length];
     if (next === undefined) {
       this.phase = 'quench';
+      // Hartowanie jest bez czasu, więc Czekuś może zagadać (W-169).
+      this.peek.maybeShow();
     } else {
       forging.round = this.makeRound(next, forging.target);
       forging.glow = false;
@@ -458,6 +469,7 @@ export class ForgeScene extends Phaser.Scene {
     const { forging } = this;
     if (forging === null || this.phase !== 'quench' || !this.canTap()) return;
     const { quench } = forging;
+    this.peek.leave();
     const right = quench.answers[index] === quench.sentence.answer;
     this.busy = true;
     forging.chosen = index;
@@ -503,6 +515,7 @@ export class ForgeScene extends Phaser.Scene {
       canContinue: this.offerFor(card.id).blockedBy === null,
     };
     this.phase = 'result';
+    this.peek.maybeShow();
     this.busy = false;
     this.readyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
     this.dirty = true;

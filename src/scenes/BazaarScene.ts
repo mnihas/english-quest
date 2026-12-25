@@ -75,6 +75,7 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { updateTextResolution } from '../ui/textResolution';
+import { VisitorPeek } from '../ui/visitorPeek';
 
 const BACKGROUND = 0x8a5236;
 /** Pożegnanie widać co najmniej tyle, także przy wyciszonym dźwięku. */
@@ -126,6 +127,7 @@ export class BazaarScene extends Phaser.Scene {
 
   private frame!: HarbourFrame;
   private backdrop!: BazaarBackdrop;
+  private peek!: VisitorPeek;
   private view!: Phaser.GameObjects.Container;
   private tutorial!: BazaarTutorial;
   private shop!: BazaarShop;
@@ -153,6 +155,11 @@ export class BazaarScene extends Phaser.Scene {
 
     this.backdrop = new BazaarBackdrop(this);
     this.view = this.add.container(0, 0).setDepth(10);
+    this.peek = new VisitorPeek(this, {
+      place: 'bazaar',
+      getSave: () => this.save,
+      setSave: (save) => this.setSave(save),
+    });
     this.tutorial = new BazaarTutorial(this, () => this.closeTutorial());
     this.shop = new BazaarShop(this, {
       getBazaar: () => this.save.bazaar,
@@ -233,6 +240,7 @@ export class BazaarScene extends Phaser.Scene {
   }
 
   private setPhase(phase: Phase): void {
+    this.peek.leave();
     this.phase = phase;
     this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
     this.dirty = true;
@@ -487,7 +495,10 @@ export class BazaarScene extends Phaser.Scene {
       return;
     }
     this.setPhase('paid');
-    this.say('Here you are. Thank you!');
+    // Cierpliwość już się nie liczy, więc Czekuś nikomu nie przeszkadza (W-169).
+    this.say('Here you are. Thank you!', () => {
+      if (!this.isOverlayOpen()) this.peek.maybeShow();
+    });
   }
 
   private askExtra(): void {

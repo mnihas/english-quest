@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "oneIn": 6,
+  "peekOneIn": { "mine": 8, "forge": 3, "bazaar": 8, "school": 4 },
+  "giftOre": 5,
+  "prizes": [
+    { "meetings": 3, "hat": "blue", "ore": 20, "coins": 0 },
+    { "meetings": 7, "hat": "green", "ore": 0, "coins": 60 },
+    { "meetings": 12, "hat": "purple", "ore": 50, "coins": 0 },
+    { "meetings": 20, "hat": "crown", "ore": 100, "coins": 100 }
+  ],
+  "lines": {
+    "map": [
+      { "en": "Hi! I'm Mr Wait.", "pl": "Cześć! Jestem Czekuś." },
+      { "en": "I'm waiting.", "pl": "Czekam." },
+      { "en": "Take your time.", "pl": "Nie spiesz się." },
+      { "en": "I'm not sleeping. I'm waiting!", "pl": "Nie śpię. Czekam!" }
+    ],
+    "arena": [
+      { "en": "Good luck!", "pl": "Powodzenia!" },
+      { "en": "You can do it!", "pl": "Dasz radę!" },
+      { "en": "I'm waiting for you.", "pl": "Czekam na ciebie." },
+      { "en": "You fight, I eat popcorn!", "pl": "Ty walczysz, ja jem popcorn!" }
+    ],
+    "harbour": [
+      { "en": "I'm waiting for a fish.", "pl": "Czekam na rybę." },
+      { "en": "I'm sleepy.", "pl": "Chce mi się spać." },
+      { "en": "What a nice day!", "pl": "Jaki ładny dzień!" },
+      { "en": "The fish are waiting too.", "pl": "Ryby też czekają." }
+    ],
+    "mine": [
+      { "en": "I like rocks. They wait too!", "pl": "Lubię skały. Też czekają!" },
+      { "en": "It's dark. Is it Monday?", "pl": "Ciemno tu. Czy to poniedziałek?" },
+      { "en": "You work. I watch. Good team!", "pl": "Ty pracujesz. Ja patrzę. Dobra drużyna!" },
+      { "en": "Is there pizza down there?", "pl": "Czy tam na dole jest pizza?" }
+    ],
+    "forge": [
+      { "en": "It's hot! Where is my ice cream?", "pl": "Gorąco! Gdzie są moje lody?" },
+      { "en": "Nice hammer! Can you open my juice?", "pl": "Ładny młot! Otworzysz mi sok?" },
+      { "en": "I'm not slow. I'm on holiday!", "pl": "Nie jestem powolny. Jestem na wakacjach!" }
+    ],
+    "bazaar": [
+      { "en": "One banana for me, one for my belly!", "pl": "Jeden banan dla mnie, jeden dla brzucha!" },
+      { "en": "I haven't got money. I've got a big nose!", "pl": "Nie mam pieniędzy. Mam duży nos!" },
+      { "en": "I love queues!", "pl": "Uwielbiam kolejki!" }
+    ],
+    "school": [
+      { "en": "My fish has got my homework!", "pl": "Moja ryba ma moje zadanie domowe!" },
+      { "en": "Two and two is pizza!", "pl": "Dwa i dwa to pizza!" },
+      { "en": "I can sleep with open eyes. Look!", "pl": "Umiem spać z otwartymi oczami. Patrz!" }
+    ]
+  }
+}

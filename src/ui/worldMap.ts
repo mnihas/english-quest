@@ -20,6 +20,8 @@ const SHEET_COLUMNS = 12;
 const WALK_MS = 520;
 /** Rybak na mapie: postać z paczki Tiny Dungeon. */
 const FISHER_FRAME = 100;
+/** Czekuś siedzi między Szkołą a kuźnią (W-167). */
+const VISITOR_SPOT = { x: 274, y: WORLD_GROUND_Y - 1 };
 const HERO_HOME = { x: 161, y: WORLD_GROUND_Y - 2 };
 
 /** Litery „ABC” na tabliczce Szkoły. */
@@ -118,6 +120,14 @@ export class WorldMap {
     const share = span > 0 ? (screenCenter - left.center) / span : 0;
     const offset = left.offset + (right.offset - left.offset) * share;
     this.root.setPosition(Math.round(offset), Math.round(cardTop - WORLD_ANCHOR_Y * ART_SCALE));
+  }
+
+  /** Miejsce Czekusia w pikselach ekranu; zmienia się z przesunięciem mapy. */
+  visitorSpot(): { x: number; y: number } {
+    return {
+      x: this.root.x + VISITOR_SPOT.x * ART_SCALE,
+      y: this.root.y + VISITOR_SPOT.y * ART_SCALE,
+    };
   }
 
   /** Bohater podbiega do wejścia, potem gra się zaczyna. */

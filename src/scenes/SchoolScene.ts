@@ -23,6 +23,7 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { updateTextResolution } from '../ui/textResolution';
+import { VisitorPeek } from '../ui/visitorPeek';
 
 const BACKGROUND = 0x14121f;
 const STAR_ON = 0xffd166;
@@ -36,6 +37,7 @@ export class SchoolScene extends Phaser.Scene {
   private save!: SaveData;
   private view!: Phaser.GameObjects.Container;
   private lesson!: GrammarLesson;
+  private peek!: VisitorPeek;
 
   constructor() {
     super('School');
@@ -45,14 +47,24 @@ export class SchoolScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(BACKGROUND);
     this.save = loadSave();
     this.view = this.add.container(0, 0);
+    this.peek = new VisitorPeek(this, {
+      place: 'school',
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
     this.lesson = new GrammarLesson(this, {
       onFinish: (id, clean) => this.finish(id, clean),
       onClose: () => {
         this.lesson.close();
         this.redraw();
+        this.peek.maybeShow();
       },
     });
     this.redraw();
+    this.peek.maybeShow();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.redraw, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.redraw, this);
@@ -70,6 +82,7 @@ export class SchoolScene extends Phaser.Scene {
 
   private openLesson(lesson: Lesson): void {
     if (this.lesson.isOpen()) return;
+    this.peek.leave();
     this.lesson.open(lesson.id);
     this.lesson.layout(this.scale.width, this.scale.height, readSafeAreaInsets());
   }

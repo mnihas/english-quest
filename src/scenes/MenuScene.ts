@@ -9,7 +9,7 @@ import { fishAlbumProgress } from '../systems/harbourSave';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
 import { mineForChapter } from '../systems/mine';
 import type { Medal } from '../systems/mine';
-import { loadSave } from '../systems/save';
+import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { schoolProgress } from '../systems/school';
 import { getChapter } from '../systems/settings';
@@ -29,6 +29,7 @@ import { StartPrompt } from '../ui/startPrompt';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
+import { Visitor } from '../ui/visitor';
 import { WorldMap } from '../ui/worldMap';
 
 const GEAR_SIZE = 56;
@@ -62,6 +63,7 @@ const GAME_SCENES: Readonly<Record<string, string>> = {
  */
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
+  private visitor: Visitor | null = null;
   private topBarPanel!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
   private mastered!: Phaser.GameObjects.Text;
@@ -96,6 +98,17 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
 
     this.worldMap = new WorldMap(this);
+    this.visitor = Visitor.maybe(this, {
+      place: 'map',
+      // Nad polami gier, bo ich pole dotyku sięga aż na budynki.
+      depth: 11,
+      canTalk: () => !this.isBusy() && this.drag?.moved !== true,
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
     this.topBarPanel = this.add.graphics().setDepth(9);
     this.title = crispText(this, 0, 0, text('app.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'left',
@@ -339,6 +352,8 @@ export class MenuScene extends Phaser.Scene {
       l.cards[0]?.y ?? l.height / 2,
       (l.safeLeft + l.safeRight) / 2,
     );
+    const spot = this.worldMap.visitorSpot();
+    this.visitor?.setPosition(spot.x, spot.y);
     this.cards.forEach((card, index) => {
       const place = l.cards[index]!;
       card.setRect(place.x - this.scroll, place.y, place.width, place.height);
