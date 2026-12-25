@@ -49,6 +49,16 @@ Zasady:
 - Hosting: GitHub Pages, wdrożenie przez GitHub Actions po każdym pushu na `main`.
 - Testy logiki: Vitest. Bez dodatkowych bibliotek bez pytania użytkownika.
 
+## Biblioteki npm
+
+- Do instalacji używaj `npm ci`. `npm install <nazwa>` i `npm update` tylko za zgodą użytkownika.
+- Zanim zaproponujesz bibliotekę, sprawdź, czy da się bez niej. Potem sprawdź w rejestrze (`npm view <nazwa>`), że
+  istnieje pod dokładnie tą nazwą, i podaj użytkownikowi adres jej repo, datę wydania i liczbę zależności. Nie zgaduj nazw.
+- Nie zmieniaj ani nie obchodź `.npmrc` (`ignore-scripts`, `min-release-age`), także opcjami w poleceniu. Gdy
+  biblioteka bez tego nie działa, zatrzymaj się i zapytaj.
+- Nie uruchamiaj `npm audit fix --force` ani `npx` z pakietem, którego nie ma w `package.json`.
+- Zmiana `package.json` i `package-lock.json` idzie w osobnym commicie z powodem w opisie.
+
 ## Środowisko
 
 - Pracujesz WYŁĄCZNIE w profilu Hermesa `english-quest` (uruchamianym przez `english-quest chat`).

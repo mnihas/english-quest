@@ -27,7 +27,7 @@ przesunąć, ale układ projektu powinien zostać ten sam.
 Polecenia, które warto znać (w `~/english-quest`):
 
 ```
-npm install          # pobierz zależności do node_modules/ (raz, i po zmianie package.json)
+npm ci               # pobierz zależności do node_modules/ (raz, i po zmianie package.json)
 npm run dev -- --host  # serwer deweloperski, gra pod http://localhost:5173
 npm test             # wszystkie testy Vitest
 npm run build        # sprawdzenie typów (tsc) + build do dist/
