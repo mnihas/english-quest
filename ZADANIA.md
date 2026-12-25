@@ -153,6 +153,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.74 Muzyka na ekranie głównym: `tools/make-music.mjs`, `music.ts`, `menuMusic.ts`, wiersz „Muzyka” w ustawieniach, testy. → W-153
 - [x] 2.75 Głośność muzyki w ustawieniach: `musicLevel` w `settings.ts`, `musicGain` w `music.ts`, „-” i „+” w `SettingsOverlay.ts`, testy. → W-154
 - [x] 2.80 Napis „Dotknij, aby zacząć” na mapie: `startPrompt.ts`, `MenuScene.ts`. → W-158
+- [x] 2.86 Poprawka: muzyka od razu z głośnością z ustawień, `menuMusic.ts`, test. → W-164
 
 ## Kuźnia bez stojaka
 
@@ -190,3 +191,9 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 Zrobił Claude na prośbę Michała (2026-12-25).
 
 - [x] 2.85 Tyle podkreśleń, ile znaków ma wyraz: `gap.ts`, `MineScene.ts`, `forgeWorkView.ts`, `grammarLesson.ts`, testy. → W-163
+
+## Drobne poprawki
+
+Zrobił Claude na prośbę Michała (2026-12-25).
+
+- [x] 2.87 Jeden grzyb na obrazku w lekcjach: `lessonTextures.ts`, `grammarLesson.ts`. → W-165

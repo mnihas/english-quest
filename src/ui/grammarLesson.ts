@@ -17,6 +17,7 @@ import { layoutLesson, layoutLessonAnswers, type LessonLayout } from '../systems
 import { getUiLang } from '../systems/settings';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
+import { singleMushroomTexture } from './lessonTextures';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 import type { SafeAreaInsets } from './safeArea';
@@ -28,8 +29,8 @@ const BACKDROP_DEPTH = 1600;
 const CONTENT_DEPTH = 1602;
 const BUTTON_DEPTH = 1603;
 
-/** Klatki arkuszy Kenney dla postaci i rzeczy w lekcjach. */
-const SPRITES: Record<LessonSprite, readonly [sheet: 'town' | 'dungeon', frame: number]> = {
+/** Klatki arkuszy Kenney dla postaci i rzeczy w lekcjach; grzyb ma własny obrazek (W-165). */
+const SPRITES: Record<Exclude<LessonSprite, 'mushroom'>, readonly [sheet: 'town' | 'dungeon', frame: number]> = {
   hero: ['dungeon', 85],
   man: ['dungeon', 86],
   smith: ['dungeon', 88],
@@ -43,11 +44,16 @@ const SPRITES: Record<LessonSprite, readonly [sheet: 'town' | 'dungeon', frame: 
   knight: ['dungeon', 96],
   sword: ['dungeon', 104],
   key: ['town', 117],
-  mushroom: ['town', 29],
   bomb: ['town', 105],
   hammer: ['dungeon', 117],
 };
 const TREE_FRAME = 28;
+
+function spriteTexture(scene: Phaser.Scene, sprite: LessonSprite): readonly [key: string, frame?: number] {
+  if (sprite === 'mushroom') return [singleMushroomTexture(scene)];
+  const [sheet, frame] = SPRITES[sprite];
+  return [TILE_SHEETS[sheet].key, frame];
+}
 
 const SENTENCE_SIZE = 40;
 const NOTE_SIZE = 26;
@@ -297,10 +303,10 @@ export class GrammarLesson {
       this.actors.delete(id);
     }
     for (const [id, item] of Object.entries(wanted)) {
-      const [sheet, frame] = SPRITES[item.sprite];
+      const [key, frame] = spriteTexture(this.scene, item.sprite);
       let actor = this.actors.get(id);
       if (actor === undefined) {
-        const image = this.scene.add.image(0, 0, TILE_SHEETS[sheet].key, frame).setOrigin(0.5, 1);
+        const image = this.scene.add.image(0, 0, key, frame).setOrigin(0.5, 1);
         const root = this.scene.add
           .container(item.x, -item.y, [image])
           .setScale(item.scale)
@@ -310,7 +316,7 @@ export class GrammarLesson {
         this.actors.set(id, actor);
         tweens.add({ targets: root, alpha: 1, duration: FADE_MS });
       } else {
-        actor.image.setTexture(TILE_SHEETS[sheet].key, frame);
+        actor.image.setTexture(key, frame);
         tweens.killTweensOf([actor.root, actor.image]);
         actor.root.setAlpha(1);
         actor.image.setPosition(0, 0).setAngle(0).setScale(1).setFlipX(false);

@@ -13,6 +13,17 @@ type MusicSound = Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound;
 /** Jeden utwór na całą grę: po powrocie na ekran główny gra dalej od tego samego miejsca. */
 let music: MusicSound | null = null;
 let fadeTimer: number | null = null;
+/**
+ * Ostatnio ustawiona głośność. Nie czytamy jej z `sound.volume`: przed pierwszym
+ * dotknięciem dźwięk w przeglądarce stoi i ta wartość to stale 1, więc muzyka
+ * ruszałaby na cały głos i dopiero potem cichła (W-164).
+ */
+let volume = 0;
+
+function setVolume(sound: MusicSound, value: number): void {
+  volume = value;
+  sound.setVolume(value);
+}
 
 /**
  * Zmienia głośność po trochu, żeby muzyka nie urywała się z trzaskiem. Liczy czas
@@ -20,14 +31,14 @@ let fadeTimer: number | null = null;
  */
 function fadeTo(sound: MusicSound, target: number, durationMs: number, onDone?: () => void): void {
   if (fadeTimer !== null) window.clearInterval(fadeTimer);
-  const step = (Math.abs(target - sound.volume) * FADE_STEP_MS) / durationMs;
+  const step = (Math.abs(target - volume) * FADE_STEP_MS) / durationMs;
   fadeTimer = window.setInterval(() => {
-    const distance = target - sound.volume;
+    const distance = target - volume;
     if (Math.abs(distance) > step) {
-      sound.setVolume(sound.volume + Math.sign(distance) * step);
+      setVolume(sound, volume + Math.sign(distance) * step);
       return;
     }
-    sound.setVolume(target);
+    setVolume(sound, target);
     if (fadeTimer !== null) window.clearInterval(fadeTimer);
     fadeTimer = null;
     onDone?.();
@@ -63,6 +74,7 @@ export function updateMenuMusic(scene: Phaser.Scene): void {
   }
 
   if (music === null) {
+    volume = 0;
     music = scene.sound.add(MUSIC_KEY) as MusicSound;
     music.addMarker({ name: MARKER, ...MUSIC_LOOP, config: { loop: true, volume: 0 } });
   }
