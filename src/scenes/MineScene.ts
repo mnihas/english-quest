@@ -52,6 +52,7 @@ import {
   lessonForGrammar,
   recordGrammarAnswer,
 } from '../systems/school';
+import { payKeyBonus } from '../systems/gameKeys';
 import { getChapter } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
@@ -773,6 +774,8 @@ export class MineScene extends Phaser.Scene {
     );
     this.settlement = settlement;
     this.setMine(settlement.mine);
+    const bonus = payKeyBonus(this.save, this.chapter, 'mine', 'ore', settlement.oreBanked);
+    this.save = bonus.save;
     const award = awardAchievements(
       { ...this.save, words: this.progress },
       localDateKey(new Date()),
@@ -780,13 +783,13 @@ export class MineScene extends Phaser.Scene {
     this.save = award.save;
     writeSave(this.save);
 
-    this.openSummary();
+    this.openSummary(bonus.amount);
     this.summaryPanel.showAward(award);
     // Czekuś tańczy po powrocie windą, a nie po zawale (W-175).
     if (!collapsed && this.run.deepestLevel > 0) this.dance.maybeShow(award);
   }
 
-  private openSummary(): void {
+  private openSummary(keyBonus: number): void {
     const { run, settlement } = this;
     if (run === null || settlement === null) return;
     this.holdPanel();
@@ -795,6 +798,7 @@ export class MineScene extends Phaser.Scene {
         collapsed: this.collapsed,
         reachedLevel: run.deepestLevel > 0 ? run.deepestLevel : null,
         oreBanked: settlement.oreBanked,
+        keyBonus,
         newRecord: settlement.newRecord,
         medalLabel: text(`menu.medal.${settlement.medal}`),
         goldWordsMissing: settlement.goldWordsMissing,

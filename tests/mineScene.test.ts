@@ -535,6 +535,19 @@ describe('kopalnia: samouczek (W-106)', () => {
   });
 });
 
+describe('kopalnia: premia za klucz (W-185)', () => {
+  it('pierwsza udana wyprawa daje rudę drugi raz i mówi o tym w podsumowaniu', () => {
+    const game = startMine(playerSave({ keyBonuses: [`${String(DEFAULT_CHAPTER)}:mine`] }));
+    hit(game);
+    const ore = game.run!.ore;
+    game.tap(ELEVATOR);
+    expect(ore).toBeGreaterThan(0);
+    expect(loadSave().keyBonuses).toEqual([]);
+    expect(loadSave().mine.ore).toBe(ore * 2);
+    expect(game.shownTexts().join('\n')).toContain(text('mine.summary.keyBonus', { n: ore }));
+  });
+});
+
 describe('kopalnia: warsztat (W-111)', () => {
   const rich = (): SaveData => playerSave({ mine: mineSave({ ore: 100 }) });
   const buy = (price: number): string => text('mine.workshop.buy', { cost: price });

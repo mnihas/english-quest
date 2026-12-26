@@ -206,6 +206,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
 - `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i przesuwanym rzędem pól gier.
 - `SchoolScene.ts`: Szkoła (W-155); gwiazdki i polecana lekcja w `systems/school.ts`, okienko lekcji w `ui/grammarLesson.ts`, treść w `data/lessons.json`.
+  Klucze do mini gier (W-184) i premie (W-185) liczy `systems/gameKeys.ts`, kłódkę rysuje `ui/padlock.ts`.
 - `MiniGameScene.ts`: wspólna część kuźni, przystani i bazaru (W-173): zapis, okienka, blokada dotyku, wyciszenie i odświeżanie ekranu. Nowa mini gra dziedziczy po niej i pisze tylko to, co jej własne: `isPlaying()`, `drawScreen()` i zasady.
 - `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
 - `BazaarScene.ts`: bazar (W-100); zasady w `systems/bazaar*.ts`, widoki w `ui/bazaar*.ts`, liczby, towary i klienci w `data/bazaar.json`.

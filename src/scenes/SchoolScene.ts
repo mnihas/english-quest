@@ -1,10 +1,13 @@
 import Phaser from 'phaser';
+import { GAMES } from '../systems/gameData';
+import { addKeyBonuses, openedGames } from '../systems/gameKeys';
 import { localizedText } from '../systems/i18n';
 import type { Rect } from '../systems/layout';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
 import {
   LESSONS,
   MAX_STARS,
+  findLesson,
   finishLesson,
   isLessonReady,
   lessonStars,
@@ -19,6 +22,7 @@ import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import { localDateKey } from '../systems/wordStages';
 import { GrammarLesson } from '../ui/grammarLesson';
+import { rememberOpened } from '../ui/openedLocks';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
@@ -29,6 +33,11 @@ import { VisitorPeek } from '../ui/visitorPeek';
 const BACKGROUND = 0x14121f;
 const STAR_ON = 0xffd166;
 const STAR_OFF = 0x5a5180;
+
+export interface SchoolSceneData {
+  /** Lekcja do otwarcia od razu, gdy gracz dotknął kłódki na mapie. */
+  readonly lessonId?: string;
+}
 
 /**
  * Szkoła (W-155): siatka lekcji gramatyki z gwiazdkami. Dotknięcie otwiera
@@ -42,16 +51,19 @@ export class SchoolScene extends Phaser.Scene {
   private dance!: VisitorDance;
   /** Gracz przeszedł lekcję, a okienko jest jeszcze otwarte. */
   private lessonDone = false;
+  /** Lekcję otworzyła kłódka na mapie, więc po niej gracz wraca na mapę (W-184). */
+  private fromMap = false;
 
   constructor() {
     super('School');
   }
 
-  create(): void {
+  create(data: SchoolSceneData): void {
     this.cameras.main.setBackgroundColor(BACKGROUND);
     this.save = loadSave();
     this.view = this.add.container(0, 0);
     this.lessonDone = false;
+    this.fromMap = data.lessonId !== undefined;
     this.dance = new VisitorDance(this, {
       getSave: () => this.save,
       setSave: (save) => {
@@ -71,6 +83,10 @@ export class SchoolScene extends Phaser.Scene {
       onFinish: (id, clean) => this.finish(id, clean),
       onClose: () => {
         this.lesson.close();
+        if (this.fromMap) {
+          this.scene.start('Menu');
+          return;
+        }
         this.redraw();
         const done = this.lessonDone;
         this.lessonDone = false;
@@ -78,7 +94,8 @@ export class SchoolScene extends Phaser.Scene {
       },
     });
     this.redraw();
-    this.peek.maybeShow();
+    if (data.lessonId !== undefined) this.openLesson(findLesson(data.lessonId));
+    else this.peek.maybeShow();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.redraw, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.redraw, this);
@@ -86,13 +103,20 @@ export class SchoolScene extends Phaser.Scene {
     });
   }
 
-  private finish(id: string, clean: boolean): Stars {
+  private finish(id: string, clean: boolean): { stars: Stars; opened: string[] } {
     const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
-    this.save = { ...this.save, school };
+    const { unit } = findLesson(id);
+    const opened = openedGames(this.save.school, school, id);
+    const keyBonuses = addKeyBonuses(this.save.keyBonuses, unit, opened);
+    this.save = { ...this.save, school, keyBonuses };
+    if (unit === getChapter()) rememberOpened(this, opened);
     writeSave(this.save);
     playSfx(this, 'stars');
     this.lessonDone = true;
-    return lessonStars(school, id);
+    return {
+      stars: lessonStars(school, id),
+      opened: GAMES.filter((game) => opened.includes(game.id)).map((game) => text(game.titleKey)),
+    };
   }
 
   private openLesson(lesson: Lesson): void {
@@ -161,8 +185,10 @@ export class SchoolScene extends Phaser.Scene {
       const color = index < stars ? STAR_ON : STAR_OFF;
       sketch.add(this.add.star(x + 22 + index * 26, footY, 5, 5, 11, color));
     }
-    if (recommended) {
-      sketch.text(x + 100, footY - 12, width - 112, 24, text('school.recommended'), {
+    const givesKey = stars === 0 && lesson.unit === getChapter();
+    if (recommended || givesKey) {
+      const label = text(givesKey ? 'school.key' : 'school.recommended');
+      sketch.text(x + 100, footY - 12, width - 112, 24, label, {
         size: 21,
         color: '#ffd166',
         align: 'right',

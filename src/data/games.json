@@ -18,25 +18,29 @@
       "id": "forge",
       "titleKey": "menu.forge",
       "detailKey": "menu.forgeDetail",
-      "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0117.png"
+      "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0117.png",
+      "lock": "all"
     },
     {
       "id": "bazaar",
       "titleKey": "menu.bazaar",
       "detailKey": "menu.bazaarDetail",
-      "icon": "assets/kenney-tiny-town/Tiles/tile_0093.png"
+      "icon": "assets/kenney-tiny-town/Tiles/tile_0093.png",
+      "lock": "all"
     },
     {
       "id": "mine",
       "titleKey": "menu.mine",
       "detailKey": "menu.mineDetail",
-      "icon": "assets/kenney-tiny-town/Tiles/tile_0115.png"
+      "icon": "assets/kenney-tiny-town/Tiles/tile_0115.png",
+      "lock": "first"
     },
     {
       "id": "harbour",
       "titleKey": "menu.harbour",
       "detailKey": "menu.harbourDetail",
-      "icon": "assets/harbour/fish-icon.png"
+      "icon": "assets/harbour/fish-icon.png",
+      "lock": "first"
     }
   ]
 }

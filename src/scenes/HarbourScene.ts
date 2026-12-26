@@ -30,11 +30,13 @@ import {
   canCook,
   cookMeal,
   harbourUpgradeValue,
+  basketValue,
   sellBasket,
 } from '../systems/harbourSave';
 import { HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import { HIT_SPEECH_DELAY_MS } from '../systems/timing';
+import { payKeyBonus } from '../systems/gameKeys';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
 import { isMuted } from '../systems/sfx';
@@ -55,6 +57,7 @@ import {
   type CastResult,
 } from '../ui/harbourTripViews';
 import { HarbourTutorial } from '../ui/harbourTutorial';
+import { showKeyBonus } from '../ui/keyBonusToast';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
@@ -118,6 +121,9 @@ export class HarbourScene extends MiniGameScene<Phase> {
   private joke: { readonly line: VisitorLine; readonly result: CastResult } | null = null;
   /** Najwyżej raz na wyprawę. */
   private joked = false;
+  /** Wartość koszyka na początku wyprawy i monety z butelki: podstawa premii (W-185). */
+  private valueAtStart = 0;
+  private bottleCoins = 0;
   private spaceKey: Phaser.Input.Keyboard.Key | null = null;
 
   private animate: ((timeMs: number) => void) | null = null;
@@ -245,6 +251,8 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.visitor?.hideBubble();
     this.achievementBanner.hide();
     this.trip = createTrip(this.castCount(), this.rng);
+    this.valueAtStart = basketValue(this.save.harbour, HARBOUR_DATA);
+    this.bottleCoins = 0;
     this.joked = false;
     this.clearCast();
     this.bottle = null;
@@ -505,11 +513,16 @@ export class HarbourScene extends MiniGameScene<Phase> {
   }
 
   private finishTrip(): void {
-    const award = this.saveWithAchievements(this.save);
+    // W czasie wyprawy koszyk tylko rośnie, więc różnica to złowione ryby.
+    const caught = basketValue(this.save.harbour, HARBOUR_DATA) - this.valueAtStart;
+    const earned = caught + this.bottleCoins;
+    const bonus = payKeyBonus(this.save, getChapter(), 'harbour', 'coins', earned);
+    const award = this.saveWithAchievements(bonus.save);
     playSfx(this, 'win');
     this.showPier(this.trip);
     this.achievementBanner.show(award);
     if (this.trip.results.some(Boolean)) this.dance.maybeShow(award);
+    showKeyBonus(this, 'coins', bonus.amount, () => this.dance.isOpen());
   }
 
   // --- List w butelce ---
@@ -534,13 +547,14 @@ export class HarbourScene extends MiniGameScene<Phase> {
       playSfx(this, 'wrong');
       return;
     }
+    if (next.result === 'won') this.bottleCoins = HARBOUR_DATA.bottle.coins;
     this.setSave({
       ...recordAnswers(this.save, {
         game: 'harbour',
         right: [next.sequence[next.found - 1]!.id],
         countsToday: true,
       }),
-      coins: this.save.coins + (next.result === 'won' ? HARBOUR_DATA.bottle.coins : 0),
+      coins: this.save.coins + this.bottleCoins,
     });
     playSfx(this, next.result === 'won' ? 'win' : 'correct');
   }

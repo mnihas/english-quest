@@ -15,6 +15,7 @@ import type { AchievementsSave } from './achievements';
 import { createEmptyBazaarSave, sanitizeBazaarSave } from './bazaarSave';
 import type { BazaarSave } from './bazaarSave';
 import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
+import { sanitizeKeyBonuses } from './gameKeys';
 import { createEmptyMineSave, isMedal } from './mine';
 import type { MineChapterState, MineSave } from './mine';
 import { createEmptyForgeSave, oldRackRefund, sanitizeForgeSave } from './forgeAlbum';
@@ -61,6 +62,8 @@ export interface SaveData {
   mineTutorialSeen: boolean;
   /** Gwiazdki lekcji i pomyłki do powtórki w Szkole (W-155–W-157). */
   school: SchoolSave;
+  /** Czekające premie za pierwszą grę po otwarciu, np. „3:mine” (W-185). */
+  keyBonuses: string[];
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
   mine: MineSave;
   /** Album kart, rozbudowa i powtórki kuźni (W-131). */
@@ -100,6 +103,7 @@ export function createEmptySave(): SaveData {
     tutorialSeen: false,
     mineTutorialSeen: false,
     school: createEmptySchoolSave(),
+    keyBonuses: [],
     mine: createEmptyMineSave(),
     forge: createEmptyForgeSave(FORGE_DATA),
     forgeTutorialSeen: false,
@@ -295,6 +299,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
     school: sanitizeSchoolSave(value.school),
+    keyBonuses: sanitizeKeyBonuses(value.keyBonuses),
     // Pierwszy zapis po zmianie nie ma już stojaka, więc zwrot rudy jest raz (W-160).
     mine: { ...mine, ore: mine.ore + oldRackRefund(value.forge) },
     // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.

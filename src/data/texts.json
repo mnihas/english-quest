@@ -409,6 +409,10 @@
       "pl": "Ruda: +{n}",
       "en": "Ore: +{n}"
     },
+    "mine.summary.keyBonus": {
+      "pl": "i +{n} za klucz",
+      "en": "and +{n} for the key"
+    },
     "mine.summary.record": {
       "pl": "Nowy rekord!",
       "en": "New record!"
@@ -560,6 +564,30 @@
     "school.soon": {
       "pl": "Wkrótce",
       "en": "Coming soon"
+    },
+    "menu.lock.lesson": {
+      "pl": "Lekcja: {title}",
+      "en": "Lesson: {title}"
+    },
+    "menu.lock.count": {
+      "pl": "Lekcje do klucza: {n} z {total}",
+      "en": "Lessons for the key: {n} of {total}"
+    },
+    "keys.opened": {
+      "pl": "Masz klucz! {games}",
+      "en": "You have a key! {games}"
+    },
+    "keys.bonus.ore": {
+      "pl": "Pierwsza gra z kluczem: +{n} rudy",
+      "en": "First game with the key: +{n} ore"
+    },
+    "keys.bonus.coins": {
+      "pl": "Pierwsza gra z kluczem: +{n} monet",
+      "en": "First game with the key: +{n} coins"
+    },
+    "school.key": {
+      "pl": "Daje klucz",
+      "en": "Gives a key"
     },
     "school.recommended": {
       "pl": "Polecana",

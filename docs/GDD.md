@@ -166,7 +166,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - Dane: `src/data/words.json` (362 słówka, zgodne z [SLOWNICTWO.md](SLOWNICTWO.md)) i `sentences.json` (90 zdań z luką), rozdziały 0–8.
   Pole `thing: true` mają rzeczy i osoby, które pasują do this/that/these/those.
-- Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116). Arena i kopalnia
+- Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116), a mini gry w nich otwierają lekcje (W-184). Arena i kopalnia
   biorą 3/4 słów z wybranego rozdziału i 1/4 z wcześniejszych (W-117). Rekord, przystanki i medal
   kopalni są osobne dla rozdziału, a ruda i warsztat wspólne (W-118). „Postępy” pokazują każdy
   rozdział osobno (W-119).
@@ -409,6 +409,9 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 4. Gwiazdki: 1 za przejście, 2 bez pomyłki, 3 za powtórkę bez pomyłki innego dnia.
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
+
+Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza otwiera kopalnię i przystań,
+komplet kuźnię i bazar. Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
 
 ### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179–W-182)
 
