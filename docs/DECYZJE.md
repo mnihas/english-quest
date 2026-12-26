@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Wróg ucieka przed Czekusiem, a w kuźni wychodzi jego karta** (W-181, W-182). *Powód:* Michał wybrał dwa ostatnie pomysły z listy.
+  Ucieczka jest najwyżej raz na rundę i nigdy przy ostatnim wrogu, żeby gracz nie tracił zbyt wielu pytań.
 - **Czekuś jeździ windą i śpi na mapie** (W-179, W-180). *Powód:* Michał wybrał dwa następne pomysły z tej samej listy. W windzie
   czas lampy jeszcze nie płynie, a drzemkę kończy jedno dotknięcie, żeby żart nie blokował gry.
 - **Częstość Czekusia zostaje** (zamyka K-22 w tej części, K-23 i K-24). *Powód:* Michał sprawdził, że nie pojawia się za często.

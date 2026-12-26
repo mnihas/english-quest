@@ -153,6 +153,30 @@
       "pl": "Winda jedzie w dół",
       "en": "The lift is going down"
     },
+    "visitor.scared": {
+      "pl": "Wróg uciekł!",
+      "en": "The enemy ran away!"
+    },
+    "visitor.scaredNote": {
+      "pl": "Czekuś go wystraszył. Wygrywasz!",
+      "en": "Mr Wait scared him. You win!"
+    },
+    "visitor.card": {
+      "pl": "Coś poszło nie tak!",
+      "en": "Something went wrong!"
+    },
+    "visitor.cardAttack": {
+      "pl": "Atak: 0",
+      "en": "Attack: 0"
+    },
+    "visitor.cardWaiting": {
+      "pl": "Czekanie: 99",
+      "en": "Waiting: 99"
+    },
+    "visitor.cardNext": {
+      "pl": "Oddaj moją kartę!",
+      "en": "Give me my card!"
+    },
     "visitor.zzz": {
       "pl": "Chrr...",
       "en": "Zzz..."

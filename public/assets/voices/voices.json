@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-26T12:58:28.918Z",
+  "generatedAt": "2026-12-26T13:08:12.256Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -3263,6 +3263,126 @@
       "chars": 32,
       "hash": "e7762ccc06771d04b548e1af6f8d21380b373a200d362d1d1ef05ca435d1e0bf",
       "bytes": 34413
+    },
+    "visitor/scare-1": {
+      "enemy": "visitor",
+      "file": "visitor/scare-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I only said hello!",
+      "chars": 18,
+      "hash": "ed96dd79a3a8bc4c3539d3a6a3c1285b484657ed51c4e3e6556ae169012355fe",
+      "bytes": 21933
+    },
+    "visitor/scare-2": {
+      "enemy": "visitor",
+      "file": "visitor/scare-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Where is he going? I can wait.",
+      "chars": 30,
+      "hash": "db328f05dbc29807dc12e3e9fd3f09e29566aba52d4ced120a18ff01ced96863",
+      "bytes": 27117
+    },
+    "visitor/scare-3": {
+      "enemy": "visitor",
+      "file": "visitor/scare-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Is it my big nose?",
+      "chars": 18,
+      "hash": "411f5a768f8394b19a40f17d62a5f29b066dc5caf958625114cf676ebe689d4c",
+      "bytes": 16557
+    },
+    "visitor/scare-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/scare-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ja tylko powiedziałem cześć!",
+      "chars": 28,
+      "hash": "6b1909913077fd54ef0cff57d16b023ce196377cc4a1f8c1f5160080f8abc0b8",
+      "bytes": 25389
+    },
+    "visitor/scare-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/scare-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Dokąd on idzie? Ja poczekam.",
+      "chars": 28,
+      "hash": "19beb948c95472f3f0898d1441c959c9ca0e2fda388b5f4647338cd35e42a5da",
+      "bytes": 30765
+    },
+    "visitor/scare-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/scare-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czy to przez mój duży nos?",
+      "chars": 26,
+      "hash": "eff0e4c47620bb3d3fe8aadf467218248c0e53c40604c6f5286ff4404d11946a",
+      "bytes": 21933
+    },
+    "visitor/card-1": {
+      "enemy": "visitor",
+      "file": "visitor/card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm a card now! What do I do?",
+      "chars": 29,
+      "hash": "ca97914d19cd5441433f09f5b297dcdb967d54cd4ce3e2283a945578bf183a0f",
+      "bytes": 27309
+    },
+    "visitor/card-2": {
+      "enemy": "visitor",
+      "file": "visitor/card-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Don't play me. I'm waiting!",
+      "chars": 27,
+      "hash": "68d0a8454eb947bb1416136923fb32b962540a666e5d0601ed7bb45c4ddddeeb",
+      "bytes": 25389
+    },
+    "visitor/card-3": {
+      "enemy": "visitor",
+      "file": "visitor/card-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "It was warm in there!",
+      "chars": 21,
+      "hash": "b508df2ee8ac3e9daedc40f151a4f4c7f29ca34c53bec7d48404d1fab12ad516",
+      "bytes": 16557
+    },
+    "visitor/card-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/card-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Jestem kartą! Co mam robić?",
+      "chars": 27,
+      "hash": "48635dc8491cb67436f5632f983d1d9b9c5793c09291681ef3150f19367de99d",
+      "bytes": 27309
+    },
+    "visitor/card-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/card-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie zagrywaj mnie. Ja czekam!",
+      "chars": 29,
+      "hash": "e81dbb580e4fcca8a98dfce844b890285775d034a7eaf095c79d8bec75e7734f",
+      "bytes": 25389
+    },
+    "visitor/card-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/card-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ciepło tam było!",
+      "chars": 16,
+      "hash": "ca560dab50bb6c71f73930901e674f38d8aaa5e0e799b76affb36abefd4ea423",
+      "bytes": 16557
     }
   }
 }

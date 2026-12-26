@@ -35,7 +35,7 @@ describe('Czekuś (W-167)', () => {
     }
   });
 
-  it('żarty zdarzają się tak często, jak mówią dane (W-176, W-177, W-179, W-180)', () => {
+  it('żarty zdarzają się tak często, jak mówią dane (W-176, W-177, W-179–W-182)', () => {
     const rng = createRng(11);
     for (const joke of VISITOR_JOKES) {
       let jokes = 0;

@@ -35,13 +35,15 @@ import {
   HIT_SPEECH_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
 } from '../systems/timing';
-import { getChapter } from '../systems/settings';
+import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { cancelSpeech } from '../systems/speech';
+import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
 import type { DeckCard, ForgeQualityData, ForgeSentence, SentenceForm } from '../systems/types';
 import { BANNER_HEIGHT } from '../ui/achievementBanner';
 import { drawForgeAlbum, forgeCardById } from '../ui/forgeAlbumView';
 import { ForgeBackdrop } from '../ui/forgeBackdrop';
+import { drawForgeJoke } from '../ui/forgeJokeView';
 import { drawForgeResult, type ForgeResult } from '../ui/forgeResultView';
 import { ForgeTutorial } from '../ui/forgeTutorial';
 import {
@@ -56,7 +58,9 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { VisitorDance } from '../ui/visitorDance';
+import { visitorTexture } from '../ui/visitorArtTextures';
 import { VisitorPeek } from '../ui/visitorPeek';
+import { VisitorVoice, preloadVisitorVoice } from '../ui/visitorVoice';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
@@ -84,7 +88,7 @@ interface Forging {
   chosen: number | null;
 }
 
-type Phase = 'album' | 'forging' | 'quench' | 'result';
+type Phase = 'album' | 'forging' | 'quench' | 'joke' | 'result';
 
 /**
  * Mini gra Kuźnia (W-101): album kart, kucie zdań, hartowanie i wynik.
@@ -100,6 +104,9 @@ export class ForgeScene extends MiniGameScene<Phase> {
   private backdrop!: ForgeBackdrop;
   private peek!: VisitorPeek;
   private dance!: VisitorDance;
+  private visitorVoice!: VisitorVoice;
+  /** Karta z Czekusiem i to, co zobaczy gracz po niej (W-182). */
+  private joke: { readonly line: VisitorLine; readonly onNext: () => void } | null = null;
 
   private effects: ForgeEffects = NO_EFFECTS;
   private updateHeat: ((heat: number) => void) | null = null;
@@ -142,6 +149,9 @@ export class ForgeScene extends MiniGameScene<Phase> {
       getSave: () => this.save,
       setSave: (save) => this.setSave(save),
     });
+    preloadVisitorVoice(this, 'card');
+    this.visitorVoice = new VisitorVoice(this);
+    this.joke = null;
     this.createOverlays({
       tutorial: new ForgeTutorial(this, () => this.closeTutorial()),
       shop: new ForgeWorkshop(this, {
@@ -420,8 +430,6 @@ export class ForgeScene extends MiniGameScene<Phase> {
     }
     const earnedSave = hot === results.length ? withAchievementFlag(this.save, 'allHot') : this.save;
     const award = this.saveWithAchievements(earnedSave);
-    this.achievementBanner.show(award);
-    playSfx(this, success ? 'win' : 'hitDull');
     this.result = {
       success,
       card,
@@ -434,16 +442,39 @@ export class ForgeScene extends MiniGameScene<Phase> {
       canContinue: this.offerFor(card.id).blockedBy === null,
     };
     this.busy = false;
-    this.setPhase('result', OVERLAY_INPUT_DELAY_MS);
-    // Albo tańczy, albo tylko zagląda (W-175).
-    if (!success || !this.dance.maybeShow(award)) this.peek.maybeShow();
+    const joke = success && isJokeTime(this.rng, 'card');
+    const showResult = (): void => {
+      this.achievementBanner.show(award);
+      playSfx(this, success ? 'win' : 'hitDull');
+      this.setPhase('result', OVERLAY_INPUT_DELAY_MS);
+      // Albo był już na karcie, albo tańczy, albo tylko zagląda (W-175).
+      if (!joke && (!success || !this.dance.maybeShow(award))) this.peek.maybeShow();
+    };
+    if (joke) this.openJoke(showResult);
+    else showResult();
+  }
+
+  /** Prawdziwa karta jest już zapisana, więc żart niczego nie zabiera (W-182). */
+  private openJoke(onNext: () => void): void {
+    this.joke = { line: pickVisitorLine('card', null, this.rng), onNext };
+    playSfx(this, 'comic');
+    this.setPhase('joke', OVERLAY_INPUT_DELAY_MS);
+    this.visitorVoice.say('card', this.joke.line);
+  }
+
+  private closeJoke(): void {
+    const { joke } = this;
+    if (joke === null) return;
+    this.joke = null;
+    this.visitorVoice.stop();
+    joke.onNext();
   }
 
   // --- Rysowanie ---
 
   protected drawScreen({ width, height, insets }: MiniGameScreen): void {
     const frame = layoutForgeFrame(width, height, insets);
-    const shade = this.phase === 'album' ? 0.72 : this.phase === 'result' ? 0.6 : 0;
+    const shade = this.phase === 'album' ? 0.72 : this.phase === 'result' || this.phase === 'joke' ? 0.6 : 0;
     this.backdrop.layout(width, height, frame.centerX, shade);
 
     for (const child of this.view.list) this.tweens.killTweensOf(child);
@@ -458,6 +489,16 @@ export class ForgeScene extends MiniGameScene<Phase> {
         onAgain: this.tapped(() => this.startForging(result.card.id)),
         onAlbum: this.tapped(() => this.showAlbum()),
       });
+    } else if (this.phase === 'joke' && this.joke !== null) {
+      drawForgeJoke(
+        sketch,
+        frame,
+        {
+          texture: visitorTexture(this, visitorHat(this.save.visitor)),
+          speech: this.joke.line[getEnemyLineLang()],
+        },
+        this.tapped(() => this.closeJoke()),
+      );
     } else if (this.forging !== null && this.isPlaying()) {
       this.drawWork(sketch, frame, this.forging, effects);
     } else {
