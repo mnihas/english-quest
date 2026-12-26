@@ -1,5 +1,5 @@
-import Phaser from 'phaser';
-import { awardAchievements, withAchievementFlag } from '../systems/achievements';
+import { withAchievementFlag } from '../systems/achievements';
+import { recordAnswers } from '../systems/answers';
 import {
   createForgeRound,
   createQuench,
@@ -28,31 +28,18 @@ import {
   type ForgeUpgradeId,
 } from '../systems/forgeAlbum';
 import { layoutForgeFrame } from '../systems/forgeLayout';
-import {
-  ALL_WORDS,
-  FORGE_DATA,
-  forgeSentencesUpToChapter,
-  sentencesUpToChapter,
-} from '../systems/gameData';
+import { FORGE_DATA, forgeSentencesUpToChapter, sentencesUpToChapter } from '../systems/gameData';
 import {
   AFTER_SPEECH_PAUSE_MS,
   HIT_FOLLOWUP_MS,
   HIT_SPEECH_DELAY_MS,
-  NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
-  inputReadyAt,
-  isInputReady,
 } from '../systems/timing';
-import { createRng, type Rng } from '../systems/rng';
-import { loadSave, writeSave, type SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
-import { isMuted, toggleMuted } from '../systems/sfx';
-import { cancelSpeech, isSpeechSupported } from '../systems/speech';
-import { addRightAnswer } from '../systems/stats';
+import { isMuted } from '../systems/sfx';
+import { cancelSpeech } from '../systems/speech';
 import type { DeckCard, ForgeQualityData, ForgeSentence, SentenceForm } from '../systems/types';
-import { countMasteredWords, localDateKey, recordWordAnswer } from '../systems/wordStages';
-import { AchievementBanner, BANNER_HEIGHT } from '../ui/achievementBanner';
-import { ExitConfirm } from '../ui/exitConfirm';
+import { BANNER_HEIGHT } from '../ui/achievementBanner';
 import { drawForgeAlbum, forgeCardById } from '../ui/forgeAlbumView';
 import { ForgeBackdrop } from '../ui/forgeBackdrop';
 import { drawForgeResult, type ForgeResult } from '../ui/forgeResultView';
@@ -65,13 +52,12 @@ import {
   type ForgeWorkHeader,
 } from '../ui/forgeWorkView';
 import { ForgeWorkshop } from '../ui/forgeWorkshop';
-import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
-import { updateTextResolution } from '../ui/textResolution';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
+import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
 const BACKGROUND = 0x1a1220;
 /** Bez głosu gotowe zdanie i tak zostaje na chwilę na ekranie. */
@@ -105,44 +91,35 @@ type Phase = 'album' | 'forging' | 'quench' | 'result';
  * `ui/forge*.ts`. Po każdej zmianie ekran rysuje się od nowa w najbliższej
  * klatce; w czasie stygnięcia odświeża się tylko pasek ciepła.
  */
-export class ForgeScene extends Phaser.Scene {
-  private save!: SaveData;
-  private rng!: Rng;
-  private phase: Phase = 'album';
+export class ForgeScene extends MiniGameScene<Phase> {
   private selectedId = '';
   private forging: Forging | null = null;
   private result: ForgeResult | null = null;
 
   private backdrop!: ForgeBackdrop;
   private peek!: VisitorPeek;
-  private view!: Phaser.GameObjects.Container;
-  private tutorial!: ForgeTutorial;
-  private workshop!: ForgeWorkshop;
-  private exitConfirm!: ExitConfirm;
-  private achievementBanner!: AchievementBanner;
 
-  private dirty = true;
   private effects: ForgeEffects = NO_EFFECTS;
   private updateHeat: ((heat: number) => void) | null = null;
   /** Gra czyta albo pokazuje wynik zdania: dotknięcia i czas stoją. */
   private busy = false;
   /** Pierwsze kucie w życiu: żelazo stygnie dopiero od pierwszej płytki (W-124). */
   private heatRunning = false;
-  private readyAt = 0;
-  /** Numer kucia: spóźniona mowa z przerwanego kucia nic nie zmienia. */
-  private token = 0;
   /** Krok, który czeka na zamknięcie okienka. */
   private waiting: (() => void) | null = null;
 
   constructor() {
-    super('Forge');
+    super({
+      key: 'Forge',
+      background: BACKGROUND,
+      texts: 'forge',
+      tutorialSeen: 'forgeTutorialSeen',
+    });
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(BACKGROUND);
-    this.save = loadSave();
-    this.rng = createRng(Date.now() >>> 0);
-    this.phase = 'album';
+    this.openGame();
+    this.setPhase('album');
     this.forging = null;
     this.result = null;
     this.busy = false;
@@ -151,45 +128,26 @@ export class ForgeScene extends Phaser.Scene {
     this.updateHeat = null;
     this.token += 1;
     this.selectedId = this.firstCard();
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
 
     this.backdrop = new ForgeBackdrop(this);
-    this.view = this.add.container(0, 0).setDepth(10);
+    this.createView();
     this.peek = new VisitorPeek(this, {
       place: 'forge',
       getSave: () => this.save,
       setSave: (save) => this.setSave(save),
     });
-    this.tutorial = new ForgeTutorial(this, () => this.closeTutorial());
-    this.workshop = new ForgeWorkshop(this, {
-      getForge: () => this.save.forge,
-      getOre: () => this.save.mine.ore,
-      getMasteredWords: () => this.masteredWords(),
-      onBuy: (id) => this.buyUpgrade(id),
-      onClose: () => this.closeWorkshop(),
+    this.createOverlays({
+      tutorial: new ForgeTutorial(this, () => this.closeTutorial()),
+      shop: new ForgeWorkshop(this, {
+        getForge: () => this.save.forge,
+        getOre: () => this.save.mine.ore,
+        getMasteredWords: () => this.masteredWords(),
+        onBuy: (id) => this.buyUpgrade(id),
+        onClose: () => this.closeShop(),
+      }),
+      onLeave: () => this.showAlbum(),
     });
-    this.achievementBanner = new AchievementBanner(this);
-    this.exitConfirm = new ExitConfirm(this, {
-      texts: {
-        title: 'forge.exit.title',
-        body: 'forge.exit.body',
-        stay: 'forge.exit.stay',
-        leave: 'forge.exit.leave',
-      },
-      canOpen: () => this.isWorking() && !this.isOverlayOpen(),
-      onLeave: () => {
-        this.exitConfirm.close();
-        this.showAlbum();
-      },
-      onClose: () => this.resume(),
-    });
-
-    this.redraw();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.redraw, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.redraw, this);
-      cancelSpeech();
-    });
+    this.startDrawing();
   }
 
   override update(_time: number, delta: number): void {
@@ -199,26 +157,12 @@ export class ForgeScene extends Phaser.Scene {
 
   // --- Stan ---
 
-  private isWorking(): boolean {
+  protected isPlaying(): boolean {
     return this.phase === 'forging' || this.phase === 'quench';
   }
 
-  private isOverlayOpen(): boolean {
-    return this.tutorial.isOpen() || this.workshop.isOpen() || this.exitConfirm.isOpen();
-  }
-
-  private canTap(): boolean {
-    return !this.busy && !this.isOverlayOpen() && isInputReady(this.time.now, this.readyAt);
-  }
-
-  private masteredWords(): number {
-    return countMasteredWords(this.save.words, ALL_WORDS);
-  }
-
-  private setSave(change: Partial<SaveData>): void {
-    this.save = { ...this.save, ...change };
-    writeSave(this.save);
-    this.dirty = true;
+  protected override canTap(): boolean {
+    return !this.busy && super.canTap();
   }
 
   private offerFor(cardId: string): ReturnType<typeof forgeOffer> {
@@ -247,13 +191,11 @@ export class ForgeScene extends Phaser.Scene {
     this.peek.leave();
     this.token += 1;
     cancelSpeech();
-    this.phase = 'album';
     this.forging = null;
     this.result = null;
     this.busy = false;
     this.waiting = null;
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
-    this.dirty = true;
+    this.setPhase('album');
   }
 
   private buyUpgrade(id: ForgeUpgradeId): boolean {
@@ -271,33 +213,12 @@ export class ForgeScene extends Phaser.Scene {
 
   // --- Okienka ---
 
-  private openWorkshop(): void {
-    if (!this.canTap()) return;
-    this.workshop.open();
-    this.dirty = true;
+  protected override countsTutorial(): boolean {
+    return this.isPlaying();
   }
 
-  private closeWorkshop(): void {
-    this.workshop.close();
-    this.resume();
-  }
-
-  private openTutorial(): void {
-    if (this.isOverlayOpen()) return;
-    this.tutorial.open();
-    this.dirty = true;
-  }
-
-  private closeTutorial(): void {
-    this.tutorial.close();
-    if (this.isWorking() && !this.save.forgeTutorialSeen) this.setSave({ forgeTutorialSeen: true });
-    this.resume();
-  }
-
-  /** Po zamknięciu okienka: chwila bez dotyku i krok, który na nie czekał. */
-  private resume(): void {
-    this.readyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    this.dirty = true;
+  /** Krok, który czekał na zamknięcie okienka. */
+  protected override afterOverlay(): void {
     const step = this.waiting;
     this.waiting = null;
     step?.();
@@ -351,10 +272,8 @@ export class ForgeScene extends Phaser.Scene {
       slagNote: false,
       chosen: null,
     };
-    this.phase = 'forging';
     this.heatRunning = this.save.forgeTutorialSeen;
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
-    this.dirty = true;
+    this.setPhase('forging');
     if (!this.save.forgeTutorialSeen) this.openTutorial();
   }
 
@@ -403,7 +322,7 @@ export class ForgeScene extends Phaser.Scene {
     this.busy = true;
     this.dirty = true;
     playSfx(this, 'bellows');
-    const silent = isMuted() || !isSpeechSupported();
+    const silent = this.isSilent();
     const reheat = this.later(() => {
       forging.round = reheatRound(forging.round);
       forging.glow = silent;
@@ -418,20 +337,16 @@ export class ForgeScene extends Phaser.Scene {
   private finishSentence(forging: Forging): void {
     const { round } = forging;
     const hot = isHot(round);
-    const today = localDateKey(new Date());
     this.busy = true;
     forging.results.push(hot);
     forging.slagNote = false;
-    let { words } = this.save;
-    if (isClean(round)) {
-      for (const id of round.sentence.words) {
-        words = recordWordAnswer(words, id, true, 'forge', today);
-      }
-    }
     this.setSave({
-      words,
+      ...recordAnswers(this.save, {
+        game: 'forge',
+        right: isClean(round) ? round.sentence.words : [],
+        countsToday: hot,
+      }),
       forge: recordSentence(this.save.forge, FORGE_DATA, round.sentence.id, hot),
-      days: hot ? addRightAnswer(this.save.days, today) : this.save.days,
     });
     if (hot) playSfx(this, 'stars', HIT_FOLLOWUP_MS);
     this.speakAnd(finishedSentence(round), HIT_SPEECH_DELAY_MS, () => this.nextStep(forging));
@@ -440,7 +355,7 @@ export class ForgeScene extends Phaser.Scene {
   /** Czyta zdanie do końca, a bez głosu zostawia je na ekranie na chwilę. */
   private speakAnd(english: string, delayMs: number, onDone: () => void): void {
     const step = this.later(onDone);
-    const silent = isMuted() || !isSpeechSupported();
+    const silent = this.isSilent();
     const { token } = this;
     this.time.delayedCall(delayMs, () => {
       if (token !== this.token) return;
@@ -452,17 +367,16 @@ export class ForgeScene extends Phaser.Scene {
 
   private nextStep(forging: Forging): void {
     const next = forging.sentences[forging.results.length];
+    this.busy = false;
     if (next === undefined) {
-      this.phase = 'quench';
+      this.setPhase('quench');
       // Hartowanie jest bez czasu, więc Czekuś może zagadać (W-169).
       this.peek.maybeShow();
     } else {
       forging.round = this.makeRound(next, forging.target);
       forging.glow = false;
+      this.setPhase('forging');
     }
-    this.busy = false;
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
-    this.dirty = true;
   }
 
   private onQuenchAnswer(index: number): void {
@@ -478,7 +392,7 @@ export class ForgeScene extends Phaser.Scene {
     this.dirty = true;
     const finish = (): void => this.finishForging(forging);
     if (right) {
-      this.setSave({ days: addRightAnswer(this.save.days, localDateKey(new Date())) });
+      this.setSave(recordAnswers(this.save, { game: 'forge', countsToday: true }));
       playSfx(this, 'quench');
       this.speakAnd(quenchSentence(quench), QUENCH_SPEECH_DELAY_MS, finish);
     } else {
@@ -499,8 +413,7 @@ export class ForgeScene extends Phaser.Scene {
       });
     }
     const earnedSave = hot === results.length ? withAchievementFlag(this.save, 'allHot') : this.save;
-    const award = awardAchievements(earnedSave, localDateKey(new Date()));
-    this.setSave(award.save);
+    const award = this.saveWithAchievements(earnedSave);
     this.achievementBanner.show(award);
     playSfx(this, success ? 'win' : 'hitDull');
     this.result = {
@@ -514,42 +427,31 @@ export class ForgeScene extends Phaser.Scene {
       retry: sentences.filter((_, index) => results[index] === false).map((item) => item.en),
       canContinue: this.offerFor(card.id).blockedBy === null,
     };
-    this.phase = 'result';
-    this.peek.maybeShow();
     this.busy = false;
-    this.readyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    this.dirty = true;
+    this.setPhase('result', OVERLAY_INPUT_DELAY_MS);
+    this.peek.maybeShow();
   }
 
   // --- Rysowanie ---
 
-  private redraw(): void {
-    this.dirty = false;
-    const { width, height } = this.scale;
-    const insets = readSafeAreaInsets();
-    updateTextResolution(this);
+  protected drawScreen({ width, height, insets }: MiniGameScreen): void {
     const frame = layoutForgeFrame(width, height, insets);
     const shade = this.phase === 'album' ? 0.72 : this.phase === 'result' ? 0.6 : 0;
     this.backdrop.layout(width, height, frame.centerX, shade);
 
     for (const child of this.view.list) this.tweens.killTweensOf(child);
-    this.view.removeAll(true);
+    const sketch = this.clearView();
     this.updateHeat = null;
-    const sketch = new Sketch(this, this.view);
     const { effects } = this;
     this.effects = NO_EFFECTS;
 
     if (this.phase === 'result' && this.result !== null) {
       const { result } = this;
       drawForgeResult(sketch, frame, result, {
-        onAgain: () => {
-          if (this.canTap()) this.startForging(result.card.id);
-        },
-        onAlbum: () => {
-          if (this.canTap()) this.showAlbum();
-        },
+        onAgain: this.tapped(() => this.startForging(result.card.id)),
+        onAlbum: this.tapped(() => this.showAlbum()),
       });
-    } else if (this.forging !== null && this.isWorking()) {
+    } else if (this.forging !== null && this.isPlaying()) {
       this.drawWork(sketch, frame, this.forging, effects);
     } else {
       this.drawAlbum(sketch, frame);
@@ -560,9 +462,6 @@ export class ForgeScene extends Phaser.Scene {
       frame.centerX + 112,
       frame.middleTop + 398 - BANNER_HEIGHT,
     );
-    this.tutorial.layout(width, height, insets);
-    this.workshop.layout(width, height, insets);
-    this.exitConfirm.layout(Math.round(width / 2), width, height);
   }
 
   private drawAlbum(sketch: Sketch, frame: ReturnType<typeof layoutForgeFrame>): void {
@@ -575,21 +474,14 @@ export class ForgeScene extends Phaser.Scene {
         selectedId: this.selectedId,
       },
       {
-        onExit: () => {
-          if (this.canTap()) this.scene.start('Menu');
-        },
-        onHelp: () => {
-          if (this.canTap()) this.openTutorial();
-        },
-        onWorkshop: () => this.openWorkshop(),
-        onSelect: (cardId) => {
-          if (!this.canTap()) return;
+        onExit: this.tapped(() => this.scene.start('Menu')),
+        onHelp: this.tapped(() => this.openTutorial()),
+        onWorkshop: this.tapped(() => this.openShop()),
+        onSelect: this.tapped((cardId: string) => {
           this.selectedId = cardId;
           this.dirty = true;
-        },
-        onForge: () => {
-          if (this.canTap()) this.startForging(this.selectedId);
-        },
+        }),
+        onForge: this.tapped(() => this.startForging(this.selectedId)),
       },
     );
   }
@@ -608,17 +500,9 @@ export class ForgeScene extends Phaser.Scene {
       muted: isMuted(),
     };
     const handlers: ForgeWorkHandlers = {
-      onExit: () => {
-        this.exitConfirm.open();
-      },
-      onHelp: () => {
-        if (this.canTap()) this.openTutorial();
-      },
-      onMute: () => {
-        if (this.isOverlayOpen()) return;
-        if (toggleMuted()) cancelSpeech();
-        this.dirty = true;
-      },
+      onExit: () => this.exitConfirm.open(),
+      onHelp: this.tapped(() => this.openTutorial()),
+      onMute: () => this.toggleMute(),
     };
     if (this.phase === 'quench') {
       drawForgeQuench(

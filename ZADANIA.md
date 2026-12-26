@@ -211,5 +211,5 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem.
 
 - [x] 2.96 Drobiazgi: usunięte nieużywane fragmenty, jedne marginesy telefonu, `gameFrame.ts`, `timing.ts`, `validate.ts`, aktualny przewodnik po kodzie. → W-173
-- [ ] 2.97 Wspólna baza kuźni, przystani i bazaru; zapis odpowiedzi gracza w jednym miejscu dla pięciu gier. → W-173
+- [x] 2.97 Wspólna baza kuźni, przystani i bazaru; zapis odpowiedzi gracza w jednym miejscu dla pięciu gier: `MiniGameScene.ts`, `answers.ts`. → W-173
 - [ ] 2.98 Kopalnia w mniejszych plikach, testy działania zamiast testów szukających tekstu w kodzie. → W-173

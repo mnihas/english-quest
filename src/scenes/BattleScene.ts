@@ -58,6 +58,7 @@ import {
   awardAchievements,
   withAchievementFlag,
 } from '../systems/achievements';
+import { recordAnswers } from '../systems/answers';
 import { AchievementBanner } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
@@ -65,8 +66,7 @@ import type { Rng } from '../systems/rng';
 import { arenaDeck, forgedCard } from '../systems/forgeAlbum';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
-import { addRightAnswer } from '../systems/stats';
-import { localDateKey, recordWordAnswer } from '../systems/wordStages';
+import { localDateKey } from '../systems/wordStages';
 import { createTable, recordPlay, resetTurn } from '../systems/table';
 import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
@@ -1170,14 +1170,12 @@ export class BattleScene extends Phaser.Scene {
     const wordId = this.currentWordId;
     const criticHit = isCorrect && isCriticAnswer(this.progress, wordId, answerMs);
 
-    this.progress = recordWordAnswer(this.progress, wordId, isCorrect, 'arena', localDateKey(new Date()));
-    // Każda dobra odpowiedź liczy się do tego tygodnia na ekranie „Postępy” (W-110).
-    if (isCorrect) {
-      this.save = {
-        ...this.save,
-        days: addRightAnswer(this.save.days, localDateKey(new Date())),
-      };
-    }
+    const noted = recordAnswers(
+      { words: this.progress, days: this.save.days },
+      { game: 'arena', [isCorrect ? 'right' : 'wrong']: [wordId], countsToday: isCorrect },
+    );
+    this.progress = noted.words;
+    this.save = { ...this.save, ...noted };
     // Każda odpowiedź zapisuje postęp słowa i stopień (W-85, W-96).
     this.persistSave();
     // Słowo znika z kolejki pomylonych dopiero po odpowiedzi (W-86).
