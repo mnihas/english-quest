@@ -11,6 +11,7 @@ describe('okienko ustawień (W-80)', () => {
         layout.title,
         ...layout.rows.flatMap((row) => [row.label, row.toggle]),
         layout.done,
+        layout.reset,
       ];
 
       expect(layout.panel.x).toBeGreaterThanOrEqual(0);
@@ -46,6 +47,15 @@ describe('okienko ustawień (W-80)', () => {
         expect(intersects(layout.rows[i]!.label, layout.done)).toBe(false);
       }
       expect(intersects(layout.title, layout.done)).toBe(false);
+
+      // „Zacznij od nowa” (W-112): obok „Gotowe”, nie zasłania wierszy, palcem da się trafić.
+      expect(intersects(layout.reset, layout.done)).toBe(false);
+      expect(layout.reset.width).toBeGreaterThanOrEqual(44);
+      expect(layout.reset.height).toBeGreaterThanOrEqual(44);
+      for (const row of layout.rows) {
+        expect(intersects(row.toggle, layout.reset)).toBe(false);
+        expect(intersects(row.label, layout.reset)).toBe(false);
+      }
 
       // Okienko nie nachodzi na wersję gry na dole ekranu.
       expect(intersects(layout.panel, layout.versionReserve)).toBe(false);

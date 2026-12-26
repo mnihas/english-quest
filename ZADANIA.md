@@ -231,4 +231,6 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 
 ## Zacznij od nowa
 
-- [ ] 2.45 „Zacznij od nowa”: przycisk w okienku ustawień, okienko potwierdzenia, `resetProgress()` w `save.ts` (ustawienia zostają), powrót na ekran startowy, test, napisy PL i EN. → W-112
+Zrobił Claude na prośbę Michała (2026-12-26).
+
+- [x] 2.45 „Zacznij od nowa”: przycisk w okienku ustawień, okienko potwierdzenia, `resetProgress()` w `save.ts` (ustawienia zostają), powrót na ekran startowy, test, napisy PL i EN. → W-112
