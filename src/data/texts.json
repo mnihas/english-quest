@@ -117,6 +117,22 @@
       "pl": "Winda: wracam z rudą",
       "en": "Lift: back with ore"
     },
+    "mine.lift.title": {
+      "pl": "Wracasz na górę?",
+      "en": "Go back up?"
+    },
+    "mine.lift.body": {
+      "pl": "Ruda z tej wyprawy: {n}.\nPowrót kończy wyprawę.",
+      "en": "Ore from this trip: {n}.\nGoing up ends the trip."
+    },
+    "mine.lift.stay": {
+      "pl": "Kop dalej",
+      "en": "Keep digging"
+    },
+    "mine.lift.leave": {
+      "pl": "Wracam z rudą",
+      "en": "Back with ore"
+    },
     "mine.proximity.near": {
       "pl": "tu, blisko",
       "en": "here, near"

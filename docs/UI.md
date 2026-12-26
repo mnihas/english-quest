@@ -201,6 +201,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 - **Lampa** (od poziomu 11): pasek, który się skraca (10 s na słowo, 20 s na zdanie); ostatnie 3 s migają. Stoi, gdy widać parę słów po pomyłce albo gra jest w tle. Koniec czasu = zła skała.
 - **Pęknięcie:** ekran krótko drży, na stropie zostaje rysa 40×28; rysy stoją jedna obok drugiej co 6 px po lewej od lampy (W-120), a gdy brakuje miejsca, lampa odsuwa się w prawo; po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
 - **Wybór startu windy:** okienko przed wyprawą z przyciskami przystanków (1 oraz odblokowane 5, 10, 15…), „Anuluj” wraca na ekran wyboru.
+- **Pytanie przed windą** (W-187): to samo okienko co wyjście z gry (`exitConfirm.ts`): „Wracasz na górę?”, ruda z wyprawy, „Kop dalej” po lewej, „Wracam z rudą” po prawej. Lampa stoi.
 - **Podsumowanie wyprawy:** poziom, ruda, „Nowy rekord!”, medal (albo ile opanowanych słówek brakuje do złota), pasek krainy, słówka które awansowały i słówka do powtórki (długie listy przycięte do miejsca z „+N”), przyciski „Jeszcze raz” (ta sama gra od tego samego przystanku) i „Wróć”.
 
 ### 5.2 Wybór poziomu i drużyny na arenie [plan, W-88, W-89]
@@ -640,3 +641,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-26 | Wróg ucieka przed Czekusiem na arenie, karta z Czekusiem w kuźni | ostatnie dwa żarty z listy (W-181, W-182) |
 | 2026-12-26 | Lampa kryształowa i słoneczna, pięć kwadracików na karcie lampy | dwa nowe poziomy lampy (W-178) |
 | 2026-12-26 | „Zacznij od nowa” (czerwony) obok „Gotowe” na dole okienka „Ustawienia”, okienko potwierdzenia „Anuluj” / „Usuń postęp” | reset postępu (W-112) |
+| 2026-12-26 | Okienko „Wracasz na górę?” po dotknięciu windy w kopalni | można zrezygnować z powrotu (W-187) |

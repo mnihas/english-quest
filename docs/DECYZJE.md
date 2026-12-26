@@ -6,6 +6,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Winda w kopalni pyta przed powrotem** (W-187). *Powód:* Michał: jedno dotknięcie kończyło wyprawę bez możliwości rezygnacji.
 - **Lekcje gramatyki otwierają mini gry w swoim zestawie** (W-184, W-185). *Powód:* decyzja Michała: dostęp do gier
   dopiero po gramatyce. Arena zostaje otwarta, żeby gracz zawsze miał w co grać, a pierwsza gra daje podwójną nagrodę.
 - **Lekcje gramatyki tylko w Szkole, żadna mini gra nie otwiera ich sama** (W-183, zmienia W-122). *Powód:* Michał:

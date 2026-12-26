@@ -59,6 +59,7 @@ const spoken: Array<{ text: string; onend?: () => void }> = [];
 
 const LEVEL_1 = text('mine.start.level', { n: 1 });
 const ELEVATOR = text('mine.elevator');
+const LEAVE = text('mine.lift.leave');
 const HOW_TO = text('mine.tutorial.button');
 const WORKSHOP = text('mine.workshop.title');
 const AGAIN = text('mine.summary.again');
@@ -114,6 +115,12 @@ function miss(game: PlayedMine): void {
 function hit(game: PlayedMine): void {
   game.tap(label(goodRock(game)));
   game.advance(400);
+}
+
+/** Winda i potwierdzenie „Wracam z rudą” (W-187). */
+function rideUp(game: PlayedMine): void {
+  game.tap(ELEVATOR);
+  game.tap(LEAVE);
 }
 
 const days = (): number => Object.values(loadSave().days).reduce((sum, n) => sum + n, 0);
@@ -339,8 +346,11 @@ describe('kopalnia: zapis (W-95, W-96)', () => {
     expect(ore).toBeGreaterThan(0);
     const elevator = game.findButton(ELEVATOR)!;
     game.press(elevator);
+    const leave = game.findButton(LEAVE)!;
+    game.press(leave);
     const banked = loadSave().mine.ore;
     expect(banked).toBeGreaterThanOrEqual(ore);
+    game.press(leave);
     game.press(elevator);
     game.advance(1000);
     expect(loadSave().mine.ore).toBe(banked);
@@ -352,7 +362,7 @@ describe('kopalnia: zapis (W-95, W-96)', () => {
     const { prompt, answer } = game.run!.round!;
     miss(game);
     for (let count = 0; count < 12; count += 1) hit(game);
-    game.tap(ELEVATOR);
+    rideUp(game);
     expect(game.shownTexts()).toContain(`${answer} = ${prompt}`);
     expect(game.shownTexts().join('\n')).toMatch(/^\+\d+$/m);
     expect(game.shownTexts().join('\n')).toMatch(/osiągnięci/i);
@@ -360,7 +370,7 @@ describe('kopalnia: zapis (W-95, W-96)', () => {
 
   it('przyciski podsumowania działają dopiero po 400 ms', () => {
     const game = startMine();
-    game.tap(ELEVATOR);
+    rideUp(game);
     game.advance(390);
     game.tap(AGAIN);
     game.tap(text('mine.summary.back'));
@@ -371,7 +381,7 @@ describe('kopalnia: zapis (W-95, W-96)', () => {
     expect(game.shownTexts()).not.toContain(AGAIN);
     expect(game.run?.status).toBe('active');
     game.advance(400);
-    game.tap(ELEVATOR);
+    rideUp(game);
     game.advance(400);
     game.tap(text('mine.summary.back'));
     expect(game.startedScene).toBe('Menu');
@@ -385,10 +395,53 @@ describe('kopalnia: zapis (W-95, W-96)', () => {
     const game = startMine(save);
     expect(loadSave().harbour.meals.sandwich).toBe(false);
     expect(game.shownTexts()).toContain(CRACKS(0, 4));
-    game.tap(ELEVATOR);
+    rideUp(game);
     game.advance(400);
     game.tap(AGAIN);
     expect(game.shownTexts()).toContain(CRACKS(0, 3));
+  });
+});
+
+describe('kopalnia: pytanie przed powrotem windą (W-187)', () => {
+  const STAY = text('mine.lift.stay');
+
+  it('„Kop dalej” wraca do tego samego pytania i niczego nie zapisuje', () => {
+    const game = startMine();
+    hit(game);
+    const before = game.run;
+    game.tap(ELEVATOR);
+    expect(game.shownTexts()).toContain(text('mine.lift.body', { n: before!.ore }));
+    game.tap(label(goodRock(game)));
+    expect(game.run).toBe(before);
+
+    game.tap(STAY);
+    expect(game.shownTexts()).not.toContain(text('mine.lift.title'));
+    expect(game.shownTexts()).not.toContain(AGAIN);
+    expect(game.run).toBe(before);
+    expect(loadSave().mine.ore).toBe(0);
+
+    game.advance(350);
+    hit(game);
+    expect(game.run?.level).toBe(before!.level + 1);
+  });
+
+  it('„Wracam z rudą” kończy wyprawę z całą rudą', () => {
+    const game = startMine();
+    hit(game);
+    const { ore } = game.run!;
+    rideUp(game);
+    expect(game.shownTexts()).toContain(AGAIN);
+    expect(game.run?.status).toBe('elevator');
+    expect(loadSave().mine.ore).toBeGreaterThanOrEqual(ore);
+  });
+
+  it('lampa nie gaśnie, gdy okienko jest otwarte', () => {
+    const game = startMine(playerSave({ mine: mineSave({}, 15) }), 15);
+    game.tap(ELEVATOR);
+    const width = lampWidth(game);
+    game.advance(20000);
+    expect(lampWidth(game)).toBe(width);
+    expect(game.run?.cracks).toBe(0);
   });
 });
 
@@ -476,7 +529,7 @@ describe('kopalnia: Czekuś (W-169)', () => {
     expect(peek.dances).toBe(0);
     const game = startMine();
     hit(game);
-    game.tap(ELEVATOR);
+    rideUp(game);
     expect(peek.dances).toBe(1);
   });
 });
@@ -540,7 +593,7 @@ describe('kopalnia: premia za klucz (W-185)', () => {
     const game = startMine(playerSave({ keyBonuses: [`${String(DEFAULT_CHAPTER)}:mine`] }));
     hit(game);
     const ore = game.run!.ore;
-    game.tap(ELEVATOR);
+    rideUp(game);
     expect(ore).toBeGreaterThan(0);
     expect(loadSave().keyBonuses).toEqual([]);
     expect(loadSave().mine.ore).toBe(ore * 2);
@@ -595,7 +648,7 @@ describe('kopalnia: warsztat (W-111)', () => {
   it('otwiera się z podsumowania i wraca do niego, a w czasie wyprawy go nie ma', () => {
     const game = startMine(rich());
     expect(game.findButton(WORKSHOP)).toBeNull();
-    game.tap(ELEVATOR);
+    rideUp(game);
     expect(isGreen(game.findButton(WORKSHOP))).toBe(true);
     game.advance(400);
     game.tap(WORKSHOP);
