@@ -20,7 +20,7 @@ const HAT_COLORS: Readonly<Record<VisitorHat, readonly [number, number]>> = {
   crown: [0xe2443c, 0xa52a35],
 };
 
-const PALETTE: Readonly<Record<string, number>> = {
+export const VISITOR_PALETTE: Readonly<Record<string, number>> = {
   o: 0x3f2631, // obrys
   w: 0xfff6e4, // biel
   y: 0xffd166, // złoto
@@ -77,7 +77,7 @@ const CLOSED_EYES: Readonly<Record<number, string>> = {
 export function paintVisitor(eyesClosed: boolean, hat: VisitorHat): PixelBuffer {
   const buffer = new PixelBuffer(VISITOR_ART_SIZE, VISITOR_ART_SIZE);
   const [hatColor, hatShade] = HAT_COLORS[hat];
-  const palette: Readonly<Record<string, number>> = { ...PALETTE, r: hatColor, d: hatShade };
+  const palette: Readonly<Record<string, number>> = { ...VISITOR_PALETTE, r: hatColor, d: hatShade };
   ROWS.forEach((normal, y) => {
     const open = hat === 'crown' ? (CROWN_ROWS[y] ?? normal) : normal;
     const row = eyesClosed ? (CLOSED_EYES[y] ?? open) : open;

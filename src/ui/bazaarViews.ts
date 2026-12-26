@@ -166,7 +166,7 @@ export interface ServeHandlers {
   onTea: () => void;
 }
 
-function drawName(sketch: Sketch, frame: GameFrame, { name }: Regular): void {
+function drawName(sketch: Sketch, frame: GameFrame, { name }: { readonly name: string }): void {
   sketch.box(frame.x + 206, frame.y + 190, 128, 26, { fill: PANEL, alpha: 0.88, radius: 6 });
   sketch.text(frame.x + 210, frame.y + 190, 120, 24, name, { size: 22, align: 'center' });
 }
@@ -374,6 +374,28 @@ export function drawPaid(
   sketch.text(x + 510, y + 440, 370, 30, text('bazaar.byeNote'), { size: 22, color: NOTE, align: 'center' });
   sketch.tap(x + 500, y + 398, 390, 84, handlers.onBye);
   sketch.text(x + 70, y + 486, 820, 28, text('bazaar.extraRisk'), { size: 22, color: NOTE, align: 'center' });
+}
+
+/** Czekuś w kolejce (W-177): gracz pyta, a on tylko czeka. */
+export function drawGuest(
+  sketch: Sketch,
+  frame: GameFrame,
+  { name, speech }: { readonly name: string; readonly speech: string | null },
+  handlers: { onListen: () => void; onAsk: () => void; onBye: () => void },
+): void {
+  const { x, y } = frame;
+  drawName(sketch, frame, { name });
+  if (speech !== null) drawBubble(sketch, frame, speech, handlers.onListen);
+  drawAnswerBackground(sketch, frame);
+  const asked = speech !== null;
+  const [label, about, onTap] = asked
+    ? (['Goodbye!', 'bazaar.guestBye', handlers.onBye] as const)
+    : (['Can I help you?', 'bazaar.guestAsk', handlers.onAsk] as const);
+  sketch.box(x + 285, y + 398, 390, 84, { fill: ACCENT, radius: 10 });
+  sketch.box(x + 285, y + 476, 390, 6, { fill: 0xc8962e, radius: 3 });
+  sketch.text(x + 295, y + 402, 370, 40, label, { size: 32, color: '#241a2c', align: 'center' });
+  sketch.text(x + 295, y + 440, 370, 30, text(about), { size: 22, color: '#241a2c', align: 'center' });
+  sketch.tap(x + 285, y + 398, 390, 84, onTap);
 }
 
 // --- Poranek ---

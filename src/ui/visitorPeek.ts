@@ -3,7 +3,8 @@ import { createRng, type Rng } from '../systems/rng';
 import type { SaveData } from '../systems/save';
 import { isPeekTime, type PeekPlace } from '../systems/visitor';
 import { readSafeAreaInsets } from './safeArea';
-import { VISITOR_SIZE, Visitor, preloadVisitorVoice } from './visitor';
+import { VISITOR_SIZE, Visitor } from './visitor';
+import { preloadVisitorVoice } from './visitorVoice';
 
 /** Nad ekranem gry, pod okienkami. */
 const DEPTH = 900;

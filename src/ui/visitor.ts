@@ -1,11 +1,8 @@
 import Phaser from 'phaser';
-import { voiceAudioKey, voiceFileUrl } from '../systems/assets';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { createRng, type Rng } from '../systems/rng';
 import type { SaveData } from '../systems/save';
 import { getEnemyLineLang } from '../systems/settings';
-import { isMuted } from '../systems/sfx';
-import { cancelSpeech, getSpeechCount, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import {
   isVisitorHere,
@@ -13,19 +10,17 @@ import {
   meetVisitor,
   meetingsToPrize,
   visitorHat,
-  visitorVoiceFile,
-  VISITOR_DATA,
   type VisitorLine,
   type VisitorMeeting,
   type VisitorPlace,
 } from '../systems/visitor';
-import { VISITOR_ART_SIZE, paintVisitor } from '../systems/visitorArt';
+import { VISITOR_ART_SIZE } from '../systems/visitorArt';
 import { localDateKey } from '../systems/wordStages';
-import { ensureArtTexture } from './artTextures';
 import { playSfx } from './sfxPlayer';
 import { crispText } from './textResolution';
 import { bodyStyle } from './textStyles';
-import { VoiceFilePlayer } from './voiceFilePlayer';
+import { visitorTexture } from './visitorArtTextures';
+import { VisitorVoice, preloadVisitorVoice } from './visitorVoice';
 
 export const VISITOR_SIZE = VISITOR_ART_SIZE * ART_SCALE;
 
@@ -57,17 +52,6 @@ export interface VisitorOptions {
   readonly setSave: (save: SaveData) => void;
 }
 
-/** Pobiera zdania z tego miejsca z góry, żeby pierwsze nie czekało na internet (W-172). */
-export function preloadVisitorVoice(scene: Phaser.Scene, place: VisitorPlace): void {
-  if (scene.sound instanceof Phaser.Sound.NoAudioSoundManager) return;
-  for (const line of VISITOR_DATA.lines[place]) {
-    const file = visitorVoiceFile(place, line, getEnemyLineLang());
-    const key = voiceAudioKey(file);
-    if (!scene.cache.audio.exists(key)) scene.load.audio(key, voiceFileUrl(file));
-  }
-  scene.load.start();
-}
-
 /** Czekuś na ekranie gry (W-167): mruga, a dotknięty pokazuje dymek ze zdaniem. */
 export class Visitor {
   private readonly image: Phaser.GameObjects.Image;
@@ -76,12 +60,7 @@ export class Visitor {
   private bubble: Phaser.GameObjects.Container | null = null;
   private bubbleTimer: Phaser.Time.TimerEvent | null = null;
   private line: VisitorLine | null = null;
-  private readonly voice: VoiceFilePlayer;
-  /** Numer wypowiedzi; po zmianie dalszy ciąg poprzedniej jest pomijany. */
-  private speechTurn = 0;
-  private talking = false;
-  /** Licznik mowy przeglądarki, gdy Czekuś zaczął mówić. */
-  private speechCount = 0;
+  private readonly voice: VisitorVoice;
 
   /** Losuje, czy Czekuś dziś tu siedzi; własny los nie zmienia ziarna walki. */
   static maybe(scene: Phaser.Scene, options: VisitorOptions): Visitor | null {
@@ -117,13 +96,7 @@ export class Visitor {
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
-    this.voice = new VoiceFilePlayer(scene);
-    scene.events.on(Phaser.Scenes.Events.UPDATE, this.keepQuiet, this);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      scene.events.off(Phaser.Scenes.Events.UPDATE, this.keepQuiet, this);
-      this.speechTurn += 1;
-      this.voice.destroy();
-    });
+    this.voice = new VisitorVoice(scene);
     scene.time.addEvent({ delay: 3200, loop: true, callback: () => this.blink() });
   }
 
@@ -144,19 +117,15 @@ export class Visitor {
   /** Bierze rysunki z czapką z ostatniej nagrody (W-168). */
   private wearHat(): void {
     const hat = visitorHat(this.options.getSave().visitor);
-    this.openKey = ensureArtTexture(this.scene, `visitor-${hat}-open`, () =>
-      paintVisitor(false, hat),
-    );
-    this.closedKey = ensureArtTexture(this.scene, `visitor-${hat}-closed`, () =>
-      paintVisitor(true, hat),
-    );
+    this.openKey = visitorTexture(this.scene, hat);
+    this.closedKey = visitorTexture(this.scene, hat, true);
   }
 
   /** Mówi zdanie sam od siebie; za spotkanie liczy się dopiero dotknięcie. */
   chat(): void {
     this.line = pickVisitorLine(this.options.place, this.line, this.rng);
     this.showBubble(this.line, null);
-    this.say(this.line);
+    this.voice.say(this.options.place, this.line);
   }
 
   /** Mówi zdanie i daje to, co należy się za spotkanie. */
@@ -174,39 +143,12 @@ export class Visitor {
       this.image.setTexture(this.openKey);
     }
     this.showBubble(this.line, meeting);
-    this.say(this.line);
-  }
-
-  /** Puszcza nagranie (W-170); gdy się nie wczyta, zostaje sam dymek, nigdy syntezator (W-172). */
-  private say(line: VisitorLine): void {
-    this.stopVoice();
-    if (isMuted()) return;
-    if (isSpeechSupported()) cancelSpeech();
-    const turn = this.speechTurn;
-    this.speechCount = getSpeechCount();
-    this.talking = true;
-    const isCurrent = (): boolean => turn === this.speechTurn && this.scene.sys.isActive();
-    const finish = (): void => {
-      if (isCurrent()) this.talking = false;
-    };
-    const file = visitorVoiceFile(this.options.place, line, getEnemyLineLang());
-    this.voice.play(file, isCurrent, finish, finish);
-  }
-
-  private stopVoice(): void {
-    this.speechTurn += 1;
-    this.talking = false;
-    this.voice.stop();
-  }
-
-  /** Milknie po wyciszeniu i gdy gra zaczyna czytać coś innego. */
-  private keepQuiet(): void {
-    if (this.talking && (isMuted() || getSpeechCount() !== this.speechCount)) this.stopVoice();
+    this.voice.say(this.options.place, this.line);
   }
 
   /** Chowa dymek i ucina zdanie. */
   hideBubble(): void {
-    this.stopVoice();
+    this.voice.stop();
     this.bubbleTimer?.remove();
     this.bubbleTimer = null;
     this.bubble?.destroy();
@@ -255,7 +197,7 @@ export class Visitor {
   /** Dymek czeka, aż Czekuś skończy mówić. */
   private closeBubbleAfter(delay: number): void {
     this.bubbleTimer = this.scene.time.delayedCall(delay, () => {
-      if (this.talking) {
+      if (this.voice.isTalking()) {
         this.closeBubbleAfter(TALK_CHECK_MS);
         return;
       }
@@ -266,11 +208,15 @@ export class Visitor {
 
   private addGiftRows(
     rows: Phaser.GameObjects.Text[],
-    { save, ore, coins, prize }: VisitorMeeting,
+    { save, ore, coins, prize, souvenir }: VisitorMeeting,
   ): void {
     const gifts: string[] = [];
     if (prize !== null) {
       gifts.push(text(prize.hat === 'crown' ? 'visitor.crown' : 'visitor.newHat'));
+    }
+    if (souvenir) {
+      const name = text(`trophies.souvenir.${this.options.place}.name`);
+      gifts.push(text('visitor.souvenir', { name }));
     }
     if (ore > 0) gifts.push(text('mine.orePopup', { n: ore }));
     if (coins > 0) gifts.push(text('visitor.coins', { n: coins }));

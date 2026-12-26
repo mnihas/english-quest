@@ -21,6 +21,8 @@ const SHEET_COLUMNS = 12;
 /** Skala klienta przy ladzie i czekających w kolejce. */
 const PERSON_SCALE = 8;
 const QUEUE_SCALE = 4;
+/** Czekuś ma większy rysunek niż klienci. */
+const GUEST_SCALE = 5;
 const PERSON_X = 270;
 const QUEUE_X = [152, 92] as const;
 const ENTER_MS = 320;
@@ -195,24 +197,26 @@ export class BazaarBackdrop {
     this.gifts.setPosition(frame.x, frame.y);
   }
 
-  /** Klient przy ladzie i dwóch następnych; nowy podchodzi z kolejki. */
-  showPeople(current: Regular | null, queue: readonly Regular[]): void {
+  /** Klient przy ladzie i dwóch następnych; nowy podchodzi z kolejki. Gość to tekstura Czekusia (W-177). */
+  showPeople(current: Regular | null, queue: readonly Regular[], guest: string | null = null): void {
     const waiting = queue.slice(0, QUEUE_X.length);
-    const key = [current, ...waiting].map((person) => person?.id ?? '').join('|');
+    const key = [guest ?? current?.id ?? '', ...waiting.map(({ id }) => id)].join('|');
     if (key === this.shown) return;
     this.shown = key;
     this.idle?.stop();
     this.idle = null;
     this.scene.tweens.killTweensOf(this.people.list);
     this.people.removeAll(true);
-    waiting.forEach((person, index) => this.addPerson(person, QUEUE_X[index]!, QUEUE_SCALE, 344));
-    if (current === null) return;
-    const image = this.addPerson(current, PERSON_X, PERSON_SCALE, 344);
+    waiting.forEach((person, index) => this.addPerson(personTexture(this.scene, person), QUEUE_X[index]!, QUEUE_SCALE, 344));
+    const texture = guest ?? (current === null ? null : personTexture(this.scene, current));
+    if (texture === null) return;
+    const scale = guest === null ? PERSON_SCALE : GUEST_SCALE;
+    const image = this.addPerson(texture, PERSON_X, scale, 344);
     image.setX(QUEUE_X[0]).setAlpha(0);
     this.scene.tweens.add({ targets: image, x: PERSON_X, alpha: 1, duration: ENTER_MS, ease: 'Quad.easeOut' });
     this.idle = this.scene.tweens.add({
       targets: image,
-      scaleY: PERSON_SCALE * 0.97,
+      scaleY: scale * 0.97,
       duration: 700,
       yoyo: true,
       repeat: -1,
@@ -220,9 +224,9 @@ export class BazaarBackdrop {
     });
   }
 
-  private addPerson(person: Regular, x: number, scale: number, footY: number): Phaser.GameObjects.Image {
+  private addPerson(texture: string, x: number, scale: number, footY: number): Phaser.GameObjects.Image {
     const image = this.scene.add
-      .image(x, footY, personTexture(this.scene, person))
+      .image(x, footY, texture)
       .setOrigin(0.5, 1)
       .setScale(scale);
     this.people.add(image);

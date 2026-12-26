@@ -71,6 +71,8 @@ describe('layoutStats (W-110)', () => {
             [layout.wordsPanel, layout.weekPanel],
             [layout.recordsPanel, layout.weekPanel],
             [layout.back, layout.title],
+            [layout.back, layout.trophies],
+            [layout.trophies, layout.title],
           ] as Array<[Rect, Rect]>) {
             expect(intersects(a, b)).toBe(false);
           }

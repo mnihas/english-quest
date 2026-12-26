@@ -23,7 +23,8 @@ export type SfxName =
   | 'hitDull'
   | 'bellows'
   | 'quench'
-  | 'splash';
+  | 'splash'
+  | 'dance';
 
 /** Klucz dźwięku w cache Phasera. */
 export const SFX_KEYS: Record<SfxName, string> = {
@@ -40,6 +41,7 @@ export const SFX_KEYS: Record<SfxName, string> = {
   bellows: 'sfx-bellows',
   quench: 'sfx-quench',
   splash: 'sfx-splash',
+  dance: 'sfx-dance',
 };
 
 /** Ścieżki plików względem katalogu `public/`. */
@@ -57,6 +59,7 @@ export const SFX_SOURCES: Record<SfxName, string> = {
   bellows: 'assets/sfx/bellows.wav',
   quench: 'assets/sfx/quench.wav',
   splash: 'assets/sfx/splash.wav',
+  dance: 'assets/sfx/dance.wav',
 };
 
 /** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później.
