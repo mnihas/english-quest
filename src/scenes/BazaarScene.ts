@@ -1,5 +1,4 @@
-import Phaser from 'phaser';
-import { awardAchievements } from '../systems/achievements';
+import { recordAnswers } from '../systems/answers';
 import {
   addService,
   createDay,
@@ -29,6 +28,7 @@ import {
   type Payment,
   type PriceRound,
   type Service,
+  type ShelfItem,
 } from '../systems/bazaar';
 import type { BazaarUpgradeId, Regular } from '../systems/bazaarData';
 import {
@@ -39,23 +39,12 @@ import {
   finishDay,
   regularCustomers,
 } from '../systems/bazaarSave';
-import { ALL_WORDS, BAZAAR_DATA, HARBOUR_DATA, wordsUpToChapter } from '../systems/gameData';
+import { BAZAAR_DATA, HARBOUR_DATA, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
-import {
-  NEW_ROUND_INPUT_DELAY_MS,
-  OVERLAY_INPUT_DELAY_MS,
-  inputReadyAt,
-  isInputReady,
-} from '../systems/timing';
-import { createRng, type Rng } from '../systems/rng';
-import { loadSave, writeSave, type SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
-import { isMuted, toggleMuted } from '../systems/sfx';
+import { isMuted } from '../systems/sfx';
 import { cancelSpeech, speakEnglish } from '../systems/speech';
-import { addRightAnswer } from '../systems/stats';
 import { text } from '../systems/texts';
-import { countMasteredWords, localDateKey, recordWordAnswer } from '../systems/wordStages';
-import { AchievementBanner } from '../ui/achievementBanner';
 import { BazaarBackdrop } from '../ui/bazaarBackdrop';
 import { BazaarShop } from '../ui/bazaarShop';
 import { BazaarTutorial } from '../ui/bazaarTutorial';
@@ -69,13 +58,11 @@ import {
   drawTopBar,
   earnedLabel,
 } from '../ui/bazaarViews';
-import { ExitConfirm } from '../ui/exitConfirm';
-import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
-import { updateTextResolution } from '../ui/textResolution';
 import { VisitorPeek } from '../ui/visitorPeek';
+import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
 const BACKGROUND = 0x8a5236;
 /** Pożegnanie widać co najmniej tyle, także przy wyciszonym dźwięku. */
@@ -101,10 +88,7 @@ interface DayResult {
  * a widoki rysują `ui/bazaar*.ts`. Po zmianie stanu ekran rysuje się od nowa
  * w najbliższej klatce.
  */
-export class BazaarScene extends Phaser.Scene {
-  private save!: SaveData;
-  private rng!: Rng;
-  private phase: Phase = 'morning';
+export class BazaarScene extends MiniGameScene<Phase> {
   private morning!: Morning;
   private picks: MorningPicks = [];
   /** Karteczka, dla której gracz teraz wybiera towar. */
@@ -128,74 +112,48 @@ export class BazaarScene extends Phaser.Scene {
   private frame!: GameFrame;
   private backdrop!: BazaarBackdrop;
   private peek!: VisitorPeek;
-  private view!: Phaser.GameObjects.Container;
-  private tutorial!: BazaarTutorial;
-  private shop!: BazaarShop;
-  private exitConfirm!: ExitConfirm;
-  private achievementBanner!: AchievementBanner;
 
-  private dirty = true;
   private animate: ((patience: number) => void) | null = null;
-  private readyAt = 0;
   /** Klient jeszcze mówi, więc cierpliwość stoi. */
   private speaking = false;
-  /** Numer wypowiedzi: spóźniony koniec poprzedniej nic nie zmienia. */
-  private token = 0;
 
   constructor() {
-    super('Bazaar');
+    super({
+      key: 'Bazaar',
+      background: BACKGROUND,
+      texts: 'bazaar',
+      tutorialSeen: 'bazaarTutorialSeen',
+    });
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(BACKGROUND);
-    this.save = loadSave();
-    this.rng = createRng(Date.now() >>> 0);
+    this.openGame();
     this.selectedRegular = BAZAAR_DATA.regulars[0]!.id;
     this.animate = null;
 
     this.backdrop = new BazaarBackdrop(this);
-    this.view = this.add.container(0, 0).setDepth(10);
+    this.createView();
     this.peek = new VisitorPeek(this, {
       place: 'bazaar',
       getSave: () => this.save,
       setSave: (save) => this.setSave(save),
     });
-    this.tutorial = new BazaarTutorial(this, () => this.closeTutorial());
-    this.shop = new BazaarShop(this, {
-      getBazaar: () => this.save.bazaar,
-      getCoins: () => this.save.coins,
-      getMasteredWords: () => this.masteredWords(),
-      onBuy: (id) => this.buyUpgrade(id),
-      onExchange: () => this.exchange(),
-      onClose: () => {
-        this.shop.close();
-        this.resume();
-      },
-    });
-    this.achievementBanner = new AchievementBanner(this);
-    this.exitConfirm = new ExitConfirm(this, {
-      texts: {
-        title: 'bazaar.exit.title',
-        body: 'bazaar.exit.body',
-        stay: 'bazaar.exit.stay',
-        leave: 'bazaar.exit.leave',
-      },
-      canOpen: () => this.isSelling() && !this.isOverlayOpen(),
-      onLeave: () => {
-        this.exitConfirm.close();
-        this.startMorning();
-      },
-      onClose: () => this.resume(),
+    this.createOverlays({
+      tutorial: new BazaarTutorial(this, () => this.closeTutorial()),
+      shop: new BazaarShop(this, {
+        getBazaar: () => this.save.bazaar,
+        getCoins: () => this.save.coins,
+        getMasteredWords: () => this.masteredWords(),
+        onBuy: (id) => this.buyUpgrade(id),
+        onExchange: () => this.exchange(),
+        onClose: () => this.closeShop(),
+      }),
+      onLeave: () => this.startMorning(),
     });
 
     this.startMorning();
     if (!this.save.bazaarTutorialSeen) this.openTutorial();
-    this.redraw();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.redraw, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.redraw, this);
-      cancelSpeech();
-    });
+    this.startDrawing();
   }
 
   override update(_time: number, delta: number): void {
@@ -206,44 +164,17 @@ export class BazaarScene extends Phaser.Scene {
 
   // --- Stan ---
 
-  private isSelling(): boolean {
+  protected isPlaying(): boolean {
     return this.phase !== 'morning' && this.phase !== 'regulars' && this.phase !== 'evening';
-  }
-
-  private isOverlayOpen(): boolean {
-    return this.tutorial.isOpen() || this.shop.isOpen() || this.exitConfirm.isOpen();
-  }
-
-  private canTap(): boolean {
-    return !this.isOverlayOpen() && isInputReady(this.time.now, this.readyAt);
-  }
-
-  /** Dotknięcie działa tylko bez okienka i po krótkiej chwili od zmiany ekranu. */
-  private tapped(action: () => void): () => void {
-    return () => {
-      if (this.canTap()) action();
-    };
-  }
-
-  private masteredWords(): number {
-    return countMasteredWords(this.save.words, ALL_WORDS);
   }
 
   private upgrade(id: BazaarUpgradeId): number {
     return bazaarUpgradeValue(BAZAAR_DATA, id, this.save.bazaar.upgrades[id]);
   }
 
-  private setSave(change: Partial<SaveData>): void {
-    this.save = { ...this.save, ...change };
-    writeSave(this.save);
-    this.dirty = true;
-  }
-
-  private setPhase(phase: Phase): void {
+  protected override setPhase(phase: Phase, delayMs?: number): void {
     this.peek.leave();
-    this.phase = phase;
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
-    this.dirty = true;
+    super.setPhase(phase, delayMs);
   }
 
   private context(): BazaarContext {
@@ -352,25 +283,16 @@ export class BazaarScene extends Phaser.Scene {
 
   // --- Okienka ---
 
-  private openTutorial(): void {
+  protected override openTutorial(): void {
     if (this.isOverlayOpen()) return;
     this.hush();
-    this.tutorial.open();
-    this.dirty = true;
+    super.openTutorial();
   }
 
-  private closeTutorial(): void {
-    this.tutorial.close();
-    if (!this.save.bazaarTutorialSeen) this.setSave({ bazaarTutorialSeen: true });
-    this.resume();
-  }
-
-  private resume(): void {
-    this.readyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    this.dirty = true;
-    // Okienko uciszyło klienta, więc mówi jeszcze raz.
+  /** Okienko uciszyło klienta, więc mówi jeszcze raz. */
+  protected override afterOverlay(): void {
     if (this.phase === 'bye') this.sayGoodbye(this.speech);
-    else if (this.isSelling()) this.say(this.speech);
+    else if (this.isPlaying()) this.say(this.speech);
   }
 
   // --- Klient ---
@@ -432,16 +354,16 @@ export class BazaarScene extends Phaser.Scene {
   }
 
   private recordWords({ right, wrong }: { right: readonly string[]; wrong: readonly string[] }): void {
-    const today = localDateKey(new Date());
     // Liczby pojawiają się od pierwszego rozdziału; późniejszych słówek nie zapisujemy.
     const known = new Set(wordsUpToChapter(getChapter()).map(({ id }) => id));
-    let { words } = this.save;
-    for (const [ids, good] of [[right, true], [wrong, false]] as const) {
-      for (const id of ids) {
-        if (known.has(id)) words = recordWordAnswer(words, id, good, 'bazaar', today);
-      }
-    }
-    this.setSave({ words });
+    const isKnown = (id: string): boolean => known.has(id);
+    this.setSave(
+      recordAnswers(this.save, {
+        game: 'bazaar',
+        right: right.filter(isKnown),
+        wrong: wrong.filter(isKnown),
+      }),
+    );
   }
 
   private askPrice(service: Service): void {
@@ -476,14 +398,17 @@ export class BazaarScene extends Phaser.Scene {
     this.clean = withoutMistakes && this.patience > 0;
     this.paid = payment(BAZAAR_DATA, stars, this.patience, this.upgrade('sign'), order.available);
     this.earned = earnedLabel(this.paid);
-    let { bazaar, days } = this.save;
+    let { bazaar } = this.save;
     if (this.clean) {
       const visit = addVisit(bazaar, BAZAAR_DATA, regular.id);
       bazaar = visit.save;
       if (visit.gift) this.newRegulars = [...this.newRegulars, regular];
     }
-    if (withoutMistakes) days = addRightAnswer(days, localDateKey(new Date()));
-    this.setSave({ bazaar, days, coins: this.save.coins + this.paid.pay + this.paid.tip });
+    this.setSave({
+      ...recordAnswers(this.save, { game: 'bazaar', countsToday: withoutMistakes }),
+      bazaar,
+      coins: this.save.coins + this.paid.pay + this.paid.tip,
+    });
     playSfx(this, 'correct');
     if (!order.available) {
       this.sayGoodbye("Oh, that's a pity. Goodbye!");
@@ -515,8 +440,8 @@ export class BazaarScene extends Phaser.Scene {
     const change = success ? tip * (BAZAAR_DATA.extraTipFactor - 1) : -tip;
     this.paid = { pay: this.paid.pay, tip: tip + change };
     this.setSave({
+      ...recordAnswers(this.save, { game: 'bazaar', countsToday: success }),
       coins: Math.max(0, this.save.coins + change),
-      ...(success ? { days: addRightAnswer(this.save.days, localDateKey(new Date())) } : {}),
     });
     this.earned = success ? text('bazaar.tipDoubled', { tip: change }) : text('bazaar.tipLost');
     playSfx(this, success ? 'win' : 'wrong');
@@ -559,8 +484,7 @@ export class BazaarScene extends Phaser.Scene {
       bestStreak: this.tally.bestStreak,
     });
     this.result = { newStar, newRecord };
-    const award = awardAchievements({ ...this.save, bazaar: save }, localDateKey(new Date()));
-    this.setSave(award.save);
+    const award = this.saveWithAchievements({ ...this.save, bazaar: save });
     playSfx(this, 'win');
     this.setPhase('evening');
     this.achievementBanner.show(award);
@@ -587,21 +511,16 @@ export class BazaarScene extends Phaser.Scene {
     this.animate?.(this.patience);
   }
 
-  private redraw(): void {
-    this.dirty = false;
-    const { width, height } = this.scale;
-    const insets = readSafeAreaInsets();
-    updateTextResolution(this);
+  protected drawScreen({ width, height, insets }: MiniGameScreen): void {
     const frame = layoutGameFrame(width, height, insets);
     this.frame = frame;
     this.backdrop.layout(frame);
     this.backdrop.showGifts(regularCustomers(this.save.bazaar, BAZAAR_DATA));
-    const customers = this.isSelling() ? this.day!.customers.map(({ regular }) => regular) : [];
+    const customers = this.isPlaying() ? this.day!.customers.map(({ regular }) => regular) : [];
     this.backdrop.showPeople(customers[this.index] ?? null, customers.slice(this.index + 1));
 
-    this.view.removeAll(true);
+    const sketch = this.clearView();
     this.animate = null;
-    const sketch = new Sketch(this, this.view);
     if (this.phase === 'morning') this.drawMorningScreen(sketch);
     else if (this.phase === 'regulars') this.drawRegularsScreen(sketch);
     else if (this.phase === 'evening') this.drawEveningScreen(sketch);
@@ -609,9 +528,6 @@ export class BazaarScene extends Phaser.Scene {
     this.updatePatienceBar();
 
     this.achievementBanner.setPosition(frame.x + 480, frame.y + 146);
-    this.tutorial.layout(width, height, insets);
-    this.shop.layout(width, height, insets);
-    this.exitConfirm.layout(Math.round(width / 2), width, height);
   }
 
   private drawMorningScreen(sketch: Sketch): void {
@@ -629,16 +545,9 @@ export class BazaarScene extends Phaser.Scene {
         onExit: this.tapped(() => this.scene.start('Menu')),
         onHelp: this.tapped(() => this.openTutorial()),
         onRegulars: this.tapped(() => this.setPhase('regulars')),
-        onShop: this.tapped(() => {
-          this.shop.open();
-          this.dirty = true;
-        }),
-        onPick: (index) => {
-          if (this.canTap()) this.pickForNote(index);
-        },
-        onNote: (index) => {
-          if (this.canTap()) this.selectNote(index);
-        },
+        onShop: this.tapped(() => this.openShop()),
+        onPick: this.tapped((index: number) => this.pickForNote(index)),
+        onNote: this.tapped((index: number) => this.selectNote(index)),
         onOpen: this.tapped(() => this.openStall()),
       },
     );
@@ -651,11 +560,10 @@ export class BazaarScene extends Phaser.Scene {
       { bazaar: this.save.bazaar, selectedId: this.selectedRegular },
       {
         onBack: this.tapped(() => this.setPhase('morning')),
-        onSelect: (id) => {
-          if (!this.canTap()) return;
+        onSelect: this.tapped((id: string) => {
           this.selectedRegular = id;
           this.dirty = true;
-        },
+        }),
       },
     );
   }
@@ -698,17 +606,12 @@ export class BazaarScene extends Phaser.Scene {
         muted: isMuted(),
       },
       {
-        onExit: () => {
-          if (!this.canTap()) return;
+        onExit: this.tapped(() => {
           this.hush();
           this.exitConfirm.open();
-        },
+        }),
         onHelp: this.tapped(() => this.openTutorial()),
-        onMute: () => {
-          if (this.isOverlayOpen()) return;
-          if (toggleMuted()) cancelSpeech();
-          this.dirty = true;
-        },
+        onMute: () => this.toggleMute(),
       },
     );
     const onListen = this.tapped(() => this.repeat());
@@ -727,12 +630,12 @@ export class BazaarScene extends Phaser.Scene {
         },
         {
           onListen,
-          onGive: (item) => {
-            if (this.canTap()) this.applyService(giveItem(this.service!, item));
-          },
-          onTakeBack: (index) => {
-            if (this.canTap()) this.applyService(takeBack(this.service!, index));
-          },
+          onGive: this.tapped((item: ShelfItem) => {
+            this.applyService(giveItem(this.service!, item));
+          }),
+          onTakeBack: this.tapped((index: number) => {
+            this.applyService(takeBack(this.service!, index));
+          }),
           onHandOver: this.tapped(() => this.applyService(handOver(this.service!))),
           onHaveNot: this.tapped(() => this.applyService(sayHaveNot(this.service!))),
           onTea: this.tapped(() => this.pourTea()),
@@ -745,9 +648,7 @@ export class BazaarScene extends Phaser.Scene {
         { customer, speech, price, service, shelf, wrong: this.wrongPrices },
         {
           onListen,
-          onPick: (index) => {
-            if (this.canTap()) this.pickPrice(index);
-          },
+          onPick: this.tapped((index: number) => this.pickPrice(index)),
         },
       );
     } else {

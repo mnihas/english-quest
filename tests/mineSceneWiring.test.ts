@@ -3,17 +3,12 @@ import { HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/timing';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 
 describe('podpięcie kopalni w scenie (W-94, W-95, W-96)', () => {
-  it('każdą odpowiedź na słowo zapisuje od razu z grą mine i datą lokalną', () => {
-    expect(mineScene).toContain('recordWordAnswer(');
-    expect(mineScene).toContain("'mine'");
-    expect(mineScene).toContain('localDateKey(new Date())');
+  // Same zasady zapisu sprawdza tests/answers.test.ts.
+  it('odpowiedź zapisuje od razu z grą mine, a dobra, także na zdanie, liczy się do dnia (W-110)', () => {
+    expect(mineScene).toContain(
+      "{ game: 'mine', [correct ? 'right' : 'wrong']: words, countsToday: correct }",
+    );
     expect(mineScene).toContain('writeSave(this.save)');
-  });
-
-  it('dobra odpowiedź, także na zdanie, liczy się do dni tygodnia (W-110)', () => {
-    expect(mineScene).toContain('addRightAnswer(this.save.days, today)');
-    expect(mineScene).toContain('const days = correct ? addRightAnswer(');
-    expect(mineScene).toContain('this.save = { ...this.save, days };');
   });
 
   it('używa wspólnych klocków z 2.34', () => {

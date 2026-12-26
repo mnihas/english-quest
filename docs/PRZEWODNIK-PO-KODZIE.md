@@ -159,6 +159,7 @@ Kiedy chcesz zrozumieć **wygląd albo animację**, czytaj `scenes/` i `ui/`.
 | `questions.ts` | Pytania PL→EN, EN→PL i „uzupełnij zdanie” z 4 odpowiedziami. |
 | `difficulty.ts` | Które słówko wylosować: opanowane rzadziej, pomylone częściej (powtórki). |
 | `table.ts` | Karty zagrane w tej turze (miniatury na stole). |
+| `answers.ts` | Zapis odpowiedzi gracza dla wszystkich pięciu gier: stopnie słówek i dzień w „Postępach” (`recordAnswers`). |
 | `summary.ts` | Podsumowanie jednej walki (obrażenia, najlepsza seria) dla ekranu nagrody. |
 | `enemies.ts` | Sprawdza poprawność `enemies.json` przy starcie (`parseEnemies`), losuje okrzyki. |
 | `effects.ts` | Efekty trafienia (squash, gwiazdki, komiks) z `effects.json`. |
@@ -205,6 +206,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
 - `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i przesuwanym rzędem pól gier.
 - `SchoolScene.ts`: Szkoła (W-155); gwiazdki i polecana lekcja w `systems/school.ts`, okienko lekcji w `ui/grammarLesson.ts`, treść w `data/lessons.json`.
+- `MiniGameScene.ts`: wspólna część kuźni, przystani i bazaru (W-173): zapis, okienka, blokada dotyku, wyciszenie i odświeżanie ekranu. Nowa mini gra dziedziczy po niej i pisze tylko to, co jej własne: `isPlaying()`, `drawScreen()` i zasady.
 - `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
 - `BazaarScene.ts`: bazar (W-100); zasady w `systems/bazaar*.ts`, widoki w `ui/bazaar*.ts`, liczby, towary i klienci w `data/bazaar.json`.
 - `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`.
@@ -276,7 +278,7 @@ Najlepszy sposób, żeby zrozumieć `BattleScene.ts`: prześledzić jeden ruch.
 4. **Odpowiedź** (`answer(index)`), serce całej gry:
    - liczy `isCorrect` i czas odpowiedzi,
    - `playCard(battle, { card, correct, answerMs })` z `systems/battle.ts` liczy wynik,
-   - `recordAnswer(progress, wordId, isCorrect)` aktualizuje postęp słówka,
+   - `recordAnswers(...)` z `systems/answers.ts` aktualizuje postęp słówka i licznik dnia,
    - dobrze: `playFromHand` zdejmuje kartę z ręki, `recordPlay` kładzie ją na stół,
    - źle: `blockCard` przygasza kartę do końca tury,
    - potem animacje: `playAttack`, `playHitEffect`, `sayEnemyCry`, `playSfx`,

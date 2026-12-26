@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { awardAchievements } from '../systems/achievements';
+import { recordAnswers } from '../systems/answers';
 import {
   bottleSpeech,
   createBottle,
@@ -32,30 +32,12 @@ import {
   harbourUpgradeValue,
   sellBasket,
 } from '../systems/harbourSave';
-import { ALL_WORDS, HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/gameData';
+import { HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
-import {
-  HIT_SPEECH_DELAY_MS,
-  NEW_ROUND_INPUT_DELAY_MS,
-  OVERLAY_INPUT_DELAY_MS,
-  inputReadyAt,
-  isInputReady,
-} from '../systems/timing';
-import { createRng, type Rng } from '../systems/rng';
-import { loadSave, writeSave, type SaveData } from '../systems/save';
+import { HIT_SPEECH_DELAY_MS } from '../systems/timing';
 import { getChapter } from '../systems/settings';
-import { isMuted, toggleMuted } from '../systems/sfx';
-import {
-  WORD_RATE_NORMAL,
-  WORD_RATE_SLOW,
-  cancelSpeech,
-  isSpeechSupported,
-  speakEnglish,
-} from '../systems/speech';
-import { addRightAnswer } from '../systems/stats';
-import { countMasteredWords, localDateKey, recordWordAnswer } from '../systems/wordStages';
-import { AchievementBanner } from '../ui/achievementBanner';
-import { ExitConfirm } from '../ui/exitConfirm';
+import { isMuted } from '../systems/sfx';
+import { WORD_RATE_NORMAL, WORD_RATE_SLOW, cancelSpeech, speakEnglish } from '../systems/speech';
 import { HarbourBackdrop, type LineEnd } from '../ui/harbourBackdrop';
 import { drawFishAlbum, drawPier } from '../ui/harbourPierView';
 import { HarbourShed } from '../ui/harbourShed';
@@ -70,13 +52,12 @@ import {
   type CastResult,
 } from '../ui/harbourTripViews';
 import { HarbourTutorial } from '../ui/harbourTutorial';
-import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
-import { updateTextResolution } from '../ui/textResolution';
 import { Visitor } from '../ui/visitor';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
+import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
 const BACKGROUND = 0x153f64;
 /** Środek Czekusia przy szopie, obok panelu pomostu (W-167). */
@@ -106,10 +87,7 @@ type Phase = 'pier' | 'album' | 'choose' | 'listen' | 'reel' | 'result' | 'bottl
  * `ui/harbour*.ts`. Po zmianie stanu ekran rysuje się od nowa w najbliższej
  * klatce; ruch wody, ryb i holu odświeża funkcja `animate`.
  */
-export class HarbourScene extends Phaser.Scene {
-  private save!: SaveData;
-  private rng!: Rng;
-  private phase: Phase = 'pier';
+export class HarbourScene extends MiniGameScene<Phase> {
   private trip!: HarbourTrip;
   private lastTrip: HarbourTrip | null = null;
   private hook: Hook | null = null;
@@ -126,30 +104,24 @@ export class HarbourScene extends Phaser.Scene {
   private visitor: Visitor | null = null;
   /** Dotknięty podczas wyprawy odzywa się dopiero po powrocie na pomost. */
   private visitorWaits = false;
-  private view!: Phaser.GameObjects.Container;
-  private tutorial!: HarbourTutorial;
-  private shed!: HarbourShed;
-  private exitConfirm!: ExitConfirm;
-  private achievementBanner!: AchievementBanner;
   private spaceKey: Phaser.Input.Keyboard.Key | null = null;
 
-  private dirty = true;
   private animate: ((timeMs: number) => void) | null = null;
   /** Gra czyta parę słów: przycisk „Dalej” jeszcze czeka. */
   private busy = false;
-  private readyAt = 0;
-  /** Numer rzutu: spóźniona mowa z poprzedniego nic nie zmienia. */
-  private token = 0;
 
   constructor() {
-    super('Harbour');
+    super({
+      key: 'Harbour',
+      background: BACKGROUND,
+      texts: 'harbour',
+      tutorialSeen: 'harbourTutorialSeen',
+    });
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(BACKGROUND);
-    this.save = loadSave();
-    this.rng = createRng(Date.now() >>> 0);
-    this.phase = 'pier';
+    this.openGame();
+    this.setPhase('pier');
     this.trip = createTrip(this.castCount(), this.rng);
     this.lastTrip = null;
     this.clearCast();
@@ -157,7 +129,6 @@ export class HarbourScene extends Phaser.Scene {
     this.written = false;
     this.animate = null;
     this.selectedFish = albumFish(HARBOUR_DATA)[0]!.id;
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
 
     this.backdrop = new HarbourBackdrop(this);
     this.visitorWaits = false;
@@ -166,48 +137,28 @@ export class HarbourScene extends Phaser.Scene {
       depth: 5,
       // Nad głową jest przycisk powrotu.
       bubbleSide: 'right',
-      canTalk: () => !this.isFishing() && !this.isOverlayOpen(),
+      canTalk: () => !this.isPlaying() && !this.isOverlayOpen(),
       onMissed: () => {
-        this.visitorWaits = this.isFishing();
+        this.visitorWaits = this.isPlaying();
       },
       getSave: () => this.save,
       setSave: (save) => this.setSave(save),
     });
-    this.view = this.add.container(0, 0).setDepth(10);
-    this.tutorial = new HarbourTutorial(this, () => this.closeTutorial());
-    this.shed = new HarbourShed(this, {
-      getHarbour: () => this.save.harbour,
-      getCoins: () => this.save.coins,
-      getMasteredWords: () => this.masteredWords(),
-      onBuy: (id) => this.buyUpgrade(id),
-      onClose: () => {
-        this.shed.close();
-        this.resume();
-      },
-    });
-    this.achievementBanner = new AchievementBanner(this);
-    this.exitConfirm = new ExitConfirm(this, {
-      texts: {
-        title: 'harbour.exit.title',
-        body: 'harbour.exit.body',
-        stay: 'harbour.exit.stay',
-        leave: 'harbour.exit.leave',
-      },
-      canOpen: () => this.isFishing() && !this.isOverlayOpen(),
-      onLeave: () => {
-        this.exitConfirm.close();
-        this.showPier(null);
-      },
-      onClose: () => this.resume(),
+    this.createView();
+    this.createOverlays({
+      tutorial: new HarbourTutorial(this, () => this.closeTutorial()),
+      shop: new HarbourShed(this, {
+        getHarbour: () => this.save.harbour,
+        getCoins: () => this.save.coins,
+        getMasteredWords: () => this.masteredWords(),
+        onBuy: (id) => this.buyUpgrade(id),
+        onClose: () => this.closeShop(),
+      }),
+      onLeave: () => this.showPier(null),
     });
     this.spaceKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE) ?? null;
 
-    this.redraw();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.redraw, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.redraw, this);
-      cancelSpeech();
-    });
+    this.startDrawing();
   }
 
   override update(time: number, delta: number): void {
@@ -219,36 +170,12 @@ export class HarbourScene extends Phaser.Scene {
 
   // --- Stan ---
 
-  private isFishing(): boolean {
+  protected isPlaying(): boolean {
     return this.phase !== 'pier' && this.phase !== 'album';
-  }
-
-  private isOverlayOpen(): boolean {
-    return this.tutorial.isOpen() || this.shed.isOpen() || this.exitConfirm.isOpen();
-  }
-
-  private canTap(): boolean {
-    return !this.isOverlayOpen() && isInputReady(this.time.now, this.readyAt);
-  }
-
-  private masteredWords(): number {
-    return countMasteredWords(this.save.words, ALL_WORDS);
   }
 
   private castCount(): number {
     return harbourUpgradeValue(HARBOUR_DATA, 'bait', this.save.harbour.upgrades.bait);
-  }
-
-  private setSave(change: Partial<SaveData>): void {
-    this.save = { ...this.save, ...change };
-    writeSave(this.save);
-    this.dirty = true;
-  }
-
-  private setPhase(phase: Phase): void {
-    this.phase = phase;
-    this.readyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
-    this.dirty = true;
   }
 
   private clearCast(): void {
@@ -332,29 +259,24 @@ export class HarbourScene extends Phaser.Scene {
 
   // --- Okienka ---
 
-  private openTutorial(): void {
+  protected override openTutorial(): void {
     if (this.isOverlayOpen()) return;
     cancelSpeech();
-    this.tutorial.open();
-    this.dirty = true;
+    super.openTutorial();
   }
 
-  private closeTutorial(): void {
-    this.tutorial.close();
-    if (!this.save.harbourTutorialSeen) this.setSave({ harbourTutorialSeen: true });
-    this.resume();
-  }
-
-  private openShed(): void {
+  protected override openShop(): void {
     this.achievementBanner.hide();
-    this.shed.open();
-    this.dirty = true;
+    super.openShop();
   }
 
-  private resume(): void {
-    this.readyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    this.dirty = true;
+  protected override afterOverlay(): void {
     this.repeatPrompt();
+  }
+
+  protected override afterMute(muted: boolean): void {
+    if (muted) this.written = true;
+    else this.repeatPrompt();
   }
 
   /** Okienko mogło uciszyć głos, więc gra czyta jeszcze raz, bez kary za powtórkę. */
@@ -369,7 +291,7 @@ export class HarbourScene extends Phaser.Scene {
 
   /** Czyta tekst; gdy głos nie rusza, pokazuje go na ekranie (W-99). */
   private say(english: string, slow: boolean): void {
-    if (isMuted() || !isSpeechSupported()) {
+    if (this.isSilent()) {
       this.written = true;
       this.dirty = true;
       return;
@@ -418,7 +340,7 @@ export class HarbourScene extends Phaser.Scene {
     const round = createHarbourRound(this.context(), this.trip, zone);
     const shoal = drawShoal(HARBOUR_DATA, round, this.trip.time, this.save.harbour.album, this.rng);
     this.hook = { round, shoal, repeated: false };
-    this.written = isMuted() || !isSpeechSupported();
+    this.written = this.isSilent();
     playSfx(this, 'splash');
     this.setPhase('listen');
     this.sayLater(round.spoken);
@@ -431,13 +353,16 @@ export class HarbourScene extends Phaser.Scene {
     const fish = hook.shoal[index];
     if (fish === undefined) return;
     const right = index === round.correct;
-    const today = localDateKey(new Date());
-    let { words } = this.save;
     // Przy zdaniu nie wiadomo, które słowo było trudne, więc pudło niczego nie cofa.
-    if (right || round.zone !== 'deep') {
-      for (const id of round.wordIds) words = recordWordAnswer(words, id, right, 'harbour', today);
-    }
-    this.setSave({ words, days: right ? addRightAnswer(this.save.days, today) : this.save.days });
+    const wrong = right || round.zone === 'deep' ? [] : round.wordIds;
+    this.setSave(
+      recordAnswers(this.save, {
+        game: 'harbour',
+        right: right ? round.wordIds : [],
+        wrong,
+        countsToday: right,
+      }),
+    );
     cancelSpeech();
     this.fish = fish;
     if (!right) {
@@ -525,8 +450,7 @@ export class HarbourScene extends Phaser.Scene {
   }
 
   private finishTrip(): void {
-    const award = awardAchievements(this.save, localDateKey(new Date()));
-    this.setSave(award.save);
+    const award = this.saveWithAchievements(this.save);
     playSfx(this, 'win');
     this.showPier(this.trip);
     this.achievementBanner.show(award);
@@ -537,7 +461,7 @@ export class HarbourScene extends Phaser.Scene {
   private openBottle(): void {
     this.trip = { ...this.trip, bottleDone: true };
     this.bottle = createBottle(this.context());
-    this.written = isMuted() || !isSpeechSupported();
+    this.written = this.isSilent();
     playSfx(this, 'stars');
     this.setPhase('bottle');
     this.sayLater(bottleSpeech(this.bottle));
@@ -554,16 +478,12 @@ export class HarbourScene extends Phaser.Scene {
       playSfx(this, 'wrong');
       return;
     }
-    const today = localDateKey(new Date());
     this.setSave({
-      words: recordWordAnswer(
-        this.save.words,
-        next.sequence[next.found - 1]!.id,
-        true,
-        'harbour',
-        today,
-      ),
-      days: addRightAnswer(this.save.days, today),
+      ...recordAnswers(this.save, {
+        game: 'harbour',
+        right: [next.sequence[next.found - 1]!.id],
+        countsToday: true,
+      }),
       coins: this.save.coins + (next.result === 'won' ? HARBOUR_DATA.bottle.coins : 0),
     });
     playSfx(this, next.result === 'won' ? 'win' : 'correct');
@@ -588,36 +508,21 @@ export class HarbourScene extends Phaser.Scene {
     return null;
   }
 
-  private redraw(): void {
-    this.dirty = false;
-    const { width, height } = this.scale;
-    const insets = readSafeAreaInsets();
-    updateTextResolution(this);
+  protected drawScreen({ width, height, insets }: MiniGameScreen): void {
     const frame = layoutGameFrame(width, height, insets);
     this.frame = frame;
-    this.backdrop.layout(frame, this.isFishing() ? this.trip.time : 'day');
+    this.backdrop.layout(frame, this.isPlaying() ? this.trip.time : 'day');
 
     this.visitor?.setPosition(frame.x + VISITOR_X, frame.y + SEA_LEVEL - 42);
     this.visitor?.setVisible(this.phase !== 'album');
 
-    this.view.removeAll(true);
+    const sketch = this.clearView();
     this.animate = null;
-    const sketch = new Sketch(this, this.view);
     if (this.phase === 'pier') this.drawPierScreen(sketch);
     else if (this.phase === 'album') this.drawAlbumScreen(sketch);
     else this.drawTrip(sketch);
 
     this.achievementBanner.setPosition(frame.x + 480, frame.y + 146);
-    this.tutorial.layout(width, height, insets);
-    this.shed.layout(width, height, insets);
-    this.exitConfirm.layout(Math.round(width / 2), width, height);
-  }
-
-  /** Dotknięcie działa tylko bez okienka i po krótkiej chwili od zmiany ekranu. */
-  private tapped(action: () => void): () => void {
-    return () => {
-      if (this.canTap()) action();
-    };
   }
 
   private drawPierScreen(sketch: Sketch): void {
@@ -629,15 +534,13 @@ export class HarbourScene extends Phaser.Scene {
         onExit: this.tapped(() => this.scene.start('Menu')),
         onHelp: this.tapped(() => this.openTutorial()),
         onSell: this.tapped(() => this.sell()),
-        onCook: (meal) => {
-          if (this.canTap()) this.cook(meal);
-        },
+        onCook: this.tapped((meal: HarbourMeal) => this.cook(meal)),
         onStart: this.tapped(() => this.startTrip()),
         onAlbum: this.tapped(() => {
           this.achievementBanner.hide();
           this.setPhase('album');
         }),
-        onShed: this.tapped(() => this.openShed()),
+        onShed: this.tapped(() => this.openShop()),
       },
     );
   }
@@ -652,9 +555,7 @@ export class HarbourScene extends Phaser.Scene {
           cancelSpeech();
           this.setPhase('pier');
         }),
-        onSelect: (id) => {
-          if (this.canTap()) this.selectFish(id);
-        },
+        onSelect: this.tapped((id: string) => this.selectFish(id)),
       },
     );
   }
@@ -673,20 +574,11 @@ export class HarbourScene extends Phaser.Scene {
       {
         onExit: () => this.exitConfirm.open(),
         onHelp: this.tapped(() => this.openTutorial()),
-        onMute: () => {
-          if (this.isOverlayOpen()) return;
-          if (toggleMuted()) {
-            cancelSpeech();
-            this.written = true;
-          } else {
-            this.repeatPrompt();
-          }
-          this.dirty = true;
-        },
+        onMute: () => this.toggleMute(),
       },
     );
     if (this.phase === 'choose') {
-      const silent = isMuted() || !isSpeechSupported();
+      const silent = this.isSilent();
       drawChoose(sketch, frame, { trip: this.trip, silent }, (zone) => this.cast(zone));
     } else if (this.phase === 'listen' && hook !== null) {
       this.animate = drawListen(

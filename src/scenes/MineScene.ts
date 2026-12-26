@@ -51,6 +51,7 @@ import {
   isInputReady,
 } from '../systems/timing';
 import { awardAchievements } from '../systems/achievements';
+import { recordAnswers } from '../systems/answers';
 import { AchievementBanner, BANNER_HEIGHT } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
@@ -67,11 +68,15 @@ import {
 } from '../systems/school';
 import { getChapter } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
-import { addRightAnswer } from '../systems/stats';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import type { Sentence, Word } from '../systems/types';
-import { localDateKey, recordWordAnswer, WORD_STAGES, countWordStages, countMasteredWords } from '../systems/wordStages';
+import {
+  localDateKey,
+  WORD_STAGES,
+  countWordStages,
+  countMasteredWords,
+} from '../systems/wordStages';
 import type { WordProgressMap } from '../systems/wordStages';
 import {
   buyUpgrade,
@@ -995,6 +1000,11 @@ export class MineScene extends Phaser.Scene {
     return sentence === undefined ? null : lessonForGrammar(sentence.grammar);
   }
 
+  /** Numer stopnia słówka, od nowego do opanowanego. */
+  private stageOf(wordId: string | null): number {
+    return WORD_STAGES.indexOf(this.progress[wordId ?? '']?.stage ?? 'new');
+  }
+
   private onTimeout(): void {
     if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
       return;
@@ -1022,32 +1032,22 @@ export class MineScene extends Phaser.Scene {
       school: recordGrammarAnswer(this.save.school, this.grammarLessonFor(answeredRound), correct),
     };
     const wordId = answeredRound.kind === 'word' ? answeredRound.wordId : null;
-    const today = localDateKey(new Date());
-    // Dobra odpowiedź (także na zdanie z luką) liczy się do tygodnia (W-110).
-    const days = correct ? addRightAnswer(this.save.days, today) : this.save.days;
-
+    // Dobra odpowiedź, także na zdanie bez swojego słówka, liczy się do tygodnia (W-110).
+    const beforeStage = this.stageOf(wordId);
+    const words = wordId === null ? [] : [wordId];
+    const noted = recordAnswers(
+      { words: this.progress, days: this.save.days },
+      { game: 'mine', [correct ? 'right' : 'wrong']: words, countsToday: correct },
+    );
+    this.progress = noted.words;
     if (wordId !== null) {
-      const beforeStage = this.progress[wordId]?.stage ?? 'new';
-      this.progress = recordWordAnswer(
-        this.progress,
-        wordId,
-        correct,
-        'mine',
-        localDateKey(new Date()),
-      );
-      const afterStage = this.progress[wordId]?.stage ?? 'new';
-      if (WORD_STAGES.indexOf(afterStage) > WORD_STAGES.indexOf(beforeStage)) {
-        if (!this.advancedWordIds.includes(wordId)) this.advancedWordIds.push(wordId);
-      }
+      const advanced = this.stageOf(wordId) > beforeStage;
+      if (advanced && !this.advancedWordIds.includes(wordId)) this.advancedWordIds.push(wordId);
       if (!correct && !this.missedWordIds.includes(wordId)) this.missedWordIds.push(wordId);
-      // Postęp słówka zapisujemy od razu po każdej odpowiedzi (W-96).
-      this.save = { ...this.save, words: this.progress, days };
-      writeSave(this.save);
-    } else {
-      // Zdanie z luką nie ma swojego słówka, ale trafia do tygodnia i do poleceń Szkoły.
-      this.save = { ...this.save, days };
-      writeSave(this.save);
     }
+    // Postęp zapisujemy od razu po każdej odpowiedzi (W-96).
+    this.save = { ...this.save, ...noted };
+    writeSave(this.save);
 
     if (correct) {
       playSfx(this, 'hit');
