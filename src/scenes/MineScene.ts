@@ -166,7 +166,7 @@ export class MineScene extends Phaser.Scene {
   private startPanel!: MineStartPanel;
 
   private tutorial!: MineTutorial;
-  /** Otwarty samouczek albo lekcja gramatyki: gra stoi, lampa nie gaśnie. */
+  /** Otwarty samouczek: gra stoi, lampa nie gaśnie. */
   private tutorialOpen = false;
   /** Czy ta wyprawa ma premię z kanapki (W-141). */
   private sandwichEaten = false;
