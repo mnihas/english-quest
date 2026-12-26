@@ -77,8 +77,11 @@ export class ArenaBackdrop {
     this.overlay = scene.add.graphics().setDepth(-7).setVisible(false);
   }
 
-  /** Rysuje tło i tabliczki; przy nagrodzie i końcu runy przyciemnia całą arenę. */
-  layout(l: BattleLayout, height: number, dimmed: boolean): void {
+  /**
+   * Rysuje tło i tabliczki; przy nagrodzie i końcu runy przyciemnia całą arenę.
+   * `cleared` zdejmuje tablicę ze środka i cień wroga, gdy wchodzi tam Czekuś (W-181).
+   */
+  layout(l: BattleLayout, height: number, dimmed: boolean, cleared = false): void {
     const width = l.width;
     const screenHeight = Math.max(1, Math.round(height));
     const key = `${String(width)}x${String(screenHeight)}`;
@@ -126,14 +129,16 @@ export class ArenaBackdrop {
     const boardTop = l.prompt.y - 1;
     const boardWidth = l.table.width + 16;
     const boardBottom = l.table.y + l.table.height + 4;
-    this.boards.fillStyle(PANEL_COLOR, 0.9);
-    this.boards.fillRoundedRect(
-      boardLeft,
-      boardTop,
-      boardWidth,
-      Math.max(1, boardBottom - boardTop),
-      10,
-    );
+    if (!cleared) {
+      this.boards.fillStyle(PANEL_COLOR, 0.9);
+      this.boards.fillRoundedRect(
+        boardLeft,
+        boardTop,
+        boardWidth,
+        Math.max(1, boardBottom - boardTop),
+        10,
+      );
+    }
 
     // Cienie pod bohaterem i wrogiem.
     const heroShadow = this.shadows[0];
@@ -146,7 +151,7 @@ export class ArenaBackdrop {
     if (enemyShadow !== undefined) {
       enemyShadow
         .setPosition(rectCenterX(l.enemySprite), bottom(l.enemySprite) - 5)
-        .setVisible(true);
+        .setVisible(!cleared);
     }
   }
 

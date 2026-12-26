@@ -9,6 +9,7 @@
  * przywraca tylko tę pozycję do wartości domyślnej.
  */
 
+import { DEFAULT_CHAPTER, isChapter } from './chapters';
 import { DEFAULT_LANG, isSupportedLang, type Lang } from './i18n';
 
 /** Język kwestii wroga (kody z `SUPPORTED_LANGS`, W-79, W-93). */
@@ -26,6 +27,10 @@ export interface GameSettings {
   uiLang: Lang;
   /** Czy dźwięk jest włączony (to samo co przycisk wyciszenia w walce). */
   soundEnabled: boolean;
+  /** Czy gra muzyka na ekranie głównym (W-153); wyłączony dźwięk wycisza także ją. */
+  musicEnabled: boolean;
+  /** Głośność muzyki od 1 do `MUSIC_LEVELS` (W-154); wyłączona muzyka (0 na ekranie) pamięta poziom. */
+  musicLevel: number;
   /**
    * Czy pokazywać dymki z okrzykami wrogów nad ich głowami.
    *
@@ -54,6 +59,11 @@ export interface GameSettings {
    * wrogów; pytania w walce, menu i reszta napisów zostają po polsku.
    */
   cardLang: CardLang;
+  /**
+   * Wybrany rozdział gry 0–8 (W-116). Jest tu, a nie w `SaveData`, bo to wybór,
+   * a nie postęp — nie znika przy zaczynaniu od nowa.
+   */
+  chapter: number;
 }
 
 /** Wersja formatu zapisu ustawień. */
@@ -62,13 +72,19 @@ export const SETTINGS_VERSION = 1;
 /** Klucz w localStorage — osobny od zapisu postępu (`english-quest/save`). */
 export const SETTINGS_KEY = 'english-quest/settings';
 
+/** Najwyższy poziom głośności muzyki; 0 to cisza (W-154). */
+export const MUSIC_LEVELS = 10;
+
 export const DEFAULT_SETTINGS: Readonly<GameSettings> = {
   uiLang: DEFAULT_LANG,
   soundEnabled: true,
+  musicEnabled: true,
+  musicLevel: 7,
   showEnemyBubbles: false,
   enemyCryLang: 'pl',
   enemyLineLang: 'pl',
   cardLang: 'pl',
+  chapter: DEFAULT_CHAPTER,
 };
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -91,6 +107,10 @@ function defaultStorage(): SettingsStorage | null {
 
 function isEnemyLang(value: unknown): value is EnemyLang {
   return isSupportedLang(value);
+}
+
+function isMusicLevel(value: unknown): value is number {
+  return Number.isInteger(value) && Number(value) >= 1 && Number(value) <= MUSIC_LEVELS;
 }
 
 function isCardLang(value: unknown): value is CardLang {
@@ -124,6 +144,13 @@ export function parseSettings(raw: string | null): GameSettings {
       typeof value.soundEnabled === 'boolean'
         ? value.soundEnabled
         : DEFAULT_SETTINGS.soundEnabled,
+    musicEnabled:
+      typeof value.musicEnabled === 'boolean'
+        ? value.musicEnabled
+        : DEFAULT_SETTINGS.musicEnabled,
+    musicLevel: isMusicLevel(value.musicLevel)
+      ? value.musicLevel
+      : DEFAULT_SETTINGS.musicLevel,
     showEnemyBubbles:
       typeof value.showEnemyBubbles === 'boolean'
         ? value.showEnemyBubbles
@@ -137,6 +164,7 @@ export function parseSettings(raw: string | null): GameSettings {
     cardLang: isCardLang(value.cardLang)
       ? value.cardLang
       : DEFAULT_SETTINGS.cardLang,
+    chapter: isChapter(value.chapter) ? value.chapter : DEFAULT_SETTINGS.chapter,
   };
 }
 
@@ -197,6 +225,35 @@ export function setSoundEnabled(value: boolean, storage: SettingsStorage | null 
   saveSettings(storage);
 }
 
+/** Czy muzyka na ekranie głównym jest włączona (W-153). */
+export function isMusicEnabled(): boolean {
+  return settings.musicEnabled;
+}
+
+/** Włącza albo wyłącza muzykę (od razu zapisuje). */
+export function setMusicEnabled(value: boolean, storage: SettingsStorage | null = defaultStorage()): void {
+  settings.musicEnabled = value;
+  saveSettings(storage);
+}
+
+/** Poziom głośności muzyki od 0 (cisza) do `MUSIC_LEVELS` (W-154). */
+export function getMusicLevel(): number {
+  return settings.musicEnabled ? settings.musicLevel : 0;
+}
+
+/**
+ * Zmienia głośność muzyki o jeden poziom, od 0 do `MUSIC_LEVELS` (od razu zapisuje).
+ */
+export function stepMusicLevel(
+  direction: 1 | -1,
+  storage: SettingsStorage | null = defaultStorage(),
+): void {
+  const level = Math.min(MUSIC_LEVELS, Math.max(0, getMusicLevel() + direction));
+  settings.musicEnabled = level > 0;
+  settings.musicLevel = Math.max(1, level);
+  saveSettings(storage);
+}
+
 /** Czy rysować dymki z okrzykami wrogów. */
 export function areEnemyBubblesEnabled(): boolean {
   return settings.showEnemyBubbles;
@@ -238,6 +295,18 @@ export function getCardLang(): CardLang {
 /** Zmienia język nazw kart, frakcji, efektów i nazw wrogów (od razu zapisuje). */
 export function setCardLang(lang: CardLang, storage: SettingsStorage | null = defaultStorage()): void {
   settings.cardLang = lang;
+  saveSettings(storage);
+}
+
+/** Wybrany rozdział gry (W-116). Scena czyta go raz, na początku gry. */
+export function getChapter(): number {
+  return settings.chapter;
+}
+
+/** Zmienia rozdział gry (od razu zapisuje); zły numer niczego nie zmienia. */
+export function setChapter(chapter: number, storage: SettingsStorage | null = defaultStorage()): void {
+  if (!isChapter(chapter)) return;
+  settings.chapter = chapter;
   saveSettings(storage);
 }
 

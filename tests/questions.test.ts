@@ -172,7 +172,13 @@ describe('pickQuestion: losowość', () => {
 
   it('rozdział bez zdań nie daje pytań „uzupełnij zdanie”', () => {
     for (let seed = 1; seed <= 100; seed += 1) {
-      expect(questionFor(seed, [0]).kind).not.toBe('gap');
+      const question = pickQuestion(createRng(seed), {
+        words: wordsData.words,
+        sentences: sentencesData.sentences.filter((sentence) => sentence.unit !== 0),
+        units: [0],
+        currentUnit: 0,
+      });
+      expect(question.kind).not.toBe('gap');
     }
   });
 

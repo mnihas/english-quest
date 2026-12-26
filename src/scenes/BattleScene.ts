@@ -6,9 +6,11 @@ import {
 import {
   MAX_WORDS_PER_CARD,
   beginTurn,
+  PLAYER_MAX_HP,
   createBattle,
   currentEnemy,
   enemiesRemaining,
+  enemyFlees,
   isCriticAnswer,
   playCard,
 } from '../systems/battle';
@@ -23,6 +25,7 @@ import {
   addCard,
   addMistakeWord,
   blockCard,
+  countUpgradedCards,
   createDeck,
   deckGroups,
   discardHand,
@@ -34,14 +37,15 @@ import {
   resolveMistakeWord,
 } from '../systems/deck';
 import type { DeckState, HandCard } from '../systems/deck';
-import { pickWord } from '../systems/difficulty';
+import { pickChapterWord } from '../systems/difficulty';
 import type { WordProgressMap } from '../systems/difficulty';
 import {
-  CARD_WORDS,
   CARDS,
   EFFECTS,
   ENEMIES,
+  FORGE_DATA,
   STARTING_DECK,
+  wordsUpToChapter,
 } from '../systems/gameData';
 import {
   pickComicWord,
@@ -50,12 +54,20 @@ import {
 } from '../systems/effects';
 import { questionById } from '../systems/questions';
 import type { Question } from '../systems/questions';
+import {
+  FORGED_DECK_CARDS,
+  awardAchievements,
+  withAchievementFlag,
+} from '../systems/achievements';
+import { recordAnswers } from '../systems/answers';
+import { AchievementBanner } from '../ui/achievementBanner';
+import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
+import { arenaDeck, forgedCard } from '../systems/forgeAlbum';
 import { loadSave, updateRecords, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
-import { addRightAnswer } from '../systems/stats';
-import { localDateKey, recordWordAnswer } from '../systems/wordStages';
+import { localDateKey } from '../systems/wordStages';
 import { createTable, recordPlay, resetTurn } from '../systems/table';
 import type { TableState } from '../systems/table';
 import type { BattleSummary } from '../systems/summary';
@@ -66,7 +78,7 @@ import {
 } from '../systems/speech';
 import type { WordSpeechMode } from '../systems/speech';
 import { localizedList } from '../systems/i18n';
-import { getUiLang } from '../systems/settings';
+import { getChapter, getUiLang } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import {
   createTauntFlow,
@@ -76,11 +88,14 @@ import {
 } from '../systems/taunts';
 import type { TauntFlow } from '../systems/taunts';
 import { text } from '../systems/texts';
-import type { DeckCard, Enemy } from '../systems/types';
+import type { DeckCard, Enemy, Word } from '../systems/types';
 import { BattleStatus } from '../ui/statusBar';
 import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { BattleTutorial } from '../ui/battleTutorial';
+import { VISITOR_SIZE, Visitor } from '../ui/visitor';
+import { VisitorDance } from '../ui/visitorDance';
+import { VisitorScare } from '../ui/visitorScare';
 import { ArenaBackdrop } from '../ui/arenaBackdrop';
 import { BattleAnimations } from '../ui/battleAnimations';
 import type { HandSlot } from '../ui/battleAnimations';
@@ -89,6 +104,7 @@ import { QuestionModal } from '../ui/questionModal';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { DeckOverlay } from '../ui/deckOverlay';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
+import { eatMeal } from '../systems/harbourSave';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
 import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
@@ -109,6 +125,7 @@ import {
   layoutBattle,
   layoutChoiceButtons,
 } from '../systems/layout';
+import { visitorHat } from '../systems/visitor';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   MIN_BODY_SIZE,
@@ -120,6 +137,8 @@ import {
 } from '../ui/textStyles';
 
 const BACKGROUND = 0x14121f;
+/** Górna krawędź muru areny: tu kończy się widoczna część Czekusia (W-167). */
+const VISITOR_WALL_Y = 131;
 const QUESTION_COLOR = TEXT_COLORS.question;
 const ENEMY_NAME_COLOR = TEXT_COLORS.title;
 const FEEDBACK_GOOD = TEXT_COLORS.good;
@@ -136,7 +155,7 @@ const TILE_SIZE = 16;
 const TAUNT_AFTER_HURT_MS = 360;
 
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
-type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
+type BattleMode = 'hand' | 'answer' | 'enemy' | 'scare' | 'reward' | 'end';
 
 /**
  * Walka w układzie poziomym: górny pasek (serca, tarcza, combo, wyciszenie),
@@ -152,6 +171,10 @@ export class BattleScene extends Phaser.Scene {
   private deck!: DeckState;
   private save!: SaveData;
   private progress: WordProgressMap = {};
+  /** Rozdział wybrany na ekranie głównym; nie zmienia się w trakcie walki (W-116). */
+  private chapter = DEFAULT_CHAPTER;
+  /** Słówka rozdziału i wcześniejszych (W-117). */
+  private words: readonly Word[] = [];
   private question: Question | null = null;
   private activeCard: HandCard | null = null;
   private answering = false;
@@ -170,6 +193,9 @@ export class BattleScene extends Phaser.Scene {
   /** Numer pary po pudle — stare timery nie zamykają nowej (W-87). */
   private missPairId = 0;
   private runStartedAt = 0;
+  /** Czy w tej rundzie gracz stracił choć jedno serce (W-135). */
+  private heartLost = false;
+  private achievementBanner!: AchievementBanner;
   private rewardCards: readonly DeckCard[] = [];
   private rewardPicked = false;
   private pendingReward = false;
@@ -234,6 +260,11 @@ export class BattleScene extends Phaser.Scene {
 
   private tutorial!: BattleTutorial;
   private backdrop!: ArenaBackdrop;
+  private visitor: Visitor | null = null;
+  private dance!: VisitorDance;
+  private scare!: VisitorScare;
+  /** Czekuś straszy wroga najwyżej raz na rundę (W-181). */
+  private scared = false;
   private cardTip!: HintBubble;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
@@ -279,11 +310,54 @@ export class BattleScene extends Phaser.Scene {
     this.rng = createRng(readSeed());
     this.save = loadSave();
     this.progress = this.save.words;
-    this.battle = createBattle({ enemies: ENEMIES });
-    this.deck = createDeck(CARDS, STARTING_DECK, this.rng);
+    this.chapter = getChapter();
+    this.words = wordsUpToChapter(this.chapter);
+    // Zupa z ryb daje jedno serce więcej, ale tylko na tę walkę (W-141).
+    const soup = eatMeal(this.save.harbour, 'soup');
+    if (soup.eaten) {
+      this.save = { ...this.save, harbour: soup.save };
+      this.persistSave();
+    }
+    this.battle = createBattle({
+      enemies: ENEMIES,
+      playerMaxHp: PLAYER_MAX_HP + (soup.eaten ? 1 : 0),
+    });
+    this.deck = createDeck(
+      // Wykuta jakość działa od razu, także w talii startowej (W-160).
+      CARDS.map((card) => forgedCard(this.save.forge, card)),
+      arenaDeck(this.save.forge, FORGE_DATA, STARTING_DECK),
+      this.rng,
+    );
     this.runStartedAt = this.time.now;
+    this.heartLost = false;
 
     this.backdrop = new ArenaBackdrop(this);
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
+    this.scare = new VisitorScare(this);
+    this.scared = false;
+    this.visitor = Visitor.maybe(this, {
+      place: 'arena',
+      depth: -8.5,
+      hiddenRows: 5,
+      // Nad głową są serca gracza.
+      bubbleSide: 'right',
+      canTalk: () =>
+        this.mode === 'hand' &&
+        !this.turnEnding &&
+        !this.deckOverlay.isOpen() &&
+        !this.exitConfirm.isOpen(),
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        this.persistSave();
+      },
+    });
 
     this.hero = this.add.image(0, 0, HERO_TEXTURE);
     this.enemy = this.add.image(0, 0, enemyTextureKey(currentEnemy(this.battle).id));
@@ -408,6 +482,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.deckOverlay = new DeckOverlay(this);
 
+    this.achievementBanner = new AchievementBanner(this);
     this.restartButton = new PixelButton(this, {
       label: text('battle.restart'),
       onClick: () => this.scene.restart(),
@@ -468,6 +543,17 @@ export class BattleScene extends Phaser.Scene {
     });
 
     this.startTurn();
+    if (soup.eaten) {
+      spawnFloatingText(this, {
+        x: Math.round(this.scale.width / 2),
+        y: Math.round(this.scale.height * 0.3),
+        label: text('battle.soup'),
+        color: '#ff9aa8',
+        fontSize: 36,
+        delayMs: 400,
+        scaleFrom: 1.3,
+      });
+    }
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -504,7 +590,8 @@ export class BattleScene extends Phaser.Scene {
     this.updatePiles(true);
 
     const result = drawCards(this.deck, HAND_SIZE, this.rng, {
-      words: CARD_WORDS,
+      words: this.words,
+      chapter: this.chapter,
       progress: this.progress,
     });
     this.deck = result.deck;
@@ -756,6 +843,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Dotknięcie „Koniec tury” — koniec tury gracza i przejście do tury wroga. */
   private onEndTurn(): void {
+    this.visitor?.hideBubble();
     if (this.mode !== 'hand' || this.turnEnding) return;
     this.finishTurn();
   }
@@ -794,6 +882,7 @@ export class BattleScene extends Phaser.Scene {
 
     const result = resolveEnemyTurn(this.battle);
     this.battle = result.battle;
+    this.heartLost ||= result.heartsLost > 0;
     const strong = result.action.type === 'strong';
 
     this.updateStatus();
@@ -994,6 +1083,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Dotknięcie karty: w walce zagrywa kartę, po walce bierze nagrodę. */
   private onCardButton(index: number): void {
+    this.visitor?.hideBubble();
     if (this.mode === 'reward') {
       this.pickReward(index);
       return;
@@ -1010,7 +1100,7 @@ export class BattleScene extends Phaser.Scene {
 
     const question = questionById(
       this.rng,
-      { words: CARD_WORDS, sentences: [] },
+      { words: this.words, sentences: [] },
       handCard.wordId,
       handCard.kind,
     );
@@ -1051,10 +1141,10 @@ export class BattleScene extends Phaser.Scene {
       ...this.deck.hand.map((card) => card.wordId),
       ...this.usedWordIds,
     ];
-    const word = pickWord(this.rng, CARD_WORDS, this.progress, excluded);
+    const word = pickChapterWord(this.rng, this.words, this.chapter, this.progress, excluded);
     const nextQuestion = questionById(
       this.rng,
-      { words: CARD_WORDS, sentences: [] },
+      { words: this.words, sentences: [] },
       word.id,
       'pl-en',
     );
@@ -1097,14 +1187,12 @@ export class BattleScene extends Phaser.Scene {
     const wordId = this.currentWordId;
     const criticHit = isCorrect && isCriticAnswer(this.progress, wordId, answerMs);
 
-    this.progress = recordWordAnswer(this.progress, wordId, isCorrect, 'arena', localDateKey(new Date()));
-    // Każda dobra odpowiedź liczy się do tego tygodnia na ekranie „Postępy” (W-110).
-    if (isCorrect) {
-      this.save = {
-        ...this.save,
-        days: addRightAnswer(this.save.days, localDateKey(new Date())),
-      };
-    }
+    const noted = recordAnswers(
+      { words: this.progress, days: this.save.days },
+      { game: 'arena', [isCorrect ? 'right' : 'wrong']: [wordId], countsToday: isCorrect },
+    );
+    this.progress = noted.words;
+    this.save = { ...this.save, ...noted };
     // Każda odpowiedź zapisuje postęp słowa i stopień (W-85, W-96).
     this.persistSave();
     // Słowo znika z kolejki pomylonych dopiero po odpowiedzi (W-86).
@@ -1143,6 +1231,7 @@ export class BattleScene extends Phaser.Scene {
       critic: false,
     });
     this.battle = result.battle;
+    this.heartLost ||= result.heartsLost > 0;
     this.beginMissFlow(question, enemy, enemiesBefore, result, handCard, missedOnFirst);
   }
 
@@ -1208,7 +1297,12 @@ export class BattleScene extends Phaser.Scene {
         handCard.id,
         result.drawCount,
         this.rng,
-        { words: CARD_WORDS, progress: this.progress, useMistakeQueue: false },
+        {
+          words: this.words,
+          chapter: this.chapter,
+          progress: this.progress,
+          useMistakeQueue: false,
+        },
       );
       this.deck = played.deck;
       this.animations.setPendingDraws(played.drawn.map((card) => card.id));
@@ -1396,8 +1490,8 @@ export class BattleScene extends Phaser.Scene {
     this.voice.finishTaunt();
   }
 
-  /** Ekran nagrody: trzy duże karty do wyboru po pokonaniu wroga. */
-  private showReward(): void {
+  /** Ekran nagrody: trzy duże karty do wyboru po pokonaniu albo ucieczce wroga. */
+  private showReward(fled = false): void {
     this.mode = 'reward';
     this.answering = false;
     this.question = null;
@@ -1424,22 +1518,28 @@ export class BattleScene extends Phaser.Scene {
 
     const summary = this.pendingSummary ?? this.battle.summary;
     this.questionText
-      .setText(text('battle.won'))
+      .setText(text(fled ? 'visitor.scared' : 'battle.won'))
       .setColor(FEEDBACK_GOOD)
       .setVisible(true);
     this.feedback
       .setOrigin(0.5, 0)
       .setText(
         [
-          text('battle.summaryDamage', { n: summary.damageDealt }),
-          text('battle.summaryCombo', { n: summary.bestCombo }),
+          ...(fled
+            ? [text('visitor.scaredNote')]
+            : [
+                text('battle.summaryDamage', { n: summary.damageDealt }),
+                text('battle.summaryCombo', { n: summary.bestCombo }),
+              ]),
           text('battle.rewardHint'),
         ].join('\n'),
       )
       .setColor(FEEDBACK_GOOD)
       .setVisible(true);
 
-    this.rewardCards = pickRewardCards(this.rng, CARDS, STARTING_DECK);
+    this.rewardCards = pickRewardCards(this.rng, CARDS, STARTING_DECK).map((card) =>
+      forgedCard(this.save.forge, card),
+    );
     this.renderReward();
     this.updateStatus();
     this.layout();
@@ -1460,7 +1560,33 @@ export class BattleScene extends Phaser.Scene {
     this.hideCardTip();
     this.feedback.setVisible(false);
     playSfx(this, 'correct');
-    this.startTurn();
+    if (!this.scared && enemiesRemaining(this.battle) > 1 && this.scare.isTime()) this.scareEnemy();
+    else this.startTurn();
+  }
+
+  /** Czekuś wchodzi na środek, a wróg ucieka: wygrana bez walki (W-181). */
+  private scareEnemy(): void {
+    this.scared = true;
+    this.mode = 'scare';
+    this.questionText.setVisible(false);
+    this.showEnemy();
+    this.hideIntent();
+    this.layout();
+    const { hero, table } = layoutBattle(this.scale.width, 0);
+    this.scare.play({
+      hat: visitorHat(this.save.visitor),
+      enemy: this.enemy,
+      x: rectCenterX(table),
+      groundY: bottom(hero),
+      onRun: () => {
+        this.enemyName.setVisible(false);
+        this.healthBar.setVisible(false);
+      },
+      onDone: () => {
+        this.battle = enemyFlees(this.battle);
+        this.showReward(true);
+      },
+    });
   }
 
   /** Koniec runy: chowamy karty, pokazujemy podsumowanie, rekordy i „Jeszcze raz”. */
@@ -1504,12 +1630,15 @@ export class BattleScene extends Phaser.Scene {
       combo: this.battle.maxCombo,
       runMs,
     });
-    this.save = {
-      ...this.save,
-      records: update.records,
-      words: this.progress,
-    };
+    let finished: SaveData = { ...this.save, records: update.records, words: this.progress };
+    if (won && !this.heartLost) finished = withAchievementFlag(finished, 'cleanWin');
+    if (won && countUpgradedCards(this.deck) >= FORGED_DECK_CARDS) {
+      finished = withAchievementFlag(finished, 'forgedWin');
+    }
+    const award = awardAchievements(finished, localDateKey(new Date()));
+    this.save = award.save;
     writeSave(this.save);
+    this.achievementBanner.show(award);
 
     const lines = [
       text(won ? 'battle.won' : 'battle.lost'),
@@ -1532,6 +1661,7 @@ export class BattleScene extends Phaser.Scene {
     this.backButton.setEnabled(true);
 
     this.layout();
+    if (won) this.dance.maybeShow(award);
   }
 
   /** Serca, tarcza, combo i licznik wrogów na górnym pasku. */
@@ -1570,7 +1700,23 @@ export class BattleScene extends Phaser.Scene {
     const l = layoutBattle(width, handCount);
 
     // --- Tło areny pod wszystkimi obiektami sceny (W-114) ---
-    this.backdrop.layout(l, height, this.mode === 'reward' || this.mode === 'end');
+    this.backdrop.layout(
+      l,
+      height,
+      this.mode === 'reward' || this.mode === 'end',
+      this.mode === 'scare',
+    );
+
+    // --- Czekuś na widowni, między bohaterem a stołem (W-167) ---
+    const visitorLeft = l.hero.x + l.hero.width;
+    const visitorRight = l.table.x - 8;
+    this.visitor?.setVisible(
+      this.mode !== 'scare' &&
+        this.mode !== 'reward' &&
+        this.mode !== 'end' &&
+        visitorRight - visitorLeft >= VISITOR_SIZE,
+    );
+    this.visitor?.setPosition((visitorLeft + visitorRight) / 2, VISITOR_WALL_Y);
 
     // --- Górny pasek y 0–50: serca, tarcza, combo | Talia, dźwięk (44×44) ---
     this.muteButton.setRect(
@@ -1707,6 +1853,8 @@ export class BattleScene extends Phaser.Scene {
       .setFontSize(titleSize(32))
       .setWordWrapWidth(width - 24)
       .setPosition(centerX, Math.round(height * 0.4));
+
+    this.achievementBanner.setPosition(centerX, Math.round(height * 0.6) + 84);
 
     const endButtonWidth = Math.min(width - 24, 560);
     const endButtons = layoutChoiceButtons(

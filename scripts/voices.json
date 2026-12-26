@@ -1,6 +1,6 @@
 {
   "model": "bytedance-seed/seed-tts-3-0",
-  "note": "Konfiguracja Seed-TTS 3.0: narrator + po jednym charakterze na wroga z enemies.json. Sam głos (voiceId) jest w src/data/enemies.json — tutaj tylko tempo, instrukcje dla modelu i opis. scripts/tts-test.mjs nagrywa próbki do tts-test/, a scripts/generate-voices.mjs (`npm run voices`) wszystkie kwestie do public/assets/voices/.",
+  "note": "Konfiguracja Seed-TTS 3.0: narrator + po jednym charakterze na wroga z enemies.json. Sam głos (voiceId) wrogów jest w src/data/enemies.json, a Czekusia tutaj, w polu voice — tutaj tylko tempo, instrukcje dla modelu i opis. scripts/tts-test.mjs nagrywa próbki do tts-test/, a scripts/generate-voices.mjs (`npm run voices`) wszystkie kwestie do public/assets/voices/. Pole lines nadpisuje tempo i instrukcje jednej kwestii, gdy zwykłe nagranie wyszło niewyraźnie.",
   "voices": {
     "narrator": {
       "label": "Tom Hiddleston (narrator)",
@@ -9,8 +9,8 @@
       "instructions": "Warm, theatrical storyteller voice. Clear, friendly and a little mysterious, like reading a fairy tale to a child.",
       "why": "Ciepły, teatralny baryton — czyta wstęp, polecenia i słówka; brzmi jak bajka, a nie jak komunikat.",
       "samples": {
-        "en": "Welcome to English Quest! Tap the screen to begin your adventure.",
-        "pl": "Witaj w English Quest! Dotknij ekranu, żeby zacząć przygodę."
+        "en": "Welcome to WordHill! Tap the screen to begin your adventure.",
+        "pl": "Witaj w WordHill! Dotknij ekranu, żeby zacząć przygodę."
       }
     },
     "slime": {
@@ -48,6 +48,99 @@
       "speed": 0.85,
       "instructions": "Very deep, slow, dumb giant voice. Simple words, long pauses.",
       "why": "Troll mówi wolno i prosto („Me angry!”) — najniższy, najwolniejszy głos w zestawie."
+    },
+    "visitor": {
+      "label": "Zhubajie (komiczny, nosowy)",
+      "voice": "multi_male_zhubajie_v3_uranus_bigtts",
+      "speed": 0.9,
+      "instructions": "Slow, sleepy, gentle and very patient creature who has been waiting for ages. Deadpan funny. Clear English for a beginner. Comic, nasal voice of someone with a huge nose.",
+      "why": "Czekuś ma duży nos i nigdzie się nie spieszy. Głos wybrany przez Michała z czterech próbek.",
+      "lines": {
+        "forge-pl-2": {
+          "speed": 0.85,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one. The first word is \"ładny\": it starts with the Polish letter ł, pronounced like English w (\"WAD-nih\"), never like l."
+        },
+        "harbour-pl-4": {
+          "speed": 0.85,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one. Make a clear short pause between \"też\" and \"czekają\"."
+        },
+        "hook-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "hook-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "hook-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "queue-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "queue-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "queue-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "lift-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "lift-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "lift-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "nap-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "nap-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "nap-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "scare-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "scare-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "scare-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "card-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "card-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "card-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "school-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        }
+      }
     }
   }
 }

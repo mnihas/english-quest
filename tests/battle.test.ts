@@ -12,6 +12,7 @@ import {
   createBattle,
   currentEnemy,
   enemiesRemaining,
+  enemyFlees,
   isCriticAnswer,
   isKnownWord,
   playCard,
@@ -502,5 +503,30 @@ describe('enemiesRemaining (W-81)', () => {
 
     const nextRun = createBattle({ enemies: [enemy('slime', 1), enemy('bat', 1)] });
     expect(enemiesRemaining(nextRun)).toBe(2);
+  });
+});
+
+describe('enemyFlees (W-181)', () => {
+  const trio = [enemy('slime', 1), enemy('bat', 3), enemy('spider', 4)];
+
+  it('przechodzi do następnego wroga bez zmiany serc, tarczy i serii', () => {
+    const start: BattleState = {
+      ...createBattle({ enemies: trio }),
+      playerHp: 2,
+      shield: 1,
+      combo: 4,
+      enemyShield: 2,
+      enemyActionIndex: 1,
+    };
+    const after = enemyFlees(start);
+    expect(currentEnemy(after).id).toBe('bat');
+    expect(after).toMatchObject({ enemyHp: 3, enemyShield: 0, enemyActionIndex: 0 });
+    expect(after).toMatchObject({ playerHp: 2, shield: 1, combo: 4, correctAnswers: 0 });
+  });
+
+  it('ostatni wróg nie ucieka', () => {
+    const last = enemyFlees(enemyFlees(createBattle({ enemies: trio })));
+    expect(enemiesRemaining(last)).toBe(1);
+    expect(enemyFlees(last)).toBe(last);
   });
 });

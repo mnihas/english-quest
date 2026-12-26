@@ -5,21 +5,27 @@ import {
   SETTINGS_VERSION,
   areEnemyBubblesEnabled,
   getCardLang,
+  getChapter,
   getEnemyCryLang,
   getEnemyLineLang,
+  getMusicLevel,
   getSettings,
   getUiLang,
+  isMusicEnabled,
   isSoundEnabled,
   loadSettings,
   parseSettings,
   resetSettings,
   saveSettings,
   setCardLang,
+  setChapter,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
+  setMusicEnabled,
   setSoundEnabled,
   setUiLang,
+  stepMusicLevel,
   type SettingsStorage,
 } from '../src/systems/settings';
 
@@ -179,10 +185,13 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(loaded).toEqual({
       uiLang: 'en',
       soundEnabled: false,
+      musicEnabled: true,
+      musicLevel: 7,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'pl',
       cardLang: 'en',
+      chapter: 3,
     });
     expect(getSettings().soundEnabled).toBe(false);
   });
@@ -227,11 +236,55 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(parsed).toEqual({
       uiLang: 'pl',
       soundEnabled: false,
+      musicEnabled: true,
+      musicLevel: 7,
       showEnemyBubbles: true,
       enemyCryLang: 'en',
       enemyLineLang: 'en',
       cardLang: 'pl',
+      chapter: 3,
     });
+  });
+
+  it('muzyka jest domyślnie włączona i zapisuje się osobno od dźwięku (W-153)', () => {
+    const storage = makeStorage();
+    expect(DEFAULT_SETTINGS.musicEnabled).toBe(true);
+    setMusicEnabled(false, storage);
+    resetSettings(null);
+    expect(loadSettings(storage)).toEqual({ ...DEFAULT_SETTINGS, musicEnabled: false });
+    expect(isMusicEnabled()).toBe(false);
+    expect(isSoundEnabled()).toBe(true);
+    expect(parseSettings('{"version":1,"musicEnabled":"nie"}').musicEnabled).toBe(true);
+  });
+
+  it('głośność muzyki od 0 do 10 co jeden, 0 wyłącza muzykę (W-154)', () => {
+    const storage = makeStorage();
+    expect(getMusicLevel()).toBe(7);
+    for (let i = 0; i < 5; i += 1) stepMusicLevel(1, storage);
+    expect(getMusicLevel()).toBe(10);
+    resetSettings(null);
+    loadSettings(storage);
+    expect(getMusicLevel()).toBe(10);
+    for (let level = 9; level >= 0; level -= 1) {
+      stepMusicLevel(-1, storage);
+      expect(getMusicLevel()).toBe(level);
+    }
+    stepMusicLevel(-1, storage);
+    expect(getMusicLevel()).toBe(0);
+    expect(isMusicEnabled()).toBe(false);
+    stepMusicLevel(1, storage);
+    expect(getMusicLevel()).toBe(1);
+    expect(isMusicEnabled()).toBe(true);
+  });
+
+  it('wyłączenie i włączenie muzyki wraca do poprzedniej głośności (W-154)', () => {
+    setMusicEnabled(false, null);
+    expect(getMusicLevel()).toBe(0);
+    setMusicEnabled(true, null);
+    expect(getMusicLevel()).toBe(7);
+    for (const bad of ['0', '11', '2.5', '"4"', 'null']) {
+      expect(parseSettings(`{"version":1,"musicLevel":${bad}}`).musicLevel).toBe(7);
+    }
   });
 
   it('uszkodzony JSON daje wartości domyślne', () => {
@@ -259,10 +312,13 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(parsed).toEqual({
       uiLang: 'pl',
       soundEnabled: false,
+      musicEnabled: true,
+      musicLevel: 7,
       showEnemyBubbles: false,
       enemyCryLang: 'pl',
       enemyLineLang: 'en',
       cardLang: 'pl',
+      chapter: 3,
     });
   });
 
@@ -282,5 +338,25 @@ describe('zapis ustawień w localStorage (W-80)', () => {
     expect(loadSettings(throwing)).toEqual(DEFAULT_SETTINGS);
     expect(() => saveSettings(throwing)).not.toThrow();
     expect(() => setSoundEnabled(false, throwing)).not.toThrow();
+  });
+});
+
+describe('rozdział gry (W-116)', () => {
+  it('domyślnie 3, zapisuje się, a zła wartość daje 3', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    };
+    expect(DEFAULT_SETTINGS.chapter).toBe(3);
+    setChapter(5, storage);
+    expect(loadSettings(storage).chapter).toBe(5);
+    setChapter(12, storage);
+    expect(getChapter()).toBe(5);
+    for (const bad of ['"5"', '9', '-1', '2.5', 'null']) {
+      store.set(SETTINGS_KEY, `{"version":1,"uiLang":"en","chapter":${bad}}`);
+      expect(loadSettings(storage)).toMatchObject({ chapter: 3, uiLang: 'en' });
+    }
+    resetSettings();
   });
 });

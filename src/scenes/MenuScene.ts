@@ -1,24 +1,42 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
-import { GAMES, MINE_WORDS } from '../systems/gameData';
+import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
+import { gameLock } from '../systems/gameKeys';
+import { localizedText } from '../systems/i18n';
 import { gameIconTextureKey } from '../systems/assets';
-import { layoutMenu } from '../systems/menuLayout';
-import { loadSave } from '../systems/save';
+import { chapterName } from '../systems/chapterText';
+import { layoutMenu, scrollToCard, snapScroll, type MenuLayout } from '../systems/menuLayout';
+import { bazaarMedal, regularsProgress } from '../systems/bazaarSave';
+import { fishAlbumProgress } from '../systems/harbourSave';
+import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
+import { mineForChapter } from '../systems/mine';
+import type { Medal } from '../systems/mine';
+import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
-import { unlockSpeechOnPointerDown, unlockSpeechOnPointerUp } from '../systems/speech';
+import { createRng } from '../systems/rng';
+import { schoolProgress } from '../systems/school';
+import { getChapter, getUiLang } from '../systems/settings';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
-import { countWordStages } from '../systems/wordStages';
+import { isJokeTime, visitorHat } from '../systems/visitor';
+import { countMasteredWords, countWordStages } from '../systems/wordStages';
+import { ChapterPicker } from '../ui/chapterPicker';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
-import { paintGearIcon, paintProgressIcon } from '../ui/icons';
+import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
+import { pauseMenuMusic, updateMenuMusic } from '../ui/menuMusic';
+import { takeOpened } from '../ui/openedLocks';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
+import { StartPrompt } from '../ui/startPrompt';
+import { playSfx } from '../ui/sfxPlayer';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
-import { TEXT_COLORS, bodyStyle, titleStyle } from '../ui/textStyles';
+import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
+import { Visitor } from '../ui/visitor';
+import { VisitorNap } from '../ui/visitorNap';
 import { WorldMap } from '../ui/worldMap';
 
 const GEAR_SIZE = 56;
@@ -28,29 +46,57 @@ const BAR_RADIUS = 10;
 const VERSION_RADIUS = 8;
 /** Szerokość tła pod napisem wersji — tekst + zapas po obu stronach. */
 const VERSION_PAD = 16;
+/** Tyle pikseli musi przejechać palec, żeby przesuwał mapę zamiast wybierać grę. */
+const DRAG_START = 14;
+/** Nad polami gier, bo ich pole dotyku sięga aż na budynki. */
+const VISITOR_DEPTH = 11;
+const SCROLL_MS = 260;
+/** Gra wybrana ostatnio: po powrocie mapa pokazuje jej pole (W-144). */
+let lastGameId: string | null = null;
 
 /** Scena Phasera dla gry z `games.json`. */
-const GAME_SCENES: Readonly<Record<string, string>> = { arena: 'Battle', mine: 'Mine' };
+const GAME_SCENES: Readonly<Record<string, string>> = {
+  arena: 'Battle',
+  bazaar: 'Bazaar',
+  forge: 'Forge',
+  harbour: 'Harbour',
+  mine: 'Mine',
+  school: 'School',
+};
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
- * wersją na dole, zębatką ustawień i polami gier z `games.json`
- * (Arena i Kopalnia). Pola wskazują miejsca na mapie (W-104).
+ * wyborem rozdziału (W-116), wersją na dole, zębatką ustawień i polami gier z `games.json`
+ * (Arena, Szkoła, Kuźnia, Bazar, Kopalnia i Przystań). Pola wskazują miejsca na mapie (W-104), a mapę
+ * z polami przesuwa się palcem albo strzałką (W-144).
  */
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
+  private visitor: Visitor | null = null;
+  /** Czekuś śpiący na polu gry o tym numerze (W-180). */
+  private nap: { readonly visitor: VisitorNap; readonly card: number } | null = null;
   private topBarPanel!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
   private mastered!: Phaser.GameObjects.Text;
   private realmBar!: RealmBar;
   private versionPanel!: Phaser.GameObjects.Graphics;
   private version!: Phaser.GameObjects.Text;
+  private chapterButton!: PixelButton;
+  private chapterPicker!: ChapterPicker;
   private progressButton!: PixelButton;
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
+  private startPrompt!: StartPrompt;
   private cards: GameCard[] = [];
   private save!: SaveData;
   private starting = false;
+  private menuLayout!: MenuLayout;
+  private scrollLeftButton!: PixelButton;
+  private scrollRightButton!: PixelButton;
+  /** Przesunięcie mapy i pól gier w lewo (W-144). */
+  private scroll = 0;
+  private scrollTween: Phaser.Tweens.Tween | null = null;
+  private drag: { startX: number; startScroll: number; moved: boolean } | null = null;
 
   constructor() {
     super('Menu');
@@ -63,6 +109,8 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
 
     this.worldMap = new WorldMap(this);
+    this.visitor = null;
+    this.nap = null;
     this.topBarPanel = this.add.graphics().setDepth(9);
     this.title = crispText(this, 0, 0, text('app.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'left',
@@ -90,7 +138,15 @@ export class MenuScene extends Phaser.Scene {
       .setPadding(2)
       .setDepth(10);
 
-    this.settingsOverlay = new SettingsOverlay(this, () => this.refreshTexts());
+    this.settingsOverlay = new SettingsOverlay(this, () => {
+      this.refreshTexts();
+      updateMenuMusic(this);
+    });
+    this.startPrompt = new StartPrompt(this);
+    this.chapterPicker = new ChapterPicker(this, () => this.refreshTexts());
+    this.chapterButton = new PixelButton(this, { onClick: () => this.openChapterPicker() });
+    this.chapterButton.setTone('accent');
+    this.chapterButton.root.setDepth(20);
     this.progressButton = new PixelButton(this, {
       icon: paintProgressIcon,
       label: text('stats.title'),
@@ -113,19 +169,48 @@ export class MenuScene extends Phaser.Scene {
     );
     for (const card of this.cards) card.setDepth(10);
 
+    this.scrollLeftButton = new PixelButton(this, {
+      icon: paintArrowIcon(-1),
+      onClick: () => this.scrollBy(-1),
+    });
+    this.scrollRightButton = new PixelButton(this, {
+      icon: paintArrowIcon(1),
+      onClick: () => this.scrollBy(1),
+    });
+    for (const button of [this.scrollLeftButton, this.scrollRightButton]) button.root.setDepth(20);
+    this.scrollTween = null;
+    this.drag = null;
+    this.scroll = 0;
+
     this.refreshTexts();
+    const opened = takeOpened(this);
+    const last = GAMES.findIndex((entry) => entry.id === (opened[0] ?? lastGameId));
+    this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
+    this.inviteCzekus();
+    this.cards.forEach((card, index) => {
+      const first = GAMES[index]!.id === opened[0];
+      if (opened.includes(GAMES[index]!.id)) card.breakLock(() => first && playSfx(this, 'special'));
+    });
+
+    // Muzyka gra tylko na tym ekranie (W-153).
+    updateMenuMusic(this);
 
     // iOS odblokowuje mowę dopiero po dotknięciu. Robimy to raz po wczytaniu
     // strony: przy pierwszym POINTER_DOWN i jeszcze raz przy pierwszym POINTER_UP
     // (dotknięcie od razu pola gry też się liczy).
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+    this.input.on(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove, this);
     this.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
+    this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onPointerUp, this);
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      pauseMenuMusic();
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+      this.input.off(Phaser.Input.Events.POINTER_MOVE, this.onPointerMove, this);
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
+      this.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onPointerUp, this);
     });
   }
 
@@ -141,7 +226,7 @@ export class MenuScene extends Phaser.Scene {
     }
     const l = layoutMenu(width, height, readSafeAreaInsets(), GAMES.length);
 
-    this.worldMap.layout(width, l.cards[0]?.y ?? height / 2);
+    this.menuLayout = l;
 
     this.topBarPanel.clear();
     this.topBarPanel.fillStyle(PANEL_FILL, PANEL_ALPHA);
@@ -152,7 +237,9 @@ export class MenuScene extends Phaser.Scene {
       l.topBar.height,
       BAR_RADIUS,
     );
-    this.title.setPosition(l.title.x, l.title.y);
+    this.title
+      .setFontSize(titleSize(l.titleSize))
+      .setPosition(l.title.x, l.title.y + Math.round((24 - l.titleSize) / 2));
     this.mastered.setPosition(l.mastered.x + l.mastered.width, l.mastered.y);
     this.realmBar.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
 
@@ -169,6 +256,15 @@ export class MenuScene extends Phaser.Scene {
     );
     this.version.setPosition(versionCenterX, l.version.y + l.version.height / 2);
 
+    const chapterLabel = fitTileLabel(chapterName(getChapter()), l.chapter.width - 16, 26);
+    this.chapterButton.setLabel(chapterLabel.text);
+    this.chapterButton.setRect(
+      l.chapter.x + l.chapter.width / 2,
+      l.chapter.y + l.chapter.height / 2,
+      l.chapter.width,
+      l.chapter.height,
+      chapterLabel.size,
+    );
     this.progressButton.setRect(
       l.progress.x + l.progress.width / 2,
       l.progress.y + l.progress.height / 2,
@@ -183,18 +279,29 @@ export class MenuScene extends Phaser.Scene {
       GEAR_SIZE,
       24,
     );
-    for (let index = 0; index < this.cards.length; index += 1) {
-      const card = l.cards[index];
-      if (card === undefined) continue;
-      this.cards[index]!.setRect(card.x, card.y, card.width, card.height);
+    for (const [button, place] of [
+      [this.scrollLeftButton, l.scrollLeft],
+      [this.scrollRightButton, l.scrollRight],
+    ] as const) {
+      button.setRect(
+        place.x + place.width / 2,
+        place.y + place.height / 2,
+        place.width,
+        place.height,
+        24,
+      );
     }
+    this.scrollTween?.stop();
+    this.setScroll(this.drag === null ? snapScroll(this.scroll, l) : this.scroll);
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
+    this.chapterPicker.layout();
+    this.startPrompt.layout();
   }
 
   /** Odświeża napisy, rekordy i pasek krainy po zmianie języka gry (W-93). */
   private refreshTexts(): void {
     this.save = loadSave();
-    const counts = countWordStages(this.save.words, MINE_WORDS);
+    const counts = countWordStages(this.save.words, chapterWords(getChapter()));
     this.title.setText(text('app.title'));
     this.progressButton.setLabel(text('stats.title'));
     this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
@@ -202,14 +309,34 @@ export class MenuScene extends Phaser.Scene {
     for (let index = 0; index < this.cards.length; index += 1) {
       const entry = GAMES[index];
       if (entry === undefined) continue;
-      this.cards[index]!.refresh(this.detailFor(entry), this.medalFor(entry));
+      const lock = gameLock(entry, this.save.school, getChapter());
+      if (lock === null) {
+        this.cards[index]!.refresh(this.detailFor(entry), this.medalFor(entry), false);
+        continue;
+      }
+      const title = localizedText(lock.lesson.title, getUiLang()) ?? '';
+      this.cards[index]!.refresh(
+        text('menu.lock.lesson', { title }),
+        { id: 'lock', label: text('menu.lock.count', { n: lock.n, total: lock.total }) },
+        true,
+      );
     }
     this.layout();
   }
 
   private detailFor(entry: GameEntry): string {
+    if (entry.id === 'bazaar') {
+      return text(entry.detailKey, regularsProgress(this.save.bazaar, BAZAAR_DATA));
+    }
+    if (entry.id === 'harbour') {
+      return text(entry.detailKey, fishAlbumProgress(this.save.harbour, HARBOUR_DATA));
+    }
+    if (entry.id === 'forge') {
+      return text(entry.detailKey, albumProgress(this.save.forge, FORGE_DATA));
+    }
+    if (entry.id === 'school') return text(entry.detailKey, schoolProgress(this.save.school));
     if (entry.id === 'mine') {
-      const deepest = this.save.mine.deepestLevel;
+      const deepest = mineForChapter(this.save.mine, getChapter()).deepestLevel;
       return deepest > 0
         ? text('menu.mineDetail', { n: deepest })
         : text('menu.mineNoRecord');
@@ -218,37 +345,174 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private medalFor(entry: GameEntry): GameCardMedal | null {
-    if (entry.id !== 'mine') return null;
-    const id = this.save.mine.bestMedal;
+    // Szkoła zamiast medalu ma gwiazdki lekcji (W-155).
+    if (entry.id === 'school') {
+      return { id: 'stars', label: text('school.stars', schoolProgress(this.save.school)) };
+    }
+    let id: Medal;
+    if (entry.id === 'forge') id = forgeMedal(this.save.forge, FORGE_DATA);
+    else if (entry.id === 'mine') id = mineForChapter(this.save.mine, getChapter()).bestMedal;
+    else if (entry.id === 'bazaar') {
+      id = bazaarMedal(this.save.bazaar, BAZAAR_DATA, countMasteredWords(this.save.words, ALL_WORDS));
+    } else return null;
     return { id, label: text(`menu.medal.${id}`) };
   }
 
-  private onPointerDown(): void {
-    unlockSpeechOnPointerDown();
+  /** Czekuś śpi na widocznym polu gry (W-180) albo, jak zwykle, czasem siedzi na mapie. */
+  private inviteCzekus(): void {
+    const rng = createRng(Date.now() >>> 0);
+    if (!isJokeTime(rng, 'nap')) {
+      this.inviteVisitor();
+      return;
+    }
+    const { cards, safeLeft, safeRight } = this.menuLayout;
+    const visible = cards.flatMap(({ x, width }, index) => {
+      const left = x - this.scroll;
+      return left >= safeLeft && left + width <= safeRight ? [index] : [];
+    });
+    const visitor = new VisitorNap(this, {
+      hat: visitorHat(this.save.visitor),
+      depth: VISITOR_DEPTH,
+      rng,
+      canWake: () => this.canTouchCzekus(),
+      onGone: () => {
+        this.nap = null;
+        this.inviteVisitor();
+      },
+    });
+    this.nap = { visitor, card: visible.length > 0 ? rng.pick(visible) : 0 };
+    this.setScroll(this.scroll);
+  }
+
+  private inviteVisitor(): void {
+    this.visitor = Visitor.maybe(this, {
+      place: 'map',
+      depth: VISITOR_DEPTH,
+      canTalk: () => this.canTouchCzekus(),
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
+    this.setScroll(this.scroll);
+  }
+
+  private canTouchCzekus(): boolean {
+    return !this.isBusy() && this.drag?.moved !== true;
+  }
+
+  // --- Przesuwanie mapy (W-144) ---
+
+  private setScroll(scroll: number): void {
+    const l = this.menuLayout;
+    this.scroll = Math.min(l.scrollMax, Math.max(0, scroll));
+    const centers = l.cards.map((card) => card.x + card.width / 2 - this.scroll);
+    this.worldMap.layout(
+      GAMES.map((game) => game.id),
+      centers,
+      l.cards[0]?.y ?? l.height / 2,
+      (l.safeLeft + l.safeRight) / 2,
+    );
+    const spot = this.worldMap.visitorSpot();
+    this.visitor?.setPosition(spot.x, spot.y);
+    this.cards.forEach((card, index) => {
+      const place = l.cards[index]!;
+      card.setRect(place.x - this.scroll, place.y, place.width, place.height);
+      if (index === this.nap?.card) this.nap.visitor.setCard({ ...place, x: place.x - this.scroll });
+    });
+    this.scrollLeftButton.setVisible(this.scroll > 1);
+    this.scrollRightButton.setVisible(this.scroll < l.scrollMax - 1);
+  }
+
+  private glideTo(target: number): void {
+    this.scrollTween?.stop();
+    this.scrollTween = this.tweens.addCounter({
+      from: this.scroll,
+      to: target,
+      duration: SCROLL_MS,
+      ease: 'Quad.easeOut',
+      onUpdate: (tween) => {
+        if (this.drag === null) this.setScroll(tween.getValue() ?? target);
+      },
+    });
+  }
+
+  private scrollBy(direction: 1 | -1): void {
+    if (this.isBusy()) return;
+    this.glideTo(snapScroll(this.scroll + direction * this.menuLayout.cardStep, this.menuLayout));
+  }
+
+  private onPointerDown(pointer: Phaser.Input.Pointer): void {
+    const { cards, scrollMax } = this.menuLayout;
+    if (this.isBusy() || scrollMax === 0 || pointer.y < (cards[0]?.y ?? 0)) return;
+    this.drag = { startX: pointer.x, startScroll: this.scroll, moved: false };
+  }
+
+  private onPointerMove(pointer: Phaser.Input.Pointer): void {
+    const { drag } = this;
+    if (drag === null || !pointer.isDown) return;
+    const distance = pointer.x - drag.startX;
+    if (!drag.moved && Math.abs(distance) < DRAG_START) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      for (const card of this.cards) card.cancelPress();
+    }
+    this.setScroll(drag.startScroll - distance);
   }
 
   private onPointerUp(): void {
-    unlockSpeechOnPointerUp();
+    const { drag } = this;
+    this.drag = null;
+    if (drag?.moved !== true) return;
+    const moved = this.scroll - drag.startScroll;
+    // Krótkie machnięcie palcem też przesuwa mapę o jedno pole.
+    const push = Math.abs(moved) > 40 ? Math.sign(moved) * this.menuLayout.cardStep * 0.4 : 0;
+    this.glideTo(snapScroll(this.scroll + push, this.menuLayout));
   }
 
   private openSettings(): void {
-    if (this.starting) return;
+    if (this.isBusy()) return;
     this.settingsOverlay.show();
+  }
+
+  private openChapterPicker(): void {
+    if (this.isBusy()) return;
+    this.chapterPicker.show(this.save);
+  }
+
+  /** Trwa przejście do gry albo otwarte jest okienko: reszta ekranu nie reaguje. */
+  private isBusy(): boolean {
+    return (
+      this.starting ||
+      this.startPrompt.isOpen() ||
+      this.settingsOverlay.isOpen() ||
+      this.chapterPicker.isOpen()
+    );
   }
 
   /** Otwiera ekran „Postępy” (W-110). */
   private openProgress(): void {
-    if (this.starting || this.settingsOverlay.isOpen()) return;
+    if (this.isBusy()) return;
     this.starting = true;
     this.scene.start('Stats');
   }
 
   private chooseGame(entry: GameEntry): void {
-    if (this.starting || this.settingsOverlay.isOpen()) return;
+    if (this.isBusy()) return;
     const scene = GAME_SCENES[entry.id];
     // Nieznana gra z danych: zostajemy na ekranie, żeby nic nie zablokowało gry.
     if (scene === undefined) return;
     this.starting = true;
-    this.worldMap.walkTo(entry.id, () => this.scene.start(scene));
+    lastGameId = entry.id;
+    pauseMenuMusic();
+    // Zamknięta gra prowadzi do lekcji, która ją otwiera (W-184).
+    const lock = gameLock(entry, this.save.school, getChapter());
+    if (lock !== null) {
+      this.worldMap.walkTo('school', () => this.scene.start('School', { lessonId: lock.lesson.id }));
+      return;
+    }
+    // Phaser pamięta dane z poprzedniego startu sceny, więc zawsze podajemy nowe.
+    this.worldMap.walkTo(entry.id, () => this.scene.start(scene, {}));
   }
 }

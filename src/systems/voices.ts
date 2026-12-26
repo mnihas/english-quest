@@ -1,11 +1,11 @@
 /**
- * Nagrania głosów wrogów (manifest `public/assets/voices/voices.json`).
+ * Nagrania głosów wrogów i Czekusia (manifest `public/assets/voices/voices.json`).
  *
  * Manifest tworzy `scripts/generate-voices.mjs`. Klucz wpisu to
  * `<wróg>/cry-<numer>` / `<wróg>/cry-pl-<numer>` (okrzyk EN / PL),
  * `<wróg>/hit-<numer>` / `<wróg>/hit-en-<numer>` (kwestia PL / EN)
  * albo `<wróg>/taunt-<numer>` / `<wróg>/taunt-en-<numer>` (przechwałka PL / EN);
- * wartość podaje plik MP3 i język.
+ * wartość podaje plik MP3 i język. Kluczami Czekusia zajmuje się `visitorVoiceFile`.
  *
  * Moduł jest czysty (bez Phasera): sprawdza manifest, składa listę kwestii
  * wroga razem z tłumaczeniem i losuje następną. Scena walki tylko odtwarza
@@ -17,6 +17,7 @@ import { DEFAULT_LANG, SUPPORTED_LANGS, localizedList, type Lang } from './i18n'
 import type { Rng } from './rng';
 import { getSettings } from './settings';
 import type { Enemy } from './types';
+import { isRecord } from './validate';
 
 /** Rodzaje kwestii: okrzyk po angielsku, kwestia po trafieniu i przechwałka po udanym ciosie. */
 export type VoiceLineKind = 'cry' | 'hit' | 'taunt';
@@ -52,10 +53,6 @@ export interface EnemyVoiceLine {
 
 /** Dozwolone języki wpisu manifestu. */
 const LANGS: readonly VoiceLineLang[] = SUPPORTED_LANGS;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 /**
  * Sprawdza manifest z `voices.json`.
@@ -122,11 +119,6 @@ let manifestRequest: Promise<VoiceManifest> | null = null;
 export function getVoiceManifest(url: string): Promise<VoiceManifest> {
   manifestRequest ??= loadVoiceManifest(url);
   return manifestRequest;
-}
-
-/** Czyści zapamiętany manifest (testy; gra pobiera go tylko raz). */
-export function resetVoiceManifestCache(): void {
-  manifestRequest = null;
 }
 
 /**
@@ -235,7 +227,10 @@ export function buildEnemyTauntLines(
 }
 
 /** Plik MP3 dla kwestii albo `null`, gdy manifest go nie zna. */
-export function voiceFileFor(manifest: VoiceManifest, line: EnemyVoiceLine): string | null {
+export function voiceFileFor(
+  manifest: VoiceManifest,
+  line: Pick<EnemyVoiceLine, 'key' | 'lang'>,
+): string | null {
   const entry = manifest.entries.get(line.key);
   if (entry === undefined) return null;
   // Język musi się zgadzać — inaczej puścilibyśmy angielski plik przy polskiej kwestii.

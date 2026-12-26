@@ -60,9 +60,17 @@ describe('words.json', () => {
       .map((word) => word.id)
       .sort();
     expect(plural).toEqual([
+      'blueberries',
+      'children',
       'gloves',
+      'grapes',
       'headphones',
       'jeans',
+      'peas',
+      'pence',
+      'pounds',
+      'sandals',
+      'scissors',
       'shoes',
       'shorts',
       'socks',
@@ -80,6 +88,23 @@ describe('words.json', () => {
       if (count === 2) duplicates.push(word.id);
     }
     expect(duplicates).toEqual([]);
+  });
+
+  it('każdy rozdział 0–8 ma co najmniej 20 słówek i 9 zdań (W-117)', () => {
+    for (let unit = 0; unit <= 8; unit += 1) {
+      const words = wordsData.words.filter((word) => word.unit === unit);
+      const sentences = sentencesData.sentences.filter((sentence) => sentence.unit === unit);
+      expect(words.length, `słówka, rozdział ${String(unit)}`).toBeGreaterThanOrEqual(20);
+      expect(sentences.length, `zdania, rozdział ${String(unit)}`).toBeGreaterThanOrEqual(9);
+    }
+  });
+
+  it('żadne dwa słówka nie mają tego samego tłumaczenia ani tego samego angielskiego (W-117)', () => {
+    for (const field of ['en', 'pl'] as const) {
+      const values = wordsData.words.map((word) => word[field].toLowerCase());
+      const repeated = values.filter((value, index) => values.indexOf(value) !== index);
+      expect(repeated, field).toEqual([]);
+    }
   });
 
   it('ma słówka z rozdziału 3 do nowej walki', () => {
@@ -284,7 +309,7 @@ describe('mine.json', () => {
   it('ma wszystkie liczby i progi kopalni (W-94, W-95)', () => {
     const numeric: (keyof MineData)[] = [
       'version',
-      'unit',
+      'demonstrativeFromChapter',
       'rocks',
       'rocksDeep',
       'deepFrom',

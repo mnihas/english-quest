@@ -1,4 +1,4 @@
-# English Quest: interfejs (UI)
+# WordHill: interfejs (UI)
 
 Jak wyglądają ekrany. Liczby odpowiadają kodowi (`src/systems/layout.ts`,
 `src/ui/textStyles.ts`, `src/ui/factions.ts`). Gdy zmieniasz wygląd, zmień też ten plik.
@@ -154,29 +154,30 @@ Po wczytaniu od razu widać mapę wyspy (`MenuScene`). Położenie w 960×540 be
 
 | Element | x, y, szerokość × wysokość | Wygląd |
 |---|---|---|
-| Pasek górny | 12, 8, 706×72; na szerszym ekranie rośnie do przycisku „Postępy” | tło `#14121f` 0.88, róg 10 |
-| Tytuł „English Quest” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
-| „Opanowane 9 z 29” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
+| Pasek górny | 12, 8, 544×72; na szerszym ekranie rośnie do przycisku rozdziału | tło `#14121f` 0.88, róg 10 |
+| Tytuł „WordHill” | w pasku, 14 od lewej, 10 od góry | Press Start 2P 24 px, `#ffd166` |
+| „Opanowane 9 z 39” | w pasku, 14 od prawej, w linii tytułu | VT323 24 px |
 | Pasek krainy | w pasku, 14 od boków, 10 od dołu, wysokość 18 | jak dotąd (`RealmBar`) |
+| Przycisk rozdziału | 568, 12, 150×56 | nazwa zestawu, np. „Jedzenie” (dłuższa w 2 liniach), ramka 3 px `#ffd166`, otwiera okienko wyboru (5.6) |
 | Przycisk „Postępy” | 730, 12, 150×56 | `PixelButton`, 3 słupki 8 px szerokie i 12, 20, 28 px wysokie (`#8b7fd0`, `#5aa9e6`, `#8ef0b0`), napis VT323 26 px |
 | Zębatka | 892, 12, 56×56 | bez zmian |
 | Wersja i build | na środku, 4 px nad dolnym marginesem, wysokość 26 | VT323 20 px, `#c9c1f0`, tło `#14121f` 0.88 |
 
 Tytuł ma 24 px, bo czcionka Press Start 2P występuje tylko w wielokrotnościach 8 px (rozdział 2).
-Pasek górny kończy się 12 px przed przyciskiem „Postępy”, a ten 12 px przed zębatką.
+Pasek górny, przycisk rozdziału, „Postępy” i zębatka stoją co 12 px.
 Pola gier kończą się co najmniej 4 px nad wersją: `layoutMenu` rezerwuje na nią miejsce na dole
 i pola mogą się przesunąć o kilka pikseli do góry (mapa przesuwa się razem z nimi).
-Podczas wczytywania: tło `#14121f` i tytuł na środku (Press Start 2P 48 px).
+Podczas wczytywania: samo tło w kolorze morza `#2f6f9f` (`SEA_COLOR`), bez napisów.
 
 Prawy górny róg: przycisk z zębatką 56×56 (min. 44×44 pt), otwiera okienko
 „Ustawienia” (W-80). Okienko jak okienko odpowiedzi (3.2): przyciemnione tło,
-panel z żółtą ramką, tytuł „Ustawienia”, 6 wierszy (nazwa po lewej, duży
+panel z żółtą ramką, tytuł „Ustawienia”, 7 wierszy (nazwa po lewej, duży
 przełącznik po prawej): Język gry (przełącznik po kolei przez wszystkie języki
-z `SUPPORTED_LANGS`, W-92, W-93), Dźwięk wł./wył. (zielony, gdy włączony), Dymki
-wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie wrogów polski/angielski,
+z `SUPPORTED_LANGS`, W-92, W-93), Dźwięk wł./wył. (zielony, gdy włączony),
+Głośność muzyki („-”, liczba 0–10, „+”; W-154), Dymki wrogów wł./wył., Okrzyki wrogów polski/angielski, Kwestie postaci polski/angielski (wrogowie i Czekuś, W-170),
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
-Napisy okienka zmieniają się od razu po zmianie języka gry. Odstęp między wierszami
-6 px, żeby 6 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
+Napisy okienka zmieniają się od razu po zmianie języka gry. Wiersze mają 44 px
+i odstęp 4 px, żeby 7 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
 na dole „Gotowe”, a obok niego czerwony „Zacznij od nowa” z okienkiem potwierdzenia
 „Anuluj” / „Usuń postęp” (W-112). Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
@@ -196,9 +197,9 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
   | `smallGold` | 27, wiersze 0–15, y −19 | 16, wiersze 12–14, y −3 |
   | `round` | 5, wiersze 0–15, y −19 | 16, wiersze 11–14, y −4 |
 
-- **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: nazwa krainy podziemi (przed wyprawą „KOPALNIA”), rekord, „?” (samouczek, W-106), wyciszenie. Tło, skały i kilof: W-105, `src/systems/mineArt.ts`, `src/ui/mineBackdrop.ts`; jeden piksel grafiki to 3 piksele gry. Komora po obu stronach przycisku windy (prawa odbita w poziomie, za skałami i napisami) zależy od ostatniej cyfry poziomu (`src/data/mineRooms.json`, barwy z krainy, a kryształy i brama z następnej; w Skarbcu z tej samej); na poziomach 5, 10, 15… w ścianie jest trzy razy więcej złotego kruszcu (W-108). Po lewej poziom, ruda, pęknięcia (0–3) i bohater 112×112 z kilofem; na górze środka drewniana tablica ze słowem po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) jako bryły z kruszcem, z angielskim napisem na ciemnej tabliczce (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Ściana, kruszec w niej i kształt skał zależą od numeru poziomu; ten sam poziom wygląda zawsze tak samo, a skały nadal nie podpowiadają odpowiedzi. Po dobrej skale obraz i komory przesuwają się w górę przez 300 ms (w blokadzie 350 ms), skały z napisami zostają, tekstury poprzedniego poziomu są zwalniane. Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s. Przy każdej wybranej skale bohater robi zamach kilofa (przy złej bez odłamków), stuk młota gra od razu, a `correct`/`wrong` 120 ms później; po dobrej skale słowo czyta się 200 ms po dotknięciu (W-107).
+- **Kopalnia** (`MineScene`, `src/systems/mineLayout.ts`): pasek górny 0–44: nazwa krainy podziemi (przed wyprawą „KOPALNIA”), rekord, „?” (samouczek, W-106), wyciszenie. Tło, skały i kilof: W-105, `src/systems/mineArt.ts`, `src/ui/mineBackdrop.ts`; jeden piksel grafiki to 3 piksele gry. Komora po obu stronach przycisku windy (prawa odbita w poziomie, za skałami i napisami) zależy od ostatniej cyfry poziomu (`src/data/mineRooms.json`, barwy z krainy, a kryształy i brama z następnej; w Skarbcu z tej samej); na poziomach 5, 10, 15… w ścianie jest trzy razy więcej złotego kruszcu (W-108). Po lewej poziom, ruda, pęknięcia (0–3) i bohater 112×112 z kilofem; na górze środka drewniana tablica ze słowem po polsku (VT323 min. 34 px), na poziomach 6–10 pod nim podpowiedź „tu, blisko” albo „tam, daleko”; pod spodem 3 albo 4 skały (min. 150×110, odstęp min. 16) jako bryły z kruszcem, z angielskim napisem na ciemnej tabliczce (VT323 min. 26 px); na dole „Następna skała: +N” i duży przycisk „Winda: wracam z rudą” (min. 320×64). Ściana, kruszec w niej i kształt skał zależą od numeru poziomu; ten sam poziom wygląda zawsze tak samo, a skały nadal nie podpowiadają odpowiedzi. Po dobrej skale obraz i komory przesuwają się w górę przez 300 ms (w blokadzie 350 ms), skały z napisami zostają, tekstury poprzedniego poziomu są zwalniane. Po złej skale albo na koniec lampy gra pokazuje i czyta dobrą parę (słowo, całe wyrażenie typu „these jeans” albo całe zdanie z wstawioną odpowiedzią) przez min. 2 s. Przy każdej wybranej skale bohater robi zamach kilofa (przy złej bez odłamków), stuk młota gra od razu, a `correct`/`wrong` 120 ms później; po dobrej skale słowo czyta się 200 ms po dotknięciu (W-107). Do końca wymowy bryła znika, słowo stoi w ramce `#8ef0b0`, pozostałe skały mają przezroczystość 0.4 (W-120). Pod bohaterem, 32 px niżej, kupione ulepszenia: do 3 pól 48×60, rysunek z warsztatu 32×32 i zysk VT323 20 px (W-120).
 - **Lampa** (od poziomu 11): pasek, który się skraca (10 s na słowo, 20 s na zdanie); ostatnie 3 s migają. Stoi, gdy widać parę słów po pomyłce albo gra jest w tle. Koniec czasu = zła skała.
-- **Pęknięcie:** ekran krótko drży, na stropie zostaje większa rysa (obok lampy, nie na niej); po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
+- **Pęknięcie:** ekran krótko drży, na stropie zostaje rysa 40×28; rysy stoją jedna obok drugiej co 6 px po lewej od lampy (W-120), a gdy brakuje miejsca, lampa odsuwa się w prawo; po trzecim przez ok. 1 s spadają kamienie i pokazuje się podsumowanie (bez krwi i straszenia).
 - **Wybór startu windy:** okienko przed wyprawą z przyciskami przystanków (1 oraz odblokowane 5, 10, 15…), „Anuluj” wraca na ekran wyboru.
 - **Podsumowanie wyprawy:** poziom, ruda, „Nowy rekord!”, medal (albo ile opanowanych słówek brakuje do złota), pasek krainy, słówka które awansowały i słówka do powtórki (długie listy przycięte do miejsca z „+N”), przyciski „Jeszcze raz” (ta sama gra od tego samego przystanku) i „Wróć”.
 
@@ -224,6 +225,13 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 `{cracks}` = `cracksToCollapse`, `{gold}` = `goldEvery`, `{lamp}` = `lampFrom` z `mine.json`. „połowa” odpowiada `collapseDivisor` 2.
 
+### 5.3.1 Lekcja gramatyki (W-122, W-156)
+
+- **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/data/lessons.json`. Tylko w Szkole (W-183).
+- **Góra:** zdanie po angielsku VT323 40 px (słowo z lekcji żółte), pod nim objaśnienie 26 px; po prawej „Pomiń” 110×48.
+- **Scenka:** 680×248, niebo, trawa, dwa drzewa, na nich postacie i przedmioty z Kenney oraz towary narysowane dla bazaru (książka, parasol, pies…). Miejsca w `lessons.json` liczone od lewego dolnego rogu. Przejście trwa 0,8 s, postać może skakać, latać, biegać, tańczyć albo spać na boku. Nad głową może mieć biały dymek z krótkim słowem („Hi!”, „Zzz”), VT323 26 px.
+- **Dół:** w scenkach „Dalej”, w zadaniach 2–4 odpowiedzi (dobra zielona, zła czerwona i wyłączona), 0,9 s po dobrej w ich miejscu „Dalej”; na końcu trzy gwiazdki, „Jeszcze raz” i „Gotowe”.
+
 ### 5.4 Ekran „Postępy” (W-110)
 
 Nowa scena `Stats` (`StatsScene.ts`), układ w `src/systems/statsLayout.ts`.
@@ -233,14 +241,14 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 |---|---|---|
 | „Wstecz” | 12, 12, 120×52 | `PixelButton`, VT323 26 px |
 | Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
-| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz „Rozdział 3” i „Opanowane 9 z 29” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
-| Rekordy | 638, 76, 310×206 | 4 wiersze: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 24 px |
+| „Osiągnięcia” | 700, 9, 248×58 | przycisk z monetą i liczbą zdobytych (5.9) |
+| Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz z nazwą zestawu między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
+| Rekordy | 638, 76, 310×206 | 7 wierszy: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 22 px |
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
 
 - **Kafelki:** odstęp 5 px, róg 6, VT323 25 px. Kolumn tyle, ile się zmieści przy szerokości
-  kafelka co najmniej 106 px, więc 5 w 960 px. Gdy marginesy bezpieczeństwa zwężają panel
-  słówek na iPhonie przy 960 px, kolumn może być więcej (czcionka słówka może wtedy zejść
-  do 20 px), żeby wszystkie kafelki zmieściły się na wysokość. Wysokość 44–72 px, zależnie
+  kafelka co najmniej 106 px, więc 5 w 960 px. Słówka, które się nie mieszczą, są na kolejnych
+  stronach. Wysokość 44–72 px, zależnie
   od miejsca (na iPadzie kafelki rosną, żeby wykorzystać miejsce pod słówkami). Najdłuższe
   słowa („headphones”, „skateboard”) mieszczą się w jednej linii.
 - **Kolory** jak w pasku krainy (`STAGE_COLORS`): napis `#14121f` na opanowanych, utrwalonych
@@ -257,18 +265,25 @@ z przyszłości liczy się jak dzisiejsza):
 | opanowane | Opanowane! | Mastered! |
 | pomyłka dzisiaj | Dziś była pomyłka. Traf to słowo jutro. | You missed it today. Get it right tomorrow. |
 | nowe | Traf to słowo raz w dowolnej grze. | Get this word right once in any game. |
-| utrwalone, trafione tylko w kopalni, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro na arenie. | To master it, get it right tomorrow in the arena. |
-| utrwalone, trafione tylko w kopalni | Do opanowania: traf to słowo na arenie. | To master it, get it right in the arena. |
-| utrwalone, trafione tylko na arenie, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w kopalni. | To master it, get it right tomorrow in the mine. |
-| utrwalone, trafione tylko na arenie | Do opanowania: traf to słowo w kopalni. | To master it, get it right in the mine. |
+| utrwalone, trafione tylko w jednej grze, stopień zmieniony dzisiaj | Do opanowania: traf to słowo jutro w innej grze. | To master it, get it right tomorrow in another game. |
+| utrwalone, trafione tylko w jednej grze | Do opanowania: traf to słowo w innej grze. | To master it, get it right in another game. |
 | poznane albo utrwalone, stopień zmieniony dzisiaj | Dziś już awansowało. Traf je jutro. | It moved up today. Get it right tomorrow. |
 | pozostałe | Traf to słowo jeszcze raz. | Get this word right once more. |
 
-Pozostałe napisy: Postępy / Progress, Wstecz / Back, Rozdział {n} / Chapter {n}, Rekordy / Records,
+Pozostałe napisy: Postępy / Progress, Wstecz / Back, Rekordy / Records,
 Arena: seria / Arena: streak, Kopalnia: poziom / Mine: level, Medal kopalni / Mine medal
 (brak, brązowy, srebrny, złoty / none, bronze, silver, gold), Ruda / Ore,
 Ten tydzień / This week, Dobre odpowiedzi: {n} / Right answers: {n},
 Pn Wt Śr Cz Pt So Nd / Mo Tu We Th Fr Sa Su.
+
+**Rozdziały i strony (W-119):** w wierszu nagłówka panelu słówek nazwa zestawu (26 px, dłuższa w 2 liniach po 20 px) stoi między
+strzałkami w lewo i w prawo (44×44, trójkąt rysowany w kodzie), a „Opanowane 9 z 39” po prawej.
+Najwyżej 30 kafelków na stronie w 960 px (5 kolumn × 6 rzędów, wysokość min. 44); na szerszym
+ekranie więcej kolumn. Gdy stron jest kilka, w prawym dolnym rogu panelu, w miejscu podpowiedzi,
+stoi przycisk „1/2” (72×44), który pokazuje następną stronę, a po ostatniej pierwszą. Podpowiedź
+zwęża się o ten przycisk. Napis, który nie mieści się w linii, dzieli się na spacji albo po łączniku na 2 linie po 20 px
+(„great-” / „grandmother”).
+Zmiana rozdziału wraca na stronę 1 i czyści podpowiedź.
 
 ### 5.5 Warsztat (W-111)
 
@@ -299,17 +314,278 @@ Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie wid
 | Ulepszenie | Nazwa | Opis | Wartości |
 |---|---|---|---|
 | kilof | Kilof / Pickaxe | Więcej rudy z każdej skały: / More ore from each rock: | +0%, +25%, +50%, +100% |
-| lampa | Lampa / Lamp | Czas na wybór skały: / Time to pick a rock: | 10 s, 12 s, 14 s, 16 s |
+| lampa | Lampa / Lamp | Czas na wybór skały: / Time to pick a rock: | 10 s, 12 s, 14 s, 16 s, 18 s, 20 s |
 | podpora | Podpora / Support | Pęknięcia do zawalenia: / Cracks before collapse: | 3, 4, 5 |
 
 - **Rysunki** (`src/data/workshopArt.json`, 16×16, znak = kolor): `1` i `2` to metal, kolory z `materials`
-  według kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto), reszta z `palette`, `.` = przezroczysty.
+  według kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto, 4 diament, 5 rubin), reszta z `palette`, `.` = przezroczysty.
+  Lampa na poziomie 4 i 5 ma osobne rysunki w `levelArt` (W-178): kryształ i słońce z promieniami.
   Nie zmieniaj rysunków. Kilof bohatera używa tego samego rysunku w miejscu kafelka 115, z tą samą
   skalą, obrotem i punktem obrotu; na poziomie 0 wygląda jak dotąd.
 - **Okienko przystanków:** w dolnym rzędzie trzy przyciski 216×64 z odstępem 16: „Anuluj”, „Jak grać?”, „Warsztat”.
 - **Podsumowanie:** trzy przyciski w rzędzie: „Jeszcze raz”, „Warsztat”, „Wróć”. „Zamknij” wraca do okienka, z którego gracz przyszedł.
 - **Po zakupie:** nowy kolor rysunku, kwadracik się wypełnia, rysunek na chwilę rośnie (skala 1.15, 200 ms) i gra dźwięk `stars`.
 - **Ekran „Postępy”:** wiersz „Zebrana ruda” zmienia się na „Ruda” / „Ore”, bo liczba może teraz maleć.
+
+### 5.6 Wybór rozdziału (W-116)
+
+Gracz widzi nazwy zestawów, nigdy numery rozdziałów.
+
+**Przycisk** 150×56 między górnym paskiem a „Postępy”, odstępy 12 px: w 960×540 pasek ma x 12
+i szerokość 544, przycisk x 568. Tło `#2a2545`, ramka 3 px `#ffd166`, nazwa zestawu
+VT323 26 px, a gdy się nie mieści, w 2 liniach po 20 px. Gdy przy marginesach iPhone'a tytuł i „Opanowane X z Y”
+nie mieszczą się obok siebie, tytuł ma 16 px.
+
+**Okienko** (`ModalPanel`) 880×496 na środku bezpiecznego obszaru; położenie od rogu panelu:
+
+| Element | x, y, szerokość × wysokość | Wygląd |
+|---|---|---|
+| Tytuł „Wybierz zestaw” / „Choose a word set” | 20, 22 | Press Start 2P 24 px, `#ffd166` |
+| „Ten, który masz teraz w szkole” / „The one you have at school now” | do prawej, 20 od brzegu, 24 | VT323 24 px, `#c9c1f0` |
+| 9 kafli, 3×3 | 20 + 284 × kolumna, 64 + 116 × rząd, 272×106 | tło `#241f3d`, ramka 2 px `#4a4270`, róg 10; wybrany: tło `#3a3163`, ramka 4 px `#ffd166` |
+| „Zamknij” / „Close” | środek, 420, 200×60 | `PixelButton` |
+
+Kafel: nazwa VT323 25 px w y 10, pasek krainy bez
+napisu 14 px w y 46, „Opanowane X z Y” 22 px w y 70, medal kopalni (koło 22 px) w prawym dolnym rogu,
+gdy jest zdobyty. Węższy panel: kafle i odstępy zmniejszają się równo (kafel min. 232).
+
+| Rozdział (w danych) | Po polsku | Po angielsku |
+|---|---|---|
+| 0 | Kolory i zwierzęta | Colours and animals |
+| 1 | Liczby i szkoła | Numbers and school |
+| 2 | Ludzie i kraje | People and countries |
+| 3 | Rzeczy i ubrania | Things and clothes |
+| 4 | Rodzina i zamek | Family and a castle |
+| 5 | Co umiem robić | What I can do |
+| 6 | Jedzenie | Food |
+| 7 | Mój dzień | My day |
+| 8 | Miasto i przygody | Town and adventures |
+
+### 5.7 Kuźnia (W-101)
+
+Współrzędne w 960×540. Na szerszym ekranie środek (x = 480) jest na środku ekranu, a elementy opisane
+jako „lewy” i „prawy brzeg” trzymają się marginesów iPhone'a. Napisy VT323, tytuły Press Start 2P 24 px.
+
+**Rysunki** (`public/assets/forge/`, skala 3, bez wygładzania):
+
+| Plik | Rozmiar | Jak użyć |
+|---|---|---|
+| `forge-backdrop.png` | 428×240 | tło, środek x = 214 pliku na środku ekranu, góra na 0; poza nim kolor `#1a1220` |
+| `forge-fire.png` | 3 klatki 46×34 | ogień w palenisku: lewy górny róg 66, 192; klatka co 140 ms |
+| `forge-upgrades.png` | 3×4 pola 24×24 | kolumny: miech, palenisko, stojak (nieużywany od W-160); wiersze: poziom 0–3 |
+| `forge-house.png` | 68×80 | budynek na mapie (5.8) |
+
+**Kucie:**
+
+| Element | x, y, szerokość × wysokość | Wygląd |
+|---|---|---|
+| Wyjście | lewy brzeg + 12, 10, 56×56 | `PixelButton`, strzałka w lewo rysowana w kodzie |
+| Karta i jakość | lewy brzeg + 80, 10, 300×56 | tło `#14121f` 0.85, „Kuję: Iskry” w kolorze drużyny, pod spodem „na brąz” |
+| Postęp | prawy brzeg − 312, 10, 300×56 | 5 kwadratów 26×28 i koło (hartowanie) co 34 px: gorące `#ff9a3d`, wystygłe `#6b7a94`, bieżące `#ffd166` z białą ramką, reszta `#3a3358`; po prawej „na czas 2 z 3” (licznik staje na potrzebnej liczbie) |
+| „?” i głośnik | prawy brzeg − 368 i − 424, 14, 48×48 | samouczek i wyciszenie |
+| Tablica | 265, 80, 430×96 | drewno `#7d492e`/`#c98450`, środek `#2b2338`, zdanie 32 px (dłuższe niż 32 znaki w 2 liniach 26 px) |
+| Forma | 370, 72, 220×28 | tło w kolorze drużyny, napis `#14121f` |
+| Pasek ciepła | 310, 188, 340×24 | od `#7a2226` przez `#c0412c`, `#ff8a3d` i `#ffd166` do `#fff3c4`, skraca się od prawej |
+| Napis pod paskiem | 310, 216, 340×24 | 22 px, `#ffd9a8` |
+| Żelazo | 210, 266, 540×54 | słowa 32 px od lewej, wolne miejsca to kreski 52×5; żużlu nie liczymy do miejsc |
+| Bohater | 296, 350, 64×64 | kafelek dungeon 85, młot (117) po prawej ręce, zamach 200 ms jak kilof |
+| Miech | lewy brzeg + 12, 330, 150×84 | rysunek 60×60, „Miech”, „1 z 2”; pod ramką „rozgrzej i posłuchaj” |
+| Płytki | środek, y 452 (jeden rząd) albo 426 i 480 (dwa), wysokość 50 | szerokość = napis + 36, min. 76, odstęp 12; drugi rząd, gdy razem ponad 720; pod nimi tło `#14121f` 0.8, 740 szerokości |
+
+Kolory płytki: góra `#c6cede`, środek `#a4aec4`, dół `#5e667c`, ramka `#1a1220`, napis `#1a1220` 32 px.
+Użyta ma przezroczystość 0.18, podpowiadana ramkę 4 px `#ffd166` z poświatą, żużel `#d46a7c`.
+
+| Ciepło | Żelazo (góra, środek) | Napis pod paskiem (PL / EN) |
+|---|---|---|
+| od 75% | `#fff6cf`, `#ffe27a` | Kuj, póki gorące! / Strike while it's hot! |
+| od 50% | `#ffd98a`, `#ffab3d` | Kuj, póki gorące! / Strike while it's hot! |
+| od 25% | `#ff9a4a`, `#e8602a` | Stygnie! Kuj dalej. / Cooling down! Keep going. |
+| powyżej 0 | `#c0412c`, `#8a2a26` | Stygnie! Kuj dalej. / Cooling down! Keep going. |
+| 0 | `#6b687c`, `#4c5368` | Żelazo wystygło. Dokończ na spokojnie. / The iron is cold. Take your time. |
+
+Napis na żelazie: `#3a1a08`, a poniżej 25% `#ffe3d0`. Iskry: 9 kwadratów `#ffd166` i `#fff6cf` nad żelazem, 250 ms.
+
+**Hartowanie:** ta sama tablica z napisem „Hartowanie” i zdaniem z luką; bez paska ciepła, żelaza, miecha
+i płytek. Karta 92×112 nad beczką (719, 92), po dobrej odpowiedzi zjeżdża 60 px do wody i leci para
+(kwadraty 12–20 px, `#e8f4ff`). Bohater 640, 310. Cztery odpowiedzi 308×54: x 164 i 488, y 412 i 474.
+
+**Wynik:** przyciemnione tło 0.6, panel 150, 46, 660×448. Po lewej karta 164×226 (218, 134), po prawej wiersze
+26 px: zdania na czas, zmiana działania karty („2”, trójkąt, „3”), zapłacona ruda, ile zostało, do 2 zdań do powtórki.
+Przyciski 270×68 na y 444: „Kuj dalej” (żółty) i „Album”. Po nieudanym kuciu zamiast karty wystygłe żelazo, „Ruda zostaje”
+i przycisk „Jeszcze raz”.
+
+**Album** (tło przyciemnione 0.72): wyjście jak w kuciu, tytuł „Kuźnia” 84 od lewego brzegu, „Ruda: 240” 30 px, „?” i przycisk
+„Rozbudowa” 170×56 przy prawym brzegu. Wiersze drużyn na y 80, 222, 364: po lewej (x 20, szer. 112) nazwa drużyny i forma,
+karty 102×132 od x 136 co 110. Karta: pasek drużyny 26 px (nazwa 20 px; w 2 liniach 38 px), rysunek 48×48, na dole
+trzy kwadraciki 18×14 jakości. Ramka 4 px: brąz `#c97b3f`, srebro `#c6d2e6`, złoto `#ffc53d`, niewykuta `#4a4270` z szarym
+rysunkiem; „?” ma przezroczystość 0.75. Wybrana ma dodatkową ramkę `#ffd166`. Po prawej panel karty 696, 80, 244×416:
+karta, następna jakość (y + 154), napis o arenie (y + 216), ile na czas (y + 308) i przycisk „Kuj” (y + 346).
+Karta z talii na arenie ma nad kwadracikami żółty napis „w talii” 66×18 (W-161).
+
+**Rozbudowa:** okienko jak warsztat (5.5), tytuł „Rozbudowa kuźni”, dwie karty na środku, rysunki 96×96 z `forge-upgrades.png`.
+
+| Ulepszenie | Nazwa | Opis | Wartości |
+|---|---|---|---|
+| hearth | Palenisko / Hearth | Żelazo stygnie wolniej: / Iron cools slower: | +0%, +20%, +40%, +60% |
+| bellows | Miech / Bellows | Rozgrzania w jednym kuciu: / Reheats per forging: | 1, 2, 3 |
+
+**Teksty:**
+
+| Po polsku | Po angielsku |
+|---|---|
+| Kuźnia | Forge |
+| Album: {n} z {all} | Album: {n} of {all} |
+| Kuję: {card} / na brąz, na srebro, na złoto | Forging: {card} / bronze, silver, gold |
+| na czas {n} z {need} | on time {n} of {need} |
+| Ułóż na czas: {n} z {all} | On time: {n} of {all} |
+| w talii / wejdzie do talii | in deck / joins your deck |
+| Zdanie / Przeczenie / Pytanie | Sentence / Negative / Question |
+| Zdania / Przeczenia / Pytania (album) | Sentences / Negatives / Questions |
+| rozgrzej i posłuchaj | heat up and listen |
+| Żużel: to słowo nie pasuje | Slag: this word doesn't fit |
+| Hartowanie / Dobra odpowiedź hartuje kartę | Quenching / The right answer hardens the card |
+| Brązowa karta! / Srebrna karta! / Złota karta! | Bronze card! / Silver card! / Gold card! |
+| Prawie! Ruda zostaje. | Almost! You keep your ore. |
+| Do powtórki wróci: | Coming back to practise: |
+| Kuj dalej / Jeszcze raz / Album | Keep forging / Try again / Album |
+| Kuj: {cost} | Forge: {cost} |
+| krok do srebra (przy brązie) | a step to silver |
+| W talii na arenie. Srebro i złoto od razu ją wzmacniają. | In your arena deck. Silver and gold make it stronger right away. |
+| Poza talią: masz 3 lepsze. Ulepsz ją, żeby weszła. | Not in the deck: 3 cards are better. Upgrade it to get in. |
+| 3 najlepsze wykute karty zastępują Uderzenia na arenie. | Your 3 best forged cards replace Strikes in the arena. |
+| Przerwać kucie? Ruda zostaje. / Kuj dalej / Wyjdź | Stop forging? You keep your ore. / Keep forging / Leave |
+
+„Pytanie” jest tu nazwą formy gramatycznej, więc W-25 tego nie zabrania.
+
+**Samouczek** (układ jak 5.3): każda strona ma obrazek z tych samych rysunków i jedno zdanie.
+
+| Strona | Po polsku | Po angielsku |
+|---|---|---|
+| 1 | Przeczytaj polskie zdanie i dotykaj angielskich słów po kolei. | Read the Polish sentence and tap the English words in order. |
+| 2 | Ułóż zdanie na czas, zanim żelazo wystygnie! | Finish the sentence on time, before the iron gets cold! |
+| 3 | Miech rozgrzewa żelazo i czyta całe zdanie. | The bellows heat the iron and read the sentence aloud. |
+| 4 | Zrób na czas {need} z {all} zdań, a karta będzie lepsza. | Finish {need} of {all} sentences on time to make the card better. |
+| 5 | Trzy najlepsze wykute karty same wchodzą do talii na arenie. | Your three best forged cards join your arena deck by themselves. |
+
+### 5.8 Mapa z trzema grami (W-133)
+
+Mapa ma dziś cztery gry i się przesuwa: zmiany w stosunku do tego opisu są w 5.10.
+
+Liczby sprawdzone w próbnej wersji: wszystkie testy mapy przechodzą. Pliki `worldMapArt.ts` i `worldMap.ts`:
+
+- `WORLD_DOORS`: arena x 109, forge x 214, mine x 437 (przed W-150: 331); `ARENA_X` 61.
+- `PEAKS`: `[296, 58, 30]`, `[370, 54, 26]`, `[334, 94, 46]`; każdy punkt `ORE_SPOTS` 48 w prawo.
+- `shore`: szerokość wyspy 200 zamiast 184; droga `onPath` od x 40 do 396.
+- Usuń oba domy (`houseTiles`) i ich dym. `forge-house.png` w 180, 65; dym w 233, 64.
+- `DETAILS`: town 83 w 266, 124; town 57 w 38, 134; town 29 w 160, 104; town 106 w 384, 134; dungeon 82 w 252, 130; bez town 104.
+- `HERO_HOME`: x 169, y `WORLD_GROUND_Y` − 2.
+- `menuLayout.ts`: do 3 pól w jednym rzędzie, przy trzech polach szerokość najwyżej 320.
+- `games.json`: kuźnia między areną i kopalnią, ikona `kenney-tiny-dungeon/Tiles/tile_0117.png`.
+- Nowa lista `trees` w `worldTrees.json`:
+
+```json
+    ["tallGreen", 46, 70], ["smallGold", 80, 58], ["round", 92, 56], ["tallGreen", 104, 56],
+    ["smallGreen", 118, 56], ["tallGold", 138, 54], ["round", 152, 60], ["tallGreen", 168, 56],
+    ["smallGreen", 186, 58], ["round", 250, 56], ["smallGold", 268, 58], ["smallGreen", 286, 60],
+    ["tallGreen", 264, 88], ["round", 250, 92], ["tallGreen", 166, 92], ["smallGold", 254, 112],
+    ["smallGreen", 34, 86], ["tallGreen", 46, 112], ["round", 32, 108], ["round", 390, 84],
+    ["smallGreen", 394, 102], ["smallGold", 82, 172], ["tallGreen", 44, 184], ["round", 60, 190],
+    ["smallGreen", 32, 170], ["tallGreen", 368, 186], ["round", 128, 214],
+    ["smallGold", 146, 216], ["smallGold", 378, 78]
+```
+
+### 5.9 Osiągnięcia (W-135–W-137)
+
+Scena `Achievements`, układ w `src/systems/achievementsLayout.ts`, tło `#14121f`. Wymiary dla 960×540:
+
+- **Wejście:** w „Postępach” przycisk 248×58 w prawym górnym rogu: moneta (miasteczko 93, ×3) i „Osiągnięcia 7/24”.
+- **Góra:** „Wstecz” 120×54 (wraca do „Postępów”), tytuł 24 px na środku, „Zdobyte: 7 z 24” po prawej (26 px).
+- **Kafelki:** 4 wiersze po 6, od y = 74, najmniej 120×86; nazwa grupy po lewej 28 px (arena `#ff7a55`,
+  kopalnia `#8ef0b0`, kuźnia `#ffd166`, nauka `#5aa9e6`). Obrazek 16×16 ×3, nazwa 20 px, pasek postępu 9 px.
+  Zdobyty: tło `#241f3d`, ramka `#ffd166`, pasek `#8ef0b0`. Niezdobyty: tło `#1b1730`, ramka `#4a4270`,
+  szary obrazek, pasek `#8b7fd0`. Wybrany ma białą obwódkę.
+- **Opis na dole:** pasek 60 px: obrazek, nazwa i warunek, po prawej postęp i nagroda. Zanim gracz coś
+  wybierze: podpowiedź albo suma zaległych nagród.
+- **Komunikat po grze:** `src/ui/achievementBanner.ts`, 420×84, ramka 4 px `#ffd166`, obrazek ×4, dźwięk `stars`,
+  znika po 6 s. Arena: pod przyciskami. Kopalnia: nad przyciskami. Kuźnia: obok karty.
+
+### 5.10 Przystań (W-99, W-138–W-144)
+
+Scena `Harbour`, układ w `src/systems/harbourLayout.ts`, widoki w `src/ui/harbour*.ts`. Wszystko rysuje kod gry.
+
+- **Tło:** niebo w kolorze pory dnia (rano, dzień, wieczór), fale od y = 196, pomost z bohaterem po lewej.
+  Szersze niż 960 px okno pokazuje więcej morza.
+- **Pomost** (pierwszy ekran): „Wypłyń!”, kosz z liczbą ryb i ich wartością, „Sprzedaj”, „Zupa”, „Kanapka”,
+  „Album ryb”, „Szopa rybacka”, monety. Pod „?” samouczek.
+- **Wyprawa:** góra 62 px: wyjście, numer rzutu, kosz. Najpierw wybór odległości, potem „Słuchaj” i „Wolno”
+  i ryby ze znaczeniami na tabliczkach. Ryby kołyszą się o 34 px i nigdy na siebie nie nachodzą.
+  Każda ma cień innego gatunku; wybrany cień to ta sama ryba, którą potem widać w holu i na wyniku (W-152).
+- **Hol:** pionowy tor z zielonym polem i rybą, obok pasek postępu. Działa dotknięcie w dowolnym miejscu ekranu.
+- **Wynik rzutu:** ryba, długość w cm, „Nowy gatunek!” albo „nowy rekord!”, para słów PL i EN.
+- **Album:** 18 pól, po 6 na odległość; niezłowione jako ciemny kształt.
+- **Mapa główna:** wyspa ma od W-150 686 px szerokości (środek x = 273), przystań na wschodnim brzegu: drzwi x = 542,
+  pomost 510, 139, 86×12, rybak z wędką. Pola gier w jednym rzędzie co `cardStep`, 3 widoczne, gdy każde ma
+  co najmniej 280 px. Strzałki 48×64 po bokach pokazują się tylko wtedy, gdy jest dokąd przesunąć.
+  Ruch ponad 14 px to przesuwanie, a nie dotknięcie pola.
+
+### 5.11 Bazar (W-100, W-145–W-150)
+
+Scena `Bazaar`, miejsca przycisków w `src/systems/bazaarLayout.ts`, widoki w `src/ui/bazaar*.ts`. Pole 960×540 stoi na
+środku, szersze okno pokazuje więcej placu. Wszystko poza kafelkami Kenney rysuje kod gry.
+
+- **Tło:** plac z domami i straganami, u góry pasiasty daszek, na dole lada (y od 339). Prezenty: lampiony i proporczyki
+  pod daszkiem po lewej, kwiaty na blacie.
+- **Poranek (W-159):** po lewej tablica z 3 karteczkami, każda z okienkiem 68×68 na wybrany towar („?”, gdy puste), bieżąca
+  w złotej ramce. Po prawej „Wybierz towar dla: Lily”, licznik „1 z 3” i 10 towarów 102×138 z kwadracikiem wyboru, niżej
+  „Otwórz stragan”. Na pasku: gwiazdki, monety, „Stali klienci”, „Rozbudowa”, „?”.
+- **Klient:** postać 128 px z imieniem, za nią kolejka; dymek 556×100 z głośnikiem 56×56, pod nim pasek cierpliwości
+  z podpisem (zielony, żółty poniżej połowy, czerwony poniżej 20%).
+- **Lada:** do 8 towarów 92×122 z ceną, obok „Sorry, I haven't.” i herbata. Podany towar leży na blacie, dotknięcie
+  go cofa. „Here you are.” od 3 gwiazdek.
+- **Cena:** metka z kwotą i 3 odpowiedzi 296×80.
+- **Zapłata:** „Anything else?” i „Goodbye!” z krótkim opisem, co się stanie.
+- **Koniec dnia:** panel 840×498; klienci dnia z sercami, nowi stali klienci w złotej ramce.
+- **Stali klienci:** 12 pól 100×210, po prawej szczegóły; nieznany klient to ciemny kształt.
+- **Rozbudowa:** wspólne okienko ulepszeń z dodatkowym przyciskiem wymiany obok „Zamknij”.
+- **Mapa główna:** drzwi bazaru x = 320, stragany w `BAZAAR_STALLS`.
+
+### 5.12 Szkoła (W-155–W-157)
+
+Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
+
+- **Pasek:** „Wstecz” po lewej, tytuł na środku, „Gwiazdki: 5 z 12” po prawej.
+- **Siatka:** 4×4 kafelki na całą szerokość bez marginesów telefonu. Kafelek: nazwa tematu 26 px, przykład po angielsku 21 px, na dole 3 gwiazdki albo „Wkrótce”.
+- **Stany:** gotowa lekcja ma ramkę `PixelButton`, polecana złotą ramkę i napis „Polecana”, lekcja bez treści jest przygaszona i nie reaguje.
+- **Mapa główna:** Szkoła stoi między areną i kuźnią (`schoolTiles` w `worldMapArt.ts`), tablica ABC i dwoje uczniów w `worldMap.ts`. Wszystko od kuźni w prawo przesunięte o 106.
+
+### 5.12.1 Kłódki i premia (W-184, W-185)
+
+- **Kłódka** 64×84 px na budynku, 60 px nad tabliczką (`src/ui/padlock.ts`). Po lekcji mapa przesuwa się do otwartej gry, kłódka drży, kabłąk odskakuje i całość znika (razem ok. 2 s).
+- **Tabliczka zamkniętej gry:** „Lekcja: …”, „Lekcje do klucza: 0 z 2”, przycisk „Ucz się”.
+- **Koniec lekcji:** „Masz klucz! Kopalnia, Przystań” zamiast objaśnienia gwiazdek.
+- **Pasek premii** (`src/ui/keyBonusToast.ts`): u góry, 48 px, znika po 4,5 s; po tańcu Czekusia, na bazarze 95 px w prawo od środka. W kopalni premia stoi w wierszu rudy w podsumowaniu.
+
+### 5.13 Czekuś (W-167–W-170)
+
+- **Rysunek:** 26×26 pikseli w skali 3 (78 px), oddycha i mruga co ok. 3 s.
+- **Mapa:** x = 274 między Szkołą i kuźnią, nad polami gier. **Arena:** między bohaterem a stołem, dół za murem (y = 131); na nagrodzie i końcu runy go nie ma. **Przystań:** x = 40 przy szopie, w albumie ryb go nie ma.
+- **Minigry:** `ui/visitorPeek.ts`; wjeżdża z prawej w 350 ms, 6 px od krawędzi, góra na y = 74, dymek pod nim, żeby nie zasłaniał pytania.
+- **Dymek:** kremowy z obrysem, zdanie 26 px w języku z ustawienia „Kwestie postaci”, zawijane do 280 px, nagrody 22 px („Nowa czapka!”, „+25 rudy”), licznik „Spotkania do nagrody: 2” 20 px; znika po 4,5 s, ale nie wcześniej niż skończy się nagranie. Na mapie nad głową, na arenie i w przystani po prawej, żeby nie zasłaniał serc ani powrotu.
+
+### 5.14 Zdobycze i taniec Czekusia (W-174, W-175)
+
+- **Wejście:** w „Postępach” obok „Wstecz” przycisk 168×58: Czekuś w swojej czapce ×2 i „Czekuś 3/14” w dwóch liniach. Tytuł ma przez to 200 px zamiast 300.
+- **Ekran:** układ osiągnięć (5.9, `layoutAchievements`) z 3 wierszami po 7 pól: czapki `#ff7a55`, pamiątki `#8ef0b0`, tańce `#ff9ec4`. Obrazki: czapka 26×26 ×3, pamiątka 16×16 ×4, taniec 38×30 ×2. Zdobyte ze złotą ramką, niezdobyte jako kształt `#453d6b`, wybrane z białą ramką.
+- **Taniec:** `ui/visitorDance.ts`, nad podsumowaniem i komunikatem o osiągnięciu, tło `#0d0b16` 94%. Czekuś ×7 stoi na 72% wysokości, podłoga 8×2 pola 64×26, nutki po bokach. Najpierw 0,7 s na fanfarę wygranej, potem 16 kroków po 250 ms. Dotknięcie działa po 350 ms.
+
+### 5.15 Żarty Czekusia (W-176, W-177, W-179–W-182)
+
+- **Haczyk:** ekran `hooked` w `HarbourScene`, widok `drawHooked`: Czekuś ×6 na żyłce w (470, 300), kołysze się o 8 px i 6°, dymek 330×92 po prawej, tabliczka „To nie jest ryba!” 500×90 u góry, „Dalej” 220×60 działa po 700 ms.
+- **Kolejka:** ekran `guest` w `BazaarScene`, widok `drawGuest`: Czekuś ×5 w miejscu klienta, jeden żółty przycisk 390×84: „Can I help you?”, a po odpowiedzi „Goodbye!”.
+- **Winda:** `ui/visitorLift.ts`, cały ekran `#0d0b16`. Drewniana kabina 380×320 pośrodku, belki szybu uciekają w górę, bohater ×6 po lewej, Czekuś ×6 ze wzrokiem w górę po prawej, dymek nad nim po 0,9 s. Dotknięcie działa po 400 ms.
+- **Drzemka:** `ui/visitorNap.ts`, Czekuś ×4 na boku, z zamkniętymi oczami, na przycisku „Graj”, obok gasnące „Chrr...”. Dotknąć można całego pola. Obudzony stoi nad tabliczką z dymkiem, potem odsuwa się w lewo i znika.
+- **Ucieczka wroga:** `ui/visitorScare.ts`, tryb `scare` w `BattleScene`. Bez tablicy na środku i bez kart; Czekuś ×4 podskakując idzie z lewej na środek (1,3 s), po 0,6 s wróg drży i ucieka w prawo, potem dymek. Dotknięcie działa po 400 ms.
+- **Karta w kuźni:** ekran `joke` w `ForgeScene`, widok `ui/forgeJokeView.ts`: panel jak przy wyniku kucia, karta 220×290 z Czekusiem ×6, dymek po prawej, żółty przycisk 340×68 „Oddaj moją kartę!”.
 
 ## 6. Dziennik drobnych zmian UI
 
@@ -338,3 +614,28 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-23 | Dźwięk młota przy każdej wybranej skale (własne `hit` i `hitDull`), zamach kilofa także przy złej skale, czytanie słowa po dobrej skale 200 ms po dotknięciu | uderzenia w kopalni nie było słychać (W-107) |
 | 2026-12-23 | Jeden ekran główny zamiast ekranu startowego i wyboru: tytuł, „Opanowane” i pasek krainy na górnym pasku mapy, wersja i build na dole; tytuł 24 px zamiast planowanych 22 px | mapa od razu po wczytaniu (W-109); Press Start 2P tylko w wielokrotnościach 8 px |
 | 2026-12-23 | Inny wygląd każdego poziomu kopalni: komora po obu stronach windy według ostatniej cyfry poziomu (barwy krainy i następnej), ściana i skały zależne od numeru poziomu, na złotej żyle 3× więcej złota w ścianie, zjazd obrazu w górę w 300 ms | poziomy wyglądały tak samo (W-108) |
+| 2026-12-24 | Bez ekranu z tytułem przy uruchamianiu; do pojawienia się mapy widać tylko kolor morza | ciemny ekran z tytułem mignął na chwilę i nic nie wnosił, tytuł jest na mapie (W-109) |
+| 2026-12-24 | Przycisk „Rozdział 3” i okienko „Wybierz rozdział” na ekranie głównym; w „Postępach” strzałki rozdziałów, strony kafelków i napisy w 2 liniach | gracz ćwiczy temat, który ma teraz w szkole (W-116, W-119) |
+| 2026-12-24 | Nazwy zestawów („Jedzenie”) zamiast „Rozdział 6” na mapie, w okienku wyboru i w „Postępach”; w kopalni rysy obok siebie, kupione ulepszenia pod bohaterem, dobra odpowiedź w zielonej ramce do końca wymowy | numer nic nie mówi graczowi, rysy były rozrzucone po belce, następne słowo zagłuszało wymowę (W-116, W-120) |
+| 2026-12-24 | Animowana lekcja this / that / these / those przed pierwszym takim pytaniem w kopalni i pod przyciskiem w „Jak grać?” | ruch pokazuje różnicę blisko i daleko, jeden i kilka, lepiej niż opis (W-122) |
+| 2026-12-24 | Kuźnia na mapie między areną i kopalnią, bez dwóch domów; w „Postępach” 6 rekordów (album i medal kuźni), wiersze po 25 px | nowa mini gra (W-101, W-133) |
+| 2026-12-24 | Ekran „Osiągnięcia” z przyciskiem w „Postępach”, komunikat na podsumowaniu trzech gier | cele na dłużej niż jedna gra (W-135–W-137) |
+| 2026-12-24 | Przystań na mapie, pola gier w jednym rzędzie przesuwanym palcem albo strzałkami; w „Postępach” 7. rekord „Album ryb”, wiersze 22 px | nowa mini gra, a cztery pola nie mieszczą się obok siebie na telefonie (W-99, W-144) |
+| 2026-12-24 | Bazar na mapie między kuźnią i kopalnią, szersza wyspa; w „Postępach” 8. rekord „Stali klienci”, wiersze 20 px | nowa mini gra (W-100, W-150) |
+| 2026-12-25 | Szkoła na mapie i ekran 16 lekcji; z „Jak grać?” znika przycisk „this / that” | lekcji pod „Jak grać?” nie dało się znaleźć (W-155) |
+| 2026-12-25 | W lekcjach dymki „Hi!”, „Yes!”, „Zzz” oraz bieg, taniec i sen postaci | widać, kto mówi i co się dzieje w scence (W-156) |
+| 2026-12-25 | Wiersz „Muzyka” w „Ustawieniach”, wiersze 44 px zamiast 48 px | muzyka na ekranie głównym ma osobny wyłącznik (W-153) |
+| 2026-12-25 | Wiersz „Głośność muzyki” z „-”, poziomem i „+” zamiast „Muzyka” wł./wył. | gracz sam dobiera głośność (W-154) |
+| 2026-12-25 | Poranek bazaru: okienko na towar na każdej karteczce, licznik „z 3” zamiast „z 6” | nie było wiadomo, co zaznaczyć (W-159) |
+| 2026-12-25 | Napis „Dotknij, aby zacząć” (ramka 620×96) na przyciemnionej mapie po uruchomieniu gry | bez pierwszego dotknięcia iPhone nie gra muzyki (W-158) |
+| 2026-12-25 | Luka w zdaniu: jedno podkreślenie na każdy znak wyrazu, z odstępami | widać, jak długiego wyrazu brakuje (W-163) |
+| 2026-12-25 | Obrazek grzyba w lekcjach ma jednego grzyba zamiast dużego i małego | dwa grzyby na obrazku myliły przy liczeniu (W-165) |
+| 2026-12-25 | Tytuł „Wordholm” na pasku górnym i nowa ikona gry | nowa nazwa gry (W-166) |
+| 2026-12-25 | Tytuł „WordHill” zamiast „Wordholm”, ikona bez zmian | lepiej brzmi (W-166) |
+| 2026-12-25 | Lekcje gramatyki czekają na „Dalej” w każdej scence i po dobrej odpowiedzi | samoczynna zmiana ekranów była za szybka (W-156) |
+| 2026-12-26 | Kłódki na zamkniętych grach, które pękają po lekcji; w Szkole „Daje klucz”; pasek „Pierwsza gra z kluczem” | lekcje otwierają mini gry (W-184, W-185) |
+| 2026-12-26 | Lekcja this / that nie otwiera się już w kopalni | niespodziewanie przerywała wyprawę (W-183) |
+| 2026-12-26 | Przycisk „Czekuś 3/14” w „Postępach” i ekran zdobyczy, taniec na podsumowaniu gry | lista rzeczy do zebrania i niespodzianka po udanej grze (W-174, W-175) |
+| 2026-12-26 | Czekuś w windzie kopalni i śpiący na polu gry | dwa kolejne żarty (W-179, W-180) |
+| 2026-12-26 | Wróg ucieka przed Czekusiem na arenie, karta z Czekusiem w kuźni | ostatnie dwa żarty z listy (W-181, W-182) |
+| 2026-12-26 | Lampa kryształowa i słoneczna, pięć kwadracików na karcie lampy | dwa nowe poziomy lampy (W-178) |

@@ -6,7 +6,7 @@ import type { CardEffect, DeckCard } from '../systems/types';
 import { paintCard, paintHeart, paintShield, paintSword } from './cardIcons';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { effectLabel } from './effectLabels';
-import { FACTION_STYLES } from './factions';
+import { FACTION_STYLES, cardFrameColor } from './factions';
 import { crispText } from './textResolution';
 import { bodySize, bodyStyle, cardNameStyle, smallStyle } from './textStyles';
 
@@ -288,7 +288,11 @@ export class CardView {
     this.base.fillRect(-w / 2, barTop, w, barHeight);
     this.base.fillStyle(0x000000, 0.35);
     this.base.fillRect(-w / 2, barBottom, w, Math.max(2, Math.round(h * 0.01)));
-    this.base.lineStyle(Math.max(3, Math.round(minDim * 0.018)), accent, 1);
+    this.base.lineStyle(
+      Math.max(card?.quality === undefined ? 3 : 5, Math.round(minDim * 0.018)),
+      card === null ? accent : cardFrameColor(card),
+      1,
+    );
     this.base.strokeRoundedRect(-w / 2, -h / 2, w, h, 8);
 
     this.nameText

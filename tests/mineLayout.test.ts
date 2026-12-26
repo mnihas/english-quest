@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { bottom, intersects, right, type Rect } from '../src/systems/layout';
+import {
+  bottom,
+  intersects,
+  right,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from '../src/systems/layout';
 import {
   MIN_PROMPT_FONT,
-  NO_MINE_INSETS,
   fitPromptFont,
   layoutMine,
   layoutMineStart,
@@ -10,20 +16,19 @@ import {
   layoutMineTutorial,
   layoutMineWorkshop,
   truncateWordList,
-  type MineInsets,
 } from '../src/systems/mineLayout';
-import { MINE_SENTENCES } from '../src/systems/gameData';
+import { withGap } from '../src/systems/gap';
+import { sentencesUpToChapter } from '../src/systems/gameData';
 const WIDTHS = [960, 1168, 1280];
-const INSETS: Array<[string, MineInsets]> = [
-  ['komputer', NO_MINE_INSETS],
+const INSETS: Array<[string, SafeAreaInsets]> = [
+  ['komputer', NO_SAFE_INSETS],
   ['iPhone 12–14 w poziomie', { top: 0, right: 47, bottom: 21, left: 47 }],
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
-const longestSentence = MINE_SENTENCES.reduce(
-  (longest, sentence) => (sentence.text.length > longest.text.length ? sentence : longest),
-  MINE_SENTENCES[0]!,
-).text;
+const longestSentence = sentencesUpToChapter(8)
+  .map((sentence) => withGap(sentence.text, sentence.answer))
+  .reduce((longest, line) => (line.length > longest.length ? line : longest), '');
 
 describe('layoutMine (W-94, W-95)', () => {
   for (const width of WIDTHS) {
@@ -34,6 +39,7 @@ describe('layoutMine (W-94, W-95)', () => {
           hasTimeLimit: true,
           hasProximity: true,
           prompt: longestSentence,
+          maxCracks: 6,
         });
 
         it('górny pasek 0–44, wyciszenie i „?” 44×44, nic się nie przecina', () => {
@@ -96,6 +102,8 @@ describe('layoutMine (W-94, W-95)', () => {
             ['ore', layout.oreLine],
             ['cracks', layout.cracksLine],
             ['hero', layout.hero],
+            ...layout.upgrades.map((slot, index) => [`upgrade${String(index)}`, slot] as [string, Rect]),
+            ...layout.cracks.map((slot, index) => [`crack${String(index)}`, slot] as [string, Rect]),
             ...layout.rocks.map((rock, index) => [`rock${String(index)}`, rock] as [string, Rect]),
           ];
           for (const [, element] of elements) {
@@ -120,7 +128,7 @@ describe('layoutMine (W-94, W-95)', () => {
   }
 
   it('3 skały na poziomach 1–10 też się mieszczą', () => {
-    const layout = layoutMine(960, 540, NO_MINE_INSETS, {
+    const layout = layoutMine(960, 540, NO_SAFE_INSETS, {
       rockCount: 3,
       hasTimeLimit: false,
       hasProximity: false,
@@ -393,7 +401,7 @@ describe('layoutMineWorkshop (W-111)', () => {
   }
 
   it('w 960×540 bez marginesów panel jest 880×444 na środku, karty 264 px', () => {
-    const layout = layoutMineWorkshop(960, 540, NO_MINE_INSETS);
+    const layout = layoutMineWorkshop(960, 540, NO_SAFE_INSETS);
     expect(layout.panel).toEqual({ x: 40, y: 48, width: 880, height: 444 });
     expect(layout.cards).toEqual([
       { x: 60, y: 112, width: 264, height: 290 },

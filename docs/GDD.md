@@ -1,4 +1,4 @@
-# English Quest: opis gry (GDD)
+# WordHill: opis gry (GDD)
 
 Ten dokument mówi, **jak gra działa**. Jest źródłem prawdy razem z
 [WYMAGANIA.md](WYMAGANIA.md) (co ma działać i jak to sprawdzić), [UI.md](UI.md)
@@ -10,7 +10,7 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 
 ## 1. Wizja
 
-- Karciana gra roguelike w stylu pixel-art 16-bit dla 10-latka (4 klasa SP, poziom A1).
+- Karciana gra roguelike w stylu pixel-art 16-bit dla początkujących (poziom A1).
 - Angielski jest **bronią, nie sprawdzianem**: żeby zagrać kartę, trzeba przetłumaczyć słowo.
   Na ekranie nie ma słów „pytanie”, „błąd”, „wynik” (W-25).
 - Ma przede wszystkim bawić. Bez magii i bajkowości: bohater to wojownik.
@@ -24,10 +24,10 @@ Rzeczy oznaczone **[plan]** jeszcze nie działają w grze.
 ## 2. Pętla gry
 
 **Dziś:** ekran główny z mapą wyspy (W-109), z niego ekran „Postępy” (W-110) → wybór gry:
-Arena (walka) albo Kopalnia (W-94, W-97) → wygrana albo przegrana → „Jeszcze raz”.
-Obie gry uczą tych samych słówek i mają wspólny postęp (W-96).
+Arena (walka), Szkoła, Kuźnia, Bazar, Kopalnia albo Przystań → wygrana albo przegrana → „Jeszcze raz”.
+Wszystkie gry uczą tych samych słówek i mają wspólny postęp (W-96).
 
-**Najbliższy krok [plan]:** na arenie poziomy (W-88).
+**Najbliższy krok [plan]:** poziomy na arenie (W-88).
 
 **Docelowo [plan]:** wioska z mini grami (W-98–W-101), a wygrane na arenie odsłaniają krótkie sceny
 historii i otwierają następną krainę (W-102). Szczegóły w punkcie 8.
@@ -164,11 +164,26 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 ## 4. Słówka i trudność
 
-- Dane: `src/data/words.json` (96 słów, rozdziały 0–3) i `sentences.json` (18 zdań z luką).
+- Dane: `src/data/words.json` (362 słówka, zgodne z [SLOWNICTWO.md](SLOWNICTWO.md)) i `sentences.json` (90 zdań z luką), rozdziały 0–8.
+  Pole `thing: true` mają rzeczy i osoby, które pasują do this/that/these/those.
+- Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116), a mini gry w nich otwierają lekcje (W-184). Arena i kopalnia
+  biorą 3/4 słów z wybranego rozdziału i 1/4 z wcześniejszych (W-117). Rekord, przystanki i medal
+  kopalni są osobne dla rozdziału, a ruda i warsztat wspólne (W-118). „Postępy” pokazują każdy
+  rozdział osobno (W-119).
+- **Gramatyka w mini grach.** Pytania biorą się z wybranego zestawu i wcześniejszych, a lekcje otwierają się tylko w Szkole (W-183):
+
+  | Gra | Kiedy pojawia się gramatyka |
+  |---|---|
+  | Arena | nigdy, same słówka |
+  | Kopalnia | poziomy 6–10: this/that/these/those (zestawy 3–8, tylko przy rzeczach i osobach); od poziomu 22 co drugi poziom zdanie z luką |
+  | Kuźnia | zawsze: 5 zdań do ułożenia, a na koniec zdanie z luką, tylko z wybranego zestawu |
+  | Przystań | w Głębinie całe zdania ze słuchu; na płyciźnie i w zatoce same słówka |
+  | Bazar | bez osobnych pytań: gramatyka jest tylko w prośbach klientów (a/an, some/any, liczba mnoga) |
+
 - Losowanie słowa ma wagi (W-20): ostatnio pomylone 6, nowe 4, w trakcie nauki 3,
   opanowane (3 dobre z rzędu) 1. Postęp zapisuje się między sesjami (W-21).
-- **Dziś** karty losują tylko słowa z rozdziału 3 i tylko kierunek PL→EN.
-  `questions.ts` umie też EN→PL i „uzupełnij zdanie”, ale walka ich nie używa (W-22, W-23).
+- **Dziś** karty pytają tylko w kierunku PL→EN.
+  `questions.ts` umie też EN→PL i „uzupełnij zdanie”, ale walka ich nie używa (W-23).
 - W okienku odpowiedzi są przyciski wymowy „Słuchaj” i „Słuchaj wolno” (W-24). Czytają
   angielskie słówko po brytyjsku (głos lokalny, więc działa offline; tempo 0,85 albo 0,5).
   Wyciszenie dźwięku wycisza też wymowę.
@@ -208,8 +223,8 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 6. Zapis
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
-  (dziś 6): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni, postęp kopalni
-  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111).
+  (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar, monety i Szkoła (W-131, W-135, W-139, W-149, W-156).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - [plan] „Zacznij od nowa” w ustawieniach kasuje cały postęp (po potwierdzeniu), ale nie
@@ -247,7 +262,7 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 | Poziom | Co się zmienia |
 |---|---|
 | 1–5 | 3 skały, słowa z różnych tematów |
-| 6–10 | słowo z this/that/these/those |
+| 6–10 | słowo z this/that/these/those w zestawach 3–8; lekcja o nich jest tylko w Szkole (W-183) |
 | 11–20 | 4 skały z jednego tematu, lampa gaśnie po 10 s |
 | od 21 | na zmianę słowa i zdania z luką (20 s) |
 
@@ -255,7 +270,7 @@ Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 8
 ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
 
 **Warsztat (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
-i podporę (więcej pęknięć). Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
+i podporę (więcej pęknięć). Lampa ma 5 poziomów (W-178), kilof 3, podpora 2. Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
 Liczby kopalni po ulepszeniach liczy czysta funkcja `mineWithUpgrades` w `systems/workshop.ts`;
 z niej korzystają wyprawa, podpowiedź „Następna skała”, licznik i rysy pęknięć, lampa i samouczek.
 
@@ -270,7 +285,164 @@ Złoty medal wymaga i dobrej gry, i opanowanych słówek. Postęp widzi gracz na
 
 | Gra | Ćwiczy | Zarobek |
 |---|---|---|
-| Przystań (W-99) | rozumienie ze słuchu | ryby |
-| Stragan (W-100) | wyrażenia i pytania | monety |
-| Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii |
+| Przystań (W-99) | rozumienie ze słuchu | ryby, monety, posiłki (8.7) |
+| Bazar (W-100) | prośby, kolory, liczby i ceny | monety, stali klienci (8.8) |
+| Kuźnia (W-101) | gramatyka, szyk zdania | karty do talii (8.5) |
+| Szkoła (W-155) | zasady gramatyki | gwiazdki, bez rudy i monet (8.9) |
 | Arena (obecna walka) | przypominanie słowa z pamięci | sceny historii, nowe krainy |
+
+### 8.5 Kuźnia (W-101, W-123–W-134, W-160–W-162)
+
+1. Gracz wybiera w albumie kartę do wykucia. Drużyna karty wyznacza, co się kuje: Kowale zdania,
+   Strażnicy przeczenia, Kupcy pytania.
+2. Układa 5 angielskich zdań, słowo po słowie. Każde dobre słowo to uderzenie młota w gorące żelazo.
+3. Żelazo stygnie. Zdanie skończone wcześniej jest „na czas”. Pomyłka zabiera 20% ciepła.
+4. Miech raz na kucie (po rozbudowie do 3 razy) rozgrzewa żelazo i czyta zdanie na głos.
+5. Hartowanie: zdanie z luką. Gdy 3 z 6 są na czas, karta dostaje wyższą jakość, a ruda znika
+   dopiero wtedy.
+
+| Jakość | Ruda | Na czas z 6 | Czas zdania z 5 słów | Dodatkowo | Działanie karty |
+|---|---|---|---|---|---|
+| Brązowa | 20 | 3 | 23,5 s | | liczby z `deck.json` |
+| Srebrna | 50 | 3 | 20 s | żużel, płytki bez wielkiej litery i kropki | +1 do głównej liczby |
+| Złota | 120 | 3 | 16,5 s | jak srebrna | jeszcze +1 do premii sojuszu |
+
+**Po co:** kopalnia uczy pojedynczych słów, kuźnia budowania zdań, a arena korzysta z obu. Ruda ma
+stały cel, a wykute karty pomagają na wyższych poziomach areny (W-88).
+
+Pełny album kosztuje ok. 2390 rudy, rozbudowa 1380 rudy.
+
+**Na arenie** (W-160, W-161): jakość z albumu działa od razu, w talii startowej i w nagrodach. Trzy najlepsze
+wykute karty spoza talii startowej same zastępują po jednym Uderzeniu. Symulacja obecnej areny (1000 rund na
+wariant), procent wygranych:
+
+| Celność | Bez kucia | 3 nowe brązowe karty | Wszystkie srebrne | Wszystkie złote |
+|---|---|---|---|---|
+| 90% | 98 | 99 | 99 | 99 |
+| 80% | 79 | 90 | 93 | 94 |
+| 70% | 41 | 63 | 72 | 72 |
+
+### 8.6 Osiągnięcia (W-135–W-137)
+
+Cel na kilka dni obok krótkich mini gier. Każde osiągnięcie zdobywa się raz i na zawsze, a ruda z nagrody
+idzie do tej samej puli co ruda z kopalni. Razem jest do zdobycia 785 rudy. Kilka celów mierzy naukę,
+a nie szczęście: opanowane słówka, cały zestaw i liczbę dni, które nie muszą być z rzędu.
+
+| Grupa | Osiągnięcie | Warunek | Ruda |
+|---|---|---|---|
+| Arena | Zwycięzca | Pokonaj wszystkich wrogów na arenie. | 10 |
+| Arena | Seria 5 | Traf 5 razy z rzędu na arenie. | 10 |
+| Arena | Seria 15 | Traf 15 razy z rzędu na arenie. | 25 |
+| Arena | Seria 30 | Traf 30 razy z rzędu na arenie. | 50 |
+| Arena | Bez draśnięcia | Wygraj na arenie bez straty serca. | 50 |
+| Arena | Kuta talia | Wygraj z 3 różnymi srebrnymi lub złotymi kartami w talii. | 50 |
+| Kopalnia | Poziom 5 | Przejdź poziom 5 w kopalni. | 10 |
+| Kopalnia | Poziom 10 | Przejdź poziom 10 w kopalni. | 25 |
+| Kopalnia | Poziom 20 | Przejdź poziom 20 w kopalni. | 50 |
+| Kopalnia | Poziom 30 | Przejdź poziom 30 w kopalni. | 50 |
+| Kopalnia | Odkrywca | Przejdź poziom 5 w 3 zestawach słówek. | 25 |
+| Kopalnia | Pełny warsztat | Kup wszystkie ulepszenia kopalni. | 50 |
+| Kuźnia | Kowal | Wykuj swoją pierwszą kartę. | 10 |
+| Kuźnia | Srebro | Wykuj srebrną kartę. | 25 |
+| Kuźnia | Złoto | Wykuj złotą kartę. | 50 |
+| Kuźnia | Gorąca robota | Zrób całe kucie bez ostygnięcia. | 25 |
+| Kuźnia | Cały album | Wykuj każdą kartę z albumu. | 50 |
+| Kuźnia | Złoty album | Wykuj wszystkie karty ze złota. | 50 |
+| Nauka | Rozgrzewka | Poznaj 25 słówek. | 10 |
+| Nauka | 10 słówek | Opanuj 10 słówek. | 10 |
+| Nauka | 50 słówek | Opanuj 50 słówek. | 25 |
+| Nauka | 150 słówek | Opanuj 150 słówek. | 50 |
+| Nauka | Mistrz zestawu | Opanuj wszystkie słówka z jednego zestawu. | 50 |
+| Nauka | 10 dni nauki | Traf coś w 10 różnych dniach. | 25 |
+
+### 8.7 Przystań (W-99, W-138–W-144)
+
+1. Gracz wybiera odległość rzutu i słucha. Słowa nie widać, więc musi je zrozumieć ze słuchu.
+2. Zarzuca wędkę na rybę z dobrym znaczeniem. Pudło nic nie kosztuje poza rzutem, a słowo wraca po 2 rzutach.
+3. Dobra odpowiedź zaczyna hol: rybę trzeba utrzymać w zielonym polu.
+4. Po 4. rzucie przypływa list w butelce: 3 słowa do wskazania w usłyszanej kolejności (30 monet).
+5. Ryby z kosza zamienia na monety albo na posiłek. Monety idą na szopę rybacką.
+
+| Odległość | Co słychać | Wybór | Cena ryby |
+|---|---|---|---|
+| Płycizna | słowo | 3 polskie znaczenia | 4–12 monet |
+| Zatoka | słowo | 4 podobnie brzmiące angielskie słowa | 9–22 monety |
+| Głębina | całe zdanie | 3 polskie zdania | 18–45 monet |
+
+**Po co:** kopalnia, kuźnia i arena uczą głównie z tekstu, przystań ćwiczy samo słuchanie. Hol daje chwilę zabawy
+po każdej dobrej odpowiedzi, a album, rekordowe okazy i pora dnia powód, żeby wrócić. Posiłki łączą
+przystań z areną i kopalnią.
+
+**Ryby:** 18 gatunków, po 6 na odległość. Niektóre pływają tylko rano albo wieczorem; ryba, której nie ma
+jeszcze w albumie, trafia się 3 razy częściej. Na haczyku jest ta ryba,
+której cień gracz wybrał (W-152). Wszystkie liczby są w `src/data/harbour.json`.
+Ceny i trudność holu pochodzą z wyliczeń, do sprawdzenia w grze.
+
+### 8.8 Bazar (W-100, W-145–W-150, W-159)
+
+1. Rano gracz czyta 3 karteczki („I can't open my door!”) i do każdej wybiera jedną rzecz z 10. Resztę straganu (do 6 towarów) dobiera gra (W-159).
+2. Przychodzi 8 klientów. Każdy prosi po angielsku, a gracz podaje towar z lady.
+3. Gdy towaru nie ma, trzeba powiedzieć „Sorry, I haven't.”. Klient nic nie kupi, ale da napiwek za uprzejmość.
+4. Po zapłacie gracz wybiera: „Goodbye!” albo „Anything else?”, czyli podwójny napiwek albo żaden.
+5. Dzień kończy podsumowanie: monety, seria bez pomyłki, gwiazdka, serca i prezenty klientów.
+
+| Gwiazdki | Przykład prośby |
+|---|---|
+| 1 | „Hello! Can I have a bag, please?” |
+| 2 | „Have you got a green umbrella?”, a obok leży niebieska |
+| 3 | „Three purple T-shirts, please.” i pytanie „How much are they?” |
+| 4 | „Can I have a red jacket and a purple hat, please?” |
+| 5 | „What's the word? You can take photos with it. It's blue.” |
+
+**Monety:** zapłata to 5 i po 1 za każdą gwiazdkę powyżej pierwszej, napiwek do 5 monet zależnie od cierpliwości, a szyld go podnosi.
+Z symulacji: dzień daje ok. 72–108 monet przy 70–95% dobrych odpowiedzi, wszystkie ulepszenia kosztują 11–16 dni,
+a komplet stałych klientów 16–43 dni. To wyliczenia, do sprawdzenia w grze.
+
+**Po co:** jedyna gra z rozmową: prośby, kolory, liczby i grzeczne odpowiedzi. Stali klienci i prezenty na straganie
+dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy bazar z innymi grami.
+
+**Towary:** 54, każdy to słówko z `words.json`. Wszystkie liczby, towary i klienci są w `src/data/bazaar.json`.
+
+### 8.9 Szkoła (W-155–W-157)
+
+1. Gracz wybiera jeden z 16 tematów. Wszystkie są otwarte, a gra poleca ten, w którym ostatnio się mylił.
+2. Ogląda 4–6 scenek z głosem: ruch pokazuje zasadę, a krótkie objaśnienie ją nazywa.
+3. Rozwiązuje 5 zadań z luką. Zła odpowiedź daje podpowiedź i kolejną próbę, bez kary.
+4. Gwiazdki: 1 za przejście, 2 bez pomyłki, 3 za powtórkę bez pomyłki innego dnia.
+
+**Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
+
+Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza otwiera kopalnię i przystań,
+komplet kuźnię i bazar. Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
+
+### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179–W-182)
+
+Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 2 wejścia).
+Dotknięty mówi jedno ze zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
+
+W kopalni, kuźni, na bazarze i w Szkole czasem wychyla się z prawego górnego rogu i mówi coś śmiesznego,
+np. „My fish has got my homework!”. Robi to tylko wtedy, gdy nic nie mierzy czasu.
+
+Ma własny, nagrany głos, komiczny i nosowy. Mówi i ma dymek w jednym języku,
+wybranym w ustawieniach („Kwestie postaci”).
+
+Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
+
+| Spotkania | Czapka Czekusia | Nagroda |
+|---|---|---|
+| 3 | niebieska | 20 rudy |
+| 7 | zielona | 60 monet |
+| 12 | fioletowa | 50 rudy |
+| 20 | złota korona | 100 rudy i 100 monet |
+
+Po udanej grze, średnio co trzeciej, Czekuś tańczy przez 4 sekundy. Są trzy tańce, a dotknięcie kończy pokaz.
+
+Czasem robi żart: w przystani wisi na haczyku zamiast ryby (ryba i tak zostaje w koszu), a na bazarze staje w kolejce
+i na „Can I help you?” odpowiada, że tylko czeka. W kopalni bywa już w windzie i patrzy w sufit, a na mapie śpi na polu gry,
+dopóki gracz go nie dotknie. W kuźni zamiast wykutej karty wychodzi na chwilę karta „Czekuś: atak 0, czekanie 99”.
+Na arenie wróg czasem przed nim ucieka i to jedyny żart, który coś daje: wygraną bez walki. Pozostałe niczego nie zabierają ani nie dają.
+
+W „Postępach” jest lista 14 zdobyczy: 4 czapki, 7 pamiątek (po jednej z każdego miejsca, w którym gracz go spotkał)
+i 3 tańce. Zdobycze nie dają rudy ani monet; są do zbierania i do śmiechu.
+
+**Po co:** mała niespodzianka i powód, żeby się rozglądać, a przy okazji krótkie zwroty, których inne gry nie ćwiczą.

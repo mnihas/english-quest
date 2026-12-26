@@ -1,9 +1,17 @@
 import Phaser from 'phaser';
+import { AchievementsScene } from './scenes/AchievementsScene';
+import { TrophiesScene } from './scenes/TrophiesScene';
+import { SchoolScene } from './scenes/SchoolScene';
 import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
+import { ForgeScene } from './scenes/ForgeScene';
+import { BazaarScene } from './scenes/BazaarScene';
+import { HarbourScene } from './scenes/HarbourScene';
 import { MineScene } from './scenes/MineScene';
 import { StatsScene } from './scenes/StatsScene';
+import { installSpeechUnlock } from './systems/speech';
+import { SEA_COLOR } from './systems/worldMapArt';
 import { FONT_BODY, FONT_TITLE, MIN_BODY_SIZE, MIN_TITLE_SIZE } from './ui/textStyles';
 import './styles.css';
 import './pwa';
@@ -16,7 +24,8 @@ import './pwa';
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#14121f',
+  // Kolor morza z mapy: widać go, zanim wczyta się ekran główny (W-109).
+  backgroundColor: SEA_COLOR,
   pixelArt: true,
   roundPixels: true,
   scale: {
@@ -25,7 +34,19 @@ const config: Phaser.Types.Core.GameConfig = {
     width: 960,
     height: 540,
   },
-  scene: [BootScene, BattleScene, MenuScene, MineScene, StatsScene],
+  scene: [
+    BootScene,
+    BattleScene,
+    MenuScene,
+    MineScene,
+    ForgeScene,
+    BazaarScene,
+    HarbourScene,
+    StatsScene,
+    AchievementsScene,
+    TrophiesScene,
+    SchoolScene,
+  ],
 };
 
 /** Telefon trzymany pionowo: pokazujemy ekran „Obróć telefon poziomo”. */
@@ -42,6 +63,7 @@ function updateOrientationOverlay(): void {
  * zanim powstanie pierwsza scena — inaczej na chwilę pojawia się zastępcza.
  */
 async function startGame(): Promise<void> {
+  installSpeechUnlock(window);
   updateOrientationOverlay();
   window.addEventListener('resize', updateOrientationOverlay);
   window.addEventListener('orientationchange', updateOrientationOverlay);
@@ -55,7 +77,11 @@ async function startGame(): Promise<void> {
   } catch {
     // Gdy przeglądarka nie wspiera Font Loading API, gramy mimo to.
   }
-  new Phaser.Game(config);
+  const game = new Phaser.Game(config);
+  // Puste płótno WebGL jest czarne, więc pokazujemy je dopiero po pierwszej klatce.
+  game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+    document.getElementById('game')?.classList.add('ready');
+  });
 }
 
 void startGame();

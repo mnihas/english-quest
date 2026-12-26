@@ -12,7 +12,23 @@ import {
   titleStyle,
 } from './textStyles';
 
+/** Klucze napisów okienka; domyślnie wyjście z walki. */
+export interface ExitConfirmTexts {
+  readonly title: string;
+  readonly body: string;
+  readonly stay: string;
+  readonly leave: string;
+}
+
+const BATTLE_TEXTS: ExitConfirmTexts = {
+  title: 'battle.exitTitle',
+  body: 'battle.exitBody',
+  stay: 'battle.exitStay',
+  leave: 'battle.exitLeave',
+};
+
 export interface ExitConfirmOptions {
+  texts?: ExitConfirmTexts;
   /** Czy można otworzyć okienko (tylko w turze gracza, bez animacji i „Talii”). */
   canOpen: () => boolean;
   /** Wołane tuż przed pokazaniem okienka, np. żeby schować podpowiedzi. */
@@ -24,7 +40,7 @@ export interface ExitConfirmOptions {
 }
 
 /**
- * Okienko potwierdzenia wyjścia z walki (W-84): „Zostań” albo „Wyjdź”.
+ * Okienko potwierdzenia wyjścia z walki albo kucia (W-84, W-101): „Zostań” albo „Wyjdź”.
  * Sam wygląd i układ; decyzję o wyjściu i stan gry prowadzi scena.
  */
 export class ExitConfirm {
@@ -44,6 +60,7 @@ export class ExitConfirm {
 
   constructor(scene: Phaser.Scene, options: ExitConfirmOptions) {
     this.scene = scene;
+    const texts = options.texts ?? BATTLE_TEXTS;
     this.canOpen = options.canOpen;
     this.onBeforeOpen = options.onBeforeOpen;
     this.onLeave = options.onLeave;
@@ -54,14 +71,14 @@ export class ExitConfirm {
       panelDepth: 1601,
       onBackdropDown: () => this.close(),
     });
-    this.title = crispText(scene, 0, 0, text('battle.exitTitle'), titleStyle(16, TEXT_COLORS.title, {
+    this.title = crispText(scene, 0, 0, text(texts.title), titleStyle(16, TEXT_COLORS.title, {
         align: 'center',
       }))
       .setOrigin(0.5, 0)
       .setPadding(2)
       .setDepth(1602)
       .setVisible(false);
-    this.body = crispText(scene, 0, 0, text('battle.exitBody'), bodyStyle(24, TEXT_COLORS.body, {
+    this.body = crispText(scene, 0, 0, text(texts.body), bodyStyle(24, TEXT_COLORS.body, {
         align: 'center',
       }))
       .setOrigin(0.5, 0)
@@ -69,13 +86,13 @@ export class ExitConfirm {
       .setDepth(1602)
       .setVisible(false);
     this.stayButton = new PixelButton(scene, {
-      label: text('battle.exitStay'),
+      label: text(texts.stay),
       onClick: () => this.close(),
     });
     this.stayButton.root.setDepth(1603);
     this.stayButton.setVisible(false);
     this.leaveButton = new PixelButton(scene, {
-      label: text('battle.exitLeave'),
+      label: text(texts.leave),
       onClick: () => this.onLeave(),
     });
     this.leaveButton.root.setDepth(1603);

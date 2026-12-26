@@ -20,14 +20,18 @@ const inlineFiles = import.meta.glob('../public/assets/sfx/*.wav', {
 const names = Object.keys(SFX_KEYS) as SfxName[];
 
 describe('efekty dźwiękowe', () => {
-  it('jest dziesięć: osiem dotychczasowych i dwa uderzenia młota', () => {
+  it('jest czternaście razem z młotem, miechem, hartowaniem, pluskiem i tańcem', () => {
     expect(names.sort()).toEqual([
+      'bellows',
       'comic',
       'correct',
+      'dance',
       'flight',
       'hit',
       'hitDull',
+      'quench',
       'special',
+      'splash',
       'squash',
       'stars',
       'win',
@@ -65,6 +69,18 @@ describe('efekty dźwiękowe', () => {
     expect(durations.hit).toBeLessThanOrEqual(260);
     expect(durations.hitDull).toBeGreaterThanOrEqual(120);
     expect(durations.hitDull).toBeLessThanOrEqual(180);
+  });
+
+  it('bellows trwa 400–600 ms, a quench 500–800 ms (W-132)', () => {
+    expect(wavDurationMs('bellows')).toBeGreaterThanOrEqual(400);
+    expect(wavDurationMs('bellows')).toBeLessThanOrEqual(600);
+    expect(wavDurationMs('quench')).toBeGreaterThanOrEqual(500);
+    expect(wavDurationMs('quench')).toBeLessThanOrEqual(800);
+  });
+
+  it('splash trwa 200–400 ms (W-143)', () => {
+    expect(wavDurationMs('splash')).toBeGreaterThanOrEqual(200);
+    expect(wavDurationMs('splash')).toBeLessThanOrEqual(400);
   });
 });
 

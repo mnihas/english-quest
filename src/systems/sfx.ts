@@ -20,7 +20,11 @@ export type SfxName =
   | 'comic'
   | 'flight'
   | 'hit'
-  | 'hitDull';
+  | 'hitDull'
+  | 'bellows'
+  | 'quench'
+  | 'splash'
+  | 'dance';
 
 /** Klucz dźwięku w cache Phasera. */
 export const SFX_KEYS: Record<SfxName, string> = {
@@ -34,6 +38,10 @@ export const SFX_KEYS: Record<SfxName, string> = {
   flight: 'sfx-flight',
   hit: 'sfx-hit',
   hitDull: 'sfx-hitDull',
+  bellows: 'sfx-bellows',
+  quench: 'sfx-quench',
+  splash: 'sfx-splash',
+  dance: 'sfx-dance',
 };
 
 /** Ścieżki plików względem katalogu `public/`. */
@@ -48,6 +56,10 @@ export const SFX_SOURCES: Record<SfxName, string> = {
   flight: 'assets/sfx/flight.wav',
   hit: 'assets/sfx/hit.wav',
   hitDull: 'assets/sfx/hitDull.wav',
+  bellows: 'assets/sfx/bellows.wav',
+  quench: 'assets/sfx/quench.wav',
+  splash: 'assets/sfx/splash.wav',
+  dance: 'assets/sfx/dance.wav',
 };
 
 /** Głośność efektów (0–1). Muzyka w tle dostanie osobny suwak później.

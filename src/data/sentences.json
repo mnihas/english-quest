@@ -234,6 +234,942 @@
    "pl": "Moje adidasy są nowe.",
    "unit": 2,
    "grammar": "be"
+  },
+  {
+   "id": "s-19",
+   "text": "I've got one box. You've got two ___.",
+   "answer": "boxes",
+   "wrong": [
+    "box",
+    "boxs",
+    "boxies"
+   ],
+   "pl": "Mam jedno pudełko. Ty masz dwa pudełka.",
+   "unit": 0,
+   "grammar": "plurals"
+  },
+  {
+   "id": "s-20",
+   "text": "One man, two ___.",
+   "answer": "men",
+   "wrong": [
+    "mans",
+    "man",
+    "mens"
+   ],
+   "pl": "Jeden mężczyzna, dwóch mężczyzn.",
+   "unit": 0,
+   "grammar": "plurals"
+  },
+  {
+   "id": "s-21",
+   "text": "One woman, three ___.",
+   "answer": "women",
+   "wrong": [
+    "womans",
+    "woman",
+    "womens"
+   ],
+   "pl": "Jedna kobieta, trzy kobiety.",
+   "unit": 0,
+   "grammar": "plurals"
+  },
+  {
+   "id": "s-22",
+   "text": "I've got two big ___.",
+   "answer": "feet",
+   "wrong": [
+    "foot",
+    "foots",
+    "feets"
+   ],
+   "pl": "Mam dwie duże stopy.",
+   "unit": 0,
+   "grammar": "plurals"
+  },
+  {
+   "id": "s-23",
+   "text": "Look at those four ___!",
+   "answer": "cats",
+   "wrong": [
+    "cat",
+    "cates",
+    "caties"
+   ],
+   "pl": "Popatrz na te cztery koty!",
+   "unit": 0,
+   "grammar": "plurals"
+  },
+  {
+   "id": "s-24",
+   "text": "___ your books, please. Read page ten.",
+   "answer": "Open",
+   "wrong": [
+    "Close",
+    "Sit",
+    "Stand"
+   ],
+   "pl": "Otwórzcie książki, proszę. Przeczytajcie stronę dziesiątą.",
+   "unit": 0,
+   "grammar": "imperatives"
+  },
+  {
+   "id": "s-25",
+   "text": "Please ___ down on this chair.",
+   "answer": "sit",
+   "wrong": [
+    "stand",
+    "open",
+    "look"
+   ],
+   "pl": "Proszę, usiądź na tym krześle.",
+   "unit": 0,
+   "grammar": "imperatives"
+  },
+  {
+   "id": "s-26",
+   "text": "___ at the board!",
+   "answer": "Look",
+   "wrong": [
+    "Read",
+    "Open",
+    "Sit"
+   ],
+   "pl": "Popatrzcie na tablicę!",
+   "unit": 0,
+   "grammar": "imperatives"
+  },
+  {
+   "id": "s-27",
+   "text": "Be ___, please! The baby is asleep.",
+   "answer": "quiet",
+   "wrong": [
+    "open",
+    "yellow",
+    "seven"
+   ],
+   "pl": "Cicho, proszę! Dziecko śpi.",
+   "unit": 0,
+   "grammar": "imperatives"
+  },
+  {
+   "id": "s-28",
+   "text": "This is ___ apple.",
+   "answer": "an",
+   "wrong": [
+    "a",
+    "are",
+    "am"
+   ],
+   "pl": "To jest jabłko.",
+   "unit": 1,
+   "grammar": "a / an"
+  },
+  {
+   "id": "s-29",
+   "text": "It's ___ pencil case.",
+   "answer": "a",
+   "wrong": [
+    "an",
+    "are",
+    "am"
+   ],
+   "pl": "To jest piórnik.",
+   "unit": 1,
+   "grammar": "a / an"
+  },
+  {
+   "id": "s-30",
+   "text": "She is ___ inventor.",
+   "answer": "an",
+   "wrong": [
+    "a",
+    "are",
+    "am"
+   ],
+   "pl": "Ona jest wynalazczynią.",
+   "unit": 1,
+   "grammar": "a / an"
+  },
+  {
+   "id": "s-31",
+   "text": "You ___ my best friend.",
+   "answer": "are",
+   "wrong": [
+    "is",
+    "am",
+    "be"
+   ],
+   "pl": "Jesteś moim najlepszym przyjacielem.",
+   "unit": 1,
+   "grammar": "be"
+  },
+  {
+   "id": "s-32",
+   "text": "This is Tom. ___ is ten.",
+   "answer": "He",
+   "wrong": [
+    "She",
+    "It",
+    "They"
+   ],
+   "pl": "To jest Tom. On ma dziesięć lat.",
+   "unit": 1,
+   "grammar": "personal pronouns"
+  },
+  {
+   "id": "s-33",
+   "text": "This is Anna. ___ is my friend.",
+   "answer": "She",
+   "wrong": [
+    "He",
+    "It",
+    "They"
+   ],
+   "pl": "To jest Anna. Ona jest moją przyjaciółką.",
+   "unit": 1,
+   "grammar": "personal pronouns"
+  },
+  {
+   "id": "s-34",
+   "text": "Kate and I are friends. ___ are in class four.",
+   "answer": "We",
+   "wrong": [
+    "She",
+    "It",
+    "He"
+   ],
+   "pl": "Kate i ja jesteśmy przyjaciółmi. Jesteśmy w czwartej klasie.",
+   "unit": 1,
+   "grammar": "personal pronouns"
+  },
+  {
+   "id": "s-35",
+   "text": "I ___ not from Italy. I'm from Poland.",
+   "answer": "am",
+   "wrong": [
+    "is",
+    "are",
+    "be"
+   ],
+   "pl": "Nie jestem z Włoch. Jestem z Polski.",
+   "unit": 2,
+   "grammar": "be"
+  },
+  {
+   "id": "s-36",
+   "text": "He ___ sad. He's happy!",
+   "answer": "isn't",
+   "wrong": [
+    "aren't",
+    "am not",
+    "not"
+   ],
+   "pl": "On nie jest smutny. On jest szczęśliwy!",
+   "unit": 2,
+   "grammar": "be"
+  },
+  {
+   "id": "s-37",
+   "text": "___ you shy? No, I'm not.",
+   "answer": "Are",
+   "wrong": [
+    "Is",
+    "Am",
+    "Be"
+   ],
+   "pl": "Czy jesteś nieśmiały? Nie, nie jestem.",
+   "unit": 2,
+   "grammar": "be"
+  },
+  {
+   "id": "s-38",
+   "text": "Is she helpful? Yes, she ___.",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "am",
+    "isn't"
+   ],
+   "pl": "Czy ona jest pomocna? Tak, jest.",
+   "unit": 2,
+   "grammar": "be"
+  },
+  {
+   "id": "s-39",
+   "text": "___ old are you? I'm ten.",
+   "answer": "How",
+   "wrong": [
+    "What",
+    "Who",
+    "Where"
+   ],
+   "pl": "Ile masz lat? Mam dziesięć.",
+   "unit": 2,
+   "grammar": "wh-questions"
+  },
+  {
+   "id": "s-40",
+   "text": "___ is that girl? She's my sister.",
+   "answer": "Who",
+   "wrong": [
+    "Where",
+    "How",
+    "When"
+   ],
+   "pl": "Kim jest ta dziewczyna? To moja siostra.",
+   "unit": 2,
+   "grammar": "wh-questions"
+  },
+  {
+   "id": "s-41",
+   "text": "I ___ got two brothers.",
+   "answer": "have",
+   "wrong": [
+    "has",
+    "am",
+    "is"
+   ],
+   "pl": "Mam dwóch braci.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-42",
+   "text": "My sister ___ got long hair.",
+   "answer": "has",
+   "wrong": [
+    "have",
+    "is",
+    "am"
+   ],
+   "pl": "Moja siostra ma długie włosy.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-43",
+   "text": "We ___ got a dog. We've got a cat.",
+   "answer": "haven't",
+   "wrong": [
+    "hasn't",
+    "isn't",
+    "aren't"
+   ],
+   "pl": "Nie mamy psa. Mamy kota.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-44",
+   "text": "My uncle ___ got a car. He's got a bike.",
+   "answer": "hasn't",
+   "wrong": [
+    "haven't",
+    "isn't",
+    "aren't"
+   ],
+   "pl": "Mój wujek nie ma samochodu. Ma rower.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-45",
+   "text": "___ you got a cousin? Yes, I have.",
+   "answer": "Have",
+   "wrong": [
+    "Has",
+    "Are",
+    "Is"
+   ],
+   "pl": "Czy masz kuzyna? Tak, mam.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-46",
+   "text": "___ Tom got curly hair? No, he hasn't.",
+   "answer": "Has",
+   "wrong": [
+    "Have",
+    "Is",
+    "Are"
+   ],
+   "pl": "Czy Tom ma kręcone włosy? Nie, nie ma.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-47",
+   "text": "Has the king got a crown? Yes, he ___.",
+   "answer": "has",
+   "wrong": [
+    "have",
+    "is",
+    "got"
+   ],
+   "pl": "Czy król ma koronę? Tak, ma.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-48",
+   "text": "Have they got a castle? No, they ___.",
+   "answer": "haven't",
+   "wrong": [
+    "hasn't",
+    "aren't",
+    "isn't"
+   ],
+   "pl": "Czy oni mają zamek? Nie, nie mają.",
+   "unit": 4,
+   "grammar": "have got"
+  },
+  {
+   "id": "s-49",
+   "text": "My mother's mother is my ___.",
+   "answer": "grandmother",
+   "wrong": [
+    "aunt",
+    "sister",
+    "cousin"
+   ],
+   "pl": "Mama mojej mamy to moja babcia.",
+   "unit": 4,
+   "grammar": "family"
+  },
+  {
+   "id": "s-50",
+   "text": "My father's brother is my ___.",
+   "answer": "uncle",
+   "wrong": [
+    "aunt",
+    "cousin",
+    "grandfather"
+   ],
+   "pl": "Brat mojego taty to mój wujek.",
+   "unit": 4,
+   "grammar": "family"
+  },
+  {
+   "id": "s-51",
+   "text": "A fish ___ swim.",
+   "answer": "can",
+   "wrong": [
+    "can't",
+    "is",
+    "has"
+   ],
+   "pl": "Ryba umie pływać.",
+   "unit": 5,
+   "grammar": "can"
+  },
+  {
+   "id": "s-52",
+   "text": "A dog ___ fly.",
+   "answer": "can't",
+   "wrong": [
+    "can",
+    "isn't",
+    "hasn't"
+   ],
+   "pl": "Pies nie umie latać.",
+   "unit": 5,
+   "grammar": "can"
+  },
+  {
+   "id": "s-53",
+   "text": "___ you swim? Yes, I can.",
+   "answer": "Can",
+   "wrong": [
+    "Are",
+    "Have",
+    "Is"
+   ],
+   "pl": "Czy umiesz pływać? Tak, umiem.",
+   "unit": 5,
+   "grammar": "can"
+  },
+  {
+   "id": "s-54",
+   "text": "Can she play chess? No, she ___.",
+   "answer": "can't",
+   "wrong": [
+    "can",
+    "isn't",
+    "hasn't"
+   ],
+   "pl": "Czy ona umie grać w szachy? Nie, nie umie.",
+   "unit": 5,
+   "grammar": "can"
+  },
+  {
+   "id": "s-55",
+   "text": "Can they ski? Yes, they ___.",
+   "answer": "can",
+   "wrong": [
+    "can't",
+    "are",
+    "have"
+   ],
+   "pl": "Czy oni umieją jeździć na nartach? Tak, umieją.",
+   "unit": 5,
+   "grammar": "can"
+  },
+  {
+   "id": "s-56",
+   "text": "He can ___ very well.",
+   "answer": "sing",
+   "wrong": [
+    "sings",
+    "singing",
+    "to sing"
+   ],
+   "pl": "On umie bardzo dobrze śpiewać.",
+   "unit": 5,
+   "grammar": "can"
+  },
+  {
+   "id": "s-57",
+   "text": "She's a good singer. She can sing ___.",
+   "answer": "well",
+   "wrong": [
+    "good",
+    "slow",
+    "bad"
+   ],
+   "pl": "Ona jest dobrą piosenkarką. Umie dobrze śpiewać.",
+   "unit": 5,
+   "grammar": "adverbs"
+  },
+  {
+   "id": "s-58",
+   "text": "A snail moves very ___.",
+   "answer": "slowly",
+   "wrong": [
+    "slow",
+    "fast",
+    "loudly"
+   ],
+   "pl": "Ślimak porusza się bardzo powoli.",
+   "unit": 5,
+   "grammar": "adverbs"
+  },
+  {
+   "id": "s-59",
+   "text": "___ can you do? I can tell jokes.",
+   "answer": "What",
+   "wrong": [
+    "Who",
+    "Where",
+    "Whose"
+   ],
+   "pl": "Co umiesz robić? Umiem opowiadać kawały.",
+   "unit": 5,
+   "grammar": "wh-questions"
+  },
+  {
+   "id": "s-60",
+   "text": "___ can cook? My dad can.",
+   "answer": "Who",
+   "wrong": [
+    "Where",
+    "What",
+    "When"
+   ],
+   "pl": "Kto umie gotować? Mój tata umie.",
+   "unit": 5,
+   "grammar": "wh-questions"
+  },
+  {
+   "id": "s-61",
+   "text": "There ___ a lemon on the table.",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "has",
+    "have"
+   ],
+   "pl": "Na stole jest cytryna.",
+   "unit": 6,
+   "grammar": "there is / there are"
+  },
+  {
+   "id": "s-62",
+   "text": "There ___ three carrots in the box.",
+   "answer": "are",
+   "wrong": [
+    "is",
+    "has",
+    "have"
+   ],
+   "pl": "W pudełku są trzy marchewki.",
+   "unit": 6,
+   "grammar": "there is / there are"
+  },
+  {
+   "id": "s-63",
+   "text": "There ___ any bread. The box is empty!",
+   "answer": "isn't",
+   "wrong": [
+    "aren't",
+    "hasn't",
+    "haven't"
+   ],
+   "pl": "Nie ma chleba. Pudełko jest puste!",
+   "unit": 6,
+   "grammar": "there is / there are"
+  },
+  {
+   "id": "s-64",
+   "text": "There ___ any potatoes. Let's buy some.",
+   "answer": "aren't",
+   "wrong": [
+    "isn't",
+    "hasn't",
+    "haven't"
+   ],
+   "pl": "Nie ma ziemniaków. Kupmy trochę.",
+   "unit": 6,
+   "grammar": "there is / there are"
+  },
+  {
+   "id": "s-65",
+   "text": "There isn't ___ cheese on my pizza.",
+   "answer": "any",
+   "wrong": [
+    "some",
+    "a",
+    "an"
+   ],
+   "pl": "Na mojej pizzy nie ma sera.",
+   "unit": 6,
+   "grammar": "some / any"
+  },
+  {
+   "id": "s-66",
+   "text": "There are ___ grapes on the plate.",
+   "answer": "some",
+   "wrong": [
+    "any",
+    "a",
+    "an"
+   ],
+   "pl": "Na talerzu jest trochę winogron.",
+   "unit": 6,
+   "grammar": "some / any"
+  },
+  {
+   "id": "s-67",
+   "text": "There is a ___ of rice in this bag.",
+   "answer": "lot",
+   "wrong": [
+    "any",
+    "some",
+    "many"
+   ],
+   "pl": "W tej torbie jest dużo ryżu.",
+   "unit": 6,
+   "grammar": "quantity"
+  },
+  {
+   "id": "s-68",
+   "text": "I've got ___ onion in my hand.",
+   "answer": "an",
+   "wrong": [
+    "a",
+    "any",
+    "two"
+   ],
+   "pl": "Mam w ręce cebulę.",
+   "unit": 6,
+   "grammar": "a / an"
+  },
+  {
+   "id": "s-69",
+   "text": "Can I ___ some ice cream, please?",
+   "answer": "have",
+   "wrong": [
+    "has",
+    "am",
+    "got"
+   ],
+   "pl": "Czy mogę dostać trochę lodów?",
+   "unit": 6,
+   "grammar": "phrases"
+  },
+  {
+   "id": "s-70",
+   "text": "Here you ___. Two sausages.",
+   "answer": "are",
+   "wrong": [
+    "is",
+    "have",
+    "can"
+   ],
+   "pl": "Proszę. Dwie kiełbaski.",
+   "unit": 6,
+   "grammar": "phrases"
+  },
+  {
+   "id": "s-71",
+   "text": "I ___ up at seven o'clock.",
+   "answer": "get",
+   "wrong": [
+    "gets",
+    "am",
+    "has"
+   ],
+   "pl": "Wstaję o siódmej.",
+   "unit": 7,
+   "grammar": "present simple"
+  },
+  {
+   "id": "s-72",
+   "text": "She ___ TV in the evening.",
+   "answer": "watches",
+   "wrong": [
+    "watch",
+    "watching",
+    "watchs"
+   ],
+   "pl": "Ona ogląda telewizję wieczorem.",
+   "unit": 7,
+   "grammar": "he/she + -s"
+  },
+  {
+   "id": "s-73",
+   "text": "My brother ___ volleyball on Monday.",
+   "answer": "plays",
+   "wrong": [
+    "play",
+    "playing",
+    "playes"
+   ],
+   "pl": "Mój brat gra w siatkówkę w poniedziałek.",
+   "unit": 7,
+   "grammar": "he/she + -s"
+  },
+  {
+   "id": "s-74",
+   "text": "I ___ go to school on Sunday.",
+   "answer": "don't",
+   "wrong": [
+    "doesn't",
+    "am not",
+    "isn't"
+   ],
+   "pl": "Nie chodzę do szkoły w niedzielę.",
+   "unit": 7,
+   "grammar": "present simple"
+  },
+  {
+   "id": "s-75",
+   "text": "He ___ like milk.",
+   "answer": "doesn't",
+   "wrong": [
+    "don't",
+    "isn't",
+    "aren't"
+   ],
+   "pl": "On nie lubi mleka.",
+   "unit": 7,
+   "grammar": "present simple"
+  },
+  {
+   "id": "s-76",
+   "text": "___ you go out on Saturday? Yes, I do.",
+   "answer": "Do",
+   "wrong": [
+    "Does",
+    "Are",
+    "Is"
+   ],
+   "pl": "Czy wychodzisz z domu w sobotę? Tak.",
+   "unit": 7,
+   "grammar": "present simple"
+  },
+  {
+   "id": "s-77",
+   "text": "___ she take photos? Yes, she does.",
+   "answer": "Does",
+   "wrong": [
+    "Do",
+    "Is",
+    "Has"
+   ],
+   "pl": "Czy ona robi zdjęcia? Tak.",
+   "unit": 7,
+   "grammar": "present simple"
+  },
+  {
+   "id": "s-78",
+   "text": "Do they have lunch at school? No, they ___.",
+   "answer": "don't",
+   "wrong": [
+    "doesn't",
+    "aren't",
+    "haven't"
+   ],
+   "pl": "Czy oni jedzą lunch w szkole? Nie.",
+   "unit": 7,
+   "grammar": "present simple"
+  },
+  {
+   "id": "s-79",
+   "text": "I have breakfast ___ the morning.",
+   "answer": "in",
+   "wrong": [
+    "on",
+    "at",
+    "to"
+   ],
+   "pl": "Jem śniadanie rano.",
+   "unit": 7,
+   "grammar": "prepositions of time"
+  },
+  {
+   "id": "s-80",
+   "text": "We play football ___ Friday.",
+   "answer": "on",
+   "wrong": [
+    "in",
+    "at",
+    "to"
+   ],
+   "pl": "W piątek gramy w piłkę nożną.",
+   "unit": 7,
+   "grammar": "prepositions of time"
+  },
+  {
+   "id": "s-81",
+   "text": "Look! She ___ buying tickets.",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "am",
+    "has"
+   ],
+   "pl": "Popatrz! Ona kupuje bilety.",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-82",
+   "text": "I ___ looking for the museum.",
+   "answer": "am",
+   "wrong": [
+    "is",
+    "are",
+    "have"
+   ],
+   "pl": "Szukam muzeum.",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-83",
+   "text": "They ___ swimming now.",
+   "answer": "are",
+   "wrong": [
+    "is",
+    "am",
+    "have"
+   ],
+   "pl": "Oni teraz pływają.",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-84",
+   "text": "He is ___ to his friend now.",
+   "answer": "talking",
+   "wrong": [
+    "talk",
+    "talks",
+    "to talk"
+   ],
+   "pl": "On teraz rozmawia z przyjacielem.",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-85",
+   "text": "We ___ sleeping. We're playing!",
+   "answer": "aren't",
+   "wrong": [
+    "isn't",
+    "don't",
+    "haven't"
+   ],
+   "pl": "Nie śpimy. Bawimy się!",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-86",
+   "text": "Tom ___ eating. He's reading.",
+   "answer": "isn't",
+   "wrong": [
+    "aren't",
+    "doesn't",
+    "hasn't"
+   ],
+   "pl": "Tom nie je. On czyta.",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-87",
+   "text": "___ you having fun? Yes, I am!",
+   "answer": "Are",
+   "wrong": [
+    "Is",
+    "Do",
+    "Have"
+   ],
+   "pl": "Czy dobrze się bawisz? Tak!",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-88",
+   "text": "Is he fighting a dinosaur? Yes, he ___!",
+   "answer": "is",
+   "wrong": [
+    "are",
+    "does",
+    "has"
+   ],
+   "pl": "Czy on walczy z dinozaurem? Tak!",
+   "unit": 8,
+   "grammar": "present continuous"
+  },
+  {
+   "id": "s-89",
+   "text": "___ are you doing? I'm texting my friend.",
+   "answer": "What",
+   "wrong": [
+    "Who",
+    "Where",
+    "Whose"
+   ],
+   "pl": "Co robisz? Piszę SMS-a do przyjaciela.",
+   "unit": 8,
+   "grammar": "wh-questions"
+  },
+  {
+   "id": "s-90",
+   "text": "___ are they going? To the cinema.",
+   "answer": "Where",
+   "wrong": [
+    "Who",
+    "What",
+    "Whose"
+   ],
+   "pl": "Dokąd oni idą? Do kina.",
+   "unit": 8,
+   "grammar": "wh-questions"
   }
  ]
 }

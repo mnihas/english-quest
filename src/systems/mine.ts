@@ -10,7 +10,8 @@
  * Czysty TypeScript — da się testować w Vitest.
  */
 
-import { pickWord } from './difficulty';
+import { pickChapterGroup } from './chapters';
+import { pickChapterWord } from './difficulty';
 import type { Rng } from './rng';
 import type { MineData, MineUpgrades, Sentence, Word } from './types';
 import type { WordProgressMap } from './wordStages';
@@ -29,18 +30,35 @@ export type Demonstrative = 'this' | 'that' | 'these' | 'those';
 export const MEDALS = ['none', 'bronze', 'silver', 'gold'] as const;
 export type Medal = (typeof MEDALS)[number];
 
-/** Trwały postęp kopalni w `SaveData` (W-95). */
-export interface MineSaveState {
+/** Postęp kopalni w jednym rozdziale: rekord, przystanki i medal (W-118). */
+export interface MineChapterState {
   /** Najgłębszy przebyty poziom (0 = jeszcze nie było wyprawy). */
   deepestLevel: number;
   /** Odblokowane na stałe przystanki windy (5, 10, 15…). */
   stops: number[];
-  /** Zebrana ruda, która czeka na wydanie w warsztacie (W-101, W-111). */
-  ore: number;
   /** Najlepszy zdobyty medal — nie da się go stracić. */
   bestMedal: Medal;
+}
+
+/** Część wspólna dla wszystkich rozdziałów: ruda i warsztat (W-118). */
+export interface MineSharedState {
+  /** Zebrana ruda, która czeka na wydanie w warsztacie (W-101, W-111). */
+  ore: number;
   /** Kupione poziomy kilofa, lampy i podpory (W-111). */
   upgrades: MineUpgrades;
+}
+
+/** Kopalnia widziana z jednego rozdziału — na tym pracuje wyprawa i warsztat. */
+export type MineSaveState = MineChapterState & MineSharedState;
+
+/** Trwały postęp kopalni w `SaveData`: wspólna ruda i osobne rozdziały (W-95, W-118). */
+export interface MineSave extends MineSharedState {
+  /** Numer rozdziału → postęp; brak wpisu = jeszcze nie było wyprawy. */
+  chapters: Record<string, MineChapterState>;
+}
+
+export function createEmptyMineSave(): MineSave {
+  return { ore: 0, upgrades: createEmptyUpgrades(), chapters: {} };
 }
 
 export function createEmptyMineState(): MineSaveState {
@@ -50,6 +68,26 @@ export function createEmptyMineState(): MineSaveState {
     ore: 0,
     bestMedal: 'none',
     upgrades: createEmptyUpgrades(),
+  };
+}
+
+/** Postęp wybranego rozdziału razem ze wspólną rudą i warsztatem. */
+export function mineForChapter(save: MineSave, chapter: number): MineSaveState {
+  return {
+    ...createEmptyMineState(),
+    ...save.chapters[String(chapter)],
+    ore: save.ore,
+    upgrades: save.upgrades,
+  };
+}
+
+/** Odkłada postęp rozdziału do zapisu; inne rozdziały zostają bez zmian. */
+export function withMineChapter(save: MineSave, chapter: number, mine: MineSaveState): MineSave {
+  const { deepestLevel, stops, bestMedal, ore, upgrades } = mine;
+  return {
+    ore,
+    upgrades,
+    chapters: { ...save.chapters, [String(chapter)]: { deepestLevel, stops, bestMedal } },
   };
 }
 
@@ -109,6 +147,8 @@ export interface MineRun {
 
 export interface MineContext {
   readonly config: MineData;
+  /** Wybrany rozdział; `words` i `sentences` zawierają go i wcześniejsze (W-117). */
+  readonly chapter: number;
   readonly words: readonly Word[];
   readonly sentences: readonly Sentence[];
   readonly progress: WordProgressMap;
@@ -167,7 +207,7 @@ export function oreForLevel(
   return Math.ceil((base * (100 + bonus)) / 100);
 }
 
-function demonstrativeFor(plural: boolean, proximity: Proximity): Demonstrative {
+export function demonstrativeFor(plural: boolean, proximity: Proximity): Demonstrative {
   if (proximity === 'near') return plural ? 'these' : 'this';
   return plural ? 'those' : 'that';
 }
@@ -195,7 +235,7 @@ function selectWord(
   lastWordId: string | null,
   missed: readonly MissedWord[],
 ): { word: Word; missed: MissedWord[]; returned: boolean } {
-  const { words, progress, rng } = context;
+  const { words, chapter, progress, rng } = context;
   if (words.length === 0) {
     throw new RangeError('mine: pusta lista słówek');
   }
@@ -219,11 +259,11 @@ function selectWord(
     .map((entry) => entry.wordId)
     .filter((id) => ids.has(id));
   const excludeIds = lastWordId === null ? excluded : [...excluded, lastWordId];
-  let word = pickWord(rng, words, progress, excludeIds);
+  let word = pickChapterWord(rng, words, chapter, progress, excludeIds);
   if (lastWordId !== null && word.id === lastWordId && words.length > 1) {
     // Gdy wykluczenia objęły prawie wszystko, wolimy inne słowo niż powtórkę z rzędu.
     const withoutLast = words.filter((item) => item.id !== lastWordId);
-    word = pickWord(rng, withoutLast, progress);
+    word = pickChapterWord(rng, withoutLast, chapter, progress);
   }
 
   return { word, missed: [...missed], returned: false };
@@ -241,7 +281,14 @@ function buildWordRound(
   const plural = word.plural === true;
   const timeLimitSeconds = timeLimitForLevel(level, 'word', config);
 
-  if (level >= config.demonstrativeFrom && level <= config.demonstrativeTo) {
+  const demonstrativeLevel =
+    level >= config.demonstrativeFrom && level <= config.demonstrativeTo;
+  // this/that tylko przy rzeczach i dopiero od rozdziału, który tego uczy (W-117).
+  if (
+    demonstrativeLevel &&
+    word.thing === true &&
+    context.chapter >= config.demonstrativeFromChapter
+  ) {
     const proximity: Proximity = rng.chance(0.5) ? 'near' : 'far';
     const correctDemonstrative = demonstrativeFor(plural, proximity);
     const correct = `${correctDemonstrative} ${word.en}`;
@@ -272,7 +319,11 @@ function buildWordRound(
   const wrong: string[] = [];
   const sameTopic = words.filter((item) => item.id !== word.id && item.topic === word.topic);
   const others = words.filter((item) => item.id !== word.id);
-  const pools = level >= config.topicFrom ? [sameTopic, others] : [others];
+  const sameUnit = others.filter((item) => item.unit === word.unit);
+  const pools =
+    demonstrativeLevel || level >= config.topicFrom
+      ? [sameTopic, sameUnit, others]
+      : [sameUnit, others];
 
   for (const pool of pools) {
     for (const candidate of rng.shuffle(pool)) {
@@ -311,17 +362,14 @@ function buildSentenceRound(
   level: number,
   lastSentenceId: string | null,
 ): MineRound {
-  const { config, sentences, rng } = context;
-  const unitSentences = sentences.filter((sentence) => sentence.unit === config.unit);
-  if (unitSentences.length === 0) {
-    throw new RangeError('mine: brak zdań w bieżącym rozdziale');
+  const { config, chapter, rng } = context;
+  const sentences = context.sentences.filter((sentence) => sentence.unit <= chapter);
+  if (sentences.length === 0) {
+    throw new RangeError('mine: brak zdań w rozdziale');
   }
-  const withoutLast =
-    lastSentenceId === null || unitSentences.length === 1
-      ? unitSentences
-      : unitSentences.filter((sentence) => sentence.id !== lastSentenceId);
-  const pool = withoutLast.length > 0 ? withoutLast : unitSentences;
-  const sentence = rng.pick(pool);
+  const withoutLast = sentences.filter((sentence) => sentence.id !== lastSentenceId);
+  const pool = withoutLast.length > 0 ? withoutLast : sentences;
+  const sentence = rng.pick(pickChapterGroup(rng, pool, chapter));
 
   const seen = new Set<string>([normalize(sentence.answer)]);
   const wrong: string[] = [];
@@ -368,7 +416,7 @@ function buildRound(
   missed: readonly MissedWord[],
 ): { round: MineRound; missed: MissedWord[]; lastSentenceId: string | null } {
   const hasSentences = context.sentences.some(
-    (sentence) => sentence.unit === context.config.unit,
+    (sentence) => sentence.unit <= context.chapter,
   );
   const kind = hasSentences ? roundKindForLevel(level, context.config) : 'word';
 
@@ -604,6 +652,7 @@ export interface MineSettlement {
  * Zapisuje zakończoną wyprawę do trwałego stanu (W-95):
  * rekord głębokości, przystanki, medal i ruda. Przerwana wyprawa
  * (`status: 'active'`) nic nie zmienia — ruda z niej przepada.
+ * `words` to słówka wybranego rozdziału: od nich zależy złoty medal (W-118).
  */
 export function settleMineRun(
   run: MineRun,
@@ -624,8 +673,7 @@ export function settleMineRun(
     };
   }
 
-  const realmWords = words.filter((word) => word.unit === config.unit);
-  const masteredWords = countMasteredWords(progress, realmWords);
+  const masteredWords = countMasteredWords(progress, words);
   const deepest = Math.max(mine.deepestLevel, run.deepestLevel);
   const newRecord = run.deepestLevel > mine.deepestLevel;
   const oreBanked = run.ore;

@@ -12,7 +12,7 @@ import {
   type MineBiome,
 } from '../systems/mineArt';
 import type { MineLayout } from '../systems/mineLayout';
-import { DESCEND_MS } from '../systems/mineTiming';
+import { DESCEND_MS } from '../systems/timing';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { ensureArtTexture } from './artTextures';
 import { workshopArtTexture } from './workshopArtTextures';

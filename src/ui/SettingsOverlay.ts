@@ -14,16 +14,21 @@ import {
   getCardLang,
   getEnemyCryLang,
   getEnemyLineLang,
+  getMusicLevel,
   getUiLang,
+  isMusicEnabled,
   isSoundEnabled,
   setCardLang,
   setEnemyBubblesEnabled,
   setEnemyCryLang,
   setEnemyLineLang,
+  setMusicEnabled,
   setSoundEnabled,
   setUiLang,
+  stepMusicLevel,
 } from '../systems/settings';
-import { layoutSettingsWindow, type SettingsRowLayout } from '../systems/settingsLayout';
+import { layoutSettingsWindow, splitStepper, type SettingsRowLayout } from '../systems/settingsLayout';
+import type { Rect } from '../systems/layout';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 
@@ -37,17 +42,18 @@ interface ToggleRow {
   readonly button: PixelButton;
   /** Jak odczytać bieżący stan (do koloru przełącznika). */
   readonly isOn: () => boolean;
-  readonly toggle: () => void;
   /** Napis na przełączniku — liczony na nowo, żeby zmiana języka działała od razu. */
   readonly buttonText: () => string;
+  /** Przyciski „ciszej” i „głośniej” po bokach przełącznika (tylko muzyka, W-154). */
+  readonly steps?: { readonly minus: PixelButton; readonly plus: PixelButton };
 }
 
 /**
  * Okienko „Ustawienia” (W-80, W-93) otwierane zębatką na ekranie startowym.
  *
  * Wygląd jak okienko odpowiedzi (UI.md 3.2): przyciemnione tło, panel
- * z żółtą ramką, sześć wierszy i „Gotowe” na dole. Pierwszy wiersz to język
- * całej gry (W-92, W-93); kolejne to dźwięk, dymki i języki wrogów oraz kart.
+ * z żółtą ramką, siedem wierszy i „Gotowe” na dole. Pierwszy wiersz to język
+ * całej gry (W-92, W-93); kolejne to dźwięk, muzyka, dymki i języki wrogów oraz kart.
  * Każda zmiana działa od razu i od razu zapisuje się w `localStorage`.
  */
 export class SettingsOverlay {
@@ -88,6 +94,13 @@ export class SettingsOverlay {
         () => isSoundEnabled(),
         () => setSoundEnabled(!isSoundEnabled()),
         () => text(isSoundEnabled() ? 'settings.on' : 'settings.off'),
+      ),
+      this.makeRow(
+        'settings.music',
+        () => isMusicEnabled(),
+        () => setMusicEnabled(!isMusicEnabled()),
+        () => String(getMusicLevel()),
+        stepMusicLevel,
       ),
       this.makeRow(
         'settings.bubbles',
@@ -136,7 +149,7 @@ export class SettingsOverlay {
     this.title.setVisible(true);
     for (const row of this.rows) {
       row.label.setVisible(true);
-      row.button.setVisible(true);
+      this.setRowButtonsVisible(row, true);
     }
     this.doneButton.setVisible(true);
     this.refreshTexts();
@@ -151,7 +164,7 @@ export class SettingsOverlay {
     this.title.setVisible(false);
     for (const row of this.rows) {
       row.label.setVisible(false);
-      row.button.setVisible(false);
+      this.setRowButtonsVisible(row, false);
     }
     this.doneButton.setVisible(false);
   }
@@ -194,13 +207,39 @@ export class SettingsOverlay {
       .setFontSize(fontSize)
       .setWordWrapWidth(r.label.width)
       .setPosition(r.label.x, Math.round(r.label.y + (r.label.height - fontSize * 1.2) / 2));
-    row.button.setRect(
-      Math.round(r.toggle.x + r.toggle.width / 2),
-      Math.round(r.toggle.y + r.toggle.height / 2),
-      r.toggle.width,
-      r.toggle.height,
-      24,
-    );
+    if (row.steps === undefined) {
+      this.placeButton(row.button, r.toggle);
+      return;
+    }
+    const parts = splitStepper(r.toggle);
+    this.placeButton(row.steps.minus, parts.minus);
+    this.placeButton(row.button, parts.value);
+    this.placeButton(row.steps.plus, parts.plus);
+  }
+
+  private placeButton(button: PixelButton, r: Rect): void {
+    button.setRect(Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2), r.width, r.height, 24);
+  }
+
+  private setRowButtonsVisible(row: ToggleRow, visible: boolean): void {
+    for (const button of [row.button, row.steps?.minus, row.steps?.plus]) button?.setVisible(visible);
+  }
+
+  /** Przycisk w wierszu: po dotknięciu zmienia ustawienie i odświeża okienko. */
+  private makeRowButton(label: string, change: () => void): PixelButton {
+    const button = new PixelButton(this.scene, {
+      label,
+      onClick: () => {
+        change();
+        this.refreshTexts();
+        this.refreshLabels();
+        this.onChange?.();
+        if (this.open) this.layout();
+      },
+    });
+    button.root.setDepth(1503);
+    button.setVisible(false);
+    return button;
   }
 
   private makeRow(
@@ -208,6 +247,7 @@ export class SettingsOverlay {
     isOn: () => boolean,
     toggle: () => void,
     buttonText: () => string,
+    step?: (direction: 1 | -1) => void,
   ): ToggleRow {
     const label = crispText(this.scene, 0, 0, text(key), bodyStyle(24, LABEL_COLOR))
       .setOrigin(0, 0)
@@ -215,26 +255,21 @@ export class SettingsOverlay {
       .setDepth(1502)
       .setVisible(false);
 
-    const row: ToggleRow = {
+    return {
       key,
       label,
-      button: new PixelButton(this.scene, {
-        label: '',
-        onClick: () => {
-          row.toggle();
-          this.refreshTexts();
-          this.refreshLabels();
-          this.onChange?.();
-          if (this.open) this.layout();
-        },
-      }),
+      button: this.makeRowButton('', toggle),
       isOn,
-      toggle,
       buttonText,
+      ...(step === undefined
+        ? {}
+        : {
+            steps: {
+              minus: this.makeRowButton('-', () => step(-1)),
+              plus: this.makeRowButton('+', () => step(1)),
+            },
+          }),
     };
-    row.button.root.setDepth(1503);
-    row.button.setVisible(false);
-    return row;
   }
 
   /** Odświeża napisy okienka po zmianie języka gry. */

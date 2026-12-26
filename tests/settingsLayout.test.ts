@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { bottom, intersects, right } from '../src/systems/layout';
-import { layoutSettingsWindow } from '../src/systems/settingsLayout';
+import { layoutSettingsWindow, splitStepper } from '../src/systems/settingsLayout';
 
 describe('okienko ustawień (W-80)', () => {
   for (const width of [960, 1168, 1280]) {
     it(`mieści się na ekranie 960×540 (szerokość ${String(width)}), nic nie nachodzi`, () => {
       const layout = layoutSettingsWindow(width, 540);
-      expect(layout.rows).toHaveLength(6);
+      expect(layout.rows).toHaveLength(7);
       const all = [
         layout.title,
         ...layout.rows.flatMap((row) => [row.label, row.toggle]),
@@ -57,5 +57,17 @@ describe('okienko ustawień (W-80)', () => {
     const layout = layoutSettingsWindow(960, 540, { top: 0, right: 0, bottom: 34, left: 0 });
     expect(bottom(layout.panel)).toBeLessThanOrEqual(layout.versionReserve.y);
     expect(bottom(layout.versionReserve)).toBeLessThanOrEqual(540 - 34);
+  });
+
+  it('głośność muzyki: trzy przyciski min. 44 px obok siebie w miejscu przełącznika (W-154)', () => {
+    const { toggle } = layoutSettingsWindow(960, 540).rows[2]!;
+    const { minus, value, plus } = splitStepper(toggle);
+    for (const r of [minus, value, plus]) {
+      expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(44);
+    }
+    expect(minus.x).toBe(toggle.x);
+    expect(right(minus)).toBeLessThan(value.x);
+    expect(right(value)).toBeLessThan(plus.x);
+    expect(right(plus)).toBe(right(toggle));
   });
 });

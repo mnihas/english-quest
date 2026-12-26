@@ -11,12 +11,11 @@ import {
   LOGICAL_WIDTH,
   rect,
   type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
 } from './layout';
-import type { SafeAreaInsets } from '../ui/safeArea';
 import type { Rng } from './rng';
 
-export type MineInsets = SafeAreaInsets;
-export const NO_MINE_INSETS: MineInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 const MARGIN = 12;
 const TOP_BAR_HEIGHT = 44;
@@ -35,6 +34,16 @@ const ELEVATOR_HEIGHT = 64;
 const ELEVATOR_MIN_WIDTH = 320;
 const ELEVATOR_MAX_WIDTH = 380;
 const NEXT_ROCK_HEIGHT = 30;
+/** Rysy pęknięć: jedna obok drugiej na belce, po lewej od lampy (W-120). */
+const CRACK_WIDTH = 40;
+const CRACK_HEIGHT = 28;
+const CRACK_GAP = 6;
+/** Pięć z najlepszą podporą i jedno z kanapki (W-141). */
+const CRACK_LIMIT = 6;
+/** Kupione ulepszenia pod torami, w lewej kolumnie (W-120). */
+const UPGRADES_TOP_GAP = 32;
+const UPGRADES_HEIGHT = 60;
+const UPGRADE_COLUMNS = 3;
 
 export const MIN_PROMPT_FONT = 34;
 
@@ -42,6 +51,8 @@ export interface MineLayoutOptions {
   rockCount: number;
   hasTimeLimit: boolean;
   hasProximity: boolean;
+  /** Ile pęknięć wytrzymuje strop; tyle miejsca na rysy zostaje obok lampy. */
+  maxCracks?: number;
   /** Bieżący napis na górze (polskie słowo albo zdanie z luką). */
   prompt: string;
 }
@@ -60,6 +71,10 @@ export interface MineLayout {
   oreLine: Rect;
   cracksLine: Rect;
   hero: Rect;
+  /** Miejsca na kupione ulepszenia (rysunek i zysk), od lewej (W-120). */
+  upgrades: Rect[];
+  /** Miejsca na rysy pęknięć, jedno obok drugiego (W-120). */
+  cracks: Rect[];
   lamp: Rect;
   prompt: Rect;
   promptFont: number;
@@ -70,8 +85,9 @@ export interface MineLayout {
 }
 
 /** Owija tekst do `maxLines` linii o podanej szerokości znaku (VT323 ~0.4 em). */
+/** Dzieli tylko przy zwykłej spacji, jak Phaser: luka z twardymi spacjami zostaje w całości (W-163). */
 function wrapLines(text: string, maxCharsPerLine: number, maxLines: number): string[] {
-  const words = text.trim().split(/\s+/).filter((word) => word.length > 0);
+  const words = text.trim().split(/ +/).filter((word) => word.length > 0);
   if (words.length === 0) return [''];
   const lines: string[] = [];
   let current = '';
@@ -115,7 +131,7 @@ export function fitPromptFont(
 export function layoutMine(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   options: MineLayoutOptions = {
     rockCount: 3,
     hasTimeLimit: false,
@@ -156,15 +172,39 @@ export function layoutMine(
     HERO_SIZE,
   );
 
+  const upgradeWidth = Math.floor(left.width / UPGRADE_COLUMNS);
+  const upgrades = Array.from({ length: UPGRADE_COLUMNS }, (_, index) =>
+    rect(
+      left.x + index * upgradeWidth,
+      hero.y + hero.height + UPGRADES_TOP_GAP,
+      upgradeWidth,
+      UPGRADES_HEIGHT,
+    ),
+  );
+
   const centerLeft = left.x + left.width + 16;
   const centerWidth = Math.max(1, safeRight - centerLeft);
   const centerX = Math.round(centerLeft + centerWidth / 2);
 
   const lampWidth = Math.min(360, centerWidth);
-  const lamp = rect(centerX - Math.round(lampWidth / 2), contentTop, lampWidth, LAMP_HEIGHT);
+  const crackCount = Math.max(0, Math.min(CRACK_LIMIT, Math.floor(options.maxCracks ?? 3)));
+  const cracks = Array.from({ length: crackCount }, (_, index) =>
+    rect(
+      centerLeft + 12 + index * (CRACK_WIDTH + CRACK_GAP),
+      topBar.y + topBar.height - 2,
+      CRACK_WIDTH,
+      CRACK_HEIGHT,
+    ),
+  );
+  // Gdy rysy nie mieszczą się obok wyśrodkowanej lampy, lampa odsuwa się w prawo.
+  const lampLeft = Math.max(
+    centerX - Math.round(lampWidth / 2),
+    centerLeft + 12 + crackCount * (CRACK_WIDTH + CRACK_GAP) + 4,
+  );
+  const lamp = rect(lampLeft, contentTop, lampWidth, LAMP_HEIGHT);
   const promptTop = lamp.y + lamp.height + 10;
   const prompt = rect(centerLeft, promptTop, centerWidth, PROMPT_HEIGHT);
-  const promptFont = fitPromptFont(options.prompt, centerWidth - 12, PROMPT_HEIGHT - 8);
+  const promptFont = fitPromptFont(options.prompt, centerWidth - 32, PROMPT_HEIGHT - 8);
 
   const proximity = rect(
     centerLeft,
@@ -220,6 +260,8 @@ export function layoutMine(
     oreLine,
     cracksLine,
     hero,
+    upgrades,
+    cracks,
     lamp,
     prompt,
     promptFont,
@@ -248,7 +290,7 @@ export interface MineStartLayout {
 export function layoutMineStart(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   stopCount = 1,
 ): MineStartLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
@@ -351,7 +393,7 @@ export interface MineTutorialLayout {
 export function layoutMineTutorial(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   pageIndex = 0,
   pageCount = 5,
 ): MineTutorialLayout {
@@ -432,7 +474,7 @@ export interface MineSummaryLayout {
 export function layoutMineSummary(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
 ): MineSummaryLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
@@ -562,7 +604,8 @@ export interface MineWorkshopLayout {
 export function layoutMineWorkshop(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
+  cardCount = 3,
 ): MineWorkshopLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
@@ -593,7 +636,7 @@ export function layoutMineWorkshop(
   const scale = Math.min(1, innerWidth / 840);
   const gap = Math.max(8, Math.round(24 * scale));
   const cardWidth = Math.max(240, Math.floor((innerWidth - gap * 2) / 3));
-  const rowWidth = cardWidth * 3 + gap * 2;
+  const rowWidth = cardWidth * cardCount + gap * (cardCount - 1);
   const cardsLeft = Math.round(innerLeft + (innerWidth - rowWidth) / 2);
   const cardsTop = panelTop + 64;
   const cardHeight = 290;
@@ -605,7 +648,7 @@ export function layoutMineWorkshop(
   const cardDesc: Rect[] = [];
   const cardValues: Rect[] = [];
   const cardButtons: Rect[] = [];
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < cardCount; index += 1) {
     const card = rect(cardsLeft + index * (cardWidth + gap), cardsTop, cardWidth, cardHeight);
     cards.push(card);
     cardArt.push(rect(card.x + Math.round((cardWidth - 96) / 2), card.y + 10, 96, 96));
@@ -655,49 +698,9 @@ export interface TruncatedList {
   lines: string[];
 }
 
-/**
- * Pozycje rys (pęknięć stropu) w układzie kopalni. Rysy są większe i leżą
- * po lewej/prawej stronie lampy, żeby na nią nie nachodzić.
- */
+/** Rysy do narysowania: pierwsze miejsca z układu, jedna obok drugiej (W-120). */
 export function crackMarks(layout: MineLayout, cracks: number): Rect[] {
-  // Podpora stropu pozwala przetrwać do 5 pęknięć (W-111).
-  const count = Math.max(0, Math.min(5, Math.floor(cracks)));
-  const marks: Rect[] = [];
-  const width = 40;
-  const height = 28;
-  const y = layout.topBar.y + layout.topBar.height - 2;
-  const leftStart = layout.prompt.x + 12;
-  const rightEnd = layout.prompt.x + layout.prompt.width - 12;
-  const lampLeft = layout.lamp.x;
-  const lampRight = layout.lamp.x + layout.lamp.width;
-  const gap = 6;
-  let leftSlot = 0;
-  let rightSlot = 0;
-  for (let index = 0; index < count; index += 1) {
-    const leftX = leftStart + leftSlot * (width + gap);
-    const rightX = lampRight + gap + rightSlot * (width + gap);
-    const fitsLeft = leftX + width <= lampLeft - 4;
-    const fitsRight = rightX + width <= rightEnd;
-    const preferLeft = index % 2 === 0;
-    let x: number;
-    if (preferLeft && fitsLeft) {
-      x = leftX;
-      leftSlot += 1;
-    } else if (!preferLeft && fitsRight) {
-      x = rightX;
-      rightSlot += 1;
-    } else if (fitsLeft) {
-      x = leftX;
-      leftSlot += 1;
-    } else if (fitsRight) {
-      x = rightX;
-      rightSlot += 1;
-    } else {
-      continue;
-    }
-    marks.push(rect(x, y, width, height));
-  }
-  return marks;
+  return layout.cracks.slice(0, Math.max(0, Math.floor(cracks)));
 }
 
 /**

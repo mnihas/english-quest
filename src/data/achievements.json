@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "achievements": [
+    {"id": "winner", "group": "arena", "icon": {"sheet": "dungeon", "frame": 104}, "goal": "arenaWin", "target": 1, "reward": 10},
+    {"id": "streak5", "group": "arena", "icon": {"sheet": "town", "frame": 95}, "goal": "streak", "target": 5, "reward": 10},
+    {"id": "streak15", "group": "arena", "icon": {"sheet": "town", "frame": 118}, "goal": "streak", "target": 15, "reward": 25},
+    {"id": "streak30", "group": "arena", "icon": {"sheet": "town", "frame": 119}, "goal": "streak", "target": 30, "reward": 50},
+    {"id": "unharmed", "group": "arena", "icon": {"sheet": "dungeon", "frame": 102}, "goal": "cleanWin", "target": 1, "reward": 50},
+    {"id": "forgedDeck", "group": "arena", "icon": {"sheet": "dungeon", "frame": 107}, "goal": "forgedWin", "target": 1, "reward": 50},
+    {"id": "level5", "group": "mine", "icon": {"sheet": "town", "frame": 115}, "goal": "mineLevel", "target": 5, "reward": 10},
+    {"id": "level10", "group": "mine", "icon": {"sheet": "town", "frame": 105}, "goal": "mineLevel", "target": 10, "reward": 25},
+    {"id": "level20", "group": "mine", "icon": {"sheet": "dungeon", "frame": 89}, "goal": "mineLevel", "target": 20, "reward": 50},
+    {"id": "level30", "group": "mine", "icon": {"sheet": "dungeon", "frame": 92}, "goal": "mineLevel", "target": 30, "reward": 50},
+    {"id": "explorer", "group": "mine", "icon": {"sheet": "town", "frame": 117}, "goal": "mineSets", "target": 3, "reward": 25},
+    {"id": "workshop", "group": "mine", "icon": {"sheet": "town", "frame": 128}, "goal": "workshop", "target": 10, "reward": 50},
+    {"id": "smith", "group": "forge", "icon": {"sheet": "dungeon", "frame": 117}, "goal": "forged", "target": 1, "reward": 10},
+    {"id": "silver", "group": "forge", "icon": {"sheet": "dungeon", "frame": 74}, "goal": "silverCards", "target": 1, "reward": 25},
+    {"id": "gold", "group": "forge", "icon": {"sheet": "town", "frame": 93}, "goal": "goldCards", "target": 1, "reward": 50},
+    {"id": "hotWork", "group": "forge", "icon": {"sheet": "town", "frame": 104}, "goal": "allHot", "target": 1, "reward": 25},
+    {"id": "album", "group": "forge", "icon": {"sheet": "town", "frame": 103}, "goal": "albumCards", "target": 13, "reward": 50},
+    {"id": "goldAlbum", "group": "forge", "icon": {"sheet": "dungeon", "frame": 91}, "goal": "goldCards", "target": 13, "reward": 50},
+    {"id": "warmUp", "group": "learning", "icon": {"sheet": "dungeon", "frame": 113}, "goal": "knownWords", "target": 25, "reward": 10},
+    {"id": "words10", "group": "learning", "icon": {"sheet": "dungeon", "frame": 114}, "goal": "masteredWords", "target": 10, "reward": 10},
+    {"id": "words50", "group": "learning", "icon": {"sheet": "dungeon", "frame": 116}, "goal": "masteredWords", "target": 50, "reward": 25},
+    {"id": "words150", "group": "learning", "icon": {"sheet": "dungeon", "frame": 115}, "goal": "masteredWords", "target": 150, "reward": 50},
+    {"id": "setMaster", "group": "learning", "icon": {"sheet": "town", "frame": 131}, "goal": "wholeSet", "target": 1, "reward": 50},
+    {"id": "days10", "group": "learning", "icon": {"sheet": "dungeon", "frame": 84}, "goal": "days", "target": 10, "reward": 25}
+  ]
+}

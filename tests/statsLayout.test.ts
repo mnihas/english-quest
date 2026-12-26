@@ -1,25 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { bottom, intersects, right, type Rect } from '../src/systems/layout';
+import {
+  bottom,
+  intersects,
+  right,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from '../src/systems/layout';
 import {
   HINT_LINE_HEIGHT,
-  NO_STATS_INSETS,
   RIGHT_PANEL_WIDTH,
   TILE_MIN_WIDTH,
+  RECORD_ROWS,
   WEEK_BAR_EMPTY,
   WEEK_BAR_MAX,
   WEEK_BAR_WIDTH,
   layoutStats,
   weekBarHeight,
-  type StatsInsets,
 } from '../src/systems/statsLayout';
 
 const WIDTHS = [960, 1168, 1280];
-const INSETS: Array<[string, StatsInsets]> = [
-  ['komputer', NO_STATS_INSETS],
+const INSETS: Array<[string, SafeAreaInsets]> = [
+  ['komputer', NO_SAFE_INSETS],
   ['iPhone 12–14 w poziomie', { top: 0, right: 47, bottom: 21, left: 47 }],
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
-const WORDS = 29;
+const WORDS = 39;
+/** Najkrótszy, zwykły i najdłuższy rozdział. */
+const WORD_COUNTS = [22, 39, 52];
 
 describe('layoutStats (W-110)', () => {
   for (const width of WIDTHS) {
@@ -36,6 +44,13 @@ describe('layoutStats (W-110)', () => {
             width: 120,
             height: 52,
           });
+          expect(layout.achievements.x).toBeGreaterThanOrEqual(layout.title.x + layout.title.width);
+          expect(layout.achievements.x + layout.achievements.width).toBe(
+            width - insets.right - 12,
+          );
+          expect(layout.achievements.y + layout.achievements.height).toBeLessThan(
+            layout.recordsPanel.y,
+          );
           expect(layout.title.x + layout.title.width / 2).toBe(width / 2);
           expect(layout.title.y + layout.title.height / 2).toBe(insets.top + 38);
         });
@@ -56,6 +71,8 @@ describe('layoutStats (W-110)', () => {
             [layout.wordsPanel, layout.weekPanel],
             [layout.recordsPanel, layout.weekPanel],
             [layout.back, layout.title],
+            [layout.back, layout.trophies],
+            [layout.trophies, layout.title],
           ] as Array<[Rect, Rect]>) {
             expect(intersects(a, b)).toBe(false);
           }
@@ -67,8 +84,8 @@ describe('layoutStats (W-110)', () => {
           }
         });
 
-        it('kafelki słówek mieszczą się w panelu, mają wysokość 44–56 px i nie nachodzą', () => {
-          expect(layout.tiles).toHaveLength(WORDS);
+        it('kafelki słówek mieszczą się w panelu, mają wysokość 44–72 px i nie nachodzą', () => {
+          expect(layout.tiles.length).toBeGreaterThan(0);
           for (const tile of layout.tiles) {
             expect(tile.height).toBeGreaterThanOrEqual(44);
             expect(tile.height).toBeLessThanOrEqual(72);
@@ -94,12 +111,61 @@ describe('layoutStats (W-110)', () => {
           expect(layout.legend.x).toBe(layout.wordsPanel.x + 14);
           expect(layout.legend.width).toBe(layout.wordsPanel.width - 28);
           expect(layout.hint.x).toBe(layout.wordsPanel.x + 14);
-          expect(layout.hint.width).toBe(layout.wordsPanel.width - 28);
+          expect(layout.hint.width).toBe(
+            layout.wordsPanel.width - 28 - (layout.pager === null ? 0 : 76),
+          );
           expect(bottom(layout.hint)).toBe(bottom(layout.wordsPanel) - 8);
         });
 
+        it('każdy kafelek jest na dokładnie jednej stronie (W-119)', () => {
+          for (const count of WORD_COUNTS) {
+            const { pageCount } = layoutStats(width, 540, insets, count);
+            const shown: number[] = [];
+            for (let page = 0; page < pageCount; page += 1) {
+              const l = layoutStats(width, 540, insets, count, page);
+              expect(l.page).toBe(page);
+              expect(l.pageCount).toBe(pageCount);
+              expect(l.tiles.length).toBeGreaterThan(0);
+              l.tiles.forEach((tile, index) => {
+                shown.push(l.firstTile + index);
+                expect(tile.width).toBeGreaterThanOrEqual(TILE_MIN_WIDTH);
+                expect(tile.height).toBeGreaterThanOrEqual(44);
+                expect(right(tile)).toBeLessThanOrEqual(right(l.wordsPanel) - 14);
+                expect(bottom(tile)).toBeLessThanOrEqual(l.hint.y);
+              });
+            }
+            expect(shown).toEqual(Array.from({ length: count }, (_, index) => index));
+            // Numer strony spoza zakresu (np. po obróceniu ekranu) daje ostatnią.
+            expect(layoutStats(width, 540, insets, count, 99).page).toBe(pageCount - 1);
+          }
+        });
+
+        it('strzałki rozdziału i przycisk strony są duże i nie nachodzą (W-119)', () => {
+          const { previousChapter, chapterTitle, nextChapter, pager } = layout;
+          for (const button of [previousChapter, nextChapter]) {
+            expect(button.width).toBeGreaterThanOrEqual(44);
+            expect(button.height).toBeGreaterThanOrEqual(44);
+            expect(intersects(button, layout.legend)).toBe(false);
+          }
+          expect(chapterTitle.x).toBe(right(previousChapter));
+          expect(nextChapter.x).toBe(right(chapterTitle));
+          // Nazwa zestawu i „Opanowane 52 z 52” (VT323 26 px) mieszczą się obok siebie.
+          expect(chapterTitle.width).toBeGreaterThanOrEqual(10 * 26 * 0.4 + 4);
+          expect(right(layout.wordsHeader) - right(nextChapter)).toBeGreaterThanOrEqual(
+            17 * 26 * 0.4 + 4,
+          );
+          expect(pager === null).toBe(layout.pageCount === 1);
+          if (pager !== null) {
+            expect(pager.height).toBeGreaterThanOrEqual(44);
+            expect(right(pager)).toBe(right(layout.wordsPanel) - 14);
+            expect(bottom(pager)).toBeLessThanOrEqual(bottom(layout.wordsPanel));
+            expect(intersects(pager, layout.hint)).toBe(false);
+            for (const tile of layout.tiles) expect(intersects(tile, pager)).toBe(false);
+          }
+        });
+
         it('rekordy mają cztery rzędy w panelu', () => {
-          expect(layout.recordRows).toHaveLength(4);
+          expect(layout.recordRows).toHaveLength(RECORD_ROWS);
           for (const row of layout.recordRows) {
             expect(row.x).toBeGreaterThanOrEqual(layout.recordsPanel.x);
             expect(right(row)).toBeLessThanOrEqual(right(layout.recordsPanel));
@@ -140,7 +206,7 @@ describe('layoutStats (W-110)', () => {
   }
 
   it('w 960×540 bez marginesów panele są dokładnie jak w UI.md', () => {
-    const layout = layoutStats(960, 540, NO_STATS_INSETS, WORDS);
+    const layout = layoutStats(960, 540, NO_SAFE_INSETS, WORDS);
     expect(layout.back).toEqual({ x: 12, y: 12, width: 120, height: 52 });
     expect(layout.wordsPanel).toEqual({ x: 12, y: 76, width: 614, height: 452 });
     expect(layout.recordsPanel).toEqual({ x: 638, y: 76, width: 310, height: 206 });
@@ -148,17 +214,19 @@ describe('layoutStats (W-110)', () => {
   });
 
   it('w 960×540 jest 5 kolumn kafelków o szerokości co najmniej 106 px', () => {
-    const layout = layoutStats(960, 540, NO_STATS_INSETS, WORDS);
+    const layout = layoutStats(960, 540, NO_SAFE_INSETS, WORDS);
     expect(layout.columns).toBe(5);
     expect(layout.tileWidth).toBeGreaterThanOrEqual(TILE_MIN_WIDTH);
     expect(layout.rows).toBe(6);
+    expect(layout.tiles).toHaveLength(30);
+    expect(layout.pageCount).toBe(2);
     expect(layout.tiles[1]!.x).toBeGreaterThan(layout.tiles[0]!.x);
     expect(layout.tiles[5]!.y).toBeGreaterThan(layout.tiles[0]!.y);
   });
 
   it('na szerszym ekranie (1280) kafelki rosną do 72 px', () => {
-    const narrow = layoutStats(960, 540, NO_STATS_INSETS, WORDS);
-    const wide = layoutStats(1280, 540, NO_STATS_INSETS, WORDS);
+    const narrow = layoutStats(960, 540, NO_SAFE_INSETS, 29);
+    const wide = layoutStats(1280, 540, NO_SAFE_INSETS, 29);
     expect(wide.tileHeight).toBeGreaterThan(narrow.tileHeight);
     expect(wide.tileHeight).toBe(72);
     expect(wide.rows).toBeLessThan(narrow.rows);

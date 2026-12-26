@@ -1,11 +1,11 @@
-# Przewodnik po kodzie English Quest
+# Przewodnik po kodzie WordHill
 
 Dla kogo: dla Michała, który programował ponad 20 lat temu i chce rozumieć, co pisze Hermes.
 Ten plik tłumaczy narzędzia (TypeScript, Vite, Phaser, PWA, Vitest, GitHub Actions),
 mapę folderów i to, jak jeden ruch gracza przechodzi przez kod. Zasady gry opisuje
 [`GDD.md`](GDD.md), wygląd [`UI.md`](UI.md); tu jest tylko „jak to jest zbudowane”.
 
-Stan opisu: commit `57e1d38` (21.12.2026). Gdy kod się zmieni, nazwy funkcji mogą się
+Stan opisu: 26.12.2026 (porządki W-173). Gdy kod się zmieni, nazwy funkcji mogą się
 przesunąć, ale układ projektu powinien zostać ten sam.
 
 ---
@@ -27,12 +27,12 @@ przesunąć, ale układ projektu powinien zostać ten sam.
 Polecenia, które warto znać (w `~/english-quest`):
 
 ```
-npm install          # pobierz zależności do node_modules/ (raz, i po zmianie package.json)
+npm ci               # pobierz zależności do node_modules/ (raz, i po zmianie package.json)
 npm run dev -- --host  # serwer deweloperski, gra pod http://localhost:5173
 npm test             # wszystkie testy Vitest
 npm run build        # sprawdzenie typów (tsc) + build do dist/
 npm run preview      # podgląd zbudowanej wersji (jak na Pages)
-npm run voices       # nagranie głosów wrogów przez OpenRouter (kosztuje, uruchamiasz ręcznie)
+npm run voices       # nagranie głosów wrogów i Czekusia przez OpenRouter (kosztuje, uruchamiasz ręcznie)
 ```
 
 ---
@@ -45,9 +45,14 @@ przeglądarka
        └─ src/main.ts       konfiguracja Phasera, czeka na czcionki, tworzy new Phaser.Game(...)
             ├─ src/pwa.ts   rejestruje service worker (tylko w wersji zbudowanej)
             └─ sceny:
-                 BootScene  wczytuje grafiki i dźwięki, pokazuje tytuł i sama otwiera Menu
+                 BootScene  wczytuje grafiki i dźwięki (na tle w kolorze morza) i sama otwiera Menu
                    └─ MenuScene   ekran główny: mapa wyspy, wybór: Arena (walka) albo Kopalnia
                         ├─ BattleScene   cała walka (walka z wrogami na karcie)
+                        ├─ SchoolScene   szkoła, lekcje gramatyki
+                        ├─ ForgeScene    kuźnia zdań
+                        ├─ BazaarScene   bazar, prośby klientów i ceny
+                        ├─ HarbourScene  przystań, słuchanie i łowienie
+                        ├─ AchievementsScene  osiągnięcia (z „Postępów”)
                         └─ MineScene     kopalnia słówek
 ```
 
@@ -58,10 +63,11 @@ na zbudowany plik JS.
 (wysokość zawsze 540, na szerszym ekranie gra się poszerza), `pixelArt: true` (bez rozmywania)
 i listę scen. Pierwsza na liście (`BootScene`) startuje automatycznie.
 
-Dlaczego nie ma już ekranu „Dotknij, aby zacząć”? iPhone i iPad pozwalają włączyć dźwięk i mowę
-dopiero w reakcji na dotknięcie. Ekran główny (`MenuScene`) robi to w tle przy pierwszym dotknięciu
-mapy: `unlockSpeechOnPointerDown()` na pierwszym `POINTER_DOWN` i `unlockSpeechOnPointerUp()` na
-pierwszym `POINTER_UP`, tylko raz po wczytaniu strony (W-109).
+Skąd napis „Dotknij, aby zacząć” na mapie (`src/ui/startPrompt.ts`, W-158)? iPhone i iPad pozwalają włączyć dźwięk i mowę
+dopiero w reakcji na dotknięcie. `installSpeechUnlock(window)` z `systems/speech.ts` próbuje w tle
+po każdym dotknięciu, aż Safari przyjmie głos (W-151): przesunięcie palcem i długie przytrzymanie
+się nie liczą, więc jedna próba nie wystarcza. Muzykę odblokowuje Phaser, a napis pilnuje, żeby
+pierwszym stuknięciem nie było pole gry. Gdy muzyka jest wyłączona, napisu nie ma.
 
 ---
 
@@ -79,7 +85,7 @@ w ustalonej kolejności:
 | `constructor()` | raz | `super('Battle')` nadaje scenie nazwę |
 | `preload()` | przed startem | `this.load.image(...)`, `this.load.audio(...)`: kolejka plików do pobrania |
 | `create()` | po wczytaniu plików | tworzymy obiekty na ekranie i stan walki |
-| `update(time, delta)` | ~60 razy na sekundę | **nie używamy**: gra jest turowa i reaguje na zdarzenia |
+| `update(time, delta)` | ~60 razy na sekundę | tylko tam, gdzie coś się rusza albo płynie czas: lampa w kopalni, żelazo w kuźni, cierpliwość na bazarze, hol w przystani. Arena reaguje na same zdarzenia |
 
 Przejścia: `this.scene.start('Battle')` (zamyka bieżącą, włącza inną),
 `this.scene.restart()` (od nowa ta sama; tak działa „Jeszcze raz”).
@@ -126,7 +132,7 @@ src/
 tests/       testy Vitest, głównie dla src/systems
 public/      pliki kopiowane bez zmian: grafiki Kenney, dźwięki, głosy MP3, czcionki, ikony
 scripts/     skrypty Node uruchamiane ręcznie (nagrania głosów przez OpenRouter)
-tools/       generator efektów dźwiękowych (make-sfx.mjs)
+tools/       generatory efektów dźwiękowych (make-sfx.mjs) i muzyki (make-music.mjs)
 docs/        dokumentacja: GDD, WYMAGANIA, UI, DECYZJE, KWESTIE_OTWARTE, ten przewodnik
 .github/workflows/deploy.yml   testy + build + publikacja na Pages
 ```
@@ -153,6 +159,7 @@ Kiedy chcesz zrozumieć **wygląd albo animację**, czytaj `scenes/` i `ui/`.
 | `questions.ts` | Pytania PL→EN, EN→PL i „uzupełnij zdanie” z 4 odpowiedziami. |
 | `difficulty.ts` | Które słówko wylosować: opanowane rzadziej, pomylone częściej (powtórki). |
 | `table.ts` | Karty zagrane w tej turze (miniatury na stole). |
+| `answers.ts` | Zapis odpowiedzi gracza dla wszystkich pięciu gier: stopnie słówek i dzień w „Postępach” (`recordAnswers`). |
 | `summary.ts` | Podsumowanie jednej walki (obrażenia, najlepsza seria) dla ekranu nagrody. |
 | `enemies.ts` | Sprawdza poprawność `enemies.json` przy starcie (`parseEnemies`), losuje okrzyki. |
 | `effects.ts` | Efekty trafienia (squash, gwiazdki, komiks) z `effects.json`. |
@@ -162,8 +169,12 @@ Kiedy chcesz zrozumieć **wygląd albo animację**, czytaj `scenes/` i `ui/`.
 | `speech.ts` | Mowa przeglądarki (Web Speech API): wymowa słówek i awaryjne głosy wrogów. |
 | `voices.ts` | Nagrania MP3 głosów wrogów (manifest z `public/assets/voices/voices.json`). |
 | `sfx.ts` | Nazwy i ścieżki efektów dźwiękowych, wyciszenie. |
+| `music.ts` | Plik, pętla i głośność muzyki ekranu głównego (odtwarza `src/ui/menuMusic.ts`). |
 | `settings.ts` | Ustawienia w pamięci (np. dymki wrogów). |
-| `layout.ts` | Prostokąty układu walki 960×540 (gdzie ręka, stół, arena). Liczby z `UI.md`. |
+| `layout.ts` | Prostokąty układu walki 960×540 (gdzie ręka, stół, arena) i marginesy telefonu `SafeAreaInsets`. Liczby z `UI.md`. |
+| `gameFrame.ts` | Wspólna rama 960×540 na środku ekranu dla przystani i bazaru. |
+| `timing.ts` | Wspólne czasy mini gier: chwila bez dotyku po zmianie ekranu, przerwy przed mową. |
+| `validate.ts` | Wspólne sprawdzanie danych z JSON (obiekt, kolor `#rrggbb`). |
 | `assets.ts`, `cardArt.ts` | Ścieżki i klucze grafik. |
 | `version.ts` | Napis wersji w stopce („v 0.1.0 · build 42 · ...”). |
 
@@ -175,11 +186,11 @@ Każdy plik to mała klasa albo funkcja, która dostaje scenę i rysuje jedną r
 `statusBar.ts` + `hearts.ts` (serca, tarcza, combo), `pixelButton.ts` (przycisk),
 `hitEffects.ts`, `floatingText.ts` (wylatujące „-2”), `speechBubble.ts`, `hintBubble.ts`,
 `modalPanel.ts`, `questionModal.ts` (okienko pytania i wyboru „Uderz”/„Ryzykuj”),
-`exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek),
+`exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek), `voiceFilePlayer.ts` (odtwarzanie nagrań głosów),
 `battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie,
-odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `mineTutorial.ts` (samouczek kopalni
+odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja gramatyki, tylko w Szkole), `mineTutorial.ts` (samouczek kopalni
 „Jak grać?”), `sfxPlayer.ts`,
-`wordPairReveal.ts` (para słów po pudle), `choicePanel.ts`, `gameCard.ts`,
+`wordPairReveal.ts` (para słów po pudle), `speakThen.ts` (czytanie i czekanie na koniec wymowy), `mineUpgradeBadges.ts` (kupione ulepszenia w kopalni), `visitor.ts` i `visitorPeek.ts` (Czekuś, zasady w `systems/visitor.ts`, zdania w `data/visitor.json`; `visitorBubble.ts` to jego dymek, a `visitorLift.ts`, `visitorNap.ts`, `visitorScare.ts` i `forgeJokeView.ts` żarty W-179–W-182), `choicePanel.ts`, `gameCard.ts`,
 `icons.ts`, `cardIcons.ts`, `cardArtGraphics.ts` (ikony rysowane kodem),
 `textStyles.ts` (wszystkie czcionki i kolory napisów), `textResolution.ts`,
 `safeArea.ts` (marginesy pod notchem iPhone'a), `factions.ts`, `effectLabels.ts`
@@ -190,21 +201,33 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 
 ### `src/scenes/`
 
-- `BootScene.ts`: wczytanie plików i krótki ekran z tytułem; sama przechodzi do `MenuScene`. Krótka, dobra na początek.
-- `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
+- `BootScene.ts`: wczytanie plików, bez napisów; od razu przechodzi do `MenuScene`. Krótka, dobra na początek.
+- `BattleScene.ts` (~1870 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
-- `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i polami Arena/Kopalnia.
-- `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań), korzysta z tych samych klocków `ui/`.
+- `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i przesuwanym rzędem pól gier.
+- `SchoolScene.ts`: Szkoła (W-155); gwiazdki i polecana lekcja w `systems/school.ts`, okienko lekcji w `ui/grammarLesson.ts`, treść w `data/lessons.json`.
+  Klucze do mini gier (W-184) i premie (W-185) liczy `systems/gameKeys.ts`, kłódkę rysuje `ui/padlock.ts`.
+- `MiniGameScene.ts`: wspólna część kuźni, przystani i bazaru (W-173): zapis, okienka, blokada dotyku, wyciszenie i odświeżanie ekranu. Nowa mini gra dziedziczy po niej i pisze tylko to, co jej własne: `isPlaying()`, `drawScreen()` i zasady.
+- `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
+- `BazaarScene.ts`: bazar (W-100); zasady w `systems/bazaar*.ts`, widoki w `ui/bazaar*.ts`, liczby, towary i klienci w `data/bazaar.json`.
+- `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`.
+- `AchievementsScene.ts`: osiągnięcia (W-136); lista w `data/achievements.json`, zasady w `systems/achievements.ts`, komunikat po grze w `ui/achievementBanner.ts`.
+- `TrophiesScene.ts`: zdobycze Czekusia (W-174); lista w `systems/visitorTrophies.ts`, a taniec po udanej grze w `ui/visitorDance.ts` (W-175).
+- `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań); pilnuje kolejności: pytanie, odpowiedź, wymowa, następne pytanie albo podsumowanie. Zasady w `systems/mine.ts`, lampa w `systems/mineLamp.ts`, a skały, rysy, pasek lampy i okienka w `ui/mine*.ts`.
+
+Sceny da się testować bez przeglądarki: `tests/fakePhaser.ts` udaje Phasera (czas, dotyk, napisy, dźwięki),
+a `tests/mineScene.test.ts` gra na nim w kopalnię. Nowe testy scen warto pisać tak samo, zamiast szukać tekstu w kodzie.
 
 ### `src/data/` (dane)
 
 | Plik | Zawartość |
 |---|---|
-| `words.json` | Słówka: `en`, `pl`, `unit` (numer rozdziału gry), `topic`, `level`. |
+| `words.json` | Słówka: `en`, `pl`, `unit` (numer rozdziału gry), `topic`, `level`, `thing` (pasuje do this/that). |
 | `sentences.json` | Zdania z luką `___`, poprawna odpowiedź i 3 błędne. |
+| `lessons.json` | Lekcje gramatyki: scenki (`steps`) i zadania (`tasks`). Nowa lekcja = uzupełnione obie listy; pusta pokazuje „Wkrótce”. |
 | `enemies.json` | Wrogowie w kolejności walk: życie, grafika, głos, okrzyki EN + PL, akcje. |
 | `deck.json` | Karty (`cards`) i talia startowa (`startingDeck`, lista id). |
-| `texts.json` | Wszystkie polskie napisy interfejsu. |
+| `texts.json` | Wszystkie napisy interfejsu, po polsku i angielsku. |
 | `effects.json` | Efekty trafienia i komiksowe wykrzykniki. |
 
 Każdy plik ma pole `version`. Typy tych danych są w `systems/types.ts`; jeśli dodajesz pole
@@ -260,7 +283,7 @@ Najlepszy sposób, żeby zrozumieć `BattleScene.ts`: prześledzić jeden ruch.
 4. **Odpowiedź** (`answer(index)`), serce całej gry:
    - liczy `isCorrect` i czas odpowiedzi,
    - `playCard(battle, { card, correct, answerMs })` z `systems/battle.ts` liczy wynik,
-   - `recordAnswer(progress, wordId, isCorrect)` aktualizuje postęp słówka,
+   - `recordAnswers(...)` z `systems/answers.ts` aktualizuje postęp słówka i licznik dnia,
    - dobrze: `playFromHand` zdejmuje kartę z ręki, `recordPlay` kładzie ją na stół,
    - źle: `blockCard` przygasza kartę do końca tury,
    - potem animacje: `playAttack`, `playHitEffect`, `sayEnemyCry`, `playSfx`,
@@ -281,7 +304,7 @@ ekran. Większość metod zaczyna się od sprawdzenia `mode`, żeby podwójny do
 
 | Chcesz... | Plik | Uwagi |
 |---|---|---|
-| Dodać słówko | `src/data/words.json` | Na dziś karty biorą tylko `unit: 3` (stała `CARD_WORDS` w `BattleScene.ts`). |
+| Dodać słówko | `src/data/words.json` | `unit` to rozdział 0–8. Gry biorą słówka przez `wordsUpToChapter` z `gameData.ts`, a wybrany rozdział losuje się 3 razy częściej (`systems/chapters.ts`). |
 | Zmienić napis w grze | `src/data/texts.json` | Klucz jak `battle.yourTurn`; w kodzie `text('battle.yourTurn')`. |
 | Dodać wroga | `src/data/enemies.json` | Grafika z `public/assets/kenney-*`; `parseEnemies` sprawdzi, czy wpis jest kompletny. Głosy: `npm run voices -- --only=id`. |
 | Dodać kartę | `src/data/deck.json` | `cards` + ewentualnie `startingDeck`. |
@@ -339,9 +362,9 @@ Po każdej zmianie: `npm test` i `npm run build`. Test `tests/data.test.ts` piln
 
 ---
 
-## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 23.12.2026)
+## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 26.12.2026)
 
-- `BattleScene.ts` ma ~1760 linii po podziale w 2.34–2.36; wspólne klocki są w `src/ui/`,
-  a logika w `src/systems/`.
+- `BattleScene.ts` ma ~1870 linii. Następny podział robimy razem z poziomami areny (W-88);
+  wspólne klocki są w `src/ui/`, a logika w `src/systems/`.
 - `tests/battleSceneWiring.test.ts` sprawdza tekst `BattleScene.ts` (podpięcie stopni słówek
   w walce, K-11) — jeśli kod odpowiedzi przeniesie się do innego pliku, popraw ścieżkę w teście.

@@ -1,5 +1,16 @@
 import Phaser from 'phaser';
-import { MINE_DATA, MINE_WORDS } from '../systems/gameData';
+import { chapterName } from '../systems/chapterText';
+import { countAchievements } from '../systems/achievements';
+import { visitorHat } from '../systems/visitor';
+import { countTrophies } from '../systems/visitorTrophies';
+import { visitorTexture } from '../ui/visitorArtTextures';
+import { TILE_SHEETS } from '../systems/assets';
+import { stepChapter } from '../systems/chapters';
+import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
+import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, chapterWords } from '../systems/gameData';
+import { regularsProgress } from '../systems/bazaarSave';
+import { fishAlbumProgress } from '../systems/harbourSave';
+import { mineForChapter } from '../systems/mine';
 import { loadSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { weekView, wordHintKey } from '../systems/stats';
@@ -11,6 +22,7 @@ import {
   WEEK_BAR_WIDTH,
   type StatsLayout,
 } from '../systems/statsLayout';
+import { getChapter } from '../systems/settings';
 import { cancelSpeech, speakWord } from '../systems/speech';
 import { isMuted } from '../systems/sfx';
 import { text } from '../systems/texts';
@@ -23,11 +35,12 @@ import {
   type WordStageCounts,
 } from '../systems/wordStages';
 import { placeTopLeftHitArea } from '../ui/hitArea';
+import { paintArrowIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { STAGE_COLORS } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { crispText, updateTextResolution } from '../ui/textResolution';
-import { TEXT_COLORS, bodySize, bodyStyle, titleStyle } from '../ui/textStyles';
+import { TEXT_COLORS, bodySize, bodyStyle, fitLineSize, fitTileLabel, titleStyle } from '../ui/textStyles';
 
 const BACKGROUND = '#14121f';
 const PANEL_FILL = 0x1b1730;
@@ -52,22 +65,38 @@ interface TileView {
   readonly label: Phaser.GameObjects.Text;
 }
 
+/** Moneta z miasteczka na przycisku „Osiągnięcia”. */
+const COIN_FRAME = 93;
+
 /**
  * Ekran „Postępy” (W-110): kafelki słówek rozdziału z legendą i podpowiedzią,
  * rekordy areny i kopalni oraz dobre odpowiedzi w tym tygodniu. Dotknięcie
  * słówka czyta je i pokazuje tłumaczenie oraz czego brakuje do następnego stopnia.
+ * Strzałki pokazują inne rozdziały bez zmiany rozdziału gry, a długie listy mają strony (W-119).
  */
 export class StatsScene extends Phaser.Scene {
   private save!: SaveData;
   private progress!: WordProgressMap;
   private counts!: WordStageCounts;
   private week!: WeekView;
+  /** Oglądany rozdział; rozdział gry zostaje bez zmian. */
+  private chapter = 0;
+  private page = 0;
   private currentLayout: StatsLayout | null = null;
   private selectedIndex: number | null = null;
   private starting = false;
 
   private panels!: Phaser.GameObjects.Graphics;
   private backButton!: PixelButton;
+  private previousButton!: PixelButton;
+  private nextButton!: PixelButton;
+  private pagerButton!: PixelButton;
+  private trophiesButton!: PixelButton;
+  private trophiesIcon!: Phaser.GameObjects.Image;
+  private trophiesLabel!: Phaser.GameObjects.Text;
+  private achievementsButton!: PixelButton;
+  private achievementsIcon!: Phaser.GameObjects.Image;
+  private achievementsLabel!: Phaser.GameObjects.Text;
   private titleText!: Phaser.GameObjects.Text;
   private headerLeft!: Phaser.GameObjects.Text;
   private headerRight!: Phaser.GameObjects.Text;
@@ -96,7 +125,9 @@ export class StatsScene extends Phaser.Scene {
     this.currentLayout = null;
     this.save = loadSave();
     this.progress = this.save.words;
-    this.counts = countWordStages(this.progress, MINE_WORDS);
+    this.chapter = getChapter();
+    this.page = 0;
+    this.counts = countWordStages(this.progress, chapterWords(this.chapter));
     this.week = weekView(this.save.days, localDateKey(new Date()));
 
     this.panels = this.add.graphics().setDepth(4);
@@ -107,6 +138,41 @@ export class StatsScene extends Phaser.Scene {
     });
     this.backButton.root.setDepth(30);
 
+    this.previousButton = new PixelButton(this, {
+      icon: paintArrowIcon(-1),
+      onClick: () => this.showChapter(stepChapter(this.chapter, -1)),
+    });
+    this.previousButton.root.setDepth(20);
+    this.nextButton = new PixelButton(this, {
+      icon: paintArrowIcon(1),
+      onClick: () => this.showChapter(stepChapter(this.chapter, 1)),
+    });
+    this.nextButton.root.setDepth(20);
+    this.pagerButton = new PixelButton(this, { onClick: () => this.showNextPage() });
+    this.pagerButton.root.setDepth(20);
+
+    this.trophiesButton = new PixelButton(this, { onClick: () => this.openScene('Trophies') });
+    this.trophiesButton.root.setDepth(30);
+    this.trophiesIcon = this.add
+      .image(0, 0, visitorTexture(this, visitorHat(this.save.visitor)))
+      .setScale(2)
+      .setDepth(31);
+    this.trophiesLabel = crispText(this, 0, 0, '', bodyStyle(23, TEXT_COLORS.body, { align: 'center' }))
+      .setOrigin(0.5)
+      .setPadding(2)
+      .setDepth(31);
+
+    this.achievementsButton = new PixelButton(this, { onClick: () => this.openScene('Achievements') });
+    this.achievementsButton.root.setDepth(30);
+    this.achievementsIcon = this.add
+      .image(0, 0, TILE_SHEETS.town.key, COIN_FRAME)
+      .setScale(3)
+      .setDepth(31);
+    this.achievementsLabel = crispText(this, 0, 0, '', bodyStyle(25, TEXT_COLORS.body))
+      .setOrigin(0.5)
+      .setPadding(2)
+      .setDepth(31);
+
     this.titleText = crispText(this, 0, 0, text('stats.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'center',
       }))
@@ -114,12 +180,12 @@ export class StatsScene extends Phaser.Scene {
       .setPadding(3)
       .setDepth(10);
 
-    this.headerLeft = crispText(this, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, { align: 'left' }))
-      .setOrigin(0, 0)
+    this.headerLeft = crispText(this, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, { align: 'center' }))
+      .setOrigin(0.5)
       .setPadding(2)
       .setDepth(10);
     this.headerRight = crispText(this, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, { align: 'right' }))
-      .setOrigin(1, 0)
+      .setOrigin(1, 0.5)
       .setPadding(2)
       .setDepth(10);
 
@@ -130,19 +196,7 @@ export class StatsScene extends Phaser.Scene {
         .setDepth(10),
     );
 
-    this.tiles = MINE_WORDS.map((word, index) => {
-      const graphics = this.add.graphics();
-      const label = crispText(this, 0, 0, word.en, bodyStyle(25, TILE_TEXT_NEW, {
-          align: 'center',
-        }))
-        .setOrigin(0.5)
-        .setPadding(2);
-      const root = this.add.container(0, 0, [graphics, label]);
-      root.setDepth(10);
-      placeTopLeftHitArea(root, 1, 1);
-      root.on(Phaser.Input.Events.POINTER_UP, () => this.selectWord(index));
-      return { word, index, root, graphics, label };
-    });
+    this.tiles = this.makeTiles();
 
     this.hintEn = crispText(this, 0, 0, '', bodyStyle(23, TEXT_COLORS.title, { align: 'left' }))
       .setOrigin(0, 0)
@@ -165,15 +219,24 @@ export class StatsScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setPadding(2)
       .setDepth(10);
-    const recordKeys = ['stats.arenaStreak', 'stats.mineLevel', 'stats.mineMedal', 'stats.ore'];
+    const recordKeys = [
+      'stats.arenaStreak',
+      'stats.mineLevel',
+      'stats.mineMedal',
+      'stats.ore',
+      'stats.forgeAlbum',
+      'stats.forgeMedal',
+      'stats.harbourAlbum',
+      'stats.bazaarRegulars',
+    ];
     this.recordLabels = recordKeys.map((key) =>
-      crispText(this, 0, 0, text(key), bodyStyle(24, RECORD_LABEL, { align: 'left' }))
+      crispText(this, 0, 0, text(key), bodyStyle(20, RECORD_LABEL, { align: 'left' }))
         .setOrigin(0, 0.5)
         .setPadding(2)
         .setDepth(10),
     );
     this.recordValues = recordKeys.map(() =>
-      crispText(this, 0, 0, '', bodyStyle(24, RECORD_VALUE, { align: 'right' }))
+      crispText(this, 0, 0, '', bodyStyle(20, RECORD_VALUE, { align: 'right' }))
         .setOrigin(1, 0.5)
         .setPadding(2)
         .setDepth(10),
@@ -212,11 +275,48 @@ export class StatsScene extends Phaser.Scene {
     });
   }
 
+  private makeTiles(): TileView[] {
+    return chapterWords(this.chapter).map((word, index) => {
+      const graphics = this.add.graphics();
+      const label = crispText(this, 0, 0, word.en, bodyStyle(25, TILE_TEXT_NEW, {
+          align: 'center',
+        }))
+        .setOrigin(0.5)
+        .setPadding(2);
+      const root = this.add.container(0, 0, [graphics, label]);
+      root.setDepth(10);
+      placeTopLeftHitArea(root, 1, 1);
+      root.on(Phaser.Input.Events.POINTER_UP, () => this.selectWord(index));
+      return { word, index, root, graphics, label };
+    });
+  }
+
+  /** Pokazuje inny rozdział: od pierwszej strony i bez podpowiedzi (W-119). */
+  private showChapter(chapter: number): void {
+    if (this.starting) return;
+    this.chapter = chapter;
+    this.page = 0;
+    this.selectedIndex = null;
+    cancelSpeech();
+    this.counts = countWordStages(this.progress, chapterWords(chapter));
+    for (const tile of this.tiles) tile.root.destroy();
+    this.tiles = this.makeTiles();
+    this.refreshTexts();
+    this.layout();
+  }
+
+  private showNextPage(): void {
+    if (this.starting || this.currentLayout === null) return;
+    this.page = (this.page + 1) % this.currentLayout.pageCount;
+    this.layout();
+  }
+
   /** Ustawia napisy zależne od języka gry, zapisu i tygodnia (W-92, W-110). */
   private refreshTexts(): void {
     this.titleText.setText(text('stats.title'));
+    this.achievementsLabel.setText(text('achievements.button', countAchievements(this.save)));
+    this.trophiesLabel.setText(text('trophies.button', countTrophies(this.save.visitor)));
     this.backButton.setLabel(text('stats.back'));
-    this.headerLeft.setText(text('stats.chapter', { n: MINE_DATA.unit }));
     this.headerRight.setText(
       text('realm.label', { n: this.counts.mastered, total: this.counts.total }),
     );
@@ -228,16 +328,16 @@ export class StatsScene extends Phaser.Scene {
         .setFontSize(bodySize(21));
     }
 
-    for (let index = 0; index < this.tiles.length; index += 1) {
-      const tile = this.tiles[index]!;
-      tile.label.setText(tile.word.en).setFontSize(bodySize(25));
-    }
-
+    const mine = mineForChapter(this.save.mine, this.chapter);
     const values = [
       String(this.save.records.longestCombo),
-      String(this.save.mine.deepestLevel),
-      text(`stats.medal.${this.save.mine.bestMedal}`),
-      String(this.save.mine.ore),
+      String(mine.deepestLevel),
+      text(`stats.medal.${mine.bestMedal}`),
+      String(mine.ore),
+      text('stats.albumValue', albumProgress(this.save.forge, FORGE_DATA)),
+      text(`stats.medal.${forgeMedal(this.save.forge, FORGE_DATA)}`),
+      text('stats.albumValue', fishAlbumProgress(this.save.harbour, HARBOUR_DATA)),
+      text('stats.albumValue', regularsProgress(this.save.bazaar, BAZAAR_DATA)),
     ];
     for (let index = 0; index < this.recordValues.length; index += 1) {
       this.recordValues[index]!.setText(values[index] ?? '');
@@ -258,9 +358,11 @@ export class StatsScene extends Phaser.Scene {
       this.scale.width,
       this.scale.height,
       readSafeAreaInsets(),
-      MINE_WORDS.length,
+      this.tiles.length,
+      this.page,
     );
     this.currentLayout = l;
+    this.page = l.page;
 
     this.drawPanels(l);
     this.drawLegend(l);
@@ -272,16 +374,58 @@ export class StatsScene extends Phaser.Scene {
       l.back.height,
       26,
     );
+    const { trophies } = l;
+    const trophiesY = Math.round(trophies.y + trophies.height / 2);
+    this.trophiesButton.setRect(
+      trophies.x + trophies.width / 2,
+      trophiesY,
+      trophies.width,
+      trophies.height,
+    );
+    this.trophiesIcon.setPosition(trophies.x + 32, trophiesY);
+    this.trophiesLabel.setPosition(
+      Math.round(trophies.x + 56 + (trophies.width - 62) / 2),
+      trophiesY,
+    );
+    const awards = l.achievements;
+    const awardsY = Math.round(awards.y + awards.height / 2);
+    this.achievementsButton.setRect(
+      awards.x + awards.width / 2,
+      awardsY,
+      awards.width,
+      awards.height,
+    );
+    this.achievementsIcon.setPosition(awards.x + 30, awardsY);
+    this.achievementsLabel.setPosition(Math.round(awards.x + 50 + (awards.width - 56) / 2), awardsY);
     this.titleText.setPosition(
       Math.round(l.width / 2),
       Math.round(l.title.y + l.title.height / 2),
     );
 
-    this.headerLeft.setPosition(l.wordsHeader.x, l.wordsHeader.y);
-    this.headerRight.setPosition(
-      l.wordsHeader.x + l.wordsHeader.width,
-      l.wordsHeader.y,
-    );
+    const headerCenterY = l.wordsHeader.y + l.wordsHeader.height / 2;
+    for (const [button, r] of [
+      [this.previousButton, l.previousChapter],
+      [this.nextButton, l.nextChapter],
+    ] as const) {
+      button.setRect(r.x + r.width / 2, r.y + r.height / 2, r.width, r.height);
+    }
+    const chapterLabel = fitTileLabel(chapterName(this.chapter), l.chapterTitle.width - 4, 26);
+    this.headerLeft
+      .setText(chapterLabel.text)
+      .setFontSize(chapterLabel.size)
+      .setPosition(l.chapterTitle.x + l.chapterTitle.width / 2, headerCenterY);
+    this.headerRight.setPosition(l.wordsHeader.x + l.wordsHeader.width, headerCenterY);
+    this.pagerButton.setVisible(l.pager !== null);
+    if (l.pager !== null) {
+      this.pagerButton.setLabel(`${String(l.page + 1)}/${String(l.pageCount)}`);
+      this.pagerButton.setRect(
+        l.pager.x + l.pager.width / 2,
+        l.pager.y + l.pager.height / 2,
+        l.pager.width,
+        l.pager.height,
+        26,
+      );
+    }
 
     this.drawTiles(l);
     this.refreshHint();
@@ -329,15 +473,17 @@ export class StatsScene extends Phaser.Scene {
   }
 
   private drawTiles(l: StatsLayout): void {
-    for (let index = 0; index < this.tiles.length; index += 1) {
-      const tile = this.tiles[index]!;
-      const r = l.tiles[index];
+    for (const tile of this.tiles) {
+      const r = l.tiles[tile.index - l.firstTile];
+      tile.root.setVisible(r !== undefined);
       if (r === undefined) continue;
       tile.root.setPosition(Math.round(r.x), Math.round(r.y));
       placeTopLeftHitArea(tile.root, r.width, r.height);
+      const label = fitTileLabel(tile.word.en, r.width - 6, 25);
       tile.label
-        .setPosition(Math.round(r.width / 2), Math.round(r.height / 2))
-        .setFontSize(bodySize(r.width >= 106 ? 25 : Math.max(20, Math.floor((25 * r.width) / 106))));
+        .setText(label.text)
+        .setFontSize(bodySize(label.size))
+        .setPosition(Math.round(r.width / 2), Math.round(r.height / 2));
       this.drawTile(tile, r.width, r.height);
     }
   }
@@ -371,7 +517,10 @@ export class StatsScene extends Phaser.Scene {
         text(wordHintKey(this.progress[word.id], localDateKey(new Date()))),
       );
     }
-    this.hintSentence.setWordWrapWidth(l.hint.width);
+    // Zdanie ma zmieścić się w jednej linii, także obok przycisku strony.
+    this.hintSentence
+      .setFontSize(fitLineSize(this.hintSentence.text, l.hint.width - 4, 23))
+      .setWordWrapWidth(l.hint.width);
 
     const total = Math.ceil(this.hintEn.width) + Math.ceil(this.hintRest.width);
     const startX = l.hint.x + Math.max(0, Math.round((l.hint.width - total) / 2));
@@ -413,10 +562,17 @@ export class StatsScene extends Phaser.Scene {
     const l = this.currentLayout;
     if (l !== null) {
       for (const view of this.tiles) {
-        const r = l.tiles[view.index];
+        const r = l.tiles[view.index - l.firstTile];
         if (r !== undefined) this.drawTile(view, r.width, r.height);
       }
     }
+  }
+
+  private openScene(key: 'Achievements' | 'Trophies'): void {
+    if (this.starting) return;
+    this.starting = true;
+    cancelSpeech();
+    this.scene.start(key);
   }
 
   private backToMenu(): void {

@@ -3,7 +3,14 @@ import arenaIconUrl from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0103.p
 import mineIconUrl from '../public/assets/kenney-tiny-town/Tiles/tile_0115.png?url';
 import { GAMES } from '../src/systems/gameData';
 import { layoutGameCard } from '../src/systems/gameCardLayout';
-import { bottom, intersects, right, type Rect } from '../src/systems/layout';
+import {
+  bottom,
+  intersects,
+  right,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from '../src/systems/layout';
 import { MINE_DATA } from '../src/systems/gameData';
 import {
   availableMineStarts,
@@ -11,12 +18,10 @@ import {
   limitMineStarts,
 } from '../src/systems/mine';
 import {
-  NO_MINE_INSETS,
   crackMarks,
   layoutMine,
   layoutMineStart,
   layoutMineSummary,
-  type MineInsets,
 } from '../src/systems/mineLayout';
 import { mineSummaryLines } from '../src/systems/mineSummary';
 import {
@@ -25,18 +30,18 @@ import {
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../src/systems/mineTiming';
-import mineScene from '../src/scenes/MineScene.ts?raw';
+} from '../src/systems/timing';
 import menuScene from '../src/scenes/MenuScene.ts?raw';
 import gameCardSource from '../src/ui/gameCard.ts?raw';
 import realmBarSource from '../src/ui/realmBar.ts?raw';
 import bootScene from '../src/scenes/BootScene.ts?raw';
 
-const INSETS: Array<[string, MineInsets]> = [
-  ['komputer', NO_MINE_INSETS],
+const INSETS: Array<[string, SafeAreaInsets]> = [
+  ['komputer', NO_SAFE_INSETS],
   ['iPhone', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
+// Zachowanie samej sceny kopalni sprawdza tests/mineScene.test.ts.
 describe('1. blokada dotknięć po nowej skale i ruszenie lampy (350 ms)', () => {
   it('stałe czasów i liczenie chwili gotowości', () => {
     expect(NEW_ROUND_INPUT_DELAY_MS).toBe(350);
@@ -45,24 +50,6 @@ describe('1. blokada dotknięć po nowej skale i ruszenie lampy (350 ms)', () =>
     expect(inputReadyAt(1000, NEW_ROUND_INPUT_DELAY_MS)).toBe(1350);
     expect(isInputReady(1349, 1350)).toBe(false);
     expect(isInputReady(1350, 1350)).toBe(true);
-  });
-
-  it('scena ustawia blokadę po nowym słowie, blokuje skały i windę oraz wstrzymuje lampę', () => {
-    expect(mineScene).toContain('this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS)');
-    expect(mineScene).toMatch(/update[\s\S]*isInputReady\(this\.time\.now, this\.inputReadyAt\)/);
-    expect(mineScene).toMatch(/private onRock[\s\S]*isInputReady\(this\.time\.now, this\.inputReadyAt\)/);
-    expect(mineScene).toMatch(/private onElevator[\s\S]*isInputReady\(this\.time\.now, this\.inputReadyAt\)/);
-  });
-});
-
-describe('2. okienka startu i podsumowania czekają 400 ms', () => {
-  it('otwarcie okienek ustawia czas gotowości, a przyciski go sprawdzają', () => {
-    expect(mineScene).toContain('this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS)');
-    expect(mineScene).toContain('this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS)');
-    expect(mineScene).toMatch(/private chooseStartStop[\s\S]*isInputReady\(this\.time\.now, this\.startReadyAt\)/);
-    expect(mineScene).toMatch(/private cancelStart[\s\S]*isInputReady\(this\.time\.now, this\.startReadyAt\)/);
-    expect(mineScene).toMatch(/private playAgain[\s\S]*isInputReady\(this\.time\.now, this\.summaryReadyAt\)/);
-    expect(mineScene).toMatch(/private backToMenu[\s\S]*isInputReady\(this\.time\.now, this\.summaryReadyAt\)/);
   });
 });
 
@@ -146,12 +133,12 @@ describe('3. karta gry: pozycje z wysokości tekstów, medal i obrazek', () => {
     expect(menuScene).toMatch(/return \{ id, label: text\(/);
   });
 
-  it('obrazki Kenney dla kart istnieją w repo', () => {
+  it('obrazki kart gier leżą w assets', () => {
     expect(GAMES.length).toBeGreaterThan(0);
     expect(arenaIconUrl).toContain('tile_0103');
     expect(mineIconUrl).toContain('tile_0115');
     for (const game of GAMES) {
-      expect(game.icon).toMatch(/^assets\/kenney-/);
+      expect(game.icon).toMatch(/^assets\/(kenney-|harbour\/)/);
     }
     expect(bootScene).toContain('gameIconTextureKey(game.id)');
     expect(menuScene).toContain('gameIconTextureKey');
@@ -232,6 +219,7 @@ describe('6. podsumowanie: listy min. 5 wierszy i brak „Poziom: 1” bez rozbi
       collapsed: false,
       reachedLevel: null,
       oreBanked: 0,
+      keyBonus: 0,
       newRecord: false,
       medalLabel: 'Brak medalu',
       goldWordsMissing: 0,
@@ -245,6 +233,7 @@ describe('6. podsumowanie: listy min. 5 wierszy i brak „Poziom: 1” bez rozbi
       collapsed: false,
       reachedLevel: 12,
       oreBanked: 30,
+      keyBonus: 0,
       newRecord: true,
       medalLabel: 'Brązowy medal',
       goldWordsMissing: 0,
@@ -284,13 +273,7 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
     }
   }
 
-  it('po trzecim pęknięciu scena gra spadające kamienie ok. 1 s, potem podsumowanie', () => {
-    expect(mineScene).toContain('animateCollapse');
-    expect(mineScene).toContain('COLLAPSE_FALL_MS');
-    expect(mineScene).toContain('crackMarks(this.currentLayout, cracks)');
-  });
-
-  it('podpora stropu: do 5 rysów mieści się poza lampą (W-111)', () => {
+  it('podpora stropu: 5 rysów i jedna z kanapki mieszczą się poza lampą (W-111, W-141)', () => {
     for (const width of [960, 1168, 1280]) {
       for (const [label, insets] of INSETS) {
         const layout = layoutMine(width, 540, insets, {
@@ -298,9 +281,15 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
           hasTimeLimit: true,
           hasProximity: true,
           prompt: 'kurtka',
+          maxCracks: 6,
         });
-        const marks = crackMarks(layout, 5);
-        expect(marks, label).toHaveLength(5);
+        const marks = crackMarks(layout, 6);
+        expect(marks, label).toHaveLength(6);
+        // Rysy stoją jedna obok drugiej, a nie po obu stronach belki (W-120).
+        marks.slice(1).forEach((mark, index) => {
+          expect(mark.y).toBe(marks[index]!.y);
+          expect(mark.x - right(marks[index]!)).toBe(6);
+        });
         for (const mark of marks) {
           expect(mark.width).toBe(40);
           expect(mark.height).toBe(28);
@@ -316,19 +305,13 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
         }
       }
     }
-    const layout = layoutMine(960, 540, NO_MINE_INSETS, {
+    const layout = layoutMine(960, 540, NO_SAFE_INSETS, {
       rockCount: 4,
       hasTimeLimit: true,
       hasProximity: true,
       prompt: 'kurtka',
+      maxCracks: 6,
     });
-    expect(crackMarks(layout, 99)).toHaveLength(5);
-  });
-});
-
-describe('8. skały rysowane w kodzie (W-105)', () => {
-  it('RockView używa tekstury skały w dokładnym rozmiarze, napis zostaje na ciemnym tle', () => {
-    expect(mineScene).toContain('rockTexture(this.scene, this.width, this.height');
-    expect(mineScene).toContain('fillStyle(0x14121f, 0.9)');
+    expect(crackMarks(layout, 99)).toHaveLength(6);
   });
 });

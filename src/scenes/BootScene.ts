@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {
+  FORGE_ART,
   HERO_SOURCE,
   HERO_TEXTURE,
   TILE_SHEETS,
@@ -11,26 +12,23 @@ import {
 } from '../systems/assets';
 import { cardArtTextureKey, cardArtUrl, uniqueCardArt } from '../systems/cardArt';
 import { DECK_DATA, ENEMIES, GAMES } from '../systems/gameData';
-import { text } from '../systems/texts';
 import { SFX_KEYS, SFX_SOURCES } from '../systems/sfx';
 import type { SfxName } from '../systems/sfx';
-import { crispText, updateTextResolution } from '../ui/textResolution';
-import { TEXT_COLORS, titleStyle } from '../ui/textStyles';
-
-const BACKGROUND = 0x14121f;
-/** Ile ms widać tytuł na ciemnym tle, zanim pojawi się ekran główny. */
-const SPLASH_MS = 300;
+import { SEA_COLOR } from '../systems/worldMapArt';
 
 /**
- * Wczytuje pliki gry (na ciemnym tle widać tytuł) i sama przechodzi do ekranu
- * głównego (`MenuScene`, W-109). Nie ma tu już „Dotknij, aby zacząć”, ustawień
- * ani zębatki — mowę odblokowuje ekran główny przy pierwszym dotknięciu mapy.
+ * Wczytuje pliki gry i od razu przechodzi do ekranu głównego (`MenuScene`,
+ * W-109). Nie pokazuje żadnych napisów: w czasie wczytywania widać tylko kolor
+ * morza, taki sam jak tło mapy, więc mapa pojawia się bez mignięcia. Mowę
+ * odblokowuje ekran główny przy pierwszym dotknięciu mapy.
  */
 export class BootScene extends Phaser.Scene {
-  private title!: Phaser.GameObjects.Text;
-
   constructor() {
     super('Boot');
+  }
+
+  init(): void {
+    this.cameras.main.setBackgroundColor(SEA_COLOR);
   }
 
   /**
@@ -39,6 +37,17 @@ export class BootScene extends Phaser.Scene {
    */
   preload(): void {
     this.load.image(HERO_TEXTURE, assetUrl(HERO_SOURCE));
+
+    // Kuźnia: tło i budynek na mapie to obrazy, ogień i ulepszenia to arkusze (W-101).
+    for (const art of [FORGE_ART.backdrop, FORGE_ART.house]) {
+      this.load.image(art.key, assetUrl(art.source));
+    }
+    for (const art of [FORGE_ART.fire, FORGE_ART.upgrades]) {
+      this.load.spritesheet(art.key, assetUrl(art.source), {
+        frameWidth: art.width,
+        frameHeight: art.height,
+      });
+    }
 
     // Arkusze kafelków na mapę wyspy i do kopalni oraz obrazki mini gier (W-97, W-104, W-105).
     for (const sheet of Object.values(TILE_SHEETS)) {
@@ -68,30 +77,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(BACKGROUND);
-    updateTextResolution(this);
-
-    this.title = crispText(this, 0, 0, text('app.title'), titleStyle(48, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5)
-      .setPadding(6);
-
-    this.layout();
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
-    });
-
-    this.time.delayedCall(SPLASH_MS, () => this.scene.start('Menu'));
-  }
-
-  /** Tytuł na środku ekranu. */
-  private layout(): void {
-    updateTextResolution(this);
-    this.title.setPosition(
-      Math.round(this.scale.width * 0.5),
-      Math.round(this.scale.height * 0.5),
-    );
+    this.scene.start('Menu');
   }
 }

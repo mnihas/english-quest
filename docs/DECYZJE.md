@@ -1,11 +1,110 @@
-# English Quest: dziennik decyzji
+# WordHill: dziennik decyzji
 
 Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na górze.
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-26
+
+- **Lekcje gramatyki otwierają mini gry w swoim zestawie** (W-184, W-185). *Powód:* decyzja Michała: dostęp do gier
+  dopiero po gramatyce. Arena zostaje otwarta, żeby gracz zawsze miał w co grać, a pierwsza gra daje podwójną nagrodę.
+- **Lekcje gramatyki tylko w Szkole, żadna mini gra nie otwiera ich sama** (W-183, zmienia W-122). *Powód:* Michał:
+  lekcja this / that nagle przerwała kopalnię. Pytania zostają, a pomyłki nadal polecają lekcję w Szkole.
+- **Wróg ucieka przed Czekusiem, a w kuźni wychodzi jego karta** (W-181, W-182). *Powód:* Michał wybrał dwa ostatnie pomysły z listy.
+  Ucieczka jest najwyżej raz na rundę i nigdy przy ostatnim wrogu, żeby gracz nie tracił zbyt wielu pytań.
+- **Czekuś jeździ windą i śpi na mapie** (W-179, W-180). *Powód:* Michał wybrał dwa następne pomysły z tej samej listy. W windzie
+  czas lampy jeszcze nie płynie, a drzemkę kończy jedno dotknięcie, żeby żart nie blokował gry.
+- **Częstość Czekusia zostaje** (zamyka K-22 w tej części, K-23 i K-24). *Powód:* Michał sprawdził, że nie pojawia się za często.
+- **Lampa w kopalni ma dwa kolejne poziomy** (W-178): 18 i 20 s na słowo za 1500 i 3000 rudy. *Powód:* Michał o nie poprosił.
+  Ceny są wysokie, żeby po kupieniu wszystkich ulepszeń ruda miała na co iść.
+- **Czekuś żartuje w przystani i na bazarze** (W-176, W-177). *Powód:* Michał wybrał te dwa pomysły z sześciu. Żart nie zabiera
+  ryby, czasu ani monet, żeby niespodzianka nigdy nie była karą.
+- **Czekuś ma listę zdobyczy i czasem tańczy po udanej grze** (W-174, W-175). *Powód:* pomysł Michała. Zdobycze nie dają
+  rudy, żeby nie zmieniać cen ulepszeń, a taniec jest tylko na podsumowaniu, żeby nie przeszkadzał w pytaniach.
+- **Druga część porządków w kodzie** (W-173, zadania 2.96–2.98): drobiazgi, wspólne części kuźni, przystani i bazaru,
+  podział kopalni. Arena czeka do prac nad jej poziomami (W-88). *Powód:* kopie tej samej obsługi w kilku grach
+  utrudniają dodawanie następnych. Decyzja Michała.
+
+## 2026-12-25
+
+- **Czekuś nigdy nie mówi syntezatorem** (W-172): bez wczytanego nagrania zostaje sam dymek. *Powód:* kobiecy głos
+  z telefonu nie pasuje do postaci (Michał).
+- **Czekuś pojawia się częściej** (W-171): na mapie, arenie i w przystani raz na 2 wejścia zamiast raz na 6, w minigrach
+  też częściej. *Powód:* Michał prawie go nie spotykał.
+- **Czekuś ma nagrany głos, komiczny i nosowy** (W-170). *Powód:* wybór Michała z czterech próbek. Głos i dymek są
+  w jednym języku z ustawień, bo dwa naraz przeszkadzały (Michał).
+- **Czekuś zagląda też do minigier, w prawym górnym rogu, i żartuje** (W-169). *Powód:* pomysł Michała. Odzywa się tylko
+  w chwilach bez czasu, żeby nie zagłuszał słówek i nie odbierał sekund.
+- **Za spotkania z Czekusiem są nagrody: ruda, monety i jego nowe czapki** (W-168). *Powód:* Michał chce dodatkowych nagród;
+  czapkę od razu widać na postaci, więc zbieranie ma sens także wtedy, gdy ruda nie jest potrzebna.
+- **Czekuś pojawia się losowo, najpierw w trzech miejscach** (W-167): mapa, arena i przystań. *Powód:* mała niespodzianka,
+  a trzy miejsca wystarczą, żeby sprawdzić, czy szukanie go bawi. Postać jest własna, narysowana dla gry. Decyzja Michała.
+- **Ochrona przed złośliwymi bibliotekami npm** (`.npmrc`, AGENTS.md): bez skryptów instalacyjnych, nowe wersje dopiero
+  po 7 dniach, instalacja przez `npm ci`. *Powód:* złośliwe wydania bibliotek często wykrywa się w ciągu kilku dni,
+  a skrypty instalacyjne to częsta droga ataku. Decyzja Michała po przeglądzie bezpieczeństwa.
+- **Gra nazywa się „WordHill”** (W-166, zastępuje „Wordholm” z tego samego dnia). *Powód:* Michał: brzmi lepiej.
+  „Hill” to wzgórze, więc ikona z literą W i górą zostaje bez zmian.
+- **Gra nazywa się „Wordholm”, a ikona to złota litera W na wyspie** (W-166). *Powód:* w App Store jest już aplikacja
+  o nazwie podobnej do „English Quest”. „Holm” to po angielsku wysepka. Adres gry, nazwa repo i klucze zapisu zostają,
+  żeby nikt nie stracił postępów ani skrótu do gry.
+- **Trzy najlepsze wykute karty same wchodzą do talii na arenie** (W-161). *Powód:* bez stojaka nowa karta była tylko
+  nagrodą po walce, więc jej wykucie niewiele dawało. Decyzja Michała.
+- **Każde kucie: 3 z 6 zdań na czas, bez warunku słówek na złoto** (W-162, zmienia W-101 i W-128). *Powód:* różne
+  progi i słowo „gorące” były niezrozumiałe. Decyzja Michała.
+- **Kuźnia bez stojaka: ulepszona karta działa na arenie od razu** (W-160, zastępuje W-129, zmienia W-130).
+  *Powód:* Michał: wykuwanie i stawianie na stojaku było przekombinowane. Srebrna karta startowa bez stojaka nie
+  dawała nic. Ruda wydana na stojak wraca do gracza.
+- **Na bazarze gracz wybiera rano 3 rzeczy, po jednej dla klienta, a resztę dobiera gra** (W-159). *Powód:* uwaga Michała:
+  klientów z karteczkami jest 3, a trzeba było zaznaczyć 6 towarów, więc nie było wiadomo, co wybrać. Zmienia W-145.
+- **„Dotknij, aby zacząć” wraca, ale jako napis na gotowej mapie** (W-158, zmienia W-109). *Powód:* Michał zgłosił,
+  że muzyki nie słychać od początku, a przeglądarka wymaga dotknięcia.
+- **Szkoła na mapie z lekcjami gramatyki, wszystkie tematy otwarte od razu** (W-155–W-157). *Powód:* decyzja Michała
+  po projekcie: lekcji pod „Jak grać?” nie dało się znaleźć. Zmienia miejsce lekcji z W-122.
+  Najpierw 4 lekcje, pozostałe 12 w kolejnych etapach.
+- **Lekcje dają gwiazdki, ale nie rudę ani monety** (W-156). *Powód:* nauka zasady nie ma być sposobem na zarobek;
+  trzecia gwiazdka za powtórkę innego dnia zachęca do powrotu.
+- **Muzyka na razie tylko na ekranie głównym, z wyłącznikiem w ustawieniach** (W-153). *Powód:* decyzja Michała;
+  w mini grach nie zagłusza wymowy. Melodia „Wesoły targ” wybrana przez Michała z trzech.
+- **Muzyka z własnego skryptu, nie z gotowych paczek** (W-153). *Powód:* zero kosztów i czysta licencja, gdyby gra
+  była publiczna.
+
 ## 2026-12-24
 
+- **Bazar teraz, koduje Claude** (W-100, W-145–W-150). *Powód:* decyzja Michała po projekcie ekranów i zasad.
+  Zmienia zapis „stragan i wioska dalej czekają” tylko dla bazaru.
+- **Na bazarze prośbę zawsze widać** (W-100). *Powód:* samo słuchanie ćwiczy przystań, bazar ćwiczy rozmowę.
+- **Koniec cierpliwości nie wyrzuca klienta** (W-146). *Powód:* pośpiech ma dawać większy napiwek, a nie karać za czytanie.
+- **Przystań teraz, bez czekania na test kopalni; koduje Claude** (W-99, W-138–W-144). *Powód:* decyzja Michała po
+  grywalnej próbie. Zmienia zapis „przystań, stragan i wioska dalej czekają” tylko dla przystani.
+- **W przystani słowa nie widać przed odpowiedzią** (W-99). *Powód:* to jedyna gra, która ćwiczy sam słuch.
+  Gdy głosu nie ma, słowo jest napisane, żeby gra działała także po cichu.
+- **Monety są wspólne dla całej gry, a mapa przesuwa się palcem** (W-139, W-144). *Powód:* następne gry
+  mają korzystać z tych samych monet i mieć miejsce na mapie.
+- **24 osiągnięcia z nagrodą w rudzie na osobnym ekranie; koduje Claude** (W-135–W-137). *Powód:* decyzja Michała
+  po projektach ekranów. Komunikat tylko na podsumowaniu, żeby nie zasłaniał słówek.
+- **Kuźnia teraz, bez czekania na test kopalni z graczem** (W-101, W-123–W-134). *Powód:* zlecenie Michała:
+  projekt kuźni z rozbudową jak w warsztacie i nowymi mechanikami. Zmienia zapis „nie wdrażać przed testem”
+  tylko dla kuźni; przystań, stragan i wioska dalej czekają.
+- **Grafika kuźni zaakceptowana; kuźnię koduje Claude** (wyjątek od zasady „koduje Hermes”). *Powód:* decyzja Michała.
+- **W kuźni układa się całe zdania, a nieudane kucie nic nie kosztuje** (W-101, W-123). *Powód:* kopalnia
+  ćwiczy pojedyncze słowa, brakuje szyku, przeczeń i pytań. Czas ma dawać emocje, a nie karę.
+- **Gramatykę tłumaczą krótkie animowane lekcje, pierwsza: this / that / these / those** (W-122). *Powód:*
+  decyzja Michała po podglądzie; lekcja stoi tuż przed miejscem, gdzie gra o to pyta.
+- **Słówka w grze są takie same jak w `SLOWNICTWO.md`** (W-121). *Powód:* decyzja Michała; test pilnuje,
+  żeby obie listy się nie rozjechały.
+- **Gracz widzi nazwy zestawów („Jedzenie”), nie numery rozdziałów** (W-116). *Powód:* decyzja Michała.
+- **Kopalnia czeka na koniec wymowy dobrej odpowiedzi** (W-120, zastępuje „nie zatrzymując zabawy”
+  z W-94). *Powód:* Michał: następne słowo pojawiało się, zanim skończyła się wypowiedź.
+- **Bez informacji o osobie, która gra, w repo; twardszy zakaz dotykania tokenów** (AGENTS.md).
+  *Powód:* repo jest publiczne, a zakaz tokenów z 2026-12-20 był zapisany tylko tutaj, nie w AGENTS.md.
+  Decyzja Michała po przeglądzie bezpieczeństwa. Wyjątkowo poprawiono też starsze wpisy.
+- **Rozdział wybiera się na ekranie głównym i wszystkie są otwarte** (W-116–W-119,
+  propozycja Claude do zatwierdzenia przez Michała w PR). *Powód:* tempo wyznacza szkoła, więc gra
+  nie może zamykać tematu, który gracz ma teraz w szkole. Zmienia zapis z W-102: scena historii nie
+  otwiera następnej krainy, tylko należy do swojego rozdziału. Rekord i medal kopalni osobno dla
+  rozdziału, bo nowe słówka wymagają łatwych poziomów; ruda i warsztat wspólne, żeby nic nie przepadło.
+- **Słówka i zdania do wszystkich rozdziałów 0–8** (W-75, W-117): każdy rozdział to kilka tematów
+  na poziomie A1, a zdania są napisane do gry. *Do sprawdzenia:* dobór słówek (K-20).
 - **Bez nazw podręczników i wydawnictw w kodzie i dokumentacji** (W-75). Rozdział to rozdział gry.
   *Powód:* decyzja Michała; gra ma stać na własnej treści. Wyjątkowo poprawiono też starsze wpisy.
 
@@ -23,7 +122,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   „Postępy”** (W-109, W-110). *Powód:* Michał: dwa ekrany trzeba połączyć, a statystyki potrzebują
   swojego miejsca. „Postępy” są dla dziecka: pokazują słówka do zazielenienia, rekordy i tydzień,
   bez kar za dni bez grania. Decyzja o braku ekranu dla rodzica zostaje.
-- **Kopalnia przed testem z synem dostaje samouczek, dźwięk młota i 10 różnych komór w każdej krainie**
+- **Kopalnia przed testem z graczem dostaje samouczek, dźwięk młota i 10 różnych komór w każdej krainie**
   (W-106, W-107, W-108). *Powód:* Michał: poziomy wyglądają tak samo, uderzenia nie słychać i nie
   wiadomo, o co w kopalni chodzi. Samouczek można otworzyć w każdej chwili.
 - **Kod gry pisze Hermes; Claude projektuje, opisuje zadania i sprawdza.** *Powód:* decyzja Michała.
@@ -42,7 +141,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   śledztwo „Kto okradł Targ?” z aktami (W-90, W-91). Zostają poziomy i różne rundy areny (W-88, W-89).
   *Powód:* Michał: historii ze śledztwem nie da się powtarzać więcej niż kilka razy, lepsze są mini
   gry jak w Stardew Valley, dobrane do ilości materiału do nauki. Najpierw sama kopalnia i test
-  z synem, dopiero potem reszta.
+  z graczem, dopiero potem reszta.
 - **Stopnie słówek zależą od różnych dni i różnych gier, bez ekranu dla rodzica** (W-96). *Powód:*
   samo klikanie nie ma dawać medali; Michał: ekran rodzica w PWA nie ma sensu, bo postęp jest tylko
   na urządzeniu dziecka.
@@ -65,7 +164,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   (zmienia W-9), wrogowie mają więcej życia. *Powód:* Michał po zagraniu: za mało angielskiego
   i obawa, że walka rozprasza. Symulacja: wygrana runda to 8–11 słów, bo combo i KRYTYK mnożyły
   cios do x8. Odrzucony wariant: trzy obowiązkowe słowa na kartę i trening przed rundą, bo
-  „nie ma za bardzo gry”. Najpierw test z synem, potem reszta pomysłów (pojedynek z tatą,
+  „nie ma za bardzo gry”. Najpierw test z graczem, potem reszta pomysłów (pojedynek z drugą osobą,
   wyzwania, medale, rekordy): https://claude.ai/artifact/FQ65yR5N3TKCw2A7kBBbx8
 
 - **Jedno ustawienie języka dla kart i nazw wrogów, domyślnie polski** (W-83). Menu i pytania
@@ -81,7 +180,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 - **Język wrogów w ustawieniach, osobno okrzyki i kwestie, domyślnie po polsku** (W-79).
   Zastępuje losowanie „EN okrzyk albo PL kwestia” z W-30 w części o języku. *Powód:* Michał:
   wróg raz mówił po polsku, raz po angielsku; później wybór ma być na ekranie ustawień.
-  Domyślnie polski, bo żart po polsku syn zrozumie (angielski ćwiczy się w kartach);
+  Domyślnie polski, bo żart po polsku gracz zrozumie (angielski ćwiczy się w kartach);
   zmiana to jedna linia w `DEFAULT_SETTINGS`.
 - **Po pudle tylko jedna kwestia wroga** (W-78): gdy zaraz po pudle zaczyna się tura wroga,
   kwestia z pudła leci do końca, a przechwałka po ataku (W-76) jest pomijana. *Powód:* błąd
@@ -133,8 +232,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
   nagrania powstają skryptem, a gra tylko je odtwarza.
 - **Bez magii; bohater-wojownik; walka jako budowanie talii** (Star Realms: 3 frakcje,
   sojusze, karta-nagroda po walce), **combo, KRYTYK, rekordy, rosnąca trudność**
-  (W-7–W-11, W-20, W-40). *Powód:* syn nie lubi angielskiego, magię uważa za dziecinną;
-  lubi Star Realms, Minecraft, Stardew Valley, Forza Horizon. Gdy już zacznie, uczy się szybko.
+  (W-7–W-11, W-20, W-40). *Powód:* gra ma przede wszystkim bawić, także kogoś,
+  kto nie przepada za nauką; wzorem są Star Realms, Minecraft i Stardew Valley.
 - **Surowce, warsztat i stragan zamiast gwiazdek** (W-64–W-66). *Powód:* nagroda
   za grę, nie za ocenę; mechanika z Minecrafta i Stardew Valley.
 
@@ -150,7 +249,7 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 - **Stack: Phaser 4 + TypeScript + Vite, PWA, GitHub Pages** (publiczne repo `english-quest`).
   *Powód:* jeden kod na iPhone/iPad i komputer, zero kosztów hostingu.
 - **Treść według tematów na poziomie A1; kraina = rozdział; PoC = rozdział 3 (Targ)** z powtórką
-  rozdziałów 0–2 (W-22, W-75). *Powód:* tematy rozdziału 3 syn ma teraz w szkole; gra może być
+  rozdziałów 0–2 (W-22, W-75). *Powód:* tematy rozdziału 3 gracz ma teraz w szkole; gra może być
   kiedyś publiczna (prawa autorskie).
 - **Hermes Agent w osobnym profilu `english-quest`, tani model na co dzień, mocniejszy
   tylko do planów** trudnych zadań. *Powód:* budżet ok. 60 zł/mies.

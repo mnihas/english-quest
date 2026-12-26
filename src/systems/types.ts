@@ -23,6 +23,8 @@ export interface Word {
   icon: string | null;
   /** Liczba mnoga (np. „headphones”); potrzebne w kopalni do this/these (W-94). */
   plural?: boolean;
+  /** Rzecz lub osoba, która pasuje do this/that/these/those (W-117). */
+  thing?: boolean;
 }
 
 /** Zawartość pliku src/data/words.json. */
@@ -37,8 +39,6 @@ export interface WordsData {
  */
 export interface MineData {
   version: number;
-  /** Rozdział gry, którego słówka trafiają do kopalni. */
-  unit: number;
   /** Liczba skał na poziomach 1–10. */
   rocks: number;
   /** Liczba skał od poziomu `deepFrom`. */
@@ -48,6 +48,8 @@ export interface MineData {
   /** Poziomy z this/that/these/those (włącznie). */
   demonstrativeFrom: number;
   demonstrativeTo: number;
+  /** Od tego rozdziału gry kopalnia ćwiczy this/that/these/those (W-117). */
+  demonstrativeFromChapter: number;
   /** Od tego poziomu błędne skały pochodzą z tego samego tematu. */
   topicFrom: number;
   /** Od tego poziomu działa lampa z limitem `lampSeconds`. */
@@ -74,7 +76,7 @@ export interface MineData {
   medalBronze: number;
   medalSilver: number;
   medalGold: number;
-  /** Ile opanowanych słówek krainy potrzeba do złotego medalu. */
+  /** Ile opanowanych słówek rozdziału potrzeba do złotego medalu. */
   goldMasteredWords: number;
   /** Warsztat przy kopalni: ceny, poziomy i wartości ulepszeń (W-111). */
   workshop: WorkshopData;
@@ -105,7 +107,7 @@ export interface WorkshopSupportData extends WorkshopUpgradePrices {
 
 /** Liczby warsztatu z `mine.json` (W-111). */
 export interface WorkshopData {
-  /** Ile opanowanych słówek krainy wymaga najwyższy poziom każdego ulepszenia. */
+  /** Ile opanowanych słówek (ze wszystkich rozdziałów) wymaga najwyższy poziom każdego ulepszenia. */
   masteredWordsForTop: number;
   pickaxe: WorkshopPickaxeData;
   lamp: WorkshopLampData;
@@ -145,13 +147,15 @@ export interface WorkshopArtData {
   width: number;
   height: number;
   palette: Record<string, string>;
-  /** Kolory metalu `1` i `2` dla poziomów 0 (żelazo), 1 (brąz), 2 (srebro), 3 (złoto). */
+  /** Kolory metalu `1` i `2` dla poziomów 0 (żelazo), 1 (brąz), 2 (srebro), 3 (złoto), 4 (diament), 5 (rubin). */
   materials: Array<Record<'1' | '2', string>>;
   art: {
     pickaxe: string[];
     lamp: string[];
     support: string[];
   };
+  /** Osobny rysunek dla wybranych poziomów (W-178); bez wpisu zostaje rysunek z `art`. */
+  levelArt: Partial<Record<'pickaxe' | 'lamp' | 'support', Record<string, string[]>>>;
 }
 
 /** Trzy błędne odpowiedzi zdania, zawsze różne od poprawnej. */
@@ -323,6 +327,8 @@ export interface DeckCard {
    * inną kartę tej frakcji. Null = karta nie ma bonusu.
    */
   ally: CardEffect | null;
+  /** Jakość z kuźni: 1 brąz, 2 srebro, 3 złoto. Brak = zwykła karta, nie ma jej w deck.json. */
+  quality?: 1 | 2 | 3;
 }
 
 /** Zawartość pliku src/data/deck.json. */
@@ -343,6 +349,10 @@ export interface GameEntry {
   detailKey: string;
   /** Ścieżka obrazka karty względem `public/assets/` (kafelek Kenney). */
   icon: string;
+  /** Klucz napisu na przycisku; domyślnie „Graj”. */
+  playKey: string;
+  /** Które lekcje zestawu otwierają grę (W-184): jedna, wszystkie albo żadna. */
+  lock: 'first' | 'all' | null;
 }
 
 /** Zawartość pliku src/data/games.json. */
@@ -384,6 +394,83 @@ export interface ArenaArtData {
   outline: string;
   crowd: ArenaCrowdEntry[];
   rows: string[];
+}
+
+/** Forma zdania w kuźni; każda drużyna kuje inną (W-125). */
+export type SentenceForm = 'statement' | 'negative' | 'question';
+
+/** Jedno zdanie do ułożenia w kuźni z `forgeSentences.json` (W-123). */
+export interface ForgeSentence {
+  id: string;
+  /** Numer rozdziału gry (0 = Wstęp). */
+  unit: number;
+  form: SentenceForm;
+  en: string;
+  pl: string;
+  /** Żużel: słowo, które nie pasuje do zdania (W-126). */
+  extra: string;
+  /** Id słówek z words.json, które to zdanie ćwiczy (W-131). */
+  words: string[];
+  /** Inne poprawne kolejności tych samych słów. */
+  alt?: string[];
+  /** Pierwsze słowo zawsze ma wielką literę (imię albo „I”). */
+  properStart?: boolean;
+}
+
+export interface ForgeSentencesData {
+  version: number;
+  sentences: ForgeSentence[];
+}
+
+/** Liczby jednej jakości karty (brąz, srebro, złoto; W-128). */
+export interface ForgeQualityData {
+  id: 'bronze' | 'silver' | 'gold';
+  /** Cena w rudzie; pobierana dopiero po udanym kuciu. */
+  cost: number;
+  /** Ile gorących zdań trzeba (z hartowaniem). */
+  hotNeeded: number;
+  baseSeconds: number;
+  wordSeconds: number;
+  slag: boolean;
+  /** Płytki bez wielkiej litery na początku i znaku na końcu. */
+  plainTiles: boolean;
+}
+
+/** Rozbudowa kuźni: ceny poziomów i wartości dla poziomu 0, 1, 2… (W-130). */
+export interface ForgeUpgradesData {
+  masteredWordsForTop: number;
+  hearth: { prices: number[]; timePercent: number[] };
+  bellows: { prices: number[]; uses: number[] };
+}
+
+/** Kupione poziomy rozbudowy kuźni (0 = brak). */
+export interface ForgeUpgrades {
+  hearth: number;
+  bellows: number;
+}
+
+/** Zawartość pliku `src/data/forge.json` (W-101). */
+export interface ForgeData {
+  /** Ile wykutych kart wchodzi samo do talii startowej i którą kartę zastępują (W-161). */
+  deckSlots: number;
+  replacedCard: string;
+  version: number;
+  sentencesPerForging: number;
+  /** Ile zdań z listy powtórek może trafić do jednego kucia. */
+  maxFromRetry: number;
+  retryLimit: number;
+  recentLimit: number;
+  /** Jaką część ciepła zabiera pomyłka (0,2 = 20%). */
+  mistakeHeatLoss: number;
+  /** Po tylu pomyłkach w jednym miejscu świeci dobra płytka. */
+  mistakesToHint: number;
+  forms: Record<FactionId, SentenceForm>;
+  qualities: ForgeQualityData[];
+  startingBronze: string[];
+  albumOrder: Record<FactionId, string[]>;
+  upgrades: ForgeUpgradesData;
+  /** Ile kart danej jakości daje medal kuźni. */
+  medalCards: number;
 }
 
 /** Zawartość pliku src/data/texts.json — wszystkie napisy interfejsu. */

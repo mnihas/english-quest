@@ -5,7 +5,7 @@ import type { PlayedCard } from '../systems/table';
 import type { FactionId } from '../systems/types';
 import { paintDrawnCardArt } from './cardArtGraphics';
 import { popupLabel } from './effectLabels';
-import { FACTION_STYLES, factionColor } from './factions';
+import { FACTION_STYLES, cardFrameColor, factionColor } from './factions';
 import { crispText } from './textResolution';
 import { MIN_BODY_SIZE, smallStyle } from './textStyles';
 
@@ -167,7 +167,11 @@ export class CardMiniature {
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
     this.base.fillStyle(accent, 0.16);
     this.base.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
-    this.base.lineStyle(Math.max(2, Math.round(minDim * 0.025)), accent, 1);
+    this.base.lineStyle(
+      Math.max(2, Math.round(minDim * 0.025)),
+      played === null ? accent : cardFrameColor(played.card),
+      1,
+    );
     this.base.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
 
     // Pasek drużyny u góry miniatury.

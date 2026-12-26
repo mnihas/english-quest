@@ -10,17 +10,35 @@
  * dalej z domyślnym zapisem w pamięci.
  */
 
-import { createEmptyMineState, isMedal } from './mine';
-import type { MineSaveState } from './mine';
-import { MINE_DATA } from './gameData';
+import { createEmptyAchievements, sanitizeAchievements } from './achievements';
+import type { AchievementsSave } from './achievements';
+import { createEmptyBazaarSave, sanitizeBazaarSave } from './bazaarSave';
+import type { BazaarSave } from './bazaarSave';
+import { CHAPTERS, DEFAULT_CHAPTER } from './chapters';
+import { sanitizeKeyBonuses } from './gameKeys';
+import { createEmptyMineSave, isMedal } from './mine';
+import type { MineChapterState, MineSave } from './mine';
+import { createEmptyForgeSave, oldRackRefund, sanitizeForgeSave } from './forgeAlbum';
+import type { ForgeSave } from './forgeAlbum';
+import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
+import { createEmptyHarbourSave, sanitizeHarbourSave } from './harbourSave';
+import type { HarbourSave } from './harbourSave';
+import { createEmptySchoolSave, sanitizeSchoolSave } from './school';
+import type { SchoolSave } from './school';
 import { trimDays } from './stats';
 import type { DaysMap } from './stats';
+import { safeCount } from './upgrades';
+import { createEmptyVisitorSave, sanitizeVisitorSave } from './visitor';
+import type { VisitorSave } from './visitor';
 import { sanitizeUpgrades } from './workshop';
 import { GAME_IDS, isDateKey, isGameId, isWordStage } from './wordStages';
 import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
-/** Wersja formatu zapisu. Podnosimy ją przy każdej zmianie kształtu SaveData. */
-export const SAVE_VERSION = 6;
+/**
+ * Wersja formatu zapisu. Podnosimy ją, gdy stary zapis trzeba przerobić. Nowe pole,
+ * którego brak daje bezpieczną wartość (np. `school` albo `forge`), jej nie zmienia.
+ */
+export const SAVE_VERSION = 7;
 
 /** Klucz w localStorage. */
 export const SAVE_KEY = 'english-quest/save';
@@ -42,10 +60,32 @@ export interface SaveData {
   tutorialSeen: boolean;
   /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
   mineTutorialSeen: boolean;
-  /** Trwały postęp kopalni: rekord, przystanki, ruda, medal (W-95). */
-  mine: MineSaveState;
+  /** Gwiazdki lekcji i pomyłki do powtórki w Szkole (W-155–W-157). */
+  school: SchoolSave;
+  /** Czekające premie za pierwszą grę po otwarciu, np. „3:mine” (W-185). */
+  keyBonuses: string[];
+  /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
+  mine: MineSave;
+  /** Album kart, rozbudowa i powtórki kuźni (W-131). */
+  forge: ForgeSave;
+  /** Czy gracz widział już samouczek kuźni (W-132). */
+  forgeTutorialSeen: boolean;
+  /** Album ryb, kosz, szopa i posiłki przystani (W-139–W-141). */
+  harbour: HarbourSave;
+  /** Czy gracz widział już samouczek przystani. */
+  harbourTutorialSeen: boolean;
+  /** Gwiazdki, stali klienci i rozbudowa bazaru (W-147–W-149). */
+  bazaar: BazaarSave;
+  /** Czy gracz widział już samouczek bazaru. */
+  bazaarTutorialSeen: boolean;
+  /** Monety wspólne dla całej wioski. */
+  coins: number;
   /** Dobre odpowiedzi w ostatnich dniach: data lokalna → liczba (W-110). */
   days: DaysMap;
+  /** Zdobyte osiągnięcia i znaczniki do nich (W-135). */
+  achievements: AchievementsSave;
+  /** Ostatni prezent od Czekusia (W-167). */
+  visitor: VisitorSave;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -62,8 +102,19 @@ export function createEmptySave(): SaveData {
     words: {},
     tutorialSeen: false,
     mineTutorialSeen: false,
-    mine: createEmptyMineState(),
+    school: createEmptySchoolSave(),
+    keyBonuses: [],
+    mine: createEmptyMineSave(),
+    forge: createEmptyForgeSave(FORGE_DATA),
+    forgeTutorialSeen: false,
+    harbour: createEmptyHarbourSave(),
+    harbourTutorialSeen: false,
+    bazaar: createEmptyBazaarSave(),
+    bazaarTutorialSeen: false,
+    coins: 0,
     days: {},
+    achievements: createEmptyAchievements(),
+    visitor: createEmptyVisitorSave(),
   };
 }
 
@@ -138,19 +189,15 @@ function sanitizeWords(value: unknown, legacy: boolean): WordProgressMap {
   return words;
 }
 
-/** Sprawdza trwały postęp kopalni; uszkodzone pola dają bezpieczne wartości. */
-function sanitizeMine(value: unknown): MineSaveState {
-  if (typeof value !== 'object' || value === null) return createEmptyMineState();
-  const entry = value as Partial<MineSaveState>;
+/** Sprawdza postęp kopalni w jednym rozdziale; uszkodzone pola dają bezpieczne wartości. */
+function sanitizeMineChapter(value: unknown): MineChapterState | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const entry = value as Partial<MineChapterState>;
   const deepestLevel =
     typeof entry.deepestLevel === 'number' &&
     Number.isInteger(entry.deepestLevel) &&
     entry.deepestLevel >= 0
       ? entry.deepestLevel
-      : 0;
-  const ore =
-    typeof entry.ore === 'number' && Number.isInteger(entry.ore) && entry.ore >= 0
-      ? entry.ore
       : 0;
   const bestMedal = isMedal(entry.bestMedal) ? entry.bestMedal : 'none';
   const stops = Array.isArray(entry.stops)
@@ -161,14 +208,31 @@ function sanitizeMine(value: unknown): MineSaveState {
         ),
       )].sort((a, b) => a - b)
     : [];
+  return { deepestLevel, stops, bestMedal };
+}
 
-  return {
-    deepestLevel,
-    stops,
-    ore,
-    bestMedal,
-    upgrades: sanitizeUpgrades((entry as { upgrades?: unknown }).upgrades, MINE_DATA.workshop),
-  };
+/**
+ * Sprawdza trwały postęp kopalni. `flat` = zapis sprzed wersji 7, gdzie rekord,
+ * przystanki i medal były jedne: przechodzą do rozdziału 3 (W-118).
+ */
+function sanitizeMine(value: unknown, flat: boolean): MineSave {
+  if (typeof value !== 'object' || value === null) return createEmptyMineSave();
+  const entry = value as Partial<MineSave>;
+  const ore =
+    typeof entry.ore === 'number' && Number.isInteger(entry.ore) && entry.ore >= 0
+      ? entry.ore
+      : 0;
+  const stored: Record<string, unknown> = flat
+    ? { [String(DEFAULT_CHAPTER)]: value }
+    : typeof entry.chapters === 'object' && entry.chapters !== null
+      ? entry.chapters
+      : {};
+  const chapters: Record<string, MineChapterState> = {};
+  for (const chapter of CHAPTERS) {
+    const clean = sanitizeMineChapter(stored[String(chapter)]);
+    if (clean !== null) chapters[String(chapter)] = clean;
+  }
+  return { ore, upgrades: sanitizeUpgrades(entry.upgrades, MINE_DATA.workshop), chapters };
 }
 
 /**
@@ -202,6 +266,8 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     value.version !== 3 &&
     value.version !== 4 &&
     value.version !== 5 &&
+    value.version !== 6 &&
+    value.version !== 7 &&
     value.version !== SAVE_VERSION
   ) {
     return createEmptySave();
@@ -224,14 +290,29 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
       ? records.fastestRunMs
       : null;
 
+  const mine = legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7);
+
   return {
     version: SAVE_VERSION,
     records: { longestCombo, fastestRunMs },
     words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
-    mine: legacy ? createEmptyMineState() : sanitizeMine(value.mine),
+    school: sanitizeSchoolSave(value.school),
+    keyBonuses: sanitizeKeyBonuses(value.keyBonuses),
+    // Pierwszy zapis po zmianie nie ma już stojaka, więc zwrot rudy jest raz (W-160).
+    mine: { ...mine, ore: mine.ore + oldRackRefund(value.forge) },
+    // Starsze zapisy nie mają kuźni: dostają 4 brązowe karty.
+    forge: sanitizeForgeSave(value.forge, FORGE_DATA),
+    forgeTutorialSeen: value.forgeTutorialSeen === true,
+    harbour: sanitizeHarbourSave(value.harbour, HARBOUR_DATA),
+    harbourTutorialSeen: value.harbourTutorialSeen === true,
+    bazaar: sanitizeBazaarSave(value.bazaar, BAZAAR_DATA),
+    bazaarTutorialSeen: value.bazaarTutorialSeen === true,
+    coins: safeCount(value.coins),
     days: sanitizeDays(value.days),
+    achievements: sanitizeAchievements(value.achievements),
+    visitor: sanitizeVisitorSave(value.visitor),
   };
 }
 

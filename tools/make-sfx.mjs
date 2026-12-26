@@ -132,6 +132,47 @@ const SOUNDS = {
       { wave: 'square', from: 120, to: 60, ms: 50, volume: 0.7 },
     ],
   },
+
+  // Miech: dwa podmuchy powietrza w palenisko, drugi mocniejszy (500 ms).
+  bellows: {
+    segments: [
+      { wave: 'noise', from: 1, to: 1, ms: 190, volume: 0.35 },
+      { wave: 'noise', from: 1, to: 1, ms: 60, volume: 0.08 },
+      { wave: 'noise', from: 1, to: 1, ms: 250, volume: 0.6 },
+    ],
+  },
+
+  // Hartowanie: plusk i długi, cichnący syk pary (640 ms).
+  quench: {
+    segments: [
+      { wave: 'triangle', from: 420, to: 140, ms: 60, volume: 0.7 },
+      { wave: 'noise', from: 1, to: 1, ms: 180, volume: 0.6 },
+      { wave: 'noise', from: 1, to: 1, ms: 180, volume: 0.35 },
+      { wave: 'noise', from: 1, to: 1, ms: 220, volume: 0.18 },
+    ],
+  },
+
+  // Plusk spławika albo ryby: chlapnięcie i krótkie bulgnięcie (300 ms).
+  splash: {
+    segments: [
+      { wave: 'noise', from: 1, to: 1, ms: 90, volume: 0.5 },
+      { wave: 'noise', from: 1, to: 1, ms: 90, volume: 0.22 },
+      { wave: 'triangle', from: 300, to: 620, ms: 120, volume: 0.5 },
+    ],
+  },
+
+  // Taniec Czekusia: skoczny takt 2 s, grany w kółko; 16 dźwięków po 125 ms, 120 uderzeń na minutę.
+  dance: {
+    segments: [523, 659, 784, 659, 880, 440, 784, 659, 698, 880, 784, 659, 587, 392, 523, 262].map(
+      (note, index) => ({
+        wave: index % 4 === 0 ? 'square' : 'triangle',
+        from: note,
+        to: note,
+        ms: 125,
+        volume: index % 4 === 0 ? 0.6 : 0.8,
+      }),
+    ),
+  },
 };
 
 /** Syntezuje dźwięk do tablicy próbek [-1, 1]. */

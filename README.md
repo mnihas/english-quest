@@ -1,4 +1,4 @@
-# English Quest
+# WordHill
 
 Karciana gra do nauki angielskiego (pixel-art). Projekt w Phaser 4 + TypeScript + Vite.
 Zasady projektu opisuje `AGENTS.md`, listę zadań `ZADANIA.md`.
@@ -14,7 +14,7 @@ Wdrożenie robi się samo po każdym pushu na `main` (`.github/workflows/deploy.
 ## Uruchomienie
 
 ```
-npm install
+npm ci
 npm run dev -- --host
 ```
 

@@ -10,10 +10,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="English Quest" />
+    <meta name="apple-mobile-web-app-title" content="WordHill" />
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-    <title>English Quest</title>
+    <title>WordHill</title>
     <style>
       /* Czcionki lokalne (OFL) — bez pobierania z internetu. */
       @font-face {
@@ -29,6 +29,15 @@
         font-weight: 400;
         font-style: normal;
         font-display: block;
+      }
+
+      /* Do pierwszej narysowanej klatki (klasa `ready`, main.ts): kolor morza z mapy
+         (SEA_COLOR) zamiast czarnego, pustego płótna. */
+      #game:not(.ready) {
+        background: #2f6f9f;
+      }
+      #game:not(.ready) canvas {
+        visibility: hidden;
       }
     </style>
   </head>

@@ -1,11 +1,11 @@
-# AGENTS.md: zasady projektu „English Quest” (robocza nazwa)
+# AGENTS.md: zasady projektu „WordHill”
 
 Ten plik czyta Hermes Agent przy każdej sesji w folderze projektu. Trzymaj się go zawsze.
 Jeśli polecenie użytkownika jest sprzeczne z tym plikiem, zapytaj, zanim zaczniesz.
 
 ## O projekcie
 
-- Karciana gra roguelike w stylu pixel-art 16-bit do nauki angielskiego dla 10-latka (4 klasa SP, poziom A1).
+- Karciana gra roguelike w stylu pixel-art 16-bit do nauki angielskiego dla początkujących (poziom A1).
 - Runa = losowy tor kart (wrogowie, skrzynie, ognisko, kupiec, boss). Walka = budowanie talii kart:
   kartę zagrywa się poprawną odpowiedzią na słowo po angielsku. Aktualne zasady są w `docs/GDD.md`.
 - Kraina = rozdział gry, czyli grupa tematów (np. ubrania, jedzenie) na poziomie A1. Zdania i teksty piszemy sami.
@@ -48,6 +48,16 @@ Zasady:
   Dostęp do zapisu tylko przez moduł `src/systems/save.ts` (później podmienimy go na serwer).
 - Hosting: GitHub Pages, wdrożenie przez GitHub Actions po każdym pushu na `main`.
 - Testy logiki: Vitest. Bez dodatkowych bibliotek bez pytania użytkownika.
+
+## Biblioteki npm
+
+- Do instalacji używaj `npm ci`. `npm install <nazwa>` i `npm update` tylko za zgodą użytkownika.
+- Zanim zaproponujesz bibliotekę, sprawdź, czy da się bez niej. Potem sprawdź w rejestrze (`npm view <nazwa>`), że
+  istnieje pod dokładnie tą nazwą, i podaj użytkownikowi adres jej repo, datę wydania i liczbę zależności. Nie zgaduj nazw.
+- Nie zmieniaj ani nie obchodź `.npmrc` (`ignore-scripts`, `min-release-age`), także opcjami w poleceniu. Gdy
+  biblioteka bez tego nie działa, zatrzymaj się i zapytaj.
+- Nie uruchamiaj `npm audit fix --force` ani `npx` z pakietem, którego nie ma w `package.json`.
+- Zmiana `package.json` i `package-lock.json` idzie w osobnym commicie z powodem w opisie.
 
 ## Środowisko
 
@@ -93,12 +103,14 @@ tests/               testy Vitest dla src/systems
 7. **Pixel-art:** `pixelArt: true` w konfiguracji Phaser, skalowanie całkowite, bez rozmywania.
 8. **Licencje:** tylko zasoby CC0 lub z licencją na publikację. Każdy plik w `public/assets/` ma wpis
    w `CREDITS.md` (autor, link, licencja).
-9. Zero danych osobowych dziecka. Żadnej analityki ani zewnętrznych skryptów.
+9. Zero danych osobowych w grze i w repo (repo jest publiczne), także w `docs/`, commitach i opisach PR.
+   O osobie, która gra, pisz „gracz”: bez wieku, szkoły, klasy, rodziny i upodobań.
+   Żadnej analityki ani zewnętrznych skryptów.
 
 ## Format danych słówek (`src/data/words.json`)
 
 ```json
-{ "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null }
+{ "id": "jacket", "en": "jacket", "pl": "kurtka", "unit": 3, "topic": "clothes", "level": 1, "icon": null, "thing": true }
 ```
 
 `unit` = numer rozdziału gry (0 = Wstęp). Pytania są generowane z tych danych w `questions.ts`.
@@ -132,6 +144,11 @@ tests/               testy Vitest dla src/systems
   i nie zapisuj niczego w `/mnt/c` ani poza `~/english-quest` (wyjątek: narzędzia w `~/.nvm`,
   `~/.local/bin` oraz pliki tymczasowe w `/tmp`). Jeśli brakuje pliku, zapytaj użytkownika, gdzie jest,
   zamiast go szukać.
+- **Nie dotykaj tokenów, haseł ani kluczy.** Nie czytaj, nie wypisuj, nie kopiuj i nie szukaj ich: dotyczy to
+  `.env.local` i innych plików `.env*`, `~/.config/gh`, `~/.git-credentials`, `~/.ssh` i zmiennych środowiskowych
+  z kluczami. Nie używaj `gh auth token`, `git credential fill`, `GIT_CURL_VERBOSE` ani `GIT_TRACE_CURL`.
+  Zwykłe `git push`, `gh` oraz skrypty `npm run voices` i `npm run tts:test` są w porządku, bo same biorą klucz.
+  Gdy logowanie nie działa (np. błąd 401 albo 403), zatrzymaj się i napisz użytkownikowi, co ma zrobić sam.
 - Gdy utkniesz na błędzie po 2 próbach, zatrzymaj się i opisz problem zamiast próbować dalej.
 - Lista zadań jest w `ZADANIA.md`. Każde zadanie wskazuje numery wymagań z `docs/WYMAGANIA.md`.
   Po zrobieniu zadania zaznacz je tam jako wykonane i zaktualizuj status wymagań.

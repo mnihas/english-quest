@@ -1,5 +1,6 @@
+import { NO_SAFE_INSETS } from '../src/systems/layout';
 import { describe, expect, it } from 'vitest';
-import { NO_SAFE_INSETS, parseInset } from '../src/ui/safeArea';
+import { parseInset } from '../src/ui/safeArea';
 
 describe('parseInset', () => {
   it('czyta piksele z CSS', () => {

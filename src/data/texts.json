@@ -2,8 +2,12 @@
   "version": 2,
   "texts": {
     "app.title": {
-      "pl": "English Quest",
-      "en": "English Quest"
+      "pl": "WordHill",
+      "en": "WordHill"
+    },
+    "menu.start": {
+      "pl": "Dotknij, aby zacząć",
+      "en": "Tap to start"
     },
     "menu.arena": {
       "pl": "Arena",
@@ -89,6 +93,18 @@
       "pl": "Pęknięcia: {n}/{max}",
       "en": "Cracks: {n}/{max}"
     },
+    "mine.upgrade.pickaxe": {
+      "pl": "+{n}%",
+      "en": "+{n}%"
+    },
+    "mine.upgrade.lamp": {
+      "pl": "+{n} s",
+      "en": "+{n} s"
+    },
+    "mine.upgrade.support": {
+      "pl": "+{n}",
+      "en": "+{n}"
+    },
     "mine.nextRock": {
       "pl": "Następna skała: +{n}",
       "en": "Next rock: +{n}"
@@ -112,6 +128,246 @@
     "mine.goldenPopup": {
       "pl": "Złota żyła! +{n}",
       "en": "Golden vein! +{n}"
+    },
+    "visitor.coins": {
+      "pl": "+{n} monet",
+      "en": "+{n} coins"
+    },
+    "visitor.newHat": {
+      "pl": "Nowa czapka!",
+      "en": "A new hat!"
+    },
+    "visitor.crown": {
+      "pl": "Złota korona!",
+      "en": "A golden crown!"
+    },
+    "visitor.nextPrize": {
+      "pl": "Spotkania do nagrody: {n}",
+      "en": "Meetings to next prize: {n}"
+    },
+    "visitor.souvenir": {
+      "pl": "Pamiątka: {name}",
+      "en": "A souvenir: {name}"
+    },
+    "visitor.lift": {
+      "pl": "Winda jedzie w dół",
+      "en": "The lift is going down"
+    },
+    "visitor.scared": {
+      "pl": "Wróg uciekł!",
+      "en": "The enemy ran away!"
+    },
+    "visitor.scaredNote": {
+      "pl": "Czekuś go wystraszył. Wygrywasz!",
+      "en": "Mr Wait scared him. You win!"
+    },
+    "visitor.card": {
+      "pl": "Coś poszło nie tak!",
+      "en": "Something went wrong!"
+    },
+    "visitor.cardAttack": {
+      "pl": "Atak: 0",
+      "en": "Attack: 0"
+    },
+    "visitor.cardWaiting": {
+      "pl": "Czekanie: 99",
+      "en": "Waiting: 99"
+    },
+    "visitor.cardNext": {
+      "pl": "Oddaj moją kartę!",
+      "en": "Give me my card!"
+    },
+    "visitor.zzz": {
+      "pl": "Chrr...",
+      "en": "Zzz..."
+    },
+    "dance.title": {
+      "pl": "Czekuś tańczy!",
+      "en": "Mr Wait dances!"
+    },
+    "dance.new": {
+      "pl": "Nowy taniec!",
+      "en": "A new dance!"
+    },
+    "dance.skip": {
+      "pl": "Dotknij, żeby pominąć",
+      "en": "Tap to skip"
+    },
+    "trophies.button": {
+      "pl": "Czekuś\n{n}/{all}",
+      "en": "Mr Wait\n{n}/{all}"
+    },
+    "trophies.title": {
+      "pl": "Zdobycze Czekusia",
+      "en": "Mr Wait's Things"
+    },
+    "trophies.hint": {
+      "pl": "Dotknij pola, żeby zobaczyć, jak zdobyć tę rzecz.",
+      "en": "Tap a tile to see how to get it."
+    },
+    "trophies.hat": {
+      "pl": "Czapki",
+      "en": "Hats"
+    },
+    "trophies.souvenir": {
+      "pl": "Pamiątki",
+      "en": "Souvenirs"
+    },
+    "trophies.dance": {
+      "pl": "Tańce",
+      "en": "Dances"
+    },
+    "trophies.hat.how": {
+      "pl": "Spotkania z Czekusiem: {n} z {all}",
+      "en": "Meetings with Mr Wait: {n} of {all}"
+    },
+    "trophies.dance.how": {
+      "pl": "Czasem tańczy, gdy uda ci się gra. Dokończ dowolną!",
+      "en": "Sometimes he dances when you do well. Finish any game!"
+    },
+    "trophies.hat.blue.name": {
+      "pl": "Niebieska",
+      "en": "Blue hat"
+    },
+    "trophies.hat.green.name": {
+      "pl": "Zielona",
+      "en": "Green hat"
+    },
+    "trophies.hat.purple.name": {
+      "pl": "Fioletowa",
+      "en": "Purple hat"
+    },
+    "trophies.hat.crown.name": {
+      "pl": "Korona",
+      "en": "Crown"
+    },
+    "trophies.souvenir.map.name": {
+      "pl": "Budzik",
+      "en": "Alarm clock"
+    },
+    "trophies.souvenir.map.about": {
+      "pl": "Stoi od wtorku. Czekuś mówi, że też czeka.",
+      "en": "It stopped on Tuesday. Mr Wait says it's waiting too."
+    },
+    "trophies.souvenir.map.how": {
+      "pl": "Spotkaj Czekusia na mapie i dotknij go.",
+      "en": "Meet Mr Wait on the map and tap him."
+    },
+    "trophies.souvenir.arena.name": {
+      "pl": "Popcorn",
+      "en": "Popcorn"
+    },
+    "trophies.souvenir.arena.about": {
+      "pl": "Ty walczysz, on chrupie.",
+      "en": "You fight, he eats."
+    },
+    "trophies.souvenir.arena.how": {
+      "pl": "Spotkaj Czekusia na widowni areny i dotknij go.",
+      "en": "Meet Mr Wait at the arena and tap him."
+    },
+    "trophies.souvenir.harbour.name": {
+      "pl": "Ryba",
+      "en": "Fish"
+    },
+    "trophies.souvenir.harbour.about": {
+      "pl": "Czekała na Czekusia dłużej niż on na nią.",
+      "en": "It waited for Mr Wait longer than he waited for it."
+    },
+    "trophies.souvenir.harbour.how": {
+      "pl": "Spotkaj Czekusia w przystani i dotknij go.",
+      "en": "Meet Mr Wait at the harbour and tap him."
+    },
+    "trophies.souvenir.mine.name": {
+      "pl": "Kamień",
+      "en": "Rock"
+    },
+    "trophies.souvenir.mine.about": {
+      "pl": "Ma na imię Stefan. Nie lubi młotów.",
+      "en": "His name is Steve. He doesn't like hammers."
+    },
+    "trophies.souvenir.mine.how": {
+      "pl": "Spotkaj Czekusia w kopalni i dotknij go.",
+      "en": "Meet Mr Wait in the mine and tap him."
+    },
+    "trophies.souvenir.forge.name": {
+      "pl": "Lody",
+      "en": "Ice cream"
+    },
+    "trophies.souvenir.forge.about": {
+      "pl": "W kuźni przetrwały całe trzy sekundy.",
+      "en": "They lasted three seconds in the forge."
+    },
+    "trophies.souvenir.forge.how": {
+      "pl": "Spotkaj Czekusia w kuźni i dotknij go.",
+      "en": "Meet Mr Wait in the forge and tap him."
+    },
+    "trophies.souvenir.bazaar.name": {
+      "pl": "Banan",
+      "en": "Banana"
+    },
+    "trophies.souvenir.bazaar.about": {
+      "pl": "Jeden dla nosa, jeden dla brzucha. Ten jest dla nosa.",
+      "en": "One for the nose, one for the belly. This is the nose one."
+    },
+    "trophies.souvenir.bazaar.how": {
+      "pl": "Spotkaj Czekusia na bazarze i dotknij go.",
+      "en": "Meet Mr Wait at the bazaar and tap him."
+    },
+    "trophies.souvenir.school.name": {
+      "pl": "Pizza",
+      "en": "Pizza"
+    },
+    "trophies.souvenir.school.about": {
+      "pl": "Dwa i dwa to pizza. Oto dowód.",
+      "en": "Two and two is pizza. Here is the proof."
+    },
+    "trophies.souvenir.school.how": {
+      "pl": "Spotkaj Czekusia w Szkole i dotknij go.",
+      "en": "Meet Mr Wait at School and tap him."
+    },
+    "trophies.dance.wave.name": {
+      "pl": "Machanie",
+      "en": "Waving"
+    },
+    "trophies.dance.wave.about": {
+      "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
+      "en": "Tap again to see it one more time."
+    },
+    "trophies.dance.jump.name": {
+      "pl": "Skakanie",
+      "en": "Jumping"
+    },
+    "trophies.dance.jump.about": {
+      "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
+      "en": "Tap again to see it one more time."
+    },
+    "trophies.dance.spin.name": {
+      "pl": "Kręcenie",
+      "en": "Spinning"
+    },
+    "trophies.dance.spin.about": {
+      "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
+      "en": "Tap again to see it one more time."
+    },
+    "visitor.name": {
+      "pl": "Czekuś",
+      "en": "Mr Wait"
+    },
+    "harbour.hooked": {
+      "pl": "To nie jest ryba!",
+      "en": "That's not a fish!"
+    },
+    "harbour.hookedNote": {
+      "pl": "Trzymał twoją rybę. Już ją oddaje!",
+      "en": "He was holding your fish. Here it is!"
+    },
+    "bazaar.guestAsk": {
+      "pl": "zapytaj, czego szuka",
+      "en": "ask what he wants"
+    },
+    "bazaar.guestBye": {
+      "pl": "następny klient",
+      "en": "next customer"
     },
     "mine.orePopup": {
       "pl": "+{n} rudy",
@@ -152,6 +408,10 @@
     "mine.summary.ore": {
       "pl": "Ruda: +{n}",
       "en": "Ore: +{n}"
+    },
+    "mine.summary.keyBonus": {
+      "pl": "i +{n} za klucz",
+      "en": "and +{n} for the key"
     },
     "mine.summary.record": {
       "pl": "Nowy rekord!",
@@ -253,6 +513,86 @@
       "pl": "Najwyższy poziom!",
       "en": "Top level!"
     },
+    "mine.lesson.skip": {
+      "pl": "Pomiń",
+      "en": "Skip"
+    },
+    "mine.lesson.again": {
+      "pl": "Jeszcze raz",
+      "en": "Again"
+    },
+    "mine.lesson.question": {
+      "pl": "Które słowo pasuje? ({n} z {max})",
+      "en": "Which word fits? ({n} of {max})"
+    },
+    "mine.lesson.done": {
+      "pl": "Gotowe",
+      "en": "Done"
+    },
+    "mine.lesson.good": {
+      "pl": "Dobrze!",
+      "en": "Good!"
+    },
+    "mine.lesson.stars1": {
+      "pl": "Gwiazdka! Druga czeka za przejście bez pomyłki.",
+      "en": "One star! Get the second with no mistakes."
+    },
+    "mine.lesson.stars2": {
+      "pl": "Trzecia gwiazdka: powtórz bez pomyłki innego dnia.",
+      "en": "Third star: no mistakes again on another day."
+    },
+    "mine.lesson.stars3": {
+      "pl": "Trzy gwiazdki! Umiesz to na dobre.",
+      "en": "Three stars! You really know it."
+    },
+    "menu.school": {
+      "pl": "Szkoła",
+      "en": "School"
+    },
+    "menu.schoolDetail": {
+      "pl": "Lekcje: {n} z {total}",
+      "en": "Lessons: {n} of {total}"
+    },
+    "menu.learn": {
+      "pl": "Ucz się",
+      "en": "Learn"
+    },
+    "school.stars": {
+      "pl": "Gwiazdki: {stars} z {maxStars}",
+      "en": "Stars: {stars} of {maxStars}"
+    },
+    "school.soon": {
+      "pl": "Wkrótce",
+      "en": "Coming soon"
+    },
+    "menu.lock.lesson": {
+      "pl": "Lekcja: {title}",
+      "en": "Lesson: {title}"
+    },
+    "menu.lock.count": {
+      "pl": "Lekcje do klucza: {n} z {total}",
+      "en": "Lessons for the key: {n} of {total}"
+    },
+    "keys.opened": {
+      "pl": "Masz klucz! {games}",
+      "en": "You have a key! {games}"
+    },
+    "keys.bonus.ore": {
+      "pl": "Pierwsza gra z kluczem: +{n} rudy",
+      "en": "First game with the key: +{n} ore"
+    },
+    "keys.bonus.coins": {
+      "pl": "Pierwsza gra z kluczem: +{n} monet",
+      "en": "First game with the key: +{n} coins"
+    },
+    "school.key": {
+      "pl": "Daje klucz",
+      "en": "Gives a key"
+    },
+    "school.recommended": {
+      "pl": "Polecana",
+      "en": "Try this"
+    },
     "mine.tutorial.title": {
       "pl": "Jak grać?",
       "en": "How to play?"
@@ -309,6 +649,10 @@
       "pl": "Dźwięk",
       "en": "Sound"
     },
+    "settings.music": {
+      "pl": "Głośność muzyki",
+      "en": "Music volume"
+    },
     "settings.bubbles": {
       "pl": "Dymki wrogów",
       "en": "Enemy bubbles"
@@ -318,8 +662,8 @@
       "en": "Enemy cries"
     },
     "settings.lineLang": {
-      "pl": "Kwestie wrogów",
-      "en": "Enemy lines"
+      "pl": "Kwestie postaci",
+      "en": "Character lines"
     },
     "settings.cardLang": {
       "pl": "Karty i wrogowie",
@@ -865,6 +1209,54 @@
       "pl": "Angielski",
       "en": "English"
     },
+    "chapter.choose": {
+      "pl": "Wybierz zestaw",
+      "en": "Choose a word set"
+    },
+    "chapter.hint": {
+      "pl": "Ten, który masz teraz w szkole",
+      "en": "The one you have at school now"
+    },
+    "chapter.close": {
+      "pl": "Zamknij",
+      "en": "Close"
+    },
+    "chapter.name.0": {
+      "pl": "Kolory i zwierzęta",
+      "en": "Colours and animals"
+    },
+    "chapter.name.1": {
+      "pl": "Liczby i szkoła",
+      "en": "Numbers and school"
+    },
+    "chapter.name.2": {
+      "pl": "Ludzie i kraje",
+      "en": "People and countries"
+    },
+    "chapter.name.3": {
+      "pl": "Rzeczy i ubrania",
+      "en": "Things and clothes"
+    },
+    "chapter.name.4": {
+      "pl": "Rodzina i zamek",
+      "en": "Family and a castle"
+    },
+    "chapter.name.5": {
+      "pl": "Co umiem robić",
+      "en": "What I can do"
+    },
+    "chapter.name.6": {
+      "pl": "Jedzenie",
+      "en": "Food"
+    },
+    "chapter.name.7": {
+      "pl": "Mój dzień",
+      "en": "My day"
+    },
+    "chapter.name.8": {
+      "pl": "Miasto i przygody",
+      "en": "Town and adventures"
+    },
     "stats.title": {
       "pl": "Postępy",
       "en": "Progress"
@@ -872,10 +1264,6 @@
     "stats.back": {
       "pl": "Wstecz",
       "en": "Back"
-    },
-    "stats.chapter": {
-      "pl": "Rozdział {n}",
-      "en": "Chapter {n}"
     },
     "stats.records": {
       "pl": "Rekordy",
@@ -961,21 +1349,13 @@
       "pl": "Traf to słowo raz w dowolnej grze.",
       "en": "Get this word right once in any game."
     },
-    "stats.hint.consolidatedMineToday": {
-      "pl": "Do opanowania: traf to słowo jutro na arenie.",
-      "en": "To master it, get it right tomorrow in the arena."
+    "stats.hint.otherGameToday": {
+      "pl": "Do opanowania: traf to słowo jutro w innej grze.",
+      "en": "To master it, get it right tomorrow in another game."
     },
-    "stats.hint.consolidatedMine": {
-      "pl": "Do opanowania: traf to słowo na arenie.",
-      "en": "To master it, get it right in the arena."
-    },
-    "stats.hint.consolidatedArenaToday": {
-      "pl": "Do opanowania: traf to słowo jutro w kopalni.",
-      "en": "To master it, get it right tomorrow in the mine."
-    },
-    "stats.hint.consolidatedArena": {
-      "pl": "Do opanowania: traf to słowo w kopalni.",
-      "en": "To master it, get it right in the mine."
+    "stats.hint.otherGame": {
+      "pl": "Do opanowania: traf to słowo w innej grze.",
+      "en": "To master it, get it right in another game."
     },
     "stats.hint.advancedToday": {
       "pl": "Dziś już awansowało. Traf je jutro.",
@@ -984,6 +1364,1110 @@
     "stats.hint.remaining": {
       "pl": "Traf to słowo jeszcze raz.",
       "en": "Get this word right once more."
+    },
+    "menu.forge": {
+      "pl": "Kuźnia",
+      "en": "Forge"
+    },
+    "menu.forgeDetail": {
+      "pl": "Album: {n} z {all}",
+      "en": "Album: {n} of {all}"
+    },
+    "stats.forgeAlbum": {
+      "pl": "Album kuźni",
+      "en": "Forge album"
+    },
+    "stats.albumValue": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "stats.forgeMedal": {
+      "pl": "Medal kuźni",
+      "en": "Forge medal"
+    },
+    "forge.title": {
+      "pl": "Kuźnia",
+      "en": "Forge"
+    },
+    "forge.ore": {
+      "pl": "Ruda:",
+      "en": "Ore:"
+    },
+    "forge.upgrades": {
+      "pl": "Rozbudowa",
+      "en": "Upgrades"
+    },
+    "forge.making": {
+      "pl": "Kuję: {card}",
+      "en": "Forging: {card}"
+    },
+    "forge.to.bronze": {
+      "pl": "na brąz",
+      "en": "to bronze"
+    },
+    "forge.to.silver": {
+      "pl": "na srebro",
+      "en": "to silver"
+    },
+    "forge.to.gold": {
+      "pl": "na złoto",
+      "en": "to gold"
+    },
+    "forge.hotLabel": {
+      "pl": "na czas",
+      "en": "on time"
+    },
+    "forge.hotCount": {
+      "pl": "{n} z {need}",
+      "en": "{n} of {need}"
+    },
+    "forge.form.statement": {
+      "pl": "Zdanie",
+      "en": "Sentence"
+    },
+    "forge.form.negative": {
+      "pl": "Przeczenie",
+      "en": "Negative"
+    },
+    "forge.form.question": {
+      "pl": "Pytanie",
+      "en": "Question"
+    },
+    "forge.forms.statement": {
+      "pl": "Zdania",
+      "en": "Sentences"
+    },
+    "forge.forms.negative": {
+      "pl": "Przeczenia",
+      "en": "Negatives"
+    },
+    "forge.forms.question": {
+      "pl": "Pytania",
+      "en": "Questions"
+    },
+    "forge.heat.hot": {
+      "pl": "Kuj, póki gorące!",
+      "en": "Strike while it's hot!"
+    },
+    "forge.heat.cooling": {
+      "pl": "Stygnie! Kuj dalej.",
+      "en": "Cooling down! Keep going."
+    },
+    "forge.heat.cold": {
+      "pl": "Żelazo wystygło. Dokończ na spokojnie.",
+      "en": "The iron is cold. Take your time."
+    },
+    "forge.bellows": {
+      "pl": "Miech",
+      "en": "Bellows"
+    },
+    "forge.bellowsLeft": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "forge.bellowsHint": {
+      "pl": "rozgrzej i posłuchaj",
+      "en": "heat up and listen"
+    },
+    "forge.slag": {
+      "pl": "Żużel: to słowo nie pasuje",
+      "en": "Slag: this word doesn't fit"
+    },
+    "forge.quench": {
+      "pl": "Hartowanie",
+      "en": "Quenching"
+    },
+    "forge.quenchHint": {
+      "pl": "Dobra odpowiedź hartuje kartę",
+      "en": "The right answer hardens the card"
+    },
+    "forge.done.bronze": {
+      "pl": "Brązowa karta!",
+      "en": "Bronze card!"
+    },
+    "forge.done.silver": {
+      "pl": "Srebrna karta!",
+      "en": "Silver card!"
+    },
+    "forge.done.gold": {
+      "pl": "Złota karta!",
+      "en": "Gold card!"
+    },
+    "forge.failed": {
+      "pl": "Prawie! Ruda zostaje.",
+      "en": "Almost! You keep your ore."
+    },
+    "forge.result.hot": {
+      "pl": "Zdania na czas",
+      "en": "On time"
+    },
+    "forge.result.paid": {
+      "pl": "Zapłacona ruda",
+      "en": "Ore paid"
+    },
+    "forge.result.left": {
+      "pl": "Zostało rudy",
+      "en": "Ore left"
+    },
+    "forge.result.retry": {
+      "pl": "Do powtórki wróci:",
+      "en": "Coming back to practise:"
+    },
+    "forge.result.again": {
+      "pl": "Kuj dalej",
+      "en": "Keep forging"
+    },
+    "forge.result.tryAgain": {
+      "pl": "Jeszcze raz",
+      "en": "Try again"
+    },
+    "forge.result.album": {
+      "pl": "Album",
+      "en": "Album"
+    },
+    "forge.forge": {
+      "pl": "Kuj: {cost}",
+      "en": "Forge: {cost}"
+    },
+    "forge.quality.bronze": {
+      "pl": "Brąz",
+      "en": "Bronze"
+    },
+    "forge.quality.silver": {
+      "pl": "Srebro",
+      "en": "Silver"
+    },
+    "forge.quality.gold": {
+      "pl": "Złoto",
+      "en": "Gold"
+    },
+    "forge.hotNeeded": {
+      "pl": "Ułóż na czas: {n} z {all}",
+      "en": "On time: {n} of {all}"
+    },
+    "forge.unlocks": {
+      "pl": "krok do srebra",
+      "en": "a step to silver"
+    },
+    "forge.joinsDeck": {
+      "pl": "wejdzie do talii",
+      "en": "joins your deck"
+    },
+    "forge.top": {
+      "pl": "Karta jest złota!",
+      "en": "The card is gold!"
+    },
+    "forge.hidden": {
+      "pl": "Najpierw wykuj poprzednią kartę.",
+      "en": "Forge the previous card first."
+    },
+    "forge.ally": {
+      "pl": "Sojusz: {effect}",
+      "en": "Ally: {effect}"
+    },
+    "forge.stat.damage": {
+      "pl": "Cios",
+      "en": "Hit"
+    },
+    "forge.stat.shield": {
+      "pl": "Tarcza",
+      "en": "Shield"
+    },
+    "forge.stat.draw": {
+      "pl": "Karty",
+      "en": "Cards"
+    },
+    "forge.stat.heart": {
+      "pl": "Serce",
+      "en": "Heart"
+    },
+    "forge.inDeck": {
+      "pl": "w talii",
+      "en": "in deck"
+    },
+    "forge.deckHint.in": {
+      "pl": "W talii na arenie. Srebro i złoto od razu ją wzmacniają.",
+      "en": "In your arena deck. Silver and gold make it stronger right away."
+    },
+    "forge.deckHint.out": {
+      "pl": "Poza talią: masz 3 lepsze. Ulepsz ją, żeby weszła.",
+      "en": "Not in the deck: 3 cards are better. Upgrade it to get in."
+    },
+    "forge.deckHint.new": {
+      "pl": "3 najlepsze wykute karty zastępują Uderzenia na arenie.",
+      "en": "Your 3 best forged cards replace Strikes in the arena."
+    },
+    "forge.exit.title": {
+      "pl": "Przerwać kucie?",
+      "en": "Stop forging?"
+    },
+    "forge.exit.body": {
+      "pl": "Ruda zostaje.",
+      "en": "You keep your ore."
+    },
+    "forge.exit.stay": {
+      "pl": "Kuj dalej",
+      "en": "Keep forging"
+    },
+    "forge.exit.leave": {
+      "pl": "Wyjdź",
+      "en": "Leave"
+    },
+    "forge.workshop.title": {
+      "pl": "Rozbudowa kuźni",
+      "en": "Forge upgrades"
+    },
+    "forge.workshop.hearth": {
+      "pl": "Palenisko",
+      "en": "Hearth"
+    },
+    "forge.workshop.bellows": {
+      "pl": "Miech",
+      "en": "Bellows"
+    },
+    "forge.workshop.hearth.desc": {
+      "pl": "Żelazo stygnie wolniej:",
+      "en": "Iron cools slower:"
+    },
+    "forge.workshop.bellows.desc": {
+      "pl": "Rozgrzania w jednym kuciu:",
+      "en": "Reheats per forging:"
+    },
+    "forge.tutorial.page1": {
+      "pl": "Przeczytaj polskie zdanie i dotykaj angielskich słów po kolei.",
+      "en": "Read the Polish sentence and tap the English words in order."
+    },
+    "forge.tutorial.page2": {
+      "pl": "Ułóż zdanie na czas, zanim żelazo wystygnie!",
+      "en": "Finish the sentence on time, before the iron gets cold!"
+    },
+    "forge.tutorial.page3": {
+      "pl": "Miech rozgrzewa żelazo i czyta całe zdanie.",
+      "en": "The bellows heat the iron and read the sentence aloud."
+    },
+    "forge.tutorial.page4": {
+      "pl": "Zrób na czas {need} z {all} zdań, a karta będzie lepsza.",
+      "en": "Finish {need} of {all} sentences on time to make the card better."
+    },
+    "forge.tutorial.page5": {
+      "pl": "Trzy najlepsze wykute karty same wchodzą do talii na arenie.",
+      "en": "Your three best forged cards join your arena deck by themselves."
+    },
+    "achievements.title": {
+      "pl": "Osiągnięcia",
+      "en": "Achievements"
+    },
+    "achievements.back": {
+      "pl": "Wstecz",
+      "en": "Back"
+    },
+    "achievements.count": {
+      "pl": "Zdobyte: {n} z {all}",
+      "en": "Earned: {n} of {all}"
+    },
+    "achievements.button": {
+      "pl": "Osiągnięcia {n}/{all}",
+      "en": "Awards {n}/{all}"
+    },
+    "achievements.hint": {
+      "pl": "Dotknij osiągnięcia, żeby zobaczyć, jak je zdobyć.",
+      "en": "Tap an achievement to see how to earn it."
+    },
+    "achievements.progress": {
+      "pl": "Masz {n} z {all}",
+      "en": "You have {n} of {all}"
+    },
+    "achievements.reward": {
+      "pl": "nagroda: {n} rudy",
+      "en": "reward: {n} ore"
+    },
+    "achievements.earned": {
+      "pl": "Zdobyte!",
+      "en": "Earned!"
+    },
+    "achievements.newOne": {
+      "pl": "Nowe osiągnięcie!",
+      "en": "New achievement!"
+    },
+    "achievements.newMany": {
+      "pl": "Nowe osiągnięcia: {n}",
+      "en": "New achievements: {n}"
+    },
+    "achievements.ore": {
+      "pl": "+{n} rudy",
+      "en": "+{n} ore"
+    },
+    "achievements.seeAll": {
+      "pl": "Zobacz je w „Postępach”.",
+      "en": "See them in Progress."
+    },
+    "achievements.group.arena": {
+      "pl": "Arena",
+      "en": "Arena"
+    },
+    "achievements.group.mine": {
+      "pl": "Kopalnia",
+      "en": "Mine"
+    },
+    "achievements.group.forge": {
+      "pl": "Kuźnia",
+      "en": "Forge"
+    },
+    "achievements.group.learning": {
+      "pl": "Nauka",
+      "en": "Words"
+    },
+    "achievements.winner.name": {
+      "pl": "Zwycięzca",
+      "en": "Champion"
+    },
+    "achievements.winner.goal": {
+      "pl": "Pokonaj wszystkich wrogów na arenie.",
+      "en": "Beat every enemy in the arena."
+    },
+    "achievements.streak5.name": {
+      "pl": "Seria 5",
+      "en": "Streak 5"
+    },
+    "achievements.streak5.goal": {
+      "pl": "Traf 5 razy z rzędu na arenie.",
+      "en": "Get 5 right in a row in the arena."
+    },
+    "achievements.streak15.name": {
+      "pl": "Seria 15",
+      "en": "Streak 15"
+    },
+    "achievements.streak15.goal": {
+      "pl": "Traf 15 razy z rzędu na arenie.",
+      "en": "Get 15 right in a row in the arena."
+    },
+    "achievements.streak30.name": {
+      "pl": "Seria 30",
+      "en": "Streak 30"
+    },
+    "achievements.streak30.goal": {
+      "pl": "Traf 30 razy z rzędu na arenie.",
+      "en": "Get 30 right in a row in the arena."
+    },
+    "achievements.unharmed.name": {
+      "pl": "Bez draśnięcia",
+      "en": "Untouched"
+    },
+    "achievements.unharmed.goal": {
+      "pl": "Wygraj na arenie bez straty serca.",
+      "en": "Win in the arena without losing a heart."
+    },
+    "achievements.forgedDeck.name": {
+      "pl": "Kuta talia",
+      "en": "Forged deck"
+    },
+    "achievements.forgedDeck.goal": {
+      "pl": "Wygraj z 3 różnymi srebrnymi lub złotymi kartami w talii.",
+      "en": "Win with 3 different silver or gold cards in your deck."
+    },
+    "achievements.level5.name": {
+      "pl": "Poziom 5",
+      "en": "Level 5"
+    },
+    "achievements.level5.goal": {
+      "pl": "Przejdź poziom 5 w kopalni.",
+      "en": "Clear level 5 in the mine."
+    },
+    "achievements.level10.name": {
+      "pl": "Poziom 10",
+      "en": "Level 10"
+    },
+    "achievements.level10.goal": {
+      "pl": "Przejdź poziom 10 w kopalni.",
+      "en": "Clear level 10 in the mine."
+    },
+    "achievements.level20.name": {
+      "pl": "Poziom 20",
+      "en": "Level 20"
+    },
+    "achievements.level20.goal": {
+      "pl": "Przejdź poziom 20 w kopalni.",
+      "en": "Clear level 20 in the mine."
+    },
+    "achievements.level30.name": {
+      "pl": "Poziom 30",
+      "en": "Level 30"
+    },
+    "achievements.level30.goal": {
+      "pl": "Przejdź poziom 30 w kopalni.",
+      "en": "Clear level 30 in the mine."
+    },
+    "achievements.explorer.name": {
+      "pl": "Odkrywca",
+      "en": "Explorer"
+    },
+    "achievements.explorer.goal": {
+      "pl": "Przejdź poziom 5 w 3 zestawach słówek.",
+      "en": "Clear level 5 in 3 word sets."
+    },
+    "achievements.workshop.name": {
+      "pl": "Pełny warsztat",
+      "en": "Full workshop"
+    },
+    "achievements.workshop.goal": {
+      "pl": "Kup wszystkie ulepszenia kopalni.",
+      "en": "Buy every mine upgrade."
+    },
+    "achievements.smith.name": {
+      "pl": "Kowal",
+      "en": "Blacksmith"
+    },
+    "achievements.smith.goal": {
+      "pl": "Wykuj swoją pierwszą kartę.",
+      "en": "Forge your first card."
+    },
+    "achievements.silver.name": {
+      "pl": "Srebro",
+      "en": "Silver"
+    },
+    "achievements.silver.goal": {
+      "pl": "Wykuj srebrną kartę.",
+      "en": "Forge a silver card."
+    },
+    "achievements.gold.name": {
+      "pl": "Złoto",
+      "en": "Gold"
+    },
+    "achievements.gold.goal": {
+      "pl": "Wykuj złotą kartę.",
+      "en": "Forge a gold card."
+    },
+    "achievements.hotWork.name": {
+      "pl": "Gorąca robota",
+      "en": "Hot work"
+    },
+    "achievements.hotWork.goal": {
+      "pl": "Zrób całe kucie bez ostygnięcia.",
+      "en": "Finish a forging with no cold steps."
+    },
+    "achievements.album.name": {
+      "pl": "Cały album",
+      "en": "Full album"
+    },
+    "achievements.album.goal": {
+      "pl": "Wykuj każdą kartę z albumu.",
+      "en": "Forge every card in the album."
+    },
+    "achievements.goldAlbum.name": {
+      "pl": "Złoty album",
+      "en": "Gold album"
+    },
+    "achievements.goldAlbum.goal": {
+      "pl": "Wykuj wszystkie karty ze złota.",
+      "en": "Forge every card in gold."
+    },
+    "achievements.warmUp.name": {
+      "pl": "Rozgrzewka",
+      "en": "Warm-up"
+    },
+    "achievements.warmUp.goal": {
+      "pl": "Poznaj 25 słówek.",
+      "en": "Get to know 25 words."
+    },
+    "achievements.words10.name": {
+      "pl": "10 słówek",
+      "en": "10 words"
+    },
+    "achievements.words10.goal": {
+      "pl": "Opanuj 10 słówek.",
+      "en": "Master 10 words."
+    },
+    "achievements.words50.name": {
+      "pl": "50 słówek",
+      "en": "50 words"
+    },
+    "achievements.words50.goal": {
+      "pl": "Opanuj 50 słówek.",
+      "en": "Master 50 words."
+    },
+    "achievements.words150.name": {
+      "pl": "150 słówek",
+      "en": "150 words"
+    },
+    "achievements.words150.goal": {
+      "pl": "Opanuj 150 słówek.",
+      "en": "Master 150 words."
+    },
+    "achievements.setMaster.name": {
+      "pl": "Mistrz zestawu",
+      "en": "Set master"
+    },
+    "achievements.setMaster.goal": {
+      "pl": "Opanuj wszystkie słówka z jednego zestawu.",
+      "en": "Master every word in one set."
+    },
+    "achievements.days10.name": {
+      "pl": "10 dni nauki",
+      "en": "10 days"
+    },
+    "achievements.days10.goal": {
+      "pl": "Traf coś w 10 różnych dniach.",
+      "en": "Get something right on 10 different days."
+    },
+    "menu.harbour": {
+      "pl": "Przystań",
+      "en": "Harbour"
+    },
+    "menu.harbourDetail": {
+      "pl": "Album ryb: {n} z {all}",
+      "en": "Fish album: {n} of {all}"
+    },
+    "stats.harbourAlbum": {
+      "pl": "Album ryb",
+      "en": "Fish album"
+    },
+    "harbour.title": {
+      "pl": "Przystań",
+      "en": "Harbour"
+    },
+    "harbour.coins": {
+      "pl": "Monety: {n}",
+      "en": "Coins: {n}"
+    },
+    "harbour.intro": {
+      "pl": "Łap ryby ze słuchu, a potem sprzedaj je albo ugotuj.",
+      "en": "Catch fish by ear, then sell them or cook them."
+    },
+    "harbour.summary": {
+      "pl": "Złowione: {n} z {all}. Dobrze usłyszane: {heard} z {all}.",
+      "en": "Caught: {n} of {all}. Heard well: {heard} of {all}."
+    },
+    "harbour.basketEmpty": {
+      "pl": "Kosz jest pusty. Wypłyń na ryby!",
+      "en": "The basket is empty. Go fishing!"
+    },
+    "harbour.sell": {
+      "pl": "Sprzedaj: +{n}",
+      "en": "Sell: +{n}"
+    },
+    "harbour.sellNote": {
+      "pl": "monet za cały kosz",
+      "en": "coins for the whole basket"
+    },
+    "harbour.soup": {
+      "pl": "Zupa: {n} ryby",
+      "en": "Soup: {n} fish"
+    },
+    "harbour.soupReady": {
+      "pl": "Zupa gotowa",
+      "en": "Soup is ready"
+    },
+    "harbour.soupNote": {
+      "pl": "+1 serce w następnej walce na arenie",
+      "en": "+1 heart in the next arena fight"
+    },
+    "harbour.sandwich": {
+      "pl": "Kanapka: {n} ryby",
+      "en": "Sandwich: {n} fish"
+    },
+    "harbour.sandwichReady": {
+      "pl": "Kanapka gotowa",
+      "en": "Sandwich is ready"
+    },
+    "harbour.sandwichNote": {
+      "pl": "strop w kopalni wytrzyma 1 pęknięcie więcej",
+      "en": "the mine roof takes 1 more crack"
+    },
+    "harbour.start": {
+      "pl": "Wypłyń!",
+      "en": "Set sail!"
+    },
+    "harbour.album": {
+      "pl": "Album ryb",
+      "en": "Fish album"
+    },
+    "harbour.shed": {
+      "pl": "Szopa rybacka",
+      "en": "Fishing shed"
+    },
+    "harbour.cast": {
+      "pl": "Rzut {n} z {all}",
+      "en": "Cast {n} of {all}"
+    },
+    "harbour.basket": {
+      "pl": "Kosz: {n}",
+      "en": "Basket: {n}"
+    },
+    "harbour.choose": {
+      "pl": "Jak daleko zarzucasz?",
+      "en": "How far do you cast?"
+    },
+    "harbour.time.morning": {
+      "pl": "Jest rano. Niektóre ryby biorą tylko teraz!",
+      "en": "It is morning. Some fish bite only now!"
+    },
+    "harbour.time.day": {
+      "pl": "Jest dzień. Niektóre ryby biorą tylko rano albo wieczorem.",
+      "en": "It is daytime. Some fish bite only in the morning or evening."
+    },
+    "harbour.time.evening": {
+      "pl": "Jest wieczór. Niektóre ryby biorą tylko teraz!",
+      "en": "It is evening. Some fish bite only now!"
+    },
+    "harbour.soundOff": {
+      "pl": "Włącz dźwięk, żeby łowić ze słuchu.",
+      "en": "Turn the sound on to fish by ear."
+    },
+    "harbour.zone.shallow": {
+      "pl": "Płycizna",
+      "en": "Shallows"
+    },
+    "harbour.zone.bay": {
+      "pl": "Zatoka",
+      "en": "Bay"
+    },
+    "harbour.zone.deep": {
+      "pl": "Głębina",
+      "en": "Deep sea"
+    },
+    "harbour.zoneNote.shallow": {
+      "pl": "słyszysz słowo",
+      "en": "you hear a word"
+    },
+    "harbour.zoneNote.bay": {
+      "pl": "podobne słowa",
+      "en": "similar words"
+    },
+    "harbour.zoneNote.deep": {
+      "pl": "całe zdanie",
+      "en": "a whole sentence"
+    },
+    "harbour.zoneCoins": {
+      "pl": "{from}–{to} monet",
+      "en": "{from}–{to} coins"
+    },
+    "harbour.throw": {
+      "pl": "Zarzuć",
+      "en": "Cast"
+    },
+    "harbour.listen": {
+      "pl": "Słuchaj",
+      "en": "Listen"
+    },
+    "harbour.slow": {
+      "pl": "Wolno",
+      "en": "Slow"
+    },
+    "harbour.which": {
+      "pl": "Która ryba to mówi? Dotknij jej.",
+      "en": "Which fish says it? Tap it."
+    },
+    "harbour.bite": {
+      "pl": "Bierze!",
+      "en": "It bites!"
+    },
+    "harbour.hold": {
+      "pl": "Trzymaj palec: pole w górę. Puść: w dół.",
+      "en": "Hold: the field goes up. Let go: down."
+    },
+    "harbour.newSpecies": {
+      "pl": "Nowy gatunek!",
+      "en": "New species!"
+    },
+    "harbour.caught": {
+      "pl": "Złowiona!",
+      "en": "Caught!"
+    },
+    "harbour.size": {
+      "pl": "{n} cm",
+      "en": "{n} cm"
+    },
+    "harbour.sizeRecord": {
+      "pl": "{n} cm, nowy rekord!",
+      "en": "{n} cm, a new record!"
+    },
+    "harbour.missed": {
+      "pl": "Ta ryba mówiła co innego",
+      "en": "That fish said something else"
+    },
+    "harbour.escaped": {
+      "pl": "Uciekła tuż przy pomoście!",
+      "en": "It got away right by the pier!"
+    },
+    "harbour.itWas": {
+      "pl": "Słychać było:",
+      "en": "You heard:"
+    },
+    "harbour.next": {
+      "pl": "Dalej",
+      "en": "Next"
+    },
+    "harbour.bottle.title": {
+      "pl": "List w butelce",
+      "en": "Letter in a bottle"
+    },
+    "harbour.bottle.goal": {
+      "pl": "Dotknij 3 rzeczy w kolejności, w jakiej je słyszysz.",
+      "en": "Tap 3 things in the order you hear them."
+    },
+    "harbour.bottle.won": {
+      "pl": "Skarb z butelki: +{n} monet",
+      "en": "Bottle treasure: +{n} coins"
+    },
+    "harbour.bottle.lost": {
+      "pl": "Było: {words}",
+      "en": "It was: {words}"
+    },
+    "harbour.albumCount": {
+      "pl": "Gatunki: {n} z {all}",
+      "en": "Species: {n} of {all}"
+    },
+    "harbour.unknown": {
+      "pl": "Nieznana ryba",
+      "en": "Unknown fish"
+    },
+    "harbour.best": {
+      "pl": "największa: {cm} cm, cena: {n}",
+      "en": "biggest: {cm} cm, price: {n}"
+    },
+    "harbour.bites.any": {
+      "pl": "bierze o każdej porze",
+      "en": "bites at any time"
+    },
+    "harbour.bites.morning": {
+      "pl": "bierze tylko rano",
+      "en": "bites only in the morning"
+    },
+    "harbour.bites.evening": {
+      "pl": "bierze tylko wieczorem",
+      "en": "bites only in the evening"
+    },
+    "harbour.shed.rod": {
+      "pl": "Wędka",
+      "en": "Rod"
+    },
+    "harbour.shed.rod.desc": {
+      "pl": "Większe zielone pole w holu:",
+      "en": "A bigger green field:"
+    },
+    "harbour.shed.reel": {
+      "pl": "Kołowrotek",
+      "en": "Reel"
+    },
+    "harbour.shed.reel.desc": {
+      "pl": "Szybsze zwijanie żyłki:",
+      "en": "Faster reeling:"
+    },
+    "harbour.shed.bait": {
+      "pl": "Pudełko na przynęty",
+      "en": "Bait box"
+    },
+    "harbour.shed.bait.desc": {
+      "pl": "Więcej rzutów w wyprawie:",
+      "en": "More casts per trip:"
+    },
+    "harbour.shed.valueZone": {
+      "pl": "{n}%",
+      "en": "{n}%"
+    },
+    "harbour.shed.coinsLabel": {
+      "pl": "Monety:",
+      "en": "Coins:"
+    },
+    "harbour.exit.title": {
+      "pl": "Skończyć wyprawę?",
+      "en": "End the trip?"
+    },
+    "harbour.exit.body": {
+      "pl": "Złowione ryby zostają w koszu.",
+      "en": "You keep the fish you caught."
+    },
+    "harbour.exit.stay": {
+      "pl": "Łów dalej",
+      "en": "Keep fishing"
+    },
+    "harbour.exit.leave": {
+      "pl": "Wracam",
+      "en": "Go back"
+    },
+    "harbour.tutorial.page1": {
+      "pl": "Posłuchaj angielskiego słowa i dotknij ryby, która je mówi.",
+      "en": "Listen to the English word and tap the fish that says it."
+    },
+    "harbour.tutorial.page2": {
+      "pl": "Im dalej zarzucasz, tym trudniej, ale ryby są cenniejsze!",
+      "en": "The farther you cast, the harder it gets, but the fish are worth more!"
+    },
+    "harbour.tutorial.page3": {
+      "pl": "Trzymaj palec, żeby podnieść zielone pole. Ryba ma być w środku!",
+      "en": "Hold your finger to lift the green field. Keep the fish inside!"
+    },
+    "harbour.tutorial.page4": {
+      "pl": "Słuchaj, ile chcesz. Za pierwszym razem pole i ryby są większe.",
+      "en": "Listen as often as you like. The first try gives bigger fields and fish."
+    },
+    "harbour.tutorial.page5": {
+      "pl": "Ryby sprzedaj albo ugotuj: zupa pomaga na arenie, kanapka w kopalni.",
+      "en": "Sell or cook fish: soup helps in the arena, a sandwich in the mine."
+    },
+    "battle.soup": {
+      "pl": "Zupa rybna: +1 serce!",
+      "en": "Fish soup: +1 heart!"
+    },
+    "mine.sandwich": {
+      "pl": "Kanapka: strop wytrzyma więcej!",
+      "en": "Sandwich: the roof holds longer!"
+    },
+    "menu.bazaar": {
+      "pl": "Bazar",
+      "en": "Bazaar"
+    },
+    "menu.bazaarDetail": {
+      "pl": "Stali klienci: {n} z {all}",
+      "en": "Regulars: {n} of {all}"
+    },
+    "stats.bazaarRegulars": {
+      "pl": "Stali klienci",
+      "en": "Regular customers"
+    },
+    "bazaar.title": {
+      "pl": "Bazar",
+      "en": "Bazaar"
+    },
+    "bazaar.coins": {
+      "pl": "Monety: {n}",
+      "en": "Coins: {n}"
+    },
+    "bazaar.notes": {
+      "pl": "Kto dziś przyjdzie?",
+      "en": "Who is coming today?"
+    },
+    "bazaar.pack": {
+      "pl": "Wybierz towar dla: {name}",
+      "en": "Pick one thing for {name}"
+    },
+    "bazaar.packed": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "bazaar.packHint": {
+      "pl": "Każdemu jedna rzecz. Resztę straganu dobierze gra.",
+      "en": "One thing for each. The game adds the rest."
+    },
+    "bazaar.open": {
+      "pl": "Otwórz stragan",
+      "en": "Open the stall"
+    },
+    "bazaar.regulars": {
+      "pl": "Stali klienci",
+      "en": "Regulars"
+    },
+    "bazaar.upgrade": {
+      "pl": "Rozbudowa",
+      "en": "Upgrades"
+    },
+    "bazaar.customer": {
+      "pl": "Klient {n} z {all}",
+      "en": "Customer {n} of {all}"
+    },
+    "bazaar.patience": {
+      "pl": "cierpliwość",
+      "en": "patience"
+    },
+    "bazaar.tea": {
+      "pl": "Herbata {n} z {all}",
+      "en": "Tea {n} of {all}"
+    },
+    "bazaar.extraNote": {
+      "pl": "jeszcze jedna prośba, napiwek x2",
+      "en": "one more thing, double tip"
+    },
+    "bazaar.byeNote": {
+      "pl": "następny klient, napiwek zostaje",
+      "en": "next customer, keep the tip"
+    },
+    "bazaar.extraRisk": {
+      "pl": "Pomyłka zabiera napiwek, ale zapłata zostaje.",
+      "en": "A mistake costs you the tip, but not the pay."
+    },
+    "bazaar.earned": {
+      "pl": "+{pay} i napiwek {tip}",
+      "en": "+{pay} and a tip of {tip}"
+    },
+    "bazaar.tipOnly": {
+      "pl": "napiwek za uprzejmość: {tip}",
+      "en": "a tip for being polite: {tip}"
+    },
+    "bazaar.tipDoubled": {
+      "pl": "napiwek x2: +{tip}",
+      "en": "double tip: +{tip}"
+    },
+    "bazaar.tipLost": {
+      "pl": "napiwek przepadł",
+      "en": "the tip is gone"
+    },
+    "bazaar.evening": {
+      "pl": "Koniec dnia",
+      "en": "End of the day"
+    },
+    "bazaar.clean": {
+      "pl": "Obsłużeni bez pomyłki",
+      "en": "Served with no mistakes"
+    },
+    "bazaar.cleanValue": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "bazaar.streak": {
+      "pl": "Najdłuższa seria",
+      "en": "Longest streak"
+    },
+    "bazaar.record": {
+      "pl": "Nowy rekord!",
+      "en": "New record!"
+    },
+    "bazaar.bestTip": {
+      "pl": "Najlepszy napiwek",
+      "en": "Best tip"
+    },
+    "bazaar.newStar": {
+      "pl": "Nowa gwiazdka! Klienci będą mówić trudniej.",
+      "en": "New star! Customers will ask for harder things."
+    },
+    "bazaar.starGoal": {
+      "pl": "Obsłuż {n} klientów bez pomyłki, żeby zdobyć gwiazdkę.",
+      "en": "Serve {n} customers with no mistakes to get a star."
+    },
+    "bazaar.allStars": {
+      "pl": "Masz wszystkie gwiazdki!",
+      "en": "You have all the stars!"
+    },
+    "bazaar.newRegular": {
+      "pl": "{name} to teraz stały klient. Prezent: {gift}.",
+      "en": "{name} is a regular now. Gift: {gift}."
+    },
+    "bazaar.nextDay": {
+      "pl": "Następny dzień",
+      "en": "Next day"
+    },
+    "bazaar.back": {
+      "pl": "Wróć",
+      "en": "Back"
+    },
+    "bazaar.sellFish": {
+      "pl": "Sprzedaj ryby: +{n}",
+      "en": "Sell the fish: +{n}"
+    },
+    "bazaar.regularsCount": {
+      "pl": "{n} z {all}",
+      "en": "{n} of {all}"
+    },
+    "bazaar.nextMedal.bronze": {
+      "pl": "brązowy medal: {n}",
+      "en": "bronze medal: {n}"
+    },
+    "bazaar.nextMedal.silver": {
+      "pl": "srebrny medal: {n}",
+      "en": "silver medal: {n}"
+    },
+    "bazaar.nextMedal.gold": {
+      "pl": "złoty medal: {n} i {words} opanowanych słówek",
+      "en": "gold medal: {n} and {words} mastered words"
+    },
+    "bazaar.likes": {
+      "pl": "Lubi:",
+      "en": "Likes:"
+    },
+    "bazaar.gift": {
+      "pl": "Prezent:",
+      "en": "Gift:"
+    },
+    "bazaar.toHeart": {
+      "pl": "Do następnego serca obsłuż bez pomyłki jeszcze: {n}",
+      "en": "Good visits to the next heart: {n}"
+    },
+    "bazaar.fullHearts": {
+      "pl": "To już stały klient!",
+      "en": "A regular customer!"
+    },
+    "bazaar.gift.lantern": {
+      "pl": "lampion",
+      "en": "a lantern"
+    },
+    "bazaar.gift.flowers": {
+      "pl": "kwiaty",
+      "en": "flowers"
+    },
+    "bazaar.gift.pennant": {
+      "pl": "proporczyk",
+      "en": "a pennant"
+    },
+    "bazaar.shop": {
+      "pl": "Rozbudowa bazaru",
+      "en": "Bazaar upgrades"
+    },
+    "bazaar.shop.awning": {
+      "pl": "Daszek",
+      "en": "Awning"
+    },
+    "bazaar.shop.awning.desc": {
+      "pl": "Klienci czekają dłużej:",
+      "en": "Customers wait longer:"
+    },
+    "bazaar.shop.tea": {
+      "pl": "Herbata",
+      "en": "Tea"
+    },
+    "bazaar.shop.tea.desc": {
+      "pl": "Dzbanki na dzień:",
+      "en": "Pots a day:"
+    },
+    "bazaar.shop.sign": {
+      "pl": "Szyld",
+      "en": "Sign"
+    },
+    "bazaar.shop.sign.desc": {
+      "pl": "Wyższe napiwki:",
+      "en": "Higher tips:"
+    },
+    "bazaar.shop.percent": {
+      "pl": "+{n}%",
+      "en": "+{n}%"
+    },
+    "bazaar.exchange": {
+      "pl": "Wymień {coins} monet na {ore} rudy",
+      "en": "Swap {coins} coins for {ore} ore"
+    },
+    "bazaar.exit.title": {
+      "pl": "Zamknąć stragan?",
+      "en": "Close the stall?"
+    },
+    "bazaar.exit.body": {
+      "pl": "Zarobione monety zostają.",
+      "en": "You keep the coins you earned."
+    },
+    "bazaar.exit.stay": {
+      "pl": "Sprzedaję dalej",
+      "en": "Keep selling"
+    },
+    "bazaar.exit.leave": {
+      "pl": "Zamykam",
+      "en": "Close"
+    },
+    "bazaar.tutorial.page1": {
+      "pl": "Rano przeczytaj trzy karteczki i do każdej wybierz jedną rzecz.",
+      "en": "In the morning read three notes and pick one thing for each."
+    },
+    "bazaar.tutorial.page2": {
+      "pl": "Klient prosi po angielsku. Dotknij towaru, o który mu chodzi.",
+      "en": "The customer asks in English. Tap the right thing."
+    },
+    "bazaar.tutorial.page3": {
+      "pl": "Nie masz tego na ladzie? Powiedz: Sorry, I haven't.",
+      "en": "Not on your stall? Say: Sorry, I haven't."
+    },
+    "bazaar.tutorial.page4": {
+      "pl": "Im szybciej podasz, tym większy napiwek. Herbata przywraca cierpliwość.",
+      "en": "The faster you are, the bigger the tip. Tea brings patience back."
+    },
+    "bazaar.tutorial.page5": {
+      "pl": "Kto dostaje zawsze to, co chce, zostaje stałym klientem i daje prezent.",
+      "en": "Customers who always get what they want become regulars and bring gifts."
     }
   }
 }

@@ -58,7 +58,7 @@ export class RealmBar {
 
   setVisible(visible: boolean): void {
     this.graphics.setVisible(visible);
-    this.label.setVisible(visible);
+    this.label.setVisible(visible && this.showLabel);
   }
 
   update(counts: WordStageCounts): void {
@@ -77,10 +77,10 @@ export class RealmBar {
 
     const g = this.graphics;
     g.clear();
-    const radius = 8;
     const barHeight =
       this.fixedBarHeight ??
       Math.max(12, Math.min(18, Math.round(this.height * 0.28)));
+    const radius = Math.min(8, Math.floor(barHeight / 2));
     const barTop = this.fixedBarHeight !== null ? 0 : Math.max(0, this.height - barHeight);
     const barWidth = this.width;
     const total = Math.max(1, counts.total);

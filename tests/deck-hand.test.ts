@@ -35,7 +35,7 @@ const DECK_DATA = rawDeck as unknown as DeckData;
 const CARDS = DECK_DATA.cards;
 const STARTING = DECK_DATA.startingDeck;
 const wordsData = rawWords as unknown as WordsData;
-const context = { words: wordsData.words, progress: {} };
+const context = { words: wordsData.words, chapter: 3, progress: {} };
 
 function card() {
   return {

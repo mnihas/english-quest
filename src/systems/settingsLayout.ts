@@ -5,17 +5,16 @@
  * ekranie, nic w nim nie nachodzi na siebie, a dolna krawędź okienka nie
  * zasłania napisu z wersją na dole ekranu głównego.
  */
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
+import {
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  rect,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from './layout';
 import { VERSION_BOTTOM_GAP, VERSION_HEIGHT } from './menuLayout';
 
-export interface SettingsInsets {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
-
-export const NO_SETTINGS_INSETS: SettingsInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export interface SettingsRowLayout {
   label: Rect;
@@ -36,16 +35,27 @@ export interface SettingsWindowLayout {
 const MARGIN = 12;
 const CONTROL_SIZE = 48;
 const PANEL_MAX_WIDTH = 620;
-const ROW_HEIGHT = 48;
-const ROW_GAP = 6;
-const ROW_COUNT = 6;
-const PAD = 16;
+const ROW_HEIGHT = 44;
+const ROW_GAP = 4;
+const ROW_COUNT = 7;
+const PAD = 14;
+
+/** Dzieli miejsce przełącznika na „ciszej”, poziom i „głośniej” (W-154). */
+export function splitStepper(toggle: Rect): { minus: Rect; value: Rect; plus: Rect } {
+  const side = 56;
+  const gap = 4;
+  return {
+    minus: rect(toggle.x, toggle.y, side, toggle.height),
+    value: rect(toggle.x + side + gap, toggle.y, toggle.width - 2 * (side + gap), toggle.height),
+    plus: rect(toggle.x + toggle.width - side, toggle.y, side, toggle.height),
+  };
+}
 
 /** Układa okienko ustawień. `insets` to marginesy bezpiecznego obszaru ekranu. */
 export function layoutSettingsWindow(
   width: number,
   height: number,
-  insets: SettingsInsets = NO_SETTINGS_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
 ): SettingsWindowLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));

@@ -3,13 +3,14 @@ import { layoutGameCard } from '../systems/gameCardLayout';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { placeTopLeftHitArea } from './hitArea';
+import { Padlock } from './padlock';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from './textStyles';
 
 const CARD_FILL = 0x1b1730;
 const PLAY_TEXT = '#241a2c';
 const CARD_BORDER = 0xffd166;
-const MEDAL_COLORS: Record<string, number> = {
+export const MEDAL_COLORS: Record<string, number> = {
   bronze: 0xcd7f32,
   silver: 0xc0c0c8,
   gold: 0xffd166,
@@ -48,6 +49,7 @@ export class GameCard {
   private height = 200;
   private pressed = false;
   private medal: GameCardMedal | null = null;
+  private readonly padlock: Padlock;
 
   constructor(scene: Phaser.Scene, private readonly config: GameCardConfig) {
     this.graphics = scene.add.graphics();
@@ -65,10 +67,12 @@ export class GameCard {
       .setOrigin(0.5, 0)
       .setPadding(2);
 
-    this.playLabel = crispText(scene, 0, 0, text('menu.play'), titleStyle(16, PLAY_TEXT, { align: 'center' }))
+    this.playLabel = crispText(scene, 0, 0, text(config.entry.playKey), titleStyle(16, PLAY_TEXT, { align: 'center' }))
       .setOrigin(0.5)
       .setPadding(2);
 
+    this.padlock = new Padlock(scene);
+    this.padlock.setVisible(false);
     this.root = scene.add.container(0, 0, [
       this.graphics,
       this.title,
@@ -77,6 +81,7 @@ export class GameCard {
       this.medalGraphics,
       this.medalLabel,
       this.playLabel,
+      this.padlock.root,
     ]);
     placeTopLeftHitArea(this.root, this.width, this.height);
     this.root.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -95,6 +100,12 @@ export class GameCard {
     });
   }
 
+  /** Palec przesuwa mapę, więc to dotknięcie nie wybiera gry (W-144). */
+  cancelPress(): void {
+    this.pressed = false;
+    this.root.setAlpha(1);
+  }
+
   setDepth(depth: number): void {
     this.root.setDepth(depth);
   }
@@ -108,10 +119,16 @@ export class GameCard {
     this.draw();
   }
 
-  /** Odświeża teksty po zmianie języka gry (W-93). */
-  refresh(detail: string, medal: GameCardMedal | null): void {
+  /** Kłódka, którą gracz właśnie otworzył, pęka na jego oczach (W-184). */
+  breakLock(onOpen: () => void): void {
+    this.padlock.breakOpen(onOpen);
+  }
+
+  /** Odświeża teksty po zmianie języka gry (W-93); zamknięta gra ma kłódkę i przycisk do lekcji. */
+  refresh(detail: string, medal: GameCardMedal | null, locked: boolean): void {
     this.title.setText(text(this.config.entry.titleKey));
-    this.playLabel.setText(text('menu.play'));
+    this.playLabel.setText(text(locked ? 'menu.learn' : this.config.entry.playKey));
+    this.padlock.setVisible(locked);
     this.detail.setText(detail);
     this.medal = medal;
     this.medalLabel.setText(medal?.label ?? '');
@@ -147,6 +164,7 @@ export class GameCard {
     );
 
     const { sign, play } = l;
+    this.padlock.setPosition(w / 2, Math.max(44, sign.y - 60));
     this.graphics.clear();
     this.graphics.fillStyle(0x000000, 0.28);
     this.graphics.fillRoundedRect(sign.x + 4, sign.y + 6, sign.width - 4, sign.height - 2, 12);

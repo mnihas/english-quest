@@ -6,35 +6,52 @@
  */
 
 import rawArenaArt from '../data/arenaArt.json';
+import rawBazaar from '../data/bazaar.json';
 import rawDeck from '../data/deck.json';
 import rawEffects from '../data/effects.json';
 import rawEnemies from '../data/enemies.json';
+import rawForge from '../data/forge.json';
+import rawForgeSentences from '../data/forgeSentences.json';
 import rawGames from '../data/games.json';
+import rawHarbour from '../data/harbour.json';
+import rawHarbourSentences from '../data/harbourSentences.json';
 import rawMine from '../data/mine.json';
 import rawMineRooms from '../data/mineRooms.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
-import rawWorkshopArt from '../data/workshopArt.json';
 import rawWorldTrees from '../data/worldTrees.json';
 import { parseArenaArt } from './arenaArt';
+import { parseBazaar, type BazaarData } from './bazaarData';
 import { parseEnemies } from './enemies';
 import { parseEffects } from './effects';
+import { parseForge, parseForgeSentences } from './forgeData';
+import {
+  parseHarbour,
+  parseHarbourSentences,
+  type HarbourData,
+  type HarbourSentence,
+  type HarbourSentencesData,
+} from './harbourData';
 import { parseMineRooms } from './mineArt';
 import type {
   ArenaArtData,
   DeckData,
   EffectsData,
   EnemiesData,
+  ForgeData,
+  ForgeSentence,
+  ForgeSentencesData,
   GameEntry,
   GamesData,
   MineData,
   MineRoomsData,
+  Sentence,
   SentencesData,
+  Word,
   WordsData,
   WorldTree,
   WorldTreeKind,
   WorldTreesData,
-  WorkshopArtData,
 } from './types';
 
 const WORDS_DATA = rawWords as unknown as WordsData;
@@ -53,17 +70,24 @@ export const DECK_DATA = rawDeck as unknown as DeckData;
 export const CARDS = DECK_DATA.cards;
 export const STARTING_DECK = DECK_DATA.startingDeck;
 
-/** Słowa do kart: rozdział 3; powtórki pilnuje difficulty.ts. */
-export const CARD_WORDS = WORDS_DATA.words.filter((word) => word.unit === 3);
+/** Wszystkie słówka gry — np. do warunku warsztatu (W-118). */
+export const ALL_WORDS: readonly Word[] = WORDS_DATA.words;
+
+/** Słówka jednego rozdziału (pasek krainy, medal, „Postępy”). */
+export function chapterWords(chapter: number): Word[] {
+  return ALL_WORDS.filter((word) => word.unit === chapter);
+}
+
+/** Słówka do gry: wybrany rozdział i wszystkie wcześniejsze (W-117). */
+export function wordsUpToChapter(chapter: number): Word[] {
+  return ALL_WORDS.filter((word) => word.unit <= chapter);
+}
 
 /** Liczby i progi kopalni z `mine.json` (W-94, W-95). */
 export const MINE_DATA = rawMine as unknown as MineData;
 
 /** Komory kopalni z `mineRooms.json`, sprawdzone przy starcie (W-108). */
 export const MINE_ROOMS = parseMineRooms(rawMineRooms as unknown as MineRoomsData);
-
-/** Rysunki ulepszeń warsztatu z `workshopArt.json` (W-111). */
-export const WORKSHOP_ART = rawWorkshopArt as unknown as WorkshopArtData;
 
 const WORLD_TREE_KINDS: ReadonlySet<string> = new Set([
   'tallGreen',
@@ -131,6 +155,8 @@ function parseGames(data: GamesData): GameEntry[] {
       titleKey: entry.titleKey,
       detailKey: entry.detailKey,
       icon: entry.icon,
+      playKey: typeof entry.playKey === 'string' ? entry.playKey : 'menu.play',
+      lock: entry.lock === 'first' || entry.lock === 'all' ? entry.lock : null,
     });
   }
   return games;
@@ -141,8 +167,34 @@ export const GAMES = parseGames(rawGames as unknown as GamesData);
 
 const SENTENCES_DATA = rawSentences as unknown as SentencesData;
 
-/** Słowa i zdania bieżącego rozdziału do kopalni. */
-export const MINE_WORDS = WORDS_DATA.words.filter((word) => word.unit === MINE_DATA.unit);
-export const MINE_SENTENCES = SENTENCES_DATA.sentences.filter(
-  (sentence) => sentence.unit === MINE_DATA.unit,
+/** Zdania z luką do kopalni: wybrany rozdział i wszystkie wcześniejsze (W-117). */
+export function sentencesUpToChapter(chapter: number): Sentence[] {
+  return SENTENCES_DATA.sentences.filter((sentence) => sentence.unit <= chapter);
+}
+
+/** Liczby kuźni z `forge.json`, sprawdzone przy starcie (W-101). */
+export const FORGE_DATA = parseForge(rawForge as unknown as ForgeData, CARDS);
+
+/** Zdania do kucia z `forgeSentences.json`, sprawdzone przy starcie (W-123). */
+export const FORGE_SENTENCES = parseForgeSentences(
+  rawForgeSentences as unknown as ForgeSentencesData,
+  ALL_WORDS,
 );
+
+/** Zdania do kucia: wybrany rozdział i wszystkie wcześniejsze. */
+export function forgeSentencesUpToChapter(chapter: number): ForgeSentence[] {
+  return FORGE_SENTENCES.filter((sentence) => sentence.unit <= chapter);
+}
+
+/** Ryby, hol, szopa i posiłki przystani z `harbour.json` (W-99). */
+export const HARBOUR_DATA = parseHarbour(rawHarbour as unknown as HarbourData);
+
+/** Zdania do łowienia w Głębinie z dwoma błędnymi tłumaczeniami. */
+export const HARBOUR_SENTENCES: readonly HarbourSentence[] = parseHarbourSentences(
+  rawHarbourSentences as unknown as HarbourSentencesData,
+  FORGE_SENTENCES,
+  HARBOUR_DATA.choices.deep,
+);
+
+/** Towary, klienci i liczby bazaru z `bazaar.json` (W-100). */
+export const BAZAAR_DATA = parseBazaar(rawBazaar as unknown as BazaarData, ALL_WORDS);
