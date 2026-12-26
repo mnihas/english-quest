@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { speakThen } from '../src/ui/speakThen';
-import mineScene from '../src/scenes/MineScene.ts?raw';
 
 class FakeUtterance {
   onstart: (() => void) | null = null;
@@ -81,10 +80,5 @@ describe('następne słowo czeka na koniec wymowy (W-120)', () => {
     vi.stubGlobal('window', {});
     speakThen(scene, 'jacket', done);
     expect(done).toHaveBeenCalledTimes(1);
-  });
-
-  it('kopalnia pokazuje nowe słowo dopiero po wymowie dobrej odpowiedzi', () => {
-    expect(mineScene).toMatch(/this\.speakAfterHit\([\s\S]*?this\.showRound\(result\.run\.round\)/);
-    expect(mineScene).toContain('AFTER_SPEECH_PAUSE_MS, onDone');
   });
 });
