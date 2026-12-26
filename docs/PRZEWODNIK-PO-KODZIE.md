@@ -188,7 +188,7 @@ Każdy plik to mała klasa albo funkcja, która dostaje scenę i rysuje jedną r
 `modalPanel.ts`, `questionModal.ts` (okienko pytania i wyboru „Uderz”/„Ryzykuj”),
 `exitConfirm.ts` (okienko wyjścia z walki), `enemyVoicePlayer.ts` (głosy wroga i dymek), `voiceFilePlayer.ts` (odtwarzanie nagrań głosów),
 `battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie,
-odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja gramatyki, w Szkole i w kopalni), `mineTutorial.ts` (samouczek kopalni
+odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja gramatyki, tylko w Szkole), `mineTutorial.ts` (samouczek kopalni
 „Jak grać?”), `sfxPlayer.ts`,
 `wordPairReveal.ts` (para słów po pudle), `speakThen.ts` (czytanie i czekanie na koniec wymowy), `mineUpgradeBadges.ts` (kupione ulepszenia w kopalni), `visitor.ts` i `visitorPeek.ts` (Czekuś, zasady w `systems/visitor.ts`, zdania w `data/visitor.json`; `visitorBubble.ts` to jego dymek, a `visitorLift.ts`, `visitorNap.ts`, `visitorScare.ts` i `forgeJokeView.ts` żarty W-179–W-182), `choicePanel.ts`, `gameCard.ts`,
 `icons.ts`, `cardIcons.ts`, `cardArtGraphics.ts` (ikony rysowane kodem),

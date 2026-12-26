@@ -35,7 +35,7 @@ import type { GameId, WordProgress, WordProgressMap } from './wordStages';
 
 /**
  * Wersja formatu zapisu. Podnosimy ją, gdy stary zapis trzeba przerobić. Nowe pole,
- * którego brak daje bezpieczną wartość (np. `demonstrativesSeen` albo `forge`), jej nie zmienia.
+ * którego brak daje bezpieczną wartość (np. `school` albo `forge`), jej nie zmienia.
  */
 export const SAVE_VERSION = 7;
 
@@ -59,8 +59,6 @@ export interface SaveData {
   tutorialSeen: boolean;
   /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
   mineTutorialSeen: boolean;
-  /** Czy gracz widział już lekcję this / that / these / those (W-122). */
-  demonstrativesSeen: boolean;
   /** Gwiazdki lekcji i pomyłki do powtórki w Szkole (W-155–W-157). */
   school: SchoolSave;
   /** Trwały postęp kopalni: ruda, warsztat i osobno każdy rozdział (W-95, W-118). */
@@ -101,7 +99,6 @@ export function createEmptySave(): SaveData {
     words: {},
     tutorialSeen: false,
     mineTutorialSeen: false,
-    demonstrativesSeen: false,
     school: createEmptySchoolSave(),
     mine: createEmptyMineSave(),
     forge: createEmptyForgeSave(FORGE_DATA),
@@ -297,7 +294,6 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     words: sanitizeWords(value.words, legacy),
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
-    demonstrativesSeen: value.demonstrativesSeen === true,
     school: sanitizeSchoolSave(value.school),
     // Pierwszy zapis po zmianie nie ma już stojaka, więc zwrot rudy jest raz (W-160).
     mine: { ...mine, ore: mine.ore + oldRackRefund(value.forge) },

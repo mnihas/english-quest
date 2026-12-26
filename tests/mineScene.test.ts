@@ -7,6 +7,7 @@ import { MINE_DATA } from '../src/systems/gameData';
 import { mineTutorialPageText } from '../src/systems/mineTutorial';
 import { createEmptySave, loadSave, writeSave, type SaveData } from '../src/systems/save';
 import { resetSettings } from '../src/systems/settings';
+import { DEMONSTRATIVES_LESSON } from '../src/systems/school';
 import { isMuted } from '../src/systems/sfx';
 import { text } from '../src/systems/texts';
 import { COLLAPSE_FALL_MS, HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/timing';
@@ -63,9 +64,9 @@ const WORKSHOP = text('mine.workshop.title');
 const AGAIN = text('mine.summary.again');
 const CRACKS = (n: number, max = 3): string => text('mine.cracks', { n, max });
 
-/** Zapis gracza, który zna już samouczek i lekcję. */
+/** Zapis gracza, który zna już samouczek. */
 function playerSave(change: Partial<SaveData> = {}): SaveData {
-  return { ...createEmptySave(), mineTutorialSeen: true, demonstrativesSeen: true, ...change };
+  return { ...createEmptySave(), mineTutorialSeen: true, ...change };
 }
 
 function mineSave(change: Partial<SaveData['mine']>, deepestLevel = 0): SaveData['mine'] {
@@ -480,7 +481,7 @@ describe('kopalnia: Czekuś (W-169)', () => {
   });
 });
 
-describe('kopalnia: samouczek i lekcja (W-106, W-122)', () => {
+describe('kopalnia: samouczek (W-106)', () => {
   it('przy pierwszej wyprawie otwiera się sam, a potem już nie', () => {
     const game = openMine(playerSave({ mineTutorialSeen: false }));
     game.advance(400);
@@ -521,22 +522,16 @@ describe('kopalnia: samouczek i lekcja (W-106, W-122)', () => {
     expect(game.sound.mute).toBe(true);
   });
 
-  it('pierwsze pytanie o this/that otwiera lekcję tylko raz', () => {
-    const save = playerSave({ demonstrativesSeen: false, mine: mineSave({}, 12) });
-    const game = openMine(save);
+  it('pytanie o this/that nie otwiera lekcji ze Szkoły, a pomyłka ją poleca (W-183)', () => {
+    const game = openMine(playerSave({ mine: mineSave({}, 12) }));
     game.advance(400);
     game.tap(text('mine.start.level', { n: 10 }));
     expect(game.run?.round?.demonstrative).not.toBeNull();
-    expect(game.shownTexts()).toContain(text('mine.lesson.skip'));
-    game.advance(400);
-    game.press(goodRock(game));
-    expect(game.run?.level).toBe(10);
-    game.tap(text('mine.lesson.skip'));
-    expect(loadSave().demonstrativesSeen).toBe(true);
     expect(game.shownTexts()).not.toContain(text('mine.lesson.skip'));
     game.advance(400);
-    hit(game);
-    expect(game.run?.level).toBe(11);
+    game.press(badRock(game));
+    expect(loadSave().school.misses).toEqual({ [DEMONSTRATIVES_LESSON]: 1 });
+    expect(game.shownTexts()).not.toContain(text('mine.lesson.skip'));
   });
 });
 

@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Lekcje gramatyki tylko w Szkole, żadna mini gra nie otwiera ich sama** (W-183, zmienia W-122). *Powód:* Michał:
+  lekcja this / that nagle przerwała kopalnię. Pytania zostają, a pomyłki nadal polecają lekcję w Szkole.
 - **Wróg ucieka przed Czekusiem, a w kuźni wychodzi jego karta** (W-181, W-182). *Powód:* Michał wybrał dwa ostatnie pomysły z listy.
   Ucieczka jest najwyżej raz na rundę i nigdy przy ostatnim wrogu, żeby gracz nie tracił zbyt wielu pytań.
 - **Czekuś jeździ windą i śpi na mapie** (W-179, W-180). *Powód:* Michał wybrał dwa następne pomysły z tej samej listy. W windzie
@@ -55,8 +57,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 - **„Dotknij, aby zacząć” wraca, ale jako napis na gotowej mapie** (W-158, zmienia W-109). *Powód:* Michał zgłosił,
   że muzyki nie słychać od początku, a przeglądarka wymaga dotknięcia.
 - **Szkoła na mapie z lekcjami gramatyki, wszystkie tematy otwarte od razu** (W-155–W-157). *Powód:* decyzja Michała
-  po projekcie: lekcji pod „Jak grać?” nie dało się znaleźć. Zmienia miejsce lekcji z W-122; w kopalni nadal
-  sama pokazuje się raz. Najpierw 4 lekcje, pozostałe 12 w kolejnych etapach.
+  po projekcie: lekcji pod „Jak grać?” nie dało się znaleźć. Zmienia miejsce lekcji z W-122.
+  Najpierw 4 lekcje, pozostałe 12 w kolejnych etapach.
 - **Lekcje dają gwiazdki, ale nie rudę ani monety** (W-156). *Powód:* nauka zasady nie ma być sposobem na zarobek;
   trzecia gwiazdka za powtórkę innego dnia zachęca do powrotu.
 - **Muzyka na razie tylko na ekranie głównym, z wyłącznikiem w ustawieniach** (W-153). *Powód:* decyzja Michała;
