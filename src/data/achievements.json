@@ -12,7 +12,7 @@
     {"id": "level20", "group": "mine", "icon": {"sheet": "dungeon", "frame": 89}, "goal": "mineLevel", "target": 20, "reward": 50},
     {"id": "level30", "group": "mine", "icon": {"sheet": "dungeon", "frame": 92}, "goal": "mineLevel", "target": 30, "reward": 50},
     {"id": "explorer", "group": "mine", "icon": {"sheet": "town", "frame": 117}, "goal": "mineSets", "target": 3, "reward": 25},
-    {"id": "workshop", "group": "mine", "icon": {"sheet": "town", "frame": 128}, "goal": "workshop", "target": 8, "reward": 50},
+    {"id": "workshop", "group": "mine", "icon": {"sheet": "town", "frame": 128}, "goal": "workshop", "target": 10, "reward": 50},
     {"id": "smith", "group": "forge", "icon": {"sheet": "dungeon", "frame": 117}, "goal": "forged", "target": 1, "reward": 10},
     {"id": "silver", "group": "forge", "icon": {"sheet": "dungeon", "frame": 74}, "goal": "silverCards", "target": 1, "reward": 25},
     {"id": "gold", "group": "forge", "icon": {"sheet": "town", "frame": 93}, "goal": "goldCards", "target": 1, "reward": 50},

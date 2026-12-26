@@ -216,3 +216,7 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 - [x] 2.96 Drobiazgi: usunięte nieużywane fragmenty, jedne marginesy telefonu, `gameFrame.ts`, `timing.ts`, `validate.ts`, aktualny przewodnik po kodzie. → W-173
 - [x] 2.97 Wspólna baza kuźni, przystani i bazaru; zapis odpowiedzi gracza w jednym miejscu dla pięciu gier: `MiniGameScene.ts`, `answers.ts`. → W-173
 - [x] 2.98 Kopalnia w mniejszych plikach (`mineLamp.ts`, `mineReveal.ts`, `ui/mineRock.ts`, `ui/mineCracks.ts`, `ui/mineLampBar.ts`, `ui/mine*Panel.ts`), testy działania zamiast testów szukających tekstu w kodzie: `tests/mineScene.test.ts`. → W-173
+
+## Lampa w kopalni
+
+- [x] 2.102 Dwa nowe poziomy lampy: `mine.json`, `workshopArt.json`, `workshopArt.ts`, `achievements.json`. → W-178

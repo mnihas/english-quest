@@ -258,7 +258,7 @@ Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 8
 ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
 
 **Warsztat (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
-i podporę (więcej pęknięć). Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
+i podporę (więcej pęknięć). Lampa ma 5 poziomów (W-178), kilof 3, podpora 2. Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
 Liczby kopalni po ulepszeniach liczy czysta funkcja `mineWithUpgrades` w `systems/workshop.ts`;
 z niej korzystają wyprawa, podpowiedź „Następna skała”, licznik i rysy pęknięć, lampa i samouczek.
 

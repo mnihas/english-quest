@@ -147,13 +147,15 @@ export interface WorkshopArtData {
   width: number;
   height: number;
   palette: Record<string, string>;
-  /** Kolory metalu `1` i `2` dla poziomów 0 (żelazo), 1 (brąz), 2 (srebro), 3 (złoto). */
+  /** Kolory metalu `1` i `2` dla poziomów 0 (żelazo), 1 (brąz), 2 (srebro), 3 (złoto), 4 (diament), 5 (rubin). */
   materials: Array<Record<'1' | '2', string>>;
   art: {
     pickaxe: string[];
     lamp: string[];
     support: string[];
   };
+  /** Osobny rysunek dla wybranych poziomów (W-178); bez wpisu zostaje rysunek z `art`. */
+  levelArt: Partial<Record<'pickaxe' | 'lamp' | 'support', Record<string, string[]>>>;
 }
 
 /** Trzy błędne odpowiedzi zdania, zawsze różne od poprawnej. */

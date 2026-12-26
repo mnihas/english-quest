@@ -1,7 +1,7 @@
 /**
  * Rysunki ulepszeń warsztatu (W-111) z `src/data/workshopArt.json`.
  * Każdy rysunek ma 16×16 dużych pikseli; znaki `1` i `2` to metal w kolorze
- * kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto), reszta z `palette`,
+ * kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto, 4 diament, 5 rubin), reszta z `palette`,
  * a `.` jest przezroczysty. Czysty TypeScript — da się testować w Vitest.
  */
 
@@ -27,11 +27,11 @@ export function workshopArtBuffer(
   materialLevel = 0,
   art: WorkshopArtData = WORKSHOP_ART,
 ): PixelBuffer {
-  const rows = art.art[name] ?? [];
   const width = Number.isFinite(art.width) ? Math.floor(art.width) : 16;
   const height = Number.isFinite(art.height) ? Math.floor(art.height) : 16;
   const buffer = new PixelBuffer(width, height);
   const level = Math.max(0, Math.min(art.materials.length - 1, Math.floor(materialLevel)));
+  const rows = art.levelArt[name]?.[String(level)] ?? art.art[name] ?? [];
   const material = art.materials[level] ?? { '1': '#000000', '2': '#000000' };
 
   for (let y = 0; y < rows.length && y < height; y += 1) {
