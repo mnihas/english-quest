@@ -11,6 +11,9 @@
    "words": [
     "dog",
     "black"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -23,7 +26,10 @@
    "words": [
     "hand"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "plural"
+   ]
   },
   {
    "id": "f-0-s-3",
@@ -35,6 +41,9 @@
    "words": [
     "bird",
     "tree"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -47,6 +56,10 @@
    "words": [
     "man",
     "house"
+   ],
+   "lessons": [
+    "plural",
+    "be"
    ]
   },
   {
@@ -59,6 +72,9 @@
    "words": [
     "horse",
     "leg"
+   ],
+   "lessons": [
+    "plural"
    ]
   },
   {
@@ -72,6 +88,9 @@
     "girl",
     "brown",
     "hair"
+   ],
+   "lessons": [
+    "plural"
    ]
   },
   {
@@ -87,6 +106,9 @@
    ],
    "alt": [
     "Please read this magazine."
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -99,6 +121,9 @@
    "words": [
     "snake",
     "green"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -110,6 +135,9 @@
    "extra": "not",
    "words": [
     "box"
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -122,6 +150,9 @@
    "words": [
     "cat",
     "white"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -136,6 +167,9 @@
    ],
    "alt": [
     "Please don't talk now."
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -148,6 +182,9 @@
    "words": [
     "fish",
     "orange"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -159,6 +196,9 @@
    "extra": "draws",
    "words": [
     "draw"
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -171,6 +211,9 @@
    "words": [
     "woman",
     "house"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -183,6 +226,9 @@
    "words": [
     "write",
     "magazine"
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -194,6 +240,10 @@
    "extra": "is",
    "words": [
     "boy"
+   ],
+   "lessons": [
+    "plural",
+    "be"
    ]
   },
   {
@@ -206,6 +256,9 @@
    "words": [
     "frog",
     "green"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -217,6 +270,9 @@
    "extra": "are",
    "words": [
     "bird"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -228,6 +284,9 @@
    "extra": "an",
    "words": [
     "rabbit"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -239,6 +298,9 @@
    "extra": "are",
    "words": [
     "mouse"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -250,6 +312,9 @@
    "extra": "are",
    "words": [
     "box"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -262,6 +327,9 @@
    "words": [
     "tree",
     "yellow"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -274,6 +342,9 @@
    "words": [
     "house",
     "grey"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -285,6 +356,9 @@
    "extra": "woman",
    "words": [
     "woman"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -297,7 +371,10 @@
    "words": [
     "eleven"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-1-s-2",
@@ -311,6 +388,9 @@
    ],
    "alt": [
     "Nowak is my surname."
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -322,6 +402,10 @@
    "extra": "a",
    "words": [
     "book"
+   ],
+   "lessons": [
+    "article",
+    "be"
    ]
   },
   {
@@ -331,7 +415,10 @@
    "en": "We are in the classroom.",
    "pl": "Jesteśmy w klasie.",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-1-s-5",
@@ -346,6 +433,10 @@
    ],
    "alt": [
     "A rabbit is my pet."
+   ],
+   "lessons": [
+    "article",
+    "be"
    ]
   },
   {
@@ -357,6 +448,10 @@
    "extra": "a",
    "words": [
     "inventor"
+   ],
+   "lessons": [
+    "article",
+    "be"
    ]
   },
   {
@@ -368,6 +463,10 @@
    "extra": "is",
    "words": [
     "school-trip"
+   ],
+   "lessons": [
+    "article",
+    "be"
    ]
   },
   {
@@ -380,6 +479,9 @@
    "words": [
     "pencil-case",
     "desk"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -392,7 +494,10 @@
    "words": [
     "twelve"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-1-n-2",
@@ -403,6 +508,9 @@
    "extra": "are",
    "words": [
     "pen"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -412,7 +520,10 @@
    "en": "He is not in the classroom.",
    "pl": "Nie ma go w klasie.",
    "extra": "are",
-   "words": []
+   "words": [],
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-1-n-4",
@@ -421,7 +532,10 @@
    "en": "We are not from Spain.",
    "pl": "Nie jesteśmy z Hiszpanii.",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-1-n-5",
@@ -432,6 +546,10 @@
    "extra": "an",
    "words": [
     "ruler"
+   ],
+   "lessons": [
+    "article",
+    "be"
    ]
   },
   {
@@ -444,6 +562,9 @@
    "words": [
     "book",
     "locker"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -456,6 +577,9 @@
    "words": [
     "schoolbag",
     "black"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -467,6 +591,9 @@
    "extra": "is",
    "words": [
     "notebook"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -478,6 +605,9 @@
    "extra": "are",
    "words": [
     "name"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -487,7 +617,10 @@
    "en": "How old are you?",
    "pl": "Ile masz lat?",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "questions"
+   ]
   },
   {
    "id": "f-1-q-3",
@@ -498,6 +631,9 @@
    "extra": "are",
    "words": [
     "surname"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -509,6 +645,9 @@
    "extra": "you",
    "words": [
     "pencil"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -520,6 +659,9 @@
    "extra": "are",
    "words": [
     "rubber"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -531,6 +673,9 @@
    "extra": "is",
    "words": [
     "board"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -542,6 +687,9 @@
    "extra": "you",
    "words": [
     "locker"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -553,6 +701,9 @@
    "extra": "does",
    "words": [
     "name"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -564,6 +715,9 @@
    "extra": "are",
    "words": [
     "shy"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -575,6 +729,9 @@
    "extra": "is",
    "words": [
     "argentina"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -588,7 +745,10 @@
     "clever",
     "girl"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-2-s-4",
@@ -603,6 +763,9 @@
    ],
    "alt": [
     "We are sporty and tall."
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -614,6 +777,9 @@
    "extra": "are",
    "words": [
     "the-uk"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -625,6 +791,9 @@
    "extra": "are",
    "words": [
     "funny"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -636,6 +805,9 @@
    "extra": "are",
    "words": [
     "noticeboard"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -652,7 +824,10 @@
    "alt": [
     "I am friendly but quiet."
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-2-n-1",
@@ -663,6 +838,9 @@
    "extra": "aren't",
    "words": [
     "sad"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -674,6 +852,9 @@
    "extra": "isn't",
    "words": [
     "germany"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -686,6 +867,9 @@
    "words": [
     "crayon",
     "box"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -697,6 +881,9 @@
    "extra": "aren't",
    "words": [
     "difficult"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -709,6 +896,9 @@
    "words": [
     "dog",
     "dangerous"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -720,6 +910,9 @@
    "extra": "isn't",
    "words": [
     "helpful"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -732,7 +925,10 @@
    "words": [
     "italy"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-2-n-8",
@@ -744,7 +940,10 @@
    "words": [
     "the-usa"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "be"
+   ]
   },
   {
    "id": "f-2-q-1",
@@ -755,6 +954,9 @@
    "extra": "is",
    "words": [
     "poland"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -766,6 +968,9 @@
    "extra": "are",
    "words": [
     "kind"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -775,7 +980,10 @@
    "en": "Where are they from?",
    "pl": "Skąd oni są?",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "questions"
+   ]
   },
   {
    "id": "f-2-q-4",
@@ -786,6 +994,9 @@
    "extra": "are",
    "words": [
     "sharpener"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -798,6 +1009,9 @@
    "words": [
     "tall",
     "boy"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -809,6 +1023,9 @@
    "extra": "is",
    "words": [
     "france"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -821,6 +1038,9 @@
    "words": [
     "road",
     "safe"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -832,6 +1052,9 @@
    "extra": "are",
    "words": [
     "lunch-box"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -843,6 +1066,10 @@
    "extra": "this",
    "words": [
     "trainers"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -854,6 +1081,10 @@
    "extra": "those",
    "words": [
     "jacket"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -865,6 +1096,10 @@
    "extra": "these",
    "words": [
     "umbrella"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -876,6 +1111,9 @@
    "extra": "that",
    "words": [
     "gloves"
+   ],
+   "lessons": [
+    "demonstratives"
    ]
   },
   {
@@ -887,6 +1125,9 @@
    "extra": "is",
    "words": [
     "bike"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -899,6 +1140,9 @@
    "words": [
     "phone",
     "bag"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -912,7 +1156,10 @@
     "dress",
     "red"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "possession"
+   ]
   },
   {
    "id": "f-3-s-8",
@@ -924,6 +1171,9 @@
    "words": [
     "key",
     "desk"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -935,6 +1185,10 @@
    "extra": "these",
    "words": [
     "scarf"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -946,6 +1200,10 @@
    "extra": "that",
    "words": [
     "socks"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -958,6 +1216,9 @@
    "words": [
     "jeans",
     "blue"
+   ],
+   "lessons": [
+    "demonstratives"
    ]
   },
   {
@@ -969,6 +1230,10 @@
    "extra": "those",
    "words": [
     "watch"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -980,6 +1245,9 @@
    "extra": "we",
    "words": [
     "computer"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -991,6 +1259,9 @@
    "extra": "he",
    "words": [
     "shoes"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -1003,6 +1274,9 @@
    "words": [
     "wallet",
     "bag"
+   ],
+   "lessons": [
+    "be"
    ]
   },
   {
@@ -1015,6 +1289,9 @@
    "words": [
     "headphones",
     "black"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -1026,6 +1303,10 @@
    "extra": "who",
    "words": [
     "bag"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -1037,6 +1318,10 @@
    "extra": "this",
    "words": [
     "shorts"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -1048,6 +1333,9 @@
    "extra": "these",
    "words": [
     "t-shirt"
+   ],
+   "lessons": [
+    "demonstratives"
    ]
   },
   {
@@ -1059,6 +1347,10 @@
    "extra": "that",
    "words": [
     "shoes"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -1070,6 +1362,10 @@
    "extra": "he",
    "words": [
     "skateboard"
+   ],
+   "lessons": [
+    "possession",
+    "demonstratives"
    ]
   },
   {
@@ -1079,7 +1375,10 @@
    "en": "What are these?",
    "pl": "Co to jest?",
    "extra": "this",
-   "words": []
+   "words": [],
+   "lessons": [
+    "demonstratives"
+   ]
   },
   {
    "id": "f-3-q-7",
@@ -1090,6 +1389,9 @@
    "extra": "that",
    "words": [
     "jeans"
+   ],
+   "lessons": [
+    "demonstratives"
    ]
   },
   {
@@ -1101,6 +1403,9 @@
    "extra": "she",
    "words": [
     "camera"
+   ],
+   "lessons": [
+    "possession"
    ]
   },
   {
@@ -1113,7 +1418,10 @@
    "words": [
     "cousin"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "haveGot"
+   ]
   },
   {
    "id": "f-4-s-2",
@@ -1125,6 +1433,9 @@
    "words": [
     "aunt",
     "curly-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1134,7 +1445,10 @@
    "en": "We have got a big family.",
    "pl": "Mamy dużą rodzinę.",
    "extra": "has",
-   "words": []
+   "words": [],
+   "lessons": [
+    "haveGot"
+   ]
   },
   {
    "id": "f-4-s-4",
@@ -1146,6 +1460,9 @@
    "words": [
     "king",
     "castle"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1158,6 +1475,9 @@
    "words": [
     "uncle",
     "children"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1169,6 +1489,9 @@
    "extra": "has",
    "words": [
     "fair-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1181,6 +1504,9 @@
    "words": [
     "princess",
     "long-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1193,6 +1519,9 @@
    "words": [
     "grandfather",
     "grey-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1205,7 +1534,10 @@
    "words": [
     "sister"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "haveGot"
+   ]
   },
   {
    "id": "f-4-n-2",
@@ -1216,6 +1548,9 @@
    "extra": "haven't",
    "words": [
     "red-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1228,6 +1563,9 @@
    "words": [
     "prince",
     "crown"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1239,6 +1577,9 @@
    "extra": "hasn't",
    "words": [
     "castle"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1251,6 +1592,9 @@
    "words": [
     "cousin",
     "dog"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1262,6 +1606,9 @@
    "extra": "hasn't",
    "words": [
     "children"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1274,6 +1621,9 @@
    "words": [
     "scarecrow",
     "brain"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1285,6 +1635,9 @@
    "extra": "hasn't",
    "words": [
     "straight-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1296,6 +1649,9 @@
    "extra": "has",
    "words": [
     "brother"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1307,6 +1663,9 @@
    "extra": "have",
    "words": [
     "wavy-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1316,7 +1675,10 @@
    "en": "What have you got?",
    "pl": "Co masz?",
    "extra": "has",
-   "words": []
+   "words": [],
+   "lessons": [
+    "haveGot"
+   ]
   },
   {
    "id": "f-4-q-4",
@@ -1328,6 +1690,9 @@
    "words": [
     "uncle",
     "wife"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1339,6 +1704,9 @@
    "extra": "has",
    "words": [
     "grandmother"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1351,6 +1719,9 @@
    "words": [
     "queen",
     "crown"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1362,6 +1733,9 @@
    "extra": "have",
    "words": [
     "cousin"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1374,6 +1748,9 @@
    "words": [
     "father",
     "short-hair"
+   ],
+   "lessons": [
+    "haveGot"
    ]
   },
   {
@@ -1387,7 +1764,10 @@
     "swim",
     "well"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "can"
+   ]
   },
   {
    "id": "f-5-s-2",
@@ -1398,6 +1778,9 @@
    "extra": "plays",
    "words": [
     "play-the-piano"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1409,6 +1792,9 @@
    "extra": "runs",
    "words": [
     "fast"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1420,6 +1806,9 @@
    "extra": "speaks",
    "words": [
     "speak-english"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1431,6 +1820,9 @@
    "extra": "tells",
    "words": [
     "tell-jokes"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1442,6 +1834,9 @@
    "extra": "flies",
    "words": [
     "fly"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1453,6 +1848,9 @@
    "extra": "climbs",
    "words": [
     "climb-trees"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1465,6 +1863,9 @@
    "words": [
     "cook",
     "well"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1477,7 +1878,10 @@
    "words": [
     "play-chess"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "can"
+   ]
   },
   {
    "id": "f-5-n-2",
@@ -1488,6 +1892,9 @@
    "extra": "drives",
    "words": [
     "drive-a-car"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1500,6 +1907,9 @@
    "words": [
     "ski",
     "fast"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1512,6 +1922,9 @@
    "words": [
     "sing",
     "loudly"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1523,6 +1936,9 @@
    "extra": "reads",
    "words": [
     "read-music"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1534,6 +1950,9 @@
    "extra": "whistles",
    "words": [
     "whistle"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1546,6 +1965,9 @@
    "words": [
     "throw",
     "ball"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1557,6 +1979,9 @@
    "extra": "swims",
    "words": [
     "swim"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1568,6 +1993,9 @@
    "extra": "rides",
    "words": [
     "ride-a-bike"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1577,7 +2005,10 @@
    "en": "What can he do?",
    "pl": "Co on umie robić?",
    "extra": "does",
-   "words": []
+   "words": [],
+   "lessons": [
+    "can"
+   ]
   },
   {
    "id": "f-5-q-3",
@@ -1589,6 +2020,9 @@
    "words": [
     "paint",
     "well"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1600,6 +2034,9 @@
    "extra": "does",
    "words": [
     "do-tricks"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1611,6 +2048,9 @@
    "extra": "do",
    "words": [
     "ice-skate"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1623,6 +2063,9 @@
    "words": [
     "swim",
     "fast"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1634,6 +2077,9 @@
    "extra": "sings",
    "words": [
     "sing"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1645,6 +2091,9 @@
    "extra": "plays",
    "words": [
     "play-chess"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1657,6 +2106,10 @@
    "words": [
     "cheese",
     "pizza"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1668,6 +2121,9 @@
    "extra": "is",
    "words": [
     "potato"
+   ],
+   "lessons": [
+    "thereIs"
    ]
   },
   {
@@ -1679,6 +2135,10 @@
    "extra": "are",
    "words": [
     "rice"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1691,6 +2151,10 @@
    "words": [
     "grapes",
     "box"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1702,6 +2166,9 @@
    "extra": "a",
    "words": [
     "onion"
+   ],
+   "lessons": [
+    "thereIs"
    ]
   },
   {
@@ -1718,7 +2185,10 @@
    "alt": [
     "I like jam and bread."
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "doDoes"
+   ]
   },
   {
    "id": "f-6-s-7",
@@ -1729,6 +2199,10 @@
    "extra": "is",
    "words": [
     "carrot"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1741,6 +2215,10 @@
    "words": [
     "sauce",
     "pasta"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1752,6 +2230,10 @@
    "extra": "aren't",
    "words": [
     "bread"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1763,6 +2245,10 @@
    "extra": "isn't",
    "words": [
     "strawberry"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1774,6 +2260,10 @@
    "extra": "aren't",
    "words": [
     "ham"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1786,6 +2276,10 @@
    "words": [
     "mushroom",
     "pizza"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1797,6 +2291,9 @@
    "extra": "aren't",
    "words": [
     "lemon"
+   ],
+   "lessons": [
+    "thereIs"
    ]
   },
   {
@@ -1808,6 +2305,10 @@
    "extra": "isn't",
    "words": [
     "tomato"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1820,7 +2321,10 @@
    "words": [
     "cabbage"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "doDoes"
+   ]
   },
   {
    "id": "f-6-n-8",
@@ -1832,6 +2336,10 @@
    "words": [
     "meat",
     "sauce"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1843,6 +2351,10 @@
    "extra": "are",
    "words": [
     "ice-cream"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1854,6 +2366,10 @@
    "extra": "is",
    "words": [
     "biscuit"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1868,6 +2384,9 @@
    ],
    "alt": [
     "Please can I have a sausage?"
+   ],
+   "lessons": [
+    "can"
    ]
   },
   {
@@ -1879,6 +2398,9 @@
    "extra": "are",
    "words": [
     "pineapple"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -1891,6 +2413,10 @@
    "words": [
     "cucumber",
     "box"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1902,6 +2428,10 @@
    "extra": "are",
    "words": [
     "chicken"
+   ],
+   "lessons": [
+    "thereIs",
+    "someAny"
    ]
   },
   {
@@ -1913,6 +2443,9 @@
    "extra": "does",
    "words": [
     "bacon"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -1924,6 +2457,9 @@
    "extra": "are",
    "words": [
     "cake"
+   ],
+   "lessons": [
+    "thereIs"
    ]
   },
   {
@@ -1940,7 +2476,10 @@
    "alt": [
     "At seven o'clock I get up."
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "time"
+   ]
   },
   {
    "id": "f-7-s-2",
@@ -1955,6 +2494,10 @@
    ],
    "alt": [
     "In the evening she watches TV."
+   ],
+   "lessons": [
+    "time",
+    "heShe"
    ]
   },
   {
@@ -1970,6 +2513,9 @@
    ],
    "alt": [
     "On Friday we play volleyball."
+   ],
+   "lessons": [
+    "time"
    ]
   },
   {
@@ -1985,6 +2531,10 @@
    ],
    "alt": [
     "In the morning he takes photos."
+   ],
+   "lessons": [
+    "time",
+    "heShe"
    ]
   },
   {
@@ -2000,6 +2550,9 @@
    ],
    "alt": [
     "At three they go home."
+   ],
+   "lessons": [
+    "time"
    ]
   },
   {
@@ -2015,6 +2568,10 @@
    ],
    "alt": [
     "At night my brother has a shower."
+   ],
+   "lessons": [
+    "time",
+    "heShe"
    ]
   },
   {
@@ -2030,7 +2587,10 @@
    "alt": [
     "Every day I brush my teeth."
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "doDoes"
+   ]
   },
   {
    "id": "f-7-s-8",
@@ -2042,6 +2602,9 @@
    "words": [
     "astronaut",
     "space"
+   ],
+   "lessons": [
+    "heShe"
    ]
   },
   {
@@ -2058,7 +2621,11 @@
    "alt": [
     "On Monday I don't go out."
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "doDoes",
+    "time"
+   ]
   },
   {
    "id": "f-7-n-2",
@@ -2069,6 +2636,9 @@
    "extra": "don't",
    "words": [
     "watch-tv"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2083,6 +2653,9 @@
    ],
    "alt": [
     "At school we don't have lunch."
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2094,6 +2667,9 @@
    "extra": "don't",
    "words": [
     "download-music"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2108,6 +2684,10 @@
    ],
    "alt": [
     "At six they don't get up."
+   ],
+   "lessons": [
+    "doDoes",
+    "time"
    ]
   },
   {
@@ -2119,6 +2699,9 @@
    "extra": "don't",
    "words": [
     "post-comments"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2130,6 +2713,9 @@
    "extra": "doesn't",
    "words": [
     "do-exercise"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2142,7 +2728,10 @@
    "words": [
     "office"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "doDoes"
+   ]
   },
   {
    "id": "f-7-q-1",
@@ -2153,6 +2742,9 @@
    "extra": "does",
    "words": [
     "play-volleyball"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2164,6 +2756,9 @@
    "extra": "goes",
    "words": [
     "go-to-school"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2175,6 +2770,9 @@
    "extra": "does",
    "words": [
     "have-dinner"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2186,6 +2784,9 @@
    "extra": "takes",
    "words": [
     "take-photos"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2195,7 +2796,10 @@
    "en": "What time is it?",
    "pl": "Która jest godzina?",
    "extra": "are",
-   "words": []
+   "words": [],
+   "lessons": [
+    "questions"
+   ]
   },
   {
    "id": "f-7-q-6",
@@ -2206,6 +2810,9 @@
    "extra": "does",
    "words": [
     "tent"
+   ],
+   "lessons": [
+    "doDoes"
    ]
   },
   {
@@ -2220,6 +2827,10 @@
    ],
    "alt": [
     "On Sunday what does he do?"
+   ],
+   "lessons": [
+    "doDoes",
+    "time"
    ]
   },
   {
@@ -2231,6 +2842,10 @@
    "extra": "goes",
    "words": [
     "go-to-bed"
+   ],
+   "lessons": [
+    "doDoes",
+    "time"
    ]
   },
   {
@@ -2244,7 +2859,10 @@
     "look-for",
     "museum"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-s-2",
@@ -2258,6 +2876,9 @@
    ],
    "alt": [
     "Now they are buying tickets."
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2269,6 +2890,9 @@
    "extra": "visits",
    "words": [
     "visit-a-castle"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2280,6 +2904,9 @@
    "extra": "is",
    "words": [
     "bus-stop"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2291,6 +2918,9 @@
    "extra": "are",
    "words": [
     "fight-a-dinosaur"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2303,7 +2933,10 @@
    "words": [
     "text"
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-s-7",
@@ -2318,6 +2951,9 @@
    ],
    "alt": [
     "At the cinema turn left."
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -2329,6 +2965,9 @@
    "extra": "is",
    "words": [
     "win-prizes"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2342,7 +2981,10 @@
    "alt": [
     "Now I am not sleeping."
    ],
-   "properStart": true
+   "properStart": true,
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-n-2",
@@ -2351,7 +2993,10 @@
    "en": "She isn't reading a book.",
    "pl": "Ona nie czyta książki.",
    "extra": "doesn't",
-   "words": []
+   "words": [],
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-n-3",
@@ -2362,6 +3007,9 @@
    "extra": "don't",
    "words": [
     "cinema"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2374,6 +3022,9 @@
    "words": [
     "look-for",
     "find-treasure"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2385,6 +3036,9 @@
    "extra": "aren't",
    "words": [
     "buy-tickets"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2400,6 +3054,9 @@
    ],
    "alt": [
     "At the supermarket don't turn right!"
+   ],
+   "lessons": [
+    "imperative"
    ]
   },
   {
@@ -2411,6 +3068,9 @@
    "extra": "aren't",
    "words": [
     "stop"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2420,7 +3080,10 @@
    "en": "My friends aren't dancing.",
    "pl": "Moi przyjaciele nie tańczą.",
    "extra": "isn't",
-   "words": []
+   "words": [],
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-q-1",
@@ -2429,7 +3092,10 @@
    "en": "What are you doing?",
    "pl": "Co robisz?",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-q-2",
@@ -2440,6 +3106,9 @@
    "extra": "goes",
    "words": [
     "school"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2449,7 +3118,10 @@
    "en": "Where are they going?",
    "pl": "Dokąd oni idą?",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-q-4",
@@ -2461,6 +3133,9 @@
    "words": [
     "look-for",
     "cafe"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2472,6 +3147,9 @@
    "extra": "are",
    "words": [
     "dive-into-a-lake"
+   ],
+   "lessons": [
+    "continuous"
    ]
   },
   {
@@ -2483,6 +3161,9 @@
    "extra": "are",
    "words": [
     "train-station"
+   ],
+   "lessons": [
+    "questions"
    ]
   },
   {
@@ -2492,7 +3173,10 @@
    "en": "What is Tom buying?",
    "pl": "Co Tom kupuje?",
    "extra": "buys",
-   "words": []
+   "words": [],
+   "lessons": [
+    "continuous"
+   ]
   },
   {
    "id": "f-8-q-8",
@@ -2501,7 +3185,10 @@
    "en": "Are they having fun?",
    "pl": "Czy oni dobrze się bawią?",
    "extra": "is",
-   "words": []
+   "words": [],
+   "lessons": [
+    "continuous"
+   ]
   }
  ]
 }

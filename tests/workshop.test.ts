@@ -174,6 +174,7 @@ describe('wyprawa z ulepszeniami (W-111)', () => {
       chapter: 3,
     words: MINE_WORDS,
       sentences: MINE_SENTENCES,
+      demonstratives: true,
       progress: {},
       rng: createRng(31),
     };

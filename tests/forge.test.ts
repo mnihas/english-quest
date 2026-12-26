@@ -40,6 +40,7 @@ const sample = (extra: Partial<ForgeSentence> = {}): ForgeSentence => ({
   form: 'statement',
   en: 'My pet is a rabbit.',
   pl: 'Moje zwierzę to królik.',
+  lessons: ['be'],
   extra: 'an',
   words: [],
   ...extra,
@@ -92,6 +93,7 @@ describe('dane kuźni (W-123, W-125)', () => {
     const parse = (item: ForgeSentence): unknown =>
       parseForgeSentences({ version: 1, sentences: [item] }, ALL_WORDS);
     expect(() => parse(sample())).not.toThrow();
+    expect(() => parse(sample({ lessons: ['nieznana'] }))).toThrow(RangeError);
     expect(() => parse(sample({ extra: 'pet' }))).toThrow(RangeError);
     expect(() => parse(sample({ alt: ['A rabbit is my dog.'] }))).toThrow(RangeError);
     expect(() => parse(sample({ words: ['nie-ma'] }))).toThrow(RangeError);

@@ -229,6 +229,7 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 - [x] 2.106 Klucze do mini gier: `gameKeys.ts`, `padlock.ts`, `MenuScene.ts`, `SchoolScene.ts`, `games.json`. → W-184
 - [x] 2.107 Podwójna nagroda w pierwszej grze: `gameKeys.ts`, `keyBonusToast.ts`, sceny czterech gier. → W-185
 - [x] 2.108 Zapowiedź przed lekcją z mapy i samo „Gotowe” po zdobyciu klucza: `MenuScene.ts`, `exitConfirm.ts`, `grammarLesson.ts`, `padlock.ts`. → W-186
+- [x] 2.110 Pytania tylko z gramatyki ukończonych lekcji: `school.ts`, `mine.ts`, `harbour.ts`, `gameKeys.ts`, `forgeSentences.json`, `games.json`. → W-188
 
 ## Poprawki interfejsu
 

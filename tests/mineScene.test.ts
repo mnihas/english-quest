@@ -7,7 +7,7 @@ import { MINE_DATA } from '../src/systems/gameData';
 import { mineTutorialPageText } from '../src/systems/mineTutorial';
 import { createEmptySave, loadSave, writeSave, type SaveData } from '../src/systems/save';
 import { resetSettings } from '../src/systems/settings';
-import { DEMONSTRATIVES_LESSON } from '../src/systems/school';
+import { DEMONSTRATIVES_LESSON, createEmptySchoolSave, finishLesson } from '../src/systems/school';
 import { isMuted } from '../src/systems/sfx';
 import { text } from '../src/systems/texts';
 import { COLLAPSE_FALL_MS, HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/timing';
@@ -576,7 +576,14 @@ describe('kopalnia: samouczek (W-106)', () => {
   });
 
   it('pytanie o this/that nie otwiera lekcji ze Szkoły, a pomyłka ją poleca (W-183)', () => {
-    const game = openMine(playerSave({ mine: mineSave({}, 12) }));
+    const mine = mineSave({}, 12);
+    const school = finishLesson(createEmptySchoolSave(), DEMONSTRATIVES_LESSON, false, '2026-12-26');
+    // Bez ukończonej lekcji nie ma pytań o this/that (W-188).
+    const before = openMine(playerSave({ mine }));
+    before.advance(400);
+    before.tap(text('mine.start.level', { n: 10 }));
+    expect(before.run?.round?.demonstrative).toBeNull();
+    const game = openMine(playerSave({ mine, school }));
     game.advance(400);
     game.tap(text('mine.start.level', { n: 10 }));
     expect(game.run?.round?.demonstrative).not.toBeNull();

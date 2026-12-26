@@ -634,6 +634,7 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Tytuł „Wordholm” na pasku górnym i nowa ikona gry | nowa nazwa gry (W-166) |
 | 2026-12-25 | Tytuł „WordHill” zamiast „Wordholm”, ikona bez zmian | lepiej brzmi (W-166) |
 | 2026-12-25 | Lekcje gramatyki czekają na „Dalej” w każdej scence i po dobrej odpowiedzi | samoczynna zmiana ekranów była za szybka (W-156) |
+| 2026-12-26 | Głębina ma podpis „zdania i słowa”; „Daje klucz” także przy lekcjach z innych zestawów | gra pyta tylko o gramatykę z ukończonych lekcji (W-188) |
 | 2026-12-26 | Okienko „Potrzebny klucz” przed lekcją z mapy; po zdobyciu klucza samo „Gotowe” na środku | lekcja nie zaczyna się bez zapowiedzi (W-186) |
 | 2026-12-26 | Kłódki na zamkniętych grach, które pękają po lekcji; w Szkole „Daje klucz”; pasek „Pierwsza gra z kluczem” | lekcje otwierają mini gry (W-184, W-185) |
 | 2026-12-26 | Lekcja this / that nie otwiera się już w kopalni | niespodziewanie przerywała wyprawę (W-183) |

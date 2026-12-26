@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAMES } from '../systems/gameData';
-import { addKeyBonuses, openedGames } from '../systems/gameKeys';
+import { CHAPTERS } from '../systems/chapters';
+import { addKeyBonuses, givesKey, openedGames } from '../systems/gameKeys';
 import { localizedText } from '../systems/i18n';
 import type { Rect } from '../systems/layout';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
@@ -105,11 +106,16 @@ export class SchoolScene extends Phaser.Scene {
 
   private finish(id: string, clean: boolean): { stars: Stars; opened: string[] } {
     const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
-    const { unit } = findLesson(id);
-    const opened = openedGames(this.save.school, school, id);
-    const keyBonuses = addKeyBonuses(this.save.keyBonuses, unit, opened);
+    const chapter = getChapter();
+    // Lekcja może otworzyć grę także w innym zestawie: premia czeka tam na gracza.
+    const keyBonuses = CHAPTERS.reduce(
+      (bonuses, item) =>
+        addKeyBonuses(bonuses, item, openedGames(this.save.school, school, item)),
+      this.save.keyBonuses,
+    );
+    const opened = openedGames(this.save.school, school, chapter);
     this.save = { ...this.save, school, keyBonuses };
-    if (unit === getChapter()) rememberOpened(this, opened);
+    rememberOpened(this, opened);
     writeSave(this.save);
     playSfx(this, 'stars');
     this.lessonDone = true;
@@ -185,9 +191,9 @@ export class SchoolScene extends Phaser.Scene {
       const color = index < stars ? STAR_ON : STAR_OFF;
       sketch.add(this.add.star(x + 22 + index * 26, footY, 5, 5, 11, color));
     }
-    const givesKey = stars === 0 && lesson.unit === getChapter();
-    if (recommended || givesKey) {
-      const label = text(givesKey ? 'school.key' : 'school.recommended');
+    const key = givesKey(this.save.school, getChapter(), lesson.id);
+    if (recommended || key) {
+      const label = text(key ? 'school.key' : 'school.recommended');
       sketch.text(x + 100, footY - 12, width - 112, 24, label, {
         size: 21,
         color: '#ffd166',

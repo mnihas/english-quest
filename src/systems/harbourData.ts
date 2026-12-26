@@ -76,6 +76,8 @@ export interface HarbourSentence {
   readonly en: string;
   readonly pl: string;
   readonly words: readonly string[];
+  /** Lekcje Szkoły o gramatyce tego zdania (W-188). */
+  readonly lessons: readonly string[];
   readonly wrong: readonly string[];
 }
 
@@ -129,6 +131,6 @@ export function parseHarbourSentences(
     if (new Set([base.pl, ...wrong]).size !== choices || wrong.length !== choices - 1) {
       throw new RangeError(`${label}: zła liczba różnych tłumaczeń`);
     }
-    return { id, unit: base.unit, en: base.en, pl: base.pl, words: base.words, wrong };
+    return { id, unit: base.unit, en: base.en, pl: base.pl, words: base.words, lessons: base.lessons, wrong };
   });
 }

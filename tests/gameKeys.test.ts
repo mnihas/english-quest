@@ -29,14 +29,14 @@ describe('klucze do mini gier (W-184)', () => {
   it('pierwsza lekcja otwiera kopalnię i przystań, komplet kuźnię i bazar', () => {
     // Zestaw 3 ma dwie lekcje; działa też, gdy gracz zacznie od drugiej.
     const one = learn(EMPTY, 'possession');
-    expect(openedGames(EMPTY, one, 'possession')).toEqual(['mine', 'harbour']);
+    expect(openedGames(EMPTY, one, 3)).toEqual(['mine', 'harbour']);
     expect(lockedIds(one, 3)).toEqual(['forge', 'bazaar']);
     const forge = GAMES.find((game) => game.id === 'forge')!;
     expect(gameLock(forge, one, 3)).toMatchObject({ lesson: { id: 'demonstratives' }, n: 1, total: 2 });
     const both = learn(one, 'demonstratives');
-    expect(openedGames(one, both, 'demonstratives')).toEqual(['forge', 'bazaar']);
+    expect(openedGames(one, both, 3)).toEqual(['forge', 'bazaar']);
     expect(lockedIds(both, 3)).toEqual([]);
-    expect(openedGames(both, learn(both, 'demonstratives'), 'demonstratives')).toEqual([]);
+    expect(openedGames(both, learn(both, 'demonstratives'), 3)).toEqual([]);
   });
 
   it('w zestawie z jedną lekcją otwiera ona wszystko, a inne zestawy zostają zamknięte', () => {
