@@ -29,20 +29,10 @@ import type {
   MineSaveState,
   MineSettlement,
 } from '../systems/mine';
-import {
-  layoutMine,
-  layoutMineStart,
-  layoutMineSummary,
-  crackMarks,
-  fallingStoneX,
-  truncateWordList,
-  type MineLayout,
-  type MineSummaryLayout,
-} from '../systems/mineLayout';
+import { layoutMine, crackMarks, type MineLayout } from '../systems/mineLayout';
 import { mineSummaryLines } from '../systems/mineSummary';
 import {
   AFTER_SPEECH_PAUSE_MS,
-  COLLAPSE_FALL_MS,
   HIT_FOLLOWUP_MS,
   HIT_SPEECH_DELAY_MS,
   NEW_ROUND_INPUT_DELAY_MS,
@@ -52,7 +42,6 @@ import {
 } from '../systems/timing';
 import { awardAchievements } from '../systems/achievements';
 import { recordAnswers } from '../systems/answers';
-import { AchievementBanner, BANNER_HEIGHT } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
@@ -87,190 +76,41 @@ import {
 } from '../systems/workshop';
 import { HERO_TEXTURE } from '../systems/assets';
 import { mineBiome } from '../systems/mineArt';
+import { burnLamp, lightLamp } from '../systems/mineLamp';
+import type { MineLamp } from '../systems/mineLamp';
+import { answerSpeech, revealContent, wordPairs } from '../systems/mineReveal';
 import { spawnFloatingText } from '../ui/floatingText';
-import { ART_SCALE } from '../systems/pixelBuffer';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
-import { MineBackdrop, rockTexture } from '../ui/mineBackdrop';
+import { MineBackdrop } from '../ui/mineBackdrop';
 import { GrammarLesson } from '../ui/grammarLesson';
 import { MineTutorial } from '../ui/mineTutorial';
 import { MineWorkshop } from '../ui/mineWorkshop';
 import { MineUpgradeBadges } from '../ui/mineUpgradeBadges';
-import { ModalPanel } from '../ui/modalPanel';
 import { PixelButton } from '../ui/pixelButton';
-import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
-import { placeTopLeftHitArea } from '../ui/hitArea';
+import { FallingStones, drawCracks } from '../ui/mineCracks';
+import { drawLampBar } from '../ui/mineLampBar';
+import { MineRevealPanel } from '../ui/mineRevealPanel';
+import { RockView } from '../ui/mineRock';
+import { MineStartPanel } from '../ui/mineStartPanel';
+import { MineSummaryPanel } from '../ui/mineSummaryPanel';
+import { placeButton } from '../ui/panelParts';
 import { playSfx } from '../ui/sfxPlayer';
 import { speakThen } from '../ui/speakThen';
 import { crispText, updateTextResolution } from '../ui/textResolution';
-import {
-  TEXT_COLORS,
-  bodySize,
-  bodyStyle,
-  fitBodySize,
-  fitListSize,
-  titleSize,
-  titleStyle,
-} from '../ui/textStyles';
+import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
 const BACKGROUND = 0x14121f;
-const ROCK_ACTIVE_BORDER = 0xffd166;
-const ROCK_SOLVED_BORDER = 0x8ef0b0;
-const STONE_COLORS = [0x7b8496, 0x5c6475, 0x969fb0, 0x4a5263];
 const HERO_SCALE = 7;
-const LAMP_WARN_MS = 3000;
-
-/** Jedna skała na ekranie kopalni: bryła z kruszcem i ciemna tabliczka z napisem (W-105). */
-class RockView {
-  readonly root: Phaser.GameObjects.Container;
-
-  private readonly stone: Phaser.GameObjects.Image;
-  private readonly panel: Phaser.GameObjects.Graphics;
-  private readonly label: Phaser.GameObjects.Text;
-  private width = 150;
-  private height = 110;
-  private enabled = true;
-  private available = true;
-  private pressed = false;
-  private level = 1;
-  private golden = false;
-  private solved = false;
-
-  constructor(
-    private readonly scene: Phaser.Scene,
-    private readonly variant: number,
-    private readonly onClick: () => void,
-  ) {
-    this.stone = scene.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setScale(ART_SCALE);
-    this.panel = scene.add.graphics();
-    this.label = crispText(scene, 0, 0, '', bodyStyle(26, TEXT_COLORS.body, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0.5)
-      .setPadding(2);
-    this.root = scene.add.container(0, 0, [this.stone, this.panel, this.label]);
-    placeTopLeftHitArea(this.root, this.width, this.height);
-    this.root.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      if (!this.enabled || !this.available) return;
-      this.pressed = true;
-      this.draw();
-    });
-    this.root.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (!this.pressed) return;
-      this.pressed = false;
-      this.draw();
-      if (!this.enabled || !this.available) return;
-      this.onClick();
-    });
-    this.root.on(Phaser.Input.Events.POINTER_OUT, () => {
-      if (!this.pressed) return;
-      this.pressed = false;
-      this.draw();
-    });
-  }
-
-  setDepth(depth: number): void {
-    this.root.setDepth(depth);
-  }
-
-  setRect(x: number, y: number, width: number, height: number): void {
-    this.width = Math.max(1, Math.round(width));
-    this.height = Math.max(1, Math.round(height));
-    this.root.setPosition(Math.round(x), Math.round(y));
-    this.refreshStone();
-    placeTopLeftHitArea(this.root, this.width, this.height);
-    const labelWidth = Math.max(60, this.width - 28);
-    this.label
-      .setFontSize(fitBodySize(this.label.text, labelWidth, 26))
-      .setWordWrapWidth(labelWidth)
-      .setPosition(this.width / 2, this.height / 2);
-    this.draw();
-  }
-
-  /** Wygląd zależy od poziomu, a nie od tego, czy odpowiedź jest dobra. */
-  setLook(level: number, golden: boolean): void {
-    this.level = level;
-    this.golden = golden;
-    this.refreshStone();
-  }
-
-  /** Dobra odpowiedź: bryła znika, a słowo zostaje w zielonej ramce na czas wymowy (W-120). */
-  markSolved(): void {
-    this.solved = true;
-    this.scene.tweens.killTweensOf(this.stone);
-    this.stone.setAlpha(0);
-    this.root.setAlpha(1);
-    this.draw();
-  }
-
-  /** Pozostałe skały przygasają, żeby było widać dobrą odpowiedź. */
-  dim(): void {
-    this.root.setAlpha(0.4);
-  }
-
-  /** Nowa skała wyłania się z ciemności (przezroczystość, bez zmiany miejsca). */
-  appear(delay: number): void {
-    this.solved = false;
-    this.draw();
-    this.scene.tweens.killTweensOf(this.stone);
-    this.stone.setAlpha(0);
-    this.scene.tweens.add({ targets: this.stone, alpha: 1, duration: 180, delay });
-  }
-
-  private refreshStone(): void {
-    this.stone.setTexture(
-      rockTexture(this.scene, this.width, this.height, this.level, this.golden, this.variant),
-    );
-  }
-
-  setLabel(label: string, available: boolean): void {
-    this.available = available;
-    const labelWidth = Math.max(60, this.width - 28);
-    this.label
-      .setText(label)
-      .setFontSize(fitBodySize(label, labelWidth, 26))
-      .setWordWrapWidth(labelWidth)
-      .setPosition(this.width / 2, this.height / 2)
-      .setAlpha(available ? 1 : 0.35);
-    this.draw();
-  }
-
-  setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
-    this.pressed = false;
-    this.root.setAlpha(enabled ? 1 : 0.9);
-    this.draw();
-  }
-
-  setVisible(visible: boolean): void {
-    this.root.setVisible(visible);
-    if (this.root.input !== null) this.root.input.enabled = visible;
-  }
-
-  private draw(): void {
-    const w = this.width;
-    const h = this.height;
-    const plateWidth = Math.min(w - 20, Math.max(84, Math.round(this.label.width) + 28));
-    const plateHeight = Math.min(h - 20, Math.max(46, Math.round(this.label.height) + 14));
-    const x = Math.round((w - plateWidth) / 2);
-    const y = Math.round((h - plateHeight) / 2);
-    this.panel.clear();
-    if (this.label.text === '') return;
-    this.panel.fillStyle(0x14121f, 0.9);
-    this.panel.fillRoundedRect(x, y, plateWidth, plateHeight, 8);
-    const border = this.pressed ? ROCK_ACTIVE_BORDER : 0x1a1220;
-    this.panel.lineStyle(3, this.solved ? ROCK_SOLVED_BORDER : border, 1);
-    this.panel.strokeRoundedRect(x, y, plateWidth, plateHeight, 8);
-  }
-}
 
 /**
  * Mini gra Kopalnia (W-94, W-95, W-96): gracz rozbija skałę z dobrym
  * angielskim słowem, schodzi coraz głębiej i windą wraca z rudą.
- * Cała logika siedzi w `systems/mine.ts`, a wspólne klocki (dane, dźwięki,
- * okienka, czekanie po pudle) w modułach z zadania 2.34.
+ * Zasady liczy `systems/mine.ts`, lampę `systems/mineLamp.ts`, a okienka,
+ * skały i rysy rysują `ui/mine*.ts`. Scena pilnuje kolejności: pytanie,
+ * odpowiedź, wymowa, następne pytanie albo podsumowanie.
  */
 export class MineScene extends Phaser.Scene {
   private rng!: Rng;
@@ -288,17 +128,16 @@ export class MineScene extends Phaser.Scene {
   private settled = false;
   private revealToken = 0;
   private inputReadyAt = 0;
-  private startReadyAt = 0;
-  private summaryReadyAt = 0;
-  private collapseStones: Phaser.GameObjects.Rectangle[] = [];
+  /** Chwila, od której przyjmuje dotknięcia okienko startu albo podsumowania. */
+  private panelReadyAt = 0;
   private advancedWordIds: string[] = [];
   private missedWordIds: string[] = [];
   private settlement: MineSettlement | null = null;
   private collapsed = false;
   private currentLayout: MineLayout | null = null;
 
-  private lampRemainingMs: number | null = null;
-  private lampTotalMs: number | null = null;
+  /** null, gdy pytanie nie ma limitu czasu. */
+  private lamp: MineLamp | null = null;
 
   private titleText!: Phaser.GameObjects.Text;
   private recordText!: Phaser.GameObjects.Text;
@@ -320,34 +159,10 @@ export class MineScene extends Phaser.Scene {
   private elevatorButton!: PixelButton;
   private feedbackText!: Phaser.GameObjects.Text;
 
-  private revealModal!: ModalPanel;
-  private revealTitle!: Phaser.GameObjects.Text;
-  private revealText!: Phaser.GameObjects.Text;
-  private revealSubText!: Phaser.GameObjects.Text;
-
-  private summaryModal!: ModalPanel;
-  private summaryTitle!: Phaser.GameObjects.Text;
-  private summaryBody!: Phaser.GameObjects.Text;
-  private summaryRealm!: RealmBar;
-  private advancedHeading!: Phaser.GameObjects.Text;
-  private advancedList!: Phaser.GameObjects.Text;
-  private reviewHeading!: Phaser.GameObjects.Text;
-  private reviewList!: Phaser.GameObjects.Text;
-  private againButton!: PixelButton;
-  private summaryWorkshopButton!: PixelButton;
-  private backButton!: PixelButton;
-  private summaryOpen = false;
-
-  private startModal!: ModalPanel;
-  private startTitle!: Phaser.GameObjects.Text;
-  private startHint!: Phaser.GameObjects.Text;
-  private startStops: number[] = [];
-  private startButtons: PixelButton[] = [];
-  private startCancelButton!: PixelButton;
-  private startHelpButton!: PixelButton;
-  private startWorkshopButton!: PixelButton;
-  private startOpen = false;
-  private starting = false;
+  private stones!: FallingStones;
+  private revealPanel!: MineRevealPanel;
+  private summaryPanel!: MineSummaryPanel;
+  private startPanel!: MineStartPanel;
 
   private tutorial!: MineTutorial;
   /** Otwarty samouczek albo lekcja gramatyki: gra stoi, lampa nie gaśnie. */
@@ -360,8 +175,6 @@ export class MineScene extends Phaser.Scene {
 
   private workshop!: MineWorkshop;
   private workshopOpen = false;
-  private achievementBanner!: AchievementBanner;
-  private workshopOrigin: 'start' | 'summary' = 'start';
 
   constructor() {
     super('Mine');
@@ -375,25 +188,19 @@ export class MineScene extends Phaser.Scene {
     this.settled = false;
     this.revealToken = 0;
     this.inputReadyAt = 0;
-    this.startReadyAt = 0;
-    this.summaryReadyAt = 0;
-    this.collapseStones = [];
+    this.panelReadyAt = 0;
     this.run = null;
     this.settlement = null;
     this.collapsed = false;
     this.currentLayout = null;
-    this.lampRemainingMs = null;
-    this.lampTotalMs = null;
+    this.lamp = null;
     this.advancedWordIds = [];
     this.missedWordIds = [];
-    this.startOpen = false;
-    this.starting = false;
     this.tutorialOpen = false;
     this.lessonOpen = false;
     this.sandwichEaten = false;
     this.tutorialOrigin = 'run';
     this.workshopOpen = false;
-    this.workshopOrigin = 'start';
 
     this.rng = createRng(readSeed());
     this.save = loadSave();
@@ -500,121 +307,24 @@ export class MineScene extends Phaser.Scene {
     });
     this.helpButton.root.setDepth(20);
 
-    this.revealModal = new ModalPanel(this);
-    this.revealTitle = crispText(this, 0, 0, '', titleStyle(16, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-    this.revealText = crispText(this, 0, 0, '', bodyStyle(34, TEXT_COLORS.question, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(4)
-      .setDepth(1502)
-      .setVisible(false);
-    this.revealSubText = crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.version, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-
-    this.summaryModal = new ModalPanel(this);
-    this.summaryTitle = crispText(this, 0, 0, '', titleStyle(24, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(3)
-      .setDepth(1502)
-      .setVisible(false);
-    this.summaryBody = crispText(this, 0, 0, '', bodyStyle(20, TEXT_COLORS.body, {
-        align: 'center',
-        lineSpacing: 1,
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-
-    this.summaryRealm = new RealmBar(this, 1502);
-    this.summaryRealm.setVisible(false);
-
-    this.advancedHeading = this.makeSummaryHeading();
-    this.reviewHeading = this.makeSummaryHeading();
-    this.advancedList = this.makeSummaryList();
-    this.reviewList = this.makeSummaryList();
-
-    this.againButton = new PixelButton(this, {
-      label: text('mine.summary.again'),
-      onClick: () => this.playAgain(),
+    this.stones = new FallingStones(this);
+    this.revealPanel = new MineRevealPanel(this);
+    this.summaryPanel = new MineSummaryPanel(this, {
+      onAgain: () => this.playAgain(),
+      onWorkshop: () => this.openWorkshop(),
+      onBack: () => this.backToMenu(),
     });
-    this.againButton.root.setDepth(1503);
-    this.againButton.setVisible(false);
+    this.startPanel = new MineStartPanel(
+      this,
+      limitMineStarts(availableMineStarts(this.mine, MINE_DATA)),
+      {
+        onStart: (level) => this.chooseStart(level),
+        onCancel: () => this.backToMenu(),
+        onHelp: () => this.openTutorial('start'),
+        onWorkshop: () => this.openWorkshop(),
+      },
+    );
 
-    this.backButton = new PixelButton(this, {
-      label: text('mine.summary.back'),
-      onClick: () => this.backToMenu(),
-    });
-    this.backButton.root.setDepth(1503);
-    this.backButton.setVisible(false);
-
-    this.achievementBanner = new AchievementBanner(this);
-    this.summaryWorkshopButton = new PixelButton(this, {
-      label: text('mine.workshop.title'),
-      onClick: () => this.openWorkshop('summary'),
-    });
-    this.summaryWorkshopButton.root.setDepth(1503);
-    this.summaryWorkshopButton.setVisible(false);
-
-    // Okienko wyboru przystanku windy (W-95).
-    this.startModal = new ModalPanel(this);
-    this.startTitle = crispText(this, 0, 0, text('mine.start.title'), titleStyle(24, TEXT_COLORS.title, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(3)
-      .setDepth(1502)
-      .setVisible(false);
-    this.startHint = crispText(this, 0, 0, text('mine.start.hint'), bodyStyle(24, TEXT_COLORS.body, {
-        align: 'center',
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-
-    this.startStops = limitMineStarts(availableMineStarts(this.mine, MINE_DATA));
-    this.startButtons = this.startStops.map((stop) => {
-      const button = new PixelButton(this, {
-        label: text('mine.start.level', { n: stop }),
-        onClick: () => this.chooseStartStop(stop),
-      });
-      button.root.setDepth(1503);
-      button.setVisible(false);
-      return button;
-    });
-    this.startCancelButton = new PixelButton(this, {
-      label: text('mine.start.cancel'),
-      onClick: () => this.cancelStart(),
-    });
-    this.startCancelButton.root.setDepth(1503);
-    this.startCancelButton.setVisible(false);
-    this.startHelpButton = new PixelButton(this, {
-      label: text('mine.tutorial.button'),
-      onClick: () => this.openTutorial('start'),
-    });
-    this.startHelpButton.root.setDepth(1503);
-    this.startHelpButton.setVisible(false);
-    this.startWorkshopButton = new PixelButton(this, {
-      label: text('mine.workshop.title'),
-      onClick: () => this.openWorkshop('start'),
-    });
-    this.startWorkshopButton.root.setDepth(1503);
-    this.startWorkshopButton.setVisible(false);
     this.tutorial = new MineTutorial(
       this,
       () => this.closeTutorial(),
@@ -632,82 +342,38 @@ export class MineScene extends Phaser.Scene {
       onClose: () => this.closeWorkshop(),
     });
 
-    this.openStartModal();
+    this.openStart();
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.revealToken += 1;
       this.tweens.killAll();
-      for (const stone of this.collapseStones) stone.destroy();
-      this.collapseStones = [];
+      this.stones.clear();
       this.backdrop.release();
       cancelSpeechSafe();
     });
   }
 
-  private openStartModal(): void {
-    this.startOpen = true;
-    this.starting = false;
-    this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    this.phase = 'summary';
-    this.answering = false;
-    this.hideReveal();
-    this.hideSummary();
-    this.hideGameplay();
-    this.startModal.show();
-    this.startTitle.setVisible(true);
-    this.startHint.setVisible(true);
-    for (const button of this.startButtons) {
-      button.setEnabled(true);
-      button.setVisible(true);
-    }
-    this.startCancelButton.setEnabled(true);
-    this.startCancelButton.setVisible(true);
-    this.startHelpButton.setEnabled(true);
-    this.startHelpButton.setVisible(true);
-    this.startWorkshopButton.setLabel(text('mine.workshop.title'));
-    this.startWorkshopButton.setEnabled(true);
-    this.startWorkshopButton.setVisible(true);
-    this.refreshWorkshopButtons();
-    this.refreshStatus();
-    this.layout();
+  /** Czy okienko startu albo podsumowania przyjmuje dotknięcia. */
+  private canUsePanel(): boolean {
+    return (
+      (this.startPanel.isOpen() || this.summaryPanel.isOpen()) &&
+      !this.workshopOpen &&
+      !this.tutorialOpen &&
+      isInputReady(this.time.now, this.panelReadyAt)
+    );
   }
 
-  private closeStartModal(): void {
-    if (!this.startOpen) return;
-    this.startOpen = false;
-    this.startModal.hide();
-    this.startTitle.setVisible(false);
-    this.startHint.setVisible(false);
-    for (const button of this.startButtons) button.setVisible(false);
-    this.startCancelButton.setVisible(false);
-    this.startHelpButton.setVisible(false);
-    this.startWorkshopButton.setVisible(false);
+  private holdPanel(): void {
+    this.panelReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
   }
 
-  private chooseStartStop(stop: number): void {
-    if (!this.startOpen || this.starting || this.workshopOpen) return;
-    if (!isInputReady(this.time.now, this.startReadyAt)) return;
-    this.starting = true;
-    for (const button of this.startButtons) button.setEnabled(false);
-    this.startCancelButton.setEnabled(false);
-    this.startHelpButton.setEnabled(false);
-    this.startWorkshopButton.setEnabled(false);
-    this.closeStartModal();
-    this.startRun(stop);
-  }
-
-  private cancelStart(): void {
-    if (!this.startOpen || this.starting || this.workshopOpen) return;
-    if (!isInputReady(this.time.now, this.startReadyAt)) return;
-    this.scene.start('Menu');
-  }
-
-  /** Czy w czasie wyprawy można otworzyć samouczek: gra czeka na wybór skały (W-106). */
-  private canOpenTutorialInRun(): boolean {
+  /** Czy trwa pytanie i gra czeka na wybór skały. */
+  private isWaitingForRock(): boolean {
     return (
       this.phase === 'playing' &&
+      !this.tutorialOpen &&
       !this.answering &&
       !this.settled &&
       this.run !== null &&
@@ -715,26 +381,37 @@ export class MineScene extends Phaser.Scene {
     );
   }
 
+  /** Skały i winda działają, a lampa się pali dopiero chwilę po nowym pytaniu. */
+  private canPlay(): boolean {
+    return this.isWaitingForRock() && isInputReady(this.time.now, this.inputReadyAt);
+  }
+
+  private openStart(): void {
+    this.phase = 'summary';
+    this.answering = false;
+    this.holdPanel();
+    this.hideGameplay();
+    this.startPanel.open();
+    this.refreshWorkshopButtons();
+    this.refreshStatus();
+    this.layout();
+  }
+
+  private chooseStart(level: number): void {
+    if (!this.canUsePanel()) return;
+    this.startPanel.close();
+    this.startRun(level);
+  }
+
   /**
    * Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106)
    * lub od razu lekcję gramatyki (W-122). Oba okienka tak samo zatrzymują grę.
    */
   private openTutorial(origin: 'start' | 'run', view: 'help' | 'lesson' = 'help'): void {
-    if (this.tutorialOpen || this.workshopOpen) return;
-    if (origin === 'start') {
-      if (!this.startOpen || this.starting) return;
-      if (!isInputReady(this.time.now, this.startReadyAt)) return;
-    } else if (!this.canOpenTutorialInRun()) {
-      return;
-    }
+    if (origin === 'start' ? !this.canUsePanel() : !this.isWaitingForRock()) return;
     this.tutorialOrigin = origin;
     this.tutorialOpen = true;
-    if (origin === 'run') {
-      this.setRocksEnabled(false);
-      this.elevatorButton.setEnabled(false);
-      this.muteButton.setEnabled(false);
-      this.helpButton.setEnabled(false);
-    }
+    if (origin === 'run') this.setControlsEnabled(false);
     if (view === 'lesson') this.showLesson();
     else this.tutorial.open();
     this.layout();
@@ -773,13 +450,10 @@ export class MineScene extends Phaser.Scene {
       writeSave(this.save);
     }
     if (this.tutorialOrigin === 'run') {
-      this.setRocksEnabled(true);
-      this.elevatorButton.setEnabled(true);
-      this.muteButton.setEnabled(true);
-      this.helpButton.setEnabled(true);
+      this.setControlsEnabled(true);
       this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
     } else {
-      this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
+      this.holdPanel();
     }
     this.layout();
     if (this.tutorialOrigin === 'run') this.maybeOpenLesson();
@@ -804,26 +478,16 @@ export class MineScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    if (this.tutorialOpen) return;
-    if (this.phase !== 'playing' || this.answering || this.lampRemainingMs === null) return;
+    if (this.lamp === null || !this.canPlay()) return;
     if (typeof document !== 'undefined' && document.hidden) return;
-    // Lampa rusza dopiero, gdy nowe skały zaczynają przyjmować dotknięcia.
-    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
-
-    // Po powrocie z tła przeglądarka potrafi podać ogromne delta — liczymy najwyżej 100 ms.
-    const step = Math.min(Math.max(0, delta), 100);
-    this.lampRemainingMs = Math.max(0, this.lampRemainingMs - step);
+    this.lamp = burnLamp(this.lamp, delta);
     this.drawLamp();
-
-    if (this.lampRemainingMs <= 0) {
-      this.onTimeout();
-    }
+    if (this.lamp.remainingMs <= 0) this.onTimeout();
   }
 
   private startRun(startLevel: number): void {
     this.eatSandwich();
-    for (const stone of this.collapseStones) stone.destroy();
-    this.collapseStones = [];
+    this.stones.clear();
     const context = this.makeContext();
     this.run = startMineRun(context, startLevel);
     this.settled = false;
@@ -834,8 +498,8 @@ export class MineScene extends Phaser.Scene {
     this.revealToken += 1;
     this.advancedWordIds = [];
     this.missedWordIds = [];
-    this.hideReveal();
-    this.hideSummary();
+    this.revealPanel.close();
+    this.summaryPanel.close();
     this.showRound(this.run.round);
     if (!this.save.mineTutorialSeen) this.openTutorial('run');
   }
@@ -894,7 +558,7 @@ export class MineScene extends Phaser.Scene {
     this.phase = 'playing';
     this.answering = false;
     this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
-    this.hideReveal();
+    this.revealPanel.close();
     this.showGameplay();
 
     this.promptText.setText(withGap(round.prompt, round.answer));
@@ -917,9 +581,7 @@ export class MineScene extends Phaser.Scene {
       view.appear(index * 50);
     }
 
-    const timeLimit = round.timeLimitSeconds;
-    this.lampTotalMs = timeLimit === null ? null : timeLimit * 1000;
-    this.lampRemainingMs = this.lampTotalMs;
+    this.lamp = lightLamp(round.timeLimitSeconds);
 
     const ore = oreForLevel(this.run.level, config);
     this.nextRockText.setText(
@@ -950,47 +612,28 @@ export class MineScene extends Phaser.Scene {
   }
 
   private drawCracks(cracks: number): void {
-    const g = this.cracksGraphics;
-    g.clear();
     if (this.currentLayout === null) return;
-    const marks = crackMarks(this.currentLayout, cracks);
-    for (const mark of marks) {
-      const x = mark.x;
-      const y = mark.y;
-      const w = mark.width;
-      const h = mark.height;
-      g.lineStyle(4, 0xffb3c0, 0.95);
-      g.beginPath();
-      g.moveTo(x + w * 0.5, y);
-      g.lineTo(x + w * 0.62, y + h * 0.25);
-      g.lineTo(x + w * 0.42, y + h * 0.5);
-      g.lineTo(x + w * 0.58, y + h * 0.78);
-      g.lineTo(x + w * 0.5, y + h);
-      g.moveTo(x + w * 0.42, y + h * 0.5);
-      g.lineTo(x + w * 0.2, y + h * 0.62);
-      g.moveTo(x + w * 0.58, y + h * 0.78);
-      g.lineTo(x + w * 0.82, y + h * 0.88);
-      g.strokePath();
-    }
+    drawCracks(this.cracksGraphics, crackMarks(this.currentLayout, cracks));
   }
 
   private onRock(index: number): void {
-    if (
-      this.tutorialOpen ||
-      this.phase !== 'playing' ||
-      this.answering ||
-      this.run === null ||
-      this.run.round === null
-    ) {
-      return;
-    }
-    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
-    this.answering = true;
+    if (!this.canPlay()) return;
     this.peek.leave();
+    this.answerRock(index, false);
+  }
+
+  /** Lampa zgasła: liczy się jak zła skała. */
+  private onTimeout(): void {
+    const wrong = this.run?.round?.rocks.findIndex((rock) => !rock.correct) ?? 0;
+    this.answerRock(Math.max(0, wrong), true);
+  }
+
+  private answerRock(index: number, timedOut: boolean): void {
+    const { run } = this;
+    if (run === null || run.round === null) return;
+    this.answering = true;
     this.setRocksEnabled(false);
-    const round = this.run.round;
-    const result = answerMineRock(this.run, this.makeContext(), index);
-    this.handleAnswer(result, round, false);
+    this.handleAnswer(answerMineRock(run, this.makeContext(), index), run.round, timedOut);
   }
 
   /** Lekcja Szkoły o tym, czego dotyczy pytanie; null, gdy to zwykłe słówko. */
@@ -1003,21 +646,6 @@ export class MineScene extends Phaser.Scene {
   /** Numer stopnia słówka, od nowego do opanowanego. */
   private stageOf(wordId: string | null): number {
     return WORD_STAGES.indexOf(this.progress[wordId ?? '']?.stage ?? 'new');
-  }
-
-  private onTimeout(): void {
-    if (this.phase !== 'playing' || this.answering || this.run === null || this.run.round === null) {
-      return;
-    }
-    this.answering = true;
-    this.setRocksEnabled(false);
-    const round = this.run.round;
-    const wrongIndex = Math.max(
-      0,
-      round.rocks.findIndex((rock) => !rock.correct),
-    );
-    const result = answerMineRock(this.run, this.makeContext(), wrongIndex);
-    this.handleAnswer(result, round, true);
   }
 
   private handleAnswer(
@@ -1072,7 +700,7 @@ export class MineScene extends Phaser.Scene {
       });
       const token = this.revealToken + 1;
       this.revealToken = token;
-      this.speakAfterHit(this.answerSpeech(answeredRound, result.correctLabel), () => {
+      this.speakAfterHit(answerSpeech(answeredRound, result.correctLabel), () => {
         if (token !== this.revealToken) return;
         this.elevatorButton.setEnabled(true);
         this.helpButton.setEnabled(true);
@@ -1081,7 +709,7 @@ export class MineScene extends Phaser.Scene {
         // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
         if (result.run.round !== null) this.backdrop.descend();
         // Czekuś zagaduje tylko wtedy, gdy nie gaśnie lampa (W-169).
-        if (this.lampTotalMs === null && !this.tutorialOpen) this.peek.maybeShow();
+        if (this.lamp === null && !this.tutorialOpen) this.peek.maybeShow();
       });
       return;
     }
@@ -1103,8 +731,9 @@ export class MineScene extends Phaser.Scene {
 
     const token = this.revealToken + 1;
     this.revealToken = token;
-    const { display, sub, speech } = this.revealContent(answeredRound, result.correctLabel);
-    this.openReveal(timedOut ? text('mine.lampOut') : '', display, sub);
+    const { display, sub, speech } = revealContent(answeredRound, result.correctLabel, this.sentences);
+    this.revealPanel.open(timedOut ? text('mine.lampOut') : '', display, sub);
+    this.layout();
 
     waitForWordPairReveal(this, speech, () => {
       if (!this.sys.isActive() || token !== this.revealToken) return;
@@ -1114,53 +743,14 @@ export class MineScene extends Phaser.Scene {
 
   private finishReveal(result: MineAnswerResult): void {
     if (result.collapsed) {
-      this.hideReveal();
+      this.revealPanel.close();
       this.phase = 'collapse';
-      this.animateCollapse(() => {
+      this.stones.drop(this.rng, () => {
         if (this.sys.isActive()) this.finishRun(true);
       });
       return;
     }
     this.showRound(result.run.round);
-  }
-
-  /** Trzecie pęknięcie: przez ok. 1 s spadają kamienie, potem podsumowanie. */
-  private animateCollapse(onDone: () => void): void {
-    this.cameras.main.shake(260, 0.008);
-    const width = this.scale.width;
-    const height = this.scale.height;
-    const count = 18;
-    for (let index = 0; index < count; index += 1) {
-      const size = this.rng.int(10, 22);
-      const color = STONE_COLORS[index % STONE_COLORS.length] ?? 0x7b8496;
-      const stone = this.add
-        .rectangle(
-          fallingStoneX(this.rng, width),
-          this.rng.int(-20, 40),
-          size,
-          size,
-          color,
-        )
-        .setDepth(1400)
-        .setAngle(this.rng.int(0, 360));
-      this.collapseStones.push(stone);
-      this.tweens.add({
-        targets: stone,
-        y: height + 40,
-        angle: stone.angle + this.rng.int(120, 420),
-        duration: this.rng.int(650, 900),
-        delay: this.rng.int(0, 140),
-        ease: 'Quad.easeIn',
-        onComplete: () => {
-          stone.setVisible(false);
-        },
-      });
-    }
-    this.time.delayedCall(COLLAPSE_FALL_MS, () => {
-      for (const stone of this.collapseStones) stone.destroy();
-      this.collapseStones = [];
-      onDone();
-    });
   }
 
   /**
@@ -1179,58 +769,8 @@ export class MineScene extends Phaser.Scene {
     });
   }
 
-  private answerSpeech(round: MineRound, answer: string): string {
-    if (round.kind === 'sentence') {
-      return round.prompt.replace('___', answer);
-    }
-    return answer;
-  }
-
-  private revealContent(
-    round: MineRound,
-    answer: string,
-  ): { display: string; sub: string; speech: string } {
-    if (round.kind === 'sentence') {
-      const full = round.prompt.replace('___', answer);
-      const sentence = this.sentences.find((item) => item.id === round.sentenceId);
-      return { display: full, sub: sentence?.pl ?? '', speech: full };
-    }
-    return {
-      display: text('battle.missPair', { pl: round.prompt, en: answer }),
-      sub: '',
-      speech: answer,
-    };
-  }
-
-  private openReveal(title: string, display: string, sub: string): void {
-    this.revealTitle.setText(title).setVisible(title !== '');
-    this.revealText.setText(display);
-    this.revealSubText.setText(sub).setVisible(sub !== '');
-    this.revealModal.show();
-    this.layout();
-    this.revealTitle.setVisible(title !== '');
-    this.revealText.setVisible(true);
-    this.revealSubText.setVisible(sub !== '');
-  }
-
-  private hideReveal(): void {
-    this.revealModal.hide();
-    this.revealTitle.setVisible(false);
-    this.revealText.setVisible(false);
-    this.revealSubText.setVisible(false);
-  }
-
   private onElevator(): void {
-    if (
-      this.tutorialOpen ||
-      this.phase !== 'playing' ||
-      this.answering ||
-      this.run === null ||
-      this.settled
-    ) {
-      return;
-    }
-    if (!isInputReady(this.time.now, this.inputReadyAt)) return;
+    if (!this.canPlay() || this.run === null) return;
     this.answering = true;
     this.setRocksEnabled(false);
     this.run = elevatorMineRun(this.run);
@@ -1244,7 +784,7 @@ export class MineScene extends Phaser.Scene {
     this.phase = 'summary';
     this.collapsed = collapsed;
     cancelSpeechSafe();
-    this.hideReveal();
+    this.revealPanel.close();
 
     const settlement = settleMineRun(
       this.run,
@@ -1263,146 +803,41 @@ export class MineScene extends Phaser.Scene {
     writeSave(this.save);
 
     this.openSummary();
-    this.achievementBanner.show(award);
-  }
-
-  private makeSummaryHeading(): Phaser.GameObjects.Text {
-    return crispText(this, 0, 0, '', bodyStyle(24, TEXT_COLORS.title, { align: 'center' }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
-  }
-
-  private makeSummaryList(): Phaser.GameObjects.Text {
-    return crispText(this, 0, 0, '', bodyStyle(22, TEXT_COLORS.body, {
-        align: 'center',
-        lineSpacing: 0,
-      }))
-      .setOrigin(0.5, 0)
-      .setPadding(2)
-      .setDepth(1502)
-      .setVisible(false);
+    this.summaryPanel.showAward(award);
   }
 
   private openSummary(): void {
-    const run = this.run;
-    const settlement = this.settlement;
+    const { run, settlement } = this;
     if (run === null || settlement === null) return;
-    this.summaryOpen = true;
-    this.phase = 'summary';
-    this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-
-    const reached = run.deepestLevel > 0 ? run.deepestLevel : null;
-    const lines = mineSummaryLines({
-      collapsed: this.collapsed,
-      reachedLevel: reached,
-      oreBanked: settlement.oreBanked,
-      newRecord: settlement.newRecord,
-      medalLabel: text(`menu.medal.${settlement.medal}`),
-      goldWordsMissing: settlement.goldWordsMissing,
+    this.holdPanel();
+    this.summaryPanel.open({
+      lines: mineSummaryLines({
+        collapsed: this.collapsed,
+        reachedLevel: run.deepestLevel > 0 ? run.deepestLevel : null,
+        oreBanked: settlement.oreBanked,
+        newRecord: settlement.newRecord,
+        medalLabel: text(`menu.medal.${settlement.medal}`),
+        goldWordsMissing: settlement.goldWordsMissing,
+      }),
+      stages: countWordStages(this.progress, chapterWords(this.chapter)),
+      advanced: wordPairs(this.advancedWordIds, this.words),
+      review: wordPairs(this.missedWordIds, this.words),
     });
-
-    this.summaryTitle.setText(text('mine.summary.title'));
-    this.summaryBody.setText(lines.join('\n'));
-    this.advancedHeading.setText(text('mine.summary.advanced'));
-    this.reviewHeading.setText(text('mine.summary.review'));
-    this.summaryRealm.update(countWordStages(this.progress, chapterWords(this.chapter)));
-
-    const layout = layoutMineSummary(
-      this.scale.width,
-      this.scale.height,
-      readSafeAreaInsets(),
-    );
-    this.advancedList.setText(
-      this.summaryListText(this.wordPairs(this.advancedWordIds), layout),
-    );
-    this.reviewList.setText(
-      this.summaryListText(this.wordPairs(this.missedWordIds), layout),
-    );
-
-    this.summaryModal.show();
-    this.summaryTitle.setVisible(true);
-    this.summaryBody.setVisible(true);
-    this.summaryRealm.setVisible(true);
-    this.advancedHeading.setVisible(true);
-    this.advancedList.setVisible(true);
-    this.reviewHeading.setVisible(true);
-    this.reviewList.setVisible(true);
-    this.againButton.setLabel(text('mine.summary.again'));
-    this.againButton.setEnabled(true);
-    this.againButton.setVisible(true);
-    this.summaryWorkshopButton.setLabel(text('mine.workshop.title'));
-    this.summaryWorkshopButton.setEnabled(true);
-    this.summaryWorkshopButton.setVisible(true);
-    this.backButton.setLabel(text('mine.summary.back'));
-    this.backButton.setEnabled(true);
-    this.backButton.setVisible(true);
     this.refreshWorkshopButtons();
     this.layout();
   }
 
-  private wordPairs(ids: readonly string[]): string[] {
-    const pairs: string[] = [];
-    for (const id of ids) {
-      const word = this.words.find((item) => item.id === id);
-      if (word !== undefined) pairs.push(`${word.en} = ${word.pl}`);
-    }
-    return pairs;
-  }
-
-  private summaryListText(items: string[], layout: MineSummaryLayout): string {
-    if (items.length === 0) return text('mine.summary.none');
-    const result = truncateWordList(items, layout.maxListLines, (hidden) =>
-      text('mine.summary.more', { n: hidden }),
-    );
-    return result.lines.join('\n');
-  }
-
   private playAgain(): void {
-    if (!this.summaryOpen || this.phase !== 'summary' || this.workshopOpen) return;
-    if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
-    this.summaryOpen = false;
-    const startLevel = this.run?.startLevel ?? 1;
-    this.hideSummary();
-    this.startRun(startLevel);
+    if (this.canUsePanel()) this.startRun(this.run?.startLevel ?? 1);
   }
 
   private backToMenu(): void {
-    if (!this.summaryOpen || this.workshopOpen) return;
-    if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
-    this.summaryOpen = false;
-    this.scene.start('Menu');
-  }
-
-  private hideSummary(): void {
-    this.achievementBanner.hide();
-    this.summaryOpen = false;
-    this.summaryReadyAt = 0;
-    this.summaryModal.hide();
-    this.summaryTitle.setVisible(false);
-    this.summaryBody.setVisible(false);
-    this.summaryRealm.setVisible(false);
-    this.advancedHeading.setVisible(false);
-    this.advancedList.setVisible(false);
-    this.reviewHeading.setVisible(false);
-    this.reviewList.setVisible(false);
-    this.againButton.setVisible(false);
-    this.summaryWorkshopButton.setVisible(false);
-    this.backButton.setVisible(false);
+    if (this.canUsePanel()) this.scene.start('Menu');
   }
 
   /** Otwiera warsztat z okienka przystanków albo z podsumowania (W-111). */
-  private openWorkshop(origin: 'start' | 'summary'): void {
-    if (this.workshopOpen || this.tutorialOpen) return;
-    if (origin === 'start') {
-      if (!this.startOpen || this.starting) return;
-      if (!isInputReady(this.time.now, this.startReadyAt)) return;
-    } else {
-      if (!this.summaryOpen || this.phase !== 'summary') return;
-      if (!isInputReady(this.time.now, this.summaryReadyAt)) return;
-    }
-    this.workshopOrigin = origin;
+  private openWorkshop(): void {
+    if (!this.canUsePanel()) return;
     this.workshopOpen = true;
     this.workshop.open();
     // Okienko ma układać się od razu po otwarciu, nie tylko przy zmianie rozmiaru.
@@ -1414,11 +849,7 @@ export class MineScene extends Phaser.Scene {
     if (!this.workshopOpen) return;
     this.workshopOpen = false;
     this.workshop.close();
-    if (this.workshopOrigin === 'start') {
-      this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    } else {
-      this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS);
-    }
+    this.holdPanel();
     this.refreshWorkshopButtons();
     this.layout();
   }
@@ -1436,19 +867,26 @@ export class MineScene extends Phaser.Scene {
 
   /** Przycisk „Warsztat” jest zielony, gdy coś można kupić (W-111). */
   private refreshWorkshopButtons(): void {
-    const any = canBuyAnyUpgrade(
+    const canBuy = canBuyAnyUpgrade(
       MINE_DATA,
       this.mine.upgrades,
       this.mine.ore,
       this.masteredWords(),
     );
-    const tone = any ? 'correct' : 'normal';
-    this.startWorkshopButton?.setTone(tone);
-    this.summaryWorkshopButton?.setTone(tone);
+    this.startPanel.setCanBuy(canBuy);
+    this.summaryPanel.setCanBuy(canBuy);
   }
 
   private setRocksEnabled(enabled: boolean): void {
     for (const rock of this.rockViews) rock.setEnabled(enabled);
+  }
+
+  /** Wszystko, czego gracz może dotknąć w czasie wyprawy. */
+  private setControlsEnabled(enabled: boolean): void {
+    this.setRocksEnabled(enabled);
+    for (const button of [this.elevatorButton, this.muteButton, this.helpButton]) {
+      button.setEnabled(enabled);
+    }
   }
 
   private toggleMute(): void {
@@ -1483,29 +921,8 @@ export class MineScene extends Phaser.Scene {
   }
 
   private drawLamp(): void {
-    const g = this.lampGraphics;
-    g.clear();
     if (this.currentLayout === null) return;
-    const l = this.currentLayout.lamp;
-    if (this.lampRemainingMs === null || this.lampTotalMs === null || this.lampTotalMs <= 0) {
-      g.setVisible(false);
-      return;
-    }
-    const ratio = Math.max(0, Math.min(1, this.lampRemainingMs / this.lampTotalMs));
-    const now = this.time.now;
-    const warning = this.lampRemainingMs <= LAMP_WARN_MS;
-    const blinkOff = warning && Math.floor(now / 250) % 2 === 1;
-
-    g.setVisible(!blinkOff);
-    g.fillStyle(0x1b1730, 1);
-    g.fillRoundedRect(l.x, l.y, l.width, l.height, 5);
-    g.fillStyle(warning ? 0xffb3c0 : 0xffd166, 1);
-    const innerWidth = Math.max(0, (l.width - 4) * ratio);
-    if (innerWidth > 0) {
-      g.fillRoundedRect(l.x + 2, l.y + 2, innerWidth, Math.max(2, l.height - 4), 4);
-    }
-    g.lineStyle(2, 0x8b7fd0, 0.8);
-    g.strokeRoundedRect(l.x, l.y, l.width, l.height, 5);
+    drawLampBar(this.lampGraphics, this.currentLayout.lamp, this.lamp, this.time.now);
   }
 
   private layout(): void {
@@ -1534,18 +951,8 @@ export class MineScene extends Phaser.Scene {
     this.titleText.setPosition(l.title.x, l.title.y + l.title.height / 2);
     this.recordText
       .setPosition(l.record.x + l.record.width / 2, l.record.y + l.record.height / 2);
-    this.muteButton.setRect(
-      l.mute.x + l.mute.width / 2,
-      l.mute.y + l.mute.height / 2,
-      l.mute.width,
-      l.mute.height,
-    );
-    this.helpButton.setRect(
-      l.help.x + l.help.width / 2,
-      l.help.y + l.help.height / 2,
-      l.help.width,
-      l.help.height,
-    );
+    placeButton(this.muteButton, l.mute);
+    placeButton(this.helpButton, l.help);
 
     this.levelText.setPosition(l.levelLine.x + 2, l.levelLine.y + l.levelLine.height / 2);
     this.oreText.setPosition(l.oreLine.x + 2, l.oreLine.y + l.oreLine.height / 2);
@@ -1584,20 +991,14 @@ export class MineScene extends Phaser.Scene {
 
     this.nextRockText
       .setPosition(l.nextRock.x + l.nextRock.width / 2, l.nextRock.y + l.nextRock.height / 2);
-    this.elevatorButton.setRect(
-      l.elevator.x + l.elevator.width / 2,
-      l.elevator.y + l.elevator.height / 2,
-      l.elevator.width,
-      l.elevator.height,
-      24,
-    );
+    placeButton(this.elevatorButton, l.elevator);
 
     this.drawCracks(this.run?.cracks ?? 0);
     this.drawLamp();
 
-    this.layoutReveal(width, height);
-    this.layoutSummary(width, height);
-    this.layoutStart(width, height);
+    this.revealPanel.layout(width, height);
+    this.summaryPanel.layout(width, height, insets);
+    this.startPanel.layout(width, height, insets);
     this.layoutTutorial(width, height);
     this.layoutWorkshop(width, height);
   }
@@ -1611,145 +1012,6 @@ export class MineScene extends Phaser.Scene {
   private layoutWorkshop(width: number, height: number): void {
     if (!this.workshopOpen) return;
     this.workshop.layout(width, height, readSafeAreaInsets());
-  }
-
-  private layoutStart(width: number, height: number): void {
-    if (!this.startOpen) return;
-    const l = layoutMineStart(width, height, readSafeAreaInsets(), this.startStops.length);
-    this.startModal.setBackdropSize(width, height);
-    this.startModal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
-    this.startTitle
-      .setFontSize(24)
-      .setWordWrapWidth(l.title.width)
-      .setPosition(l.title.x + l.title.width / 2, l.title.y);
-    this.startHint
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(l.hint.width)
-      .setPosition(l.hint.x + l.hint.width / 2, l.hint.y);
-    for (let index = 0; index < this.startButtons.length; index += 1) {
-      const rect = l.stops[index];
-      if (rect === undefined) continue;
-      this.startButtons[index]!.setRect(
-        rect.x + rect.width / 2,
-        rect.y + rect.height / 2,
-        rect.width,
-        rect.height,
-        24,
-      );
-    }
-    this.startCancelButton.setRect(
-      l.cancel.x + l.cancel.width / 2,
-      l.cancel.y + l.cancel.height / 2,
-      l.cancel.width,
-      l.cancel.height,
-      24,
-    );
-    this.startHelpButton.setRect(
-      l.help.x + l.help.width / 2,
-      l.help.y + l.help.height / 2,
-      l.help.width,
-      l.help.height,
-      24,
-    );
-    this.startWorkshopButton.setRect(
-      l.workshop.x + l.workshop.width / 2,
-      l.workshop.y + l.workshop.height / 2,
-      l.workshop.width,
-      l.workshop.height,
-      24,
-    );
-  }
-
-  private layoutReveal(width: number, height: number): void {
-    if (!this.revealModal.backdrop.visible) return;
-    const panelWidth = Math.min(width - 48, 760);
-    const panelHeight = Math.min(Math.round(height * 0.52), 270);
-    const panelLeft = Math.round((width - panelWidth) / 2);
-    const panelTop = Math.round((height - panelHeight) / 2);
-    const pad = 20;
-    this.revealModal.setBackdropSize(width, height);
-    this.revealModal.drawPanel(panelLeft, panelTop, panelWidth, panelHeight);
-
-    let y = panelTop + pad;
-    const titleVisible = this.revealTitle.visible;
-    if (titleVisible) {
-      this.revealTitle
-        .setFontSize(16)
-        .setWordWrapWidth(panelWidth - pad * 2)
-        .setPosition(width / 2, y);
-      y += Math.round(this.revealTitle.getBounds().height) + 8;
-    }
-    this.revealText
-      .setFontSize(bodySize(34))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(width / 2, y);
-    y += Math.round(this.revealText.getBounds().height) + 8;
-    this.revealSubText
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(panelWidth - pad * 2)
-      .setPosition(width / 2, y);
-  }
-
-  private layoutSummary(width: number, height: number): void {
-    if (!this.summaryOpen) return;
-    const l = layoutMineSummary(width, height, readSafeAreaInsets());
-    this.summaryModal.setBackdropSize(width, height);
-    this.summaryModal.drawPanel(l.panel.x, l.panel.y, l.panel.width, l.panel.height);
-
-    this.summaryTitle
-      .setFontSize(24)
-      .setWordWrapWidth(l.title.width)
-      .setPosition(l.title.x + l.title.width / 2, l.title.y);
-    this.summaryBody
-      .setFontSize(bodySize(20))
-      .setWordWrapWidth(l.stats.width)
-      .setPosition(l.stats.x + l.stats.width / 2, l.stats.y);
-
-    this.summaryRealm.setRect(l.realm.x, l.realm.y, l.realm.width, l.realm.height);
-
-    this.advancedHeading
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(l.advancedHeading.width)
-      .setPosition(
-        l.advancedHeading.x + l.advancedHeading.width / 2,
-        l.advancedHeading.y,
-      );
-    this.reviewHeading
-      .setFontSize(bodySize(24))
-      .setWordWrapWidth(l.reviewHeading.width)
-      .setPosition(l.reviewHeading.x + l.reviewHeading.width / 2, l.reviewHeading.y);
-
-    this.advancedList
-      .setFontSize(fitListSize(this.advancedList.text, l.advancedList.width - 4, l.listFont))
-      .setWordWrapWidth(l.advancedList.width - 4)
-      .setPosition(l.advancedList.x + l.advancedList.width / 2, l.advancedList.y);
-    this.reviewList
-      .setFontSize(fitListSize(this.reviewList.text, l.reviewList.width - 4, l.listFont))
-      .setWordWrapWidth(l.reviewList.width - 4)
-      .setPosition(l.reviewList.x + l.reviewList.width / 2, l.reviewList.y);
-
-    this.achievementBanner.setPosition(width / 2, l.again.y - BANNER_HEIGHT - 10);
-    this.againButton.setRect(
-      l.again.x + l.again.width / 2,
-      l.again.y + l.again.height / 2,
-      l.again.width,
-      l.again.height,
-      24,
-    );
-    this.summaryWorkshopButton.setRect(
-      l.workshop.x + l.workshop.width / 2,
-      l.workshop.y + l.workshop.height / 2,
-      l.workshop.width,
-      l.workshop.height,
-      24,
-    );
-    this.backButton.setRect(
-      l.back.x + l.back.width / 2,
-      l.back.y + l.back.height / 2,
-      l.back.width,
-      l.back.height,
-      24,
-    );
   }
 }
 

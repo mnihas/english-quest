@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import rawTexts from '../src/data/texts.json';
 import mineTutorialSource from '../src/ui/mineTutorial.ts?raw';
 import tutorialPanelSource from '../src/ui/tutorialPanel.ts?raw';
-import mineScene from '../src/scenes/MineScene.ts?raw';
 import { MINE_DATA } from '../src/systems/gameData';
 import { mineWithUpgrades } from '../src/systems/workshop';
 import { text } from '../src/systems/texts';
@@ -142,7 +141,7 @@ describe('samouczek kopalni — strony (W-106)', () => {
   });
 });
 
-describe('samouczek kopalni — podpięcie w scenie i okienku (W-106)', () => {
+describe('samouczek kopalni — okienko (W-106)', () => {
   it('okienko samouczka korzysta z ModalPanel i układu z mineLayout', () => {
     expect(uiSource).toContain('new ModalPanel(scene');
     expect(uiSource).toContain('layoutMineTutorial(');
@@ -152,39 +151,5 @@ describe('samouczek kopalni — podpięcie w scenie i okienku (W-106)', () => {
     expect(uiSource).toMatch(
       /private changePage[\s\S]*this\.layout\(this\.lastWidth, this\.lastHeight, this\.lastInsets\)/,
     );
-  });
-
-  it('scena ma „?” na pasku, „Jak grać?” w okienku przystanków i zapis flagi', () => {
-    expect(mineScene).toContain("import { MineTutorial } from '../ui/mineTutorial'");
-    expect(mineScene).toContain("label: '?'");
-    expect(mineScene).toContain("text('mine.tutorial.button')");
-    expect(mineScene).toContain('this.startHelpButton');
-    expect(mineScene).toContain('if (!this.save.mineTutorialSeen) this.openTutorial');
-    expect(mineScene).toContain('mineTutorialSeen: true');
-    expect(mineScene).toContain('writeSave(this.save)');
-  });
-
-  it('otwarty samouczek zatrzymuje lampę i blokuje skały, windę i wyciszenie', () => {
-    expect(mineScene).toMatch(/override update[\s\S]*if \(this\.tutorialOpen\) return;/);
-    expect(mineScene).toMatch(/private onRock[\s\S]*this\.tutorialOpen/);
-    expect(mineScene).toMatch(/private onElevator[\s\S]*this\.tutorialOpen/);
-    expect(mineScene).toMatch(/private toggleMute[\s\S]*if \(this\.tutorialOpen\) return;/);
-    expect(mineScene).toMatch(
-      /private openTutorial[\s\S]*this\.muteButton\.setEnabled\(false\)/,
-    );
-    expect(mineScene).toContain('this.helpButton.setEnabled(false)');
-  });
-
-  it('po zamknięciu wyprawa wznawia się po 350 ms bez zmiany stanu rundy', () => {
-    expect(mineScene).toMatch(
-      /private closeTutorial[\s\S]*this\.inputReadyAt = inputReadyAt\(this\.time\.now, NEW_ROUND_INPUT_DELAY_MS\)/,
-    );
-    const closeBlock = mineScene.slice(
-      mineScene.indexOf('private closeTutorial'),
-      mineScene.indexOf('private hideGameplay'),
-    );
-    expect(closeBlock).not.toContain('showRound(');
-    expect(closeBlock).not.toContain('lampRemainingMs =');
-    expect(closeBlock).not.toContain('startRun(');
   });
 });

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import gameCardSource from '../src/ui/gameCard.ts?raw';
 import hitAreaSource from '../src/ui/hitArea.ts?raw';
-import mineScene from '../src/scenes/MineScene.ts?raw';
 import { GAMES, ARENA_ART, parseWorldTrees, WORLD_TREES } from '../src/systems/gameData';
 import {
   ARENA_CROWD_GROUPS,
@@ -101,17 +100,12 @@ describe('grafika kopalni (W-105)', () => {
     expect(wall.width).toBe(389);
     expect(wall.alphaAt(388, 179)).toBe(255);
   });
-
-  it('wygląd skały nie zależy od tego, czy odpowiedź jest dobra', () => {
-    expect(mineScene).toContain('view.setLook(this.run.level, isGoldenLevel(this.run.level, config));');
-  });
 });
 
-describe('pole dotyku skał i pól gier', () => {
+describe('pole dotyku pól gier', () => {
   it('uwzględnia przesunięcie Phasera o pół rozmiaru kontenera', () => {
     expect(hitAreaSource).toContain('setTo(width / 2, height / 2, width, height)');
     expect(gameCardSource).toContain('placeTopLeftHitArea(');
-    expect(mineScene).toContain('placeTopLeftHitArea(');
   });
 });
 

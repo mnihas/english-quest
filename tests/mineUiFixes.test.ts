@@ -31,7 +31,6 @@ import {
   inputReadyAt,
   isInputReady,
 } from '../src/systems/timing';
-import mineScene from '../src/scenes/MineScene.ts?raw';
 import menuScene from '../src/scenes/MenuScene.ts?raw';
 import gameCardSource from '../src/ui/gameCard.ts?raw';
 import realmBarSource from '../src/ui/realmBar.ts?raw';
@@ -42,6 +41,7 @@ const INSETS: Array<[string, SafeAreaInsets]> = [
   ['iPhone', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
+// Zachowanie samej sceny kopalni sprawdza tests/mineScene.test.ts.
 describe('1. blokada dotknięć po nowej skale i ruszenie lampy (350 ms)', () => {
   it('stałe czasów i liczenie chwili gotowości', () => {
     expect(NEW_ROUND_INPUT_DELAY_MS).toBe(350);
@@ -50,24 +50,6 @@ describe('1. blokada dotknięć po nowej skale i ruszenie lampy (350 ms)', () =>
     expect(inputReadyAt(1000, NEW_ROUND_INPUT_DELAY_MS)).toBe(1350);
     expect(isInputReady(1349, 1350)).toBe(false);
     expect(isInputReady(1350, 1350)).toBe(true);
-  });
-
-  it('scena ustawia blokadę po nowym słowie, blokuje skały i windę oraz wstrzymuje lampę', () => {
-    expect(mineScene).toContain('this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS)');
-    expect(mineScene).toMatch(/update[\s\S]*isInputReady\(this\.time\.now, this\.inputReadyAt\)/);
-    expect(mineScene).toMatch(/private onRock[\s\S]*isInputReady\(this\.time\.now, this\.inputReadyAt\)/);
-    expect(mineScene).toMatch(/private onElevator[\s\S]*isInputReady\(this\.time\.now, this\.inputReadyAt\)/);
-  });
-});
-
-describe('2. okienka startu i podsumowania czekają 400 ms', () => {
-  it('otwarcie okienek ustawia czas gotowości, a przyciski go sprawdzają', () => {
-    expect(mineScene).toContain('this.startReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS)');
-    expect(mineScene).toContain('this.summaryReadyAt = inputReadyAt(this.time.now, OVERLAY_INPUT_DELAY_MS)');
-    expect(mineScene).toMatch(/private chooseStartStop[\s\S]*isInputReady\(this\.time\.now, this\.startReadyAt\)/);
-    expect(mineScene).toMatch(/private cancelStart[\s\S]*isInputReady\(this\.time\.now, this\.startReadyAt\)/);
-    expect(mineScene).toMatch(/private playAgain[\s\S]*isInputReady\(this\.time\.now, this\.summaryReadyAt\)/);
-    expect(mineScene).toMatch(/private backToMenu[\s\S]*isInputReady\(this\.time\.now, this\.summaryReadyAt\)/);
   });
 });
 
@@ -289,12 +271,6 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
     }
   }
 
-  it('po trzecim pęknięciu scena gra spadające kamienie ok. 1 s, potem podsumowanie', () => {
-    expect(mineScene).toContain('animateCollapse');
-    expect(mineScene).toContain('COLLAPSE_FALL_MS');
-    expect(mineScene).toContain('crackMarks(this.currentLayout, cracks)');
-  });
-
   it('podpora stropu: 5 rysów i jedna z kanapki mieszczą się poza lampą (W-111, W-141)', () => {
     for (const width of [960, 1168, 1280]) {
       for (const [label, insets] of INSETS) {
@@ -335,12 +311,5 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
       maxCracks: 6,
     });
     expect(crackMarks(layout, 99)).toHaveLength(6);
-  });
-});
-
-describe('8. skały rysowane w kodzie (W-105)', () => {
-  it('RockView używa tekstury skały w dokładnym rozmiarze, napis zostaje na ciemnym tle', () => {
-    expect(mineScene).toContain('rockTexture(this.scene, this.width, this.height');
-    expect(mineScene).toContain('fillStyle(0x14121f, 0.9)');
   });
 });

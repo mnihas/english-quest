@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import mineScene from '../src/scenes/MineScene.ts?raw';
 import tutorialPanel from '../src/ui/tutorialPanel.ts?raw';
 import mineTutorial from '../src/ui/mineTutorial.ts?raw';
 import workshopPanel from '../src/ui/upgradePanel.ts?raw';
@@ -8,55 +7,6 @@ import backdropUi from '../src/ui/mineBackdrop.ts?raw';
 
 const workshopUi = workshopPanel + mineWorkshop;
 const tutorialUi = tutorialPanel + mineTutorial;
-
-describe('warsztat w scenie kopalni (W-111)', () => {
-  it('ma przyciski „Warsztat” w okienku przystanków i w podsumowaniu', () => {
-    expect(mineScene).toContain("openWorkshop('start')");
-    expect(mineScene).toContain("openWorkshop('summary')");
-    expect(mineScene).toContain('this.startWorkshopButton');
-    expect(mineScene).toContain('this.summaryWorkshopButton');
-    expect(mineScene).toContain("text('mine.workshop.title')");
-    expect(mineScene).toContain('new MineWorkshop(this');
-  });
-
-  it('po otwarciu okienka od razu je układa, nie tylko przy zmianie rozmiaru', () => {
-    expect(mineScene).toMatch(
-      /private openWorkshop[\s\S]*this\.workshop\.open\(\);[\s\S]*this\.layout\(\);/,
-    );
-    expect(mineScene).toMatch(/private layout[\s\S]*this\.layoutWorkshop\(width, height\)/);
-    expect(mineScene).toMatch(/private layoutWorkshop[\s\S]*this\.workshop\.layout\(/);
-  });
-
-  it('zakup zapisuje stan i odejmuje rudę przez buyUpgrade', () => {
-    expect(mineScene).toMatch(/private purchaseUpgrade[\s\S]*buyUpgrade\(this\.mine/);
-    expect(mineScene).toMatch(
-      /private purchaseUpgrade[\s\S]*writeSave\(this\.save\)/,
-    );
-  });
-
-  it('przycisk „Warsztat” jest zielony, gdy coś można kupić', () => {
-    expect(mineScene).toContain('canBuyAnyUpgrade(');
-    expect(mineScene).toContain("any ? 'correct' : 'normal'");
-    expect(mineScene).toContain('this.startWorkshopButton?.setTone(tone)');
-    expect(mineScene).toContain('this.summaryWorkshopButton?.setTone(tone)');
-  });
-
-  it('scena używa liczb kopalni po ulepszeniach (ruda, pęknięcia, lampa)', () => {
-    expect(mineScene).toContain('mineWithUpgrades(MINE_DATA, this.mine.upgrades)');
-    expect(mineScene).toContain('config: this.mineConfig()');
-    expect(mineScene).toContain('isGoldenLevel(this.run.level, config)');
-    expect(mineScene).toContain('oreForLevel(this.run.level, config)');
-    expect(mineScene).toContain('max: this.mineConfig().cracksToCollapse');
-    expect(mineScene).toContain('this.backdrop.setPickaxeLevel(this.mine.upgrades.pickaxe)');
-    expect(mineScene).toMatch(/new MineTutorial\([\s\S]*\(\) => this\.mineConfig\(\)/);
-  });
-
-  it('podczas wyprawy i przy otwartym samouczku nie da się otworzyć warsztatu', () => {
-    expect(mineScene).toContain('if (this.workshopOpen || this.tutorialOpen) return;');
-    expect(mineScene).toContain('if (!this.summaryOpen || this.phase !== \'summary\') return;');
-    expect(mineScene).toEqual(expect.stringContaining('workshopOpen'));
-  });
-});
 
 describe('okienko warsztatu (W-111)', () => {
   it('używa ModalPanel i układu z mineLayout', () => {

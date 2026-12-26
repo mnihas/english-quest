@@ -211,7 +211,10 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 - `BazaarScene.ts`: bazar (W-100); zasady w `systems/bazaar*.ts`, widoki w `ui/bazaar*.ts`, liczby, towary i klienci w `data/bazaar.json`.
 - `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`.
 - `AchievementsScene.ts`: osiągnięcia (W-136); lista w `data/achievements.json`, zasady w `systems/achievements.ts`, komunikat po grze w `ui/achievementBanner.ts`.
-- `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań), korzysta z tych samych klocków `ui/`.
+- `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań); pilnuje kolejności: pytanie, odpowiedź, wymowa, następne pytanie albo podsumowanie. Zasady w `systems/mine.ts`, lampa w `systems/mineLamp.ts`, a skały, rysy, pasek lampy i okienka w `ui/mine*.ts`.
+
+Sceny da się testować bez przeglądarki: `tests/fakePhaser.ts` udaje Phasera (czas, dotyk, napisy, dźwięki),
+a `tests/mineScene.test.ts` gra na nim w kopalnię. Nowe testy scen warto pisać tak samo, zamiast szukać tekstu w kodzie.
 
 ### `src/data/` (dane)
 
