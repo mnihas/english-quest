@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Mapa mówi, po jakiej lekcji kopalnia i przystań dostaną nowe zdania** (W-189). *Powód:* Michał: skąd gracz ma
+  wiedzieć, że warto zrobić lekcję, skoro gra jest już otwarta.
 - **Gra pyta tylko o gramatykę z ukończonych lekcji** (W-188, uzupełnia W-184). *Powód:* decyzja Michała: kopalnia,
   przystań i kuźnia pytały też o gramatykę, której gracz jeszcze nie przerobił w Szkole.
 - **Winda w kopalni pyta przed powrotem** (W-187). *Powód:* Michał: jedno dotknięcie kończyło wyprawę bez możliwości rezygnacji.

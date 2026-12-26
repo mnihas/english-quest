@@ -5,6 +5,7 @@ import {
   addKeyBonuses,
   chapterLessons,
   gameLock,
+  nextSentenceLesson,
   openedGames,
   payKeyBonus,
   sanitizeKeyBonuses,
@@ -43,6 +44,28 @@ describe('klucze do mini gier (W-184)', () => {
     const school = learn(EMPTY, 'haveGot');
     expect(lockedIds(school, 4)).toEqual([]);
     expect(lockedIds(school, 5)).toHaveLength(4);
+  });
+});
+
+describe('dopisek o nowych zdaniach (W-189)', () => {
+  const next = (gameId: string, school: SchoolSave, chapter: number): string | null =>
+    nextSentenceLesson(gameId, school, chapter)?.id ?? null;
+
+  it('podaje brakującą lekcję zestawu i znika po jej ukończeniu', () => {
+    const one = learn(EMPTY, 'possession');
+    for (const id of ['mine', 'harbour']) {
+      expect(next(id, one, 3)).toBe('demonstratives');
+      expect(next(id, learn(one, 'demonstratives'), 3)).toBeNull();
+    }
+    expect(next('arena', one, 3)).toBeNull();
+    expect(next('bazaar', one, 3)).toBeNull();
+  });
+
+  it('pomija lekcję, która nie dodaje żadnych zdań', () => {
+    const school = learn(EMPTY, 'continuous');
+    expect(chapterLessons(8).map((lesson) => lesson.id)).toContain('nowUsually');
+    expect(next('mine', school, 8)).toBeNull();
+    expect(next('harbour', school, 8)).toBeNull();
   });
 });
 

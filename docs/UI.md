@@ -563,6 +563,7 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 
 - **Kłódka** 64×84 px na budynku, 60 px nad tabliczką (`src/ui/padlock.ts`). Po lekcji mapa przesuwa się do otwartej gry, kłódka drży, kabłąk odskakuje i całość znika (razem ok. 2 s).
 - **Tabliczka zamkniętej gry:** „Lekcja: …”, „Lekcje do klucza: 0 z 2”, przycisk „Ucz się”.
+- **Dopisek o nowych zdaniach** (W-189): nad tabliczką otwartej kopalni i przystani, dwa wiersze złotym 22 px na ciemnym tle, 8 px odstępu (`src/ui/gameCard.ts`).
 - **Koniec lekcji:** „Masz klucz! Kopalnia, Przystań” zamiast objaśnienia gwiazdek.
 - **Pasek premii** (`src/ui/keyBonusToast.ts`): u góry, 48 px, znika po 4,5 s; po tańcu Czekusia, na bazarze 95 px w prawo od środka. W kopalni premia stoi w wierszu rudy w podsumowaniu.
 
@@ -634,6 +635,7 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Tytuł „Wordholm” na pasku górnym i nowa ikona gry | nowa nazwa gry (W-166) |
 | 2026-12-25 | Tytuł „WordHill” zamiast „Wordholm”, ikona bez zmian | lepiej brzmi (W-166) |
 | 2026-12-25 | Lekcje gramatyki czekają na „Dalej” w każdej scence i po dobrej odpowiedzi | samoczynna zmiana ekranów była za szybka (W-156) |
+| 2026-12-26 | Dopisek „Nowe zdania po lekcji: …” nad kopalnią i przystanią | gracz widzi, po co robić kolejne lekcje (W-189) |
 | 2026-12-26 | Głębina ma podpis „zdania i słowa”; „Daje klucz” także przy lekcjach z innych zestawów | gra pyta tylko o gramatykę z ukończonych lekcji (W-188) |
 | 2026-12-26 | Okienko „Potrzebny klucz” przed lekcją z mapy; po zdobyciu klucza samo „Gotowe” na środku | lekcja nie zaczyna się bez zapowiedzi (W-186) |
 | 2026-12-26 | Kłódki na zamkniętych grach, które pękają po lekcji; w Szkole „Daje klucz”; pasek „Pierwsza gra z kluczem” | lekcje otwierają mini gry (W-184, W-185) |

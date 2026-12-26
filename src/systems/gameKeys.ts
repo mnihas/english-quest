@@ -7,9 +7,18 @@
  * Czysty TypeScript bez Phasera.
  */
 import { CHAPTERS } from './chapters';
-import { GAMES } from './gameData';
+import { GAMES, HARBOUR_SENTENCES, sentencesUpToChapter } from './gameData';
 import type { SaveData } from './save';
-import { LESSONS, findLesson, isLessonReady, lessonStars, type Lesson, type SchoolSave } from './school';
+import {
+  LESSONS,
+  findLesson,
+  finishLesson,
+  isLessonReady,
+  learnedSentences,
+  lessonStars,
+  type Lesson,
+  type SchoolSave,
+} from './school';
 import type { GameEntry } from './types';
 
 export interface GameLock {
@@ -56,6 +65,26 @@ export function givesKey(school: SchoolSave, chapter: number, lessonId: string):
       gameLock(game, school, chapter) !== null &&
       lockLessons(game, chapter).some((lesson) => lesson.id === lessonId),
   );
+}
+
+/**
+ * Pierwsza nieprzerobiona lekcja zestawu, po której otwarta kopalnia albo przystań
+ * dostanie nowe zdania (W-189); null, gdy żadna już nic nie doda.
+ */
+export function nextSentenceLesson(
+  gameId: string,
+  school: SchoolSave,
+  chapter: number,
+): Lesson | null {
+  const known = (save: SchoolSave): number => {
+    if (gameId === 'mine') return learnedSentences(save, sentencesUpToChapter(chapter)).length;
+    if (gameId !== 'harbour') return 0;
+    const sentences = HARBOUR_SENTENCES.filter((item) => item.unit <= chapter);
+    return learnedSentences(save, sentences).length;
+  };
+  const now = known(school);
+  const missing = chapterLessons(chapter).filter((item) => lessonStars(school, item.id) === 0);
+  return missing.find((item) => known(finishLesson(school, item.id, false, '')) > now) ?? null;
 }
 
 // --- Premia: pierwsza gra po otwarciu daje podwójną nagrodę (W-185) ---
