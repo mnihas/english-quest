@@ -24,8 +24,11 @@ export class Padlock {
     this.root = scene.add.container(0, 0, [this.shackle, body]);
   }
 
+  /** Pokazana kłódka jest zawsze cała, także po wcześniejszym pęknięciu (inny zestaw). */
   setVisible(visible: boolean): void {
-    this.root.setVisible(visible);
+    this.scene.tweens.killTweensOf([this.root, this.shackle]);
+    this.root.setVisible(visible).setAlpha(1).setScale(1).setAngle(0);
+    this.shackle.setPosition(0, 0).setAngle(0);
   }
 
   setPosition(x: number, y: number): void {

@@ -298,6 +298,12 @@ export class FakeScene {
     get: () => ({ setFilter: (): void => {} }),
     remove: (): void => {},
   };
+  private readonly registered = new Map<string, unknown>();
+  readonly registry = {
+    get: (key: string): unknown => this.registered.get(key),
+    set: (key: string, value: unknown): void => void this.registered.set(key, value),
+    remove: (key: string): void => void this.registered.delete(key),
+  };
   shakes = 0;
   readonly cameras = {
     main: {
@@ -326,6 +332,7 @@ export class FakeScene {
     },
     rectangle: (x: number, y: number, w: number, h: number, color = 0): FakeObject =>
       new FakeObject(this, x, y, w, h).setFillStyle(color),
+    star: (x: number, y: number): FakeObject => new FakeObject(this, x, y),
     ellipse: (x: number, y: number, w: number, h: number): FakeObject =>
       new FakeObject(this, x, y, w, h),
     zone: (x: number, y: number, w: number, h: number): FakeObject =>
