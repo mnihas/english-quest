@@ -313,11 +313,12 @@ Trójkąt rysuj w kodzie, bo VT323 nie ma strzałki. Na najwyższym poziomie wid
 | Ulepszenie | Nazwa | Opis | Wartości |
 |---|---|---|---|
 | kilof | Kilof / Pickaxe | Więcej rudy z każdej skały: / More ore from each rock: | +0%, +25%, +50%, +100% |
-| lampa | Lampa / Lamp | Czas na wybór skały: / Time to pick a rock: | 10 s, 12 s, 14 s, 16 s |
+| lampa | Lampa / Lamp | Czas na wybór skały: / Time to pick a rock: | 10 s, 12 s, 14 s, 16 s, 18 s, 20 s |
 | podpora | Podpora / Support | Pęknięcia do zawalenia: / Cracks before collapse: | 3, 4, 5 |
 
 - **Rysunki** (`src/data/workshopArt.json`, 16×16, znak = kolor): `1` i `2` to metal, kolory z `materials`
-  według kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto), reszta z `palette`, `.` = przezroczysty.
+  według kupionego poziomu (0 żelazo, 1 brąz, 2 srebro, 3 złoto, 4 diament, 5 rubin), reszta z `palette`, `.` = przezroczysty.
+  Lampa na poziomie 4 i 5 ma osobne rysunki w `levelArt` (W-178): kryształ i słońce z promieniami.
   Nie zmieniaj rysunków. Kilof bohatera używa tego samego rysunku w miejscu kafelka 115, z tą samą
   skalą, obrotem i punktem obrotu; na poziomie 0 wygląda jak dotąd.
 - **Okienko przystanków:** w dolnym rzędzie trzy przyciski 216×64 z odstępem 16: „Anuluj”, „Jak grać?”, „Warsztat”.
@@ -621,3 +622,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Tytuł „WordHill” zamiast „Wordholm”, ikona bez zmian | lepiej brzmi (W-166) |
 | 2026-12-25 | Lekcje gramatyki czekają na „Dalej” w każdej scence i po dobrej odpowiedzi | samoczynna zmiana ekranów była za szybka (W-156) |
 | 2026-12-26 | Przycisk „Czekuś 3/14” w „Postępach” i ekran zdobyczy, taniec na podsumowaniu gry | lista rzeczy do zebrania i niespodzianka po udanej grze (W-174, W-175) |
+| 2026-12-26 | Lampa kryształowa i słoneczna, pięć kwadracików na karcie lampy | dwa nowe poziomy lampy (W-178) |

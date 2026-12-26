@@ -391,7 +391,7 @@ describe('loadSave', () => {
 
     const save = loadSave(storage);
     expect(save.mine.ore).toBe(100);
-    expect(save.mine.upgrades).toEqual({ pickaxe: 0, lamp: 3, support: 0 });
+    expect(save.mine.upgrades).toEqual({ pickaxe: 0, lamp: 5, support: 0 });
   });
 });
 

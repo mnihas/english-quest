@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Lampa w kopalni ma dwa kolejne poziomy** (W-178): 18 i 20 s na słowo za 1500 i 3000 rudy. *Powód:* Michał o nie poprosił.
+  Ceny są wysokie, żeby po kupieniu wszystkich ulepszeń ruda miała na co iść.
 - **Czekuś żartuje w przystani i na bazarze** (W-176, W-177). *Powód:* Michał wybrał te dwa pomysły z sześciu. Żart nie zabiera
   ryby, czasu ani monet, żeby niespodzianka nigdy nie była karą.
 - **Czekuś ma listę zdobyczy i czasem tańczy po udanej grze** (W-174, W-175). *Powód:* pomysł Michała. Zdobycze nie dają

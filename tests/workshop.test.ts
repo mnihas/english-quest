@@ -40,13 +40,13 @@ describe('liczby warsztatu w mine.json (W-111)', () => {
     expect(WORKSHOP.masteredWordsForTop).toBe(10);
     expect(WORKSHOP.pickaxe.prices).toEqual([60, 200, 600]);
     expect(WORKSHOP.pickaxe.orePercent).toEqual([0, 25, 50, 100]);
-    expect(WORKSHOP.lamp.prices).toEqual([80, 250, 700]);
-    expect(WORKSHOP.lamp.wordBonusSeconds).toEqual([0, 2, 4, 6]);
-    expect(WORKSHOP.lamp.sentenceBonusSeconds).toEqual([0, 4, 8, 12]);
+    expect(WORKSHOP.lamp.prices).toEqual([80, 250, 700, 1500, 3000]);
+    expect(WORKSHOP.lamp.wordBonusSeconds).toEqual([0, 2, 4, 6, 8, 10]);
+    expect(WORKSHOP.lamp.sentenceBonusSeconds).toEqual([0, 4, 8, 12, 16, 20]);
     expect(WORKSHOP.support.prices).toEqual([150, 500]);
     expect(WORKSHOP.support.cracks).toEqual([3, 4, 5]);
     expect(upgradeMaxLevel(WORKSHOP, 'pickaxe')).toBe(3);
-    expect(upgradeMaxLevel(WORKSHOP, 'lamp')).toBe(3);
+    expect(upgradeMaxLevel(WORKSHOP, 'lamp')).toBe(5);
     expect(upgradeMaxLevel(WORKSHOP, 'support')).toBe(2);
     expect(UPGRADE_IDS).toEqual(['pickaxe', 'lamp', 'support']);
   });
@@ -103,6 +103,14 @@ describe('liczby kopalni po ulepszeniach (W-111)', () => {
       wordSeconds: 16,
       sentenceSeconds: 32,
     });
+    expect(mineNumbers(MINE_DATA, upgrades({ lamp: 4 }))).toMatchObject({
+      wordSeconds: 18,
+      sentenceSeconds: 36,
+    });
+    expect(mineNumbers(MINE_DATA, upgrades({ lamp: 5 }))).toMatchObject({
+      wordSeconds: 20,
+      sentenceSeconds: 40,
+    });
   });
 
   it('podpora zmienia zawalenie na 4, potem 5 pęknięć', () => {
@@ -117,8 +125,8 @@ describe('liczby kopalni po ulepszeniach (W-111)', () => {
     );
     expect(numbers).toEqual({
       orePercent: 100,
-      wordSeconds: 16,
-      sentenceSeconds: 32,
+      wordSeconds: 20,
+      sentenceSeconds: 40,
       cracksToCollapse: 5,
     });
   });
@@ -140,8 +148,8 @@ describe('liczby kopalni po ulepszeniach (W-111)', () => {
     expect([0, 1, 2, 3].map((level) => upgradeDisplayValue(MINE_DATA, 'pickaxe', level))).toEqual([
       0, 25, 50, 100,
     ]);
-    expect([0, 1, 2, 3].map((level) => upgradeDisplayValue(MINE_DATA, 'lamp', level))).toEqual([
-      10, 12, 14, 16,
+    expect([0, 1, 2, 3, 4, 5].map((level) => upgradeDisplayValue(MINE_DATA, 'lamp', level))).toEqual([
+      10, 12, 14, 16, 18, 20,
     ]);
     expect([0, 1, 2].map((level) => upgradeDisplayValue(MINE_DATA, 'support', level))).toEqual([
       3, 4, 5,
@@ -297,6 +305,16 @@ describe('zakup ulepszeń (W-111)', () => {
     expect(result.mine.upgrades).toEqual({ pickaxe: 0, lamp: 0, support: 0 });
   });
 
+  it('lampa: poziom 4 za samą rudę, a 10 opanowanych słówek dopiero na poziomie 5 (W-178)', () => {
+    let mine = { ...createEmptyMineState(), ore: 4500, upgrades: upgrades({ lamp: 3 }) };
+    mine = buyUpgrade(mine, 'lamp', MINE_DATA, 0).mine;
+    expect(mine).toMatchObject({ ore: 3000, upgrades: { lamp: 4 } });
+    expect(buyUpgrade(mine, 'lamp', MINE_DATA, 9).blockedBy).toBe('words');
+    mine = buyUpgrade(mine, 'lamp', MINE_DATA, 10).mine;
+    expect(mine).toMatchObject({ ore: 0, upgrades: { lamp: 5 } });
+    expect(buyUpgrade(mine, 'lamp', MINE_DATA, 10).blockedBy).toBe('max');
+  });
+
   it('kupionego nie da się stracić ani kupić po raz drugi na szczycie', () => {
     let mine = { ...createEmptyMineState(), ore: 10000 };
     mine = buyUpgrade(mine, 'support', MINE_DATA, 10).mine;
@@ -348,7 +366,7 @@ describe('zapis ulepszeń (W-111, W-42)', () => {
   it('za duże poziomy dają najwyższy poziom', () => {
     expect(sanitizeUpgrades({ pickaxe: 99, lamp: 7, support: 100 }, WORKSHOP)).toEqual({
       pickaxe: 3,
-      lamp: 3,
+      lamp: 5,
       support: 2,
     });
   });
@@ -365,17 +383,23 @@ describe('zapis ulepszeń (W-111, W-42)', () => {
 });
 
 describe('rysunki warsztatu (W-111)', () => {
-  it('workshopArt.json ma 16×16, znane znaki i 4 kolory metalu', () => {
+  it('workshopArt.json ma 16×16, znane znaki i 6 kolorów metalu', () => {
     expect(WORKSHOP_ART.width).toBe(16);
     expect(WORKSHOP_ART.height).toBe(16);
-    expect(WORKSHOP_ART.materials).toHaveLength(4);
+    expect(WORKSHOP_ART.materials).toHaveLength(6);
     const allowed = new Set([
       '.',
       '1',
       '2',
       ...Object.keys(WORKSHOP_ART.palette),
     ]);
-    for (const [name, rows] of Object.entries(WORKSHOP_ART.art)) {
+    const drawings = [
+      ...Object.entries(WORKSHOP_ART.art),
+      ...Object.entries(WORKSHOP_ART.levelArt).flatMap(([name, levels]) =>
+        Object.entries(levels).map(([level, rows]) => [`${name} ${level}`, rows] as const),
+      ),
+    ];
+    for (const [name, rows] of drawings) {
       expect(rows, name).toHaveLength(16);
       rows.forEach((row, y) => {
         expect(row.length, `${name}[${String(y)}]`).toBe(16);
@@ -390,8 +414,15 @@ describe('rysunki warsztatu (W-111)', () => {
     }
   });
 
+  it('każdy poziom lampy wygląda inaczej (W-178)', () => {
+    const levels = Array.from({ length: upgradeMaxLevel(WORKSHOP, 'lamp') + 1 }, (_, level) =>
+      workshopArtBuffer('lamp', level).data.join(),
+    );
+    expect(new Set(levels).size).toBe(6);
+  });
+
   it('rysuje metal w kolorze kupionego poziomu, a kropki są przezroczyste', () => {
-    for (let level = 0; level < 4; level += 1) {
+    for (let level = 0; level < WORKSHOP_ART.materials.length; level += 1) {
       const buffer = workshopArtBuffer('pickaxe', level);
       expect(buffer.width).toBe(16);
       expect(buffer.height).toBe(16);

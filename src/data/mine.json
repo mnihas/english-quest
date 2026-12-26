@@ -30,9 +30,9 @@
       "orePercent": [0, 25, 50, 100]
     },
     "lamp": {
-      "prices": [80, 250, 700],
-      "wordBonusSeconds": [0, 2, 4, 6],
-      "sentenceBonusSeconds": [0, 4, 8, 12]
+      "prices": [80, 250, 700, 1500, 3000],
+      "wordBonusSeconds": [0, 2, 4, 6, 8, 10],
+      "sentenceBonusSeconds": [0, 4, 8, 12, 16, 20]
     },
     "support": {
       "prices": [150, 500],
