@@ -3,6 +3,7 @@
   "oneIn": 2,
   "peekOneIn": { "mine": 3, "forge": 2, "bazaar": 3, "school": 2 },
   "danceOneIn": 3,
+  "jokeOneIn": { "hook": 12, "queue": 3 },
   "giftOre": 5,
   "prizes": [
     { "meetings": 3, "hat": "blue", "ore": 20, "coins": 0 },
@@ -49,6 +50,16 @@
       { "en": "My fish has got my homework!", "pl": "Moja ryba ma moje zadanie domowe!" },
       { "en": "Two and two is pizza!", "pl": "Dwa i dwa to pizza!" },
       { "en": "I can sleep with open eyes. Look!", "pl": "Umiem spać z otwartymi oczami. Patrz!" }
+    ],
+    "hook": [
+      { "en": "I'm not a fish!", "pl": "Nie jestem rybą!" },
+      { "en": "Hello! Is this the bus?", "pl": "Dzień dobry! Czy to autobus?" },
+      { "en": "I was waiting for a hook!", "pl": "Czekałem na haczyk!" }
+    ],
+    "queue": [
+      { "en": "No, thanks. I'm just waiting.", "pl": "Nie, dziękuję. Ja tylko czekam." },
+      { "en": "Yes! Have you got a chair?", "pl": "Tak! Czy masz krzesło?" },
+      { "en": "No, thanks. I like your queue!", "pl": "Nie, dziękuję. Podoba mi się ta kolejka!" }
     ]
   }
 }

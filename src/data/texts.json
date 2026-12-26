@@ -317,6 +317,26 @@
       "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
       "en": "Tap again to see it one more time."
     },
+    "visitor.name": {
+      "pl": "Czekuś",
+      "en": "Mr Wait"
+    },
+    "harbour.hooked": {
+      "pl": "To nie jest ryba!",
+      "en": "That's not a fish!"
+    },
+    "harbour.hookedNote": {
+      "pl": "Trzymał twoją rybę. Już ją oddaje!",
+      "en": "He was holding your fish. Here it is!"
+    },
+    "bazaar.guestAsk": {
+      "pl": "zapytaj, czego szuka",
+      "en": "ask what he wants"
+    },
+    "bazaar.guestBye": {
+      "pl": "następny klient",
+      "en": "next customer"
+    },
     "mine.orePopup": {
       "pl": "+{n} rudy",
       "en": "+{n} ore"

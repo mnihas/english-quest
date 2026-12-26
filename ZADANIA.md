@@ -207,6 +207,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.95 Czekuś bez syntezatora, nagrania pobierane z góry: `visitor.ts`, `visitorPeek.ts`. → W-172
 - [x] 2.99 Zdobycze Czekusia: `TrophiesScene.ts`, `visitorTrophies.ts`, `visitorTrophyArt.ts`, przycisk w „Postępach”. → W-174
 - [x] 2.100 Taniec Czekusia po udanej grze: `visitorDance.ts`, `visitorDanceArt.ts`, `dance.wav`. → W-175
+- [x] 2.101 Czekuś na haczyku i w kolejce: `HarbourScene.ts`, `BazaarScene.ts`, `visitorVoice.ts`, `visitor.json`. → W-176, W-177
 
 ## Porządki w kodzie, druga część (W-173)
 

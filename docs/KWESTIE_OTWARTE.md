@@ -31,6 +31,7 @@ Zasady:
 | K-21 | 2026-12-24 | W-146–W-148 (bazar) | Cierpliwość 25 s, napiwki, ceny rozbudowy i 6 wizyt na stałego klienta są z symulacji, a nie z gry z graczem. Liczby są w `src/data/bazaar.json`. | Zagrać kilka dni i w razie potrzeby zmienić same liczby w tym pliku. |
 | K-22 | 2026-12-25 | W-167–W-171 (Czekuś) | Częstość (raz na 2 wejścia, do 2026-12-25 raz na 6, co było za rzadko), 5 rudy dziennie i progi nagród (3, 7, 12, 20 spotkań) są z wyliczenia, a nie z gry z graczem. Częstość w minigrach (`peekOneIn`) też. | Sprawdzić w grze, czy nie pojawia się teraz za często; zmienić same liczby w `src/data/visitor.json`. |
 | K-23 | 2026-12-26 | W-175 (taniec Czekusia) | Częstość (po co trzeciej udanej grze) i długość tańca (4 s) są z wyliczenia, a nie z gry z graczem. | Sprawdzić w grze, czy nie nudzi się ani nie przeszkadza; zmienić `danceOneIn` w `src/data/visitor.json`. |
+| K-24 | 2026-12-26 | W-176, W-177 (żarty Czekusia) | Kwestie `hook` i `queue` nie mają jeszcze nagrań, a częstość żartów jest z wyliczenia. | Po zgodzie Michała na koszt nagrać `npm run voices -- --only=visitor` i sprawdzać je w `tests/voices.test.ts`; częstość w `jokeOneIn`. |
 
 ## Zamknięte
 

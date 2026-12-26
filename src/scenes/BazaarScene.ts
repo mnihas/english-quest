@@ -41,15 +41,17 @@ import {
 } from '../systems/bazaarSave';
 import { BAZAAR_DATA, HARBOUR_DATA, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
-import { getChapter } from '../systems/settings';
+import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { cancelSpeech, speakEnglish } from '../systems/speech';
 import { text } from '../systems/texts';
+import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
 import { BazaarBackdrop } from '../ui/bazaarBackdrop';
 import { BazaarShop } from '../ui/bazaarShop';
 import { BazaarTutorial } from '../ui/bazaarTutorial';
 import {
   drawEvening,
+  drawGuest,
   drawMorning,
   drawPaid,
   drawPrice,
@@ -61,8 +63,10 @@ import {
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
+import { visitorTexture } from '../ui/visitorArtTextures';
 import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
+import { VisitorVoice, preloadVisitorVoice } from '../ui/visitorVoice';
 import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
 const BACKGROUND = 0x8a5236;
@@ -73,9 +77,10 @@ const MAX_DELTA_MS = 50;
 
 /**
  * Ekrany bazaru. W dniu: `serve` (prośba), `price` (cena), `paid` (zapłata
- * i „Anything else?”), `extra` (dodatkowa prośba) i `bye` (pożegnanie).
+ * i „Anything else?”), `extra` (dodatkowa prośba), `bye` (pożegnanie)
+ * i `guest` (Czekuś w kolejce, W-177).
  */
-type Phase = 'morning' | 'regulars' | 'serve' | 'price' | 'paid' | 'extra' | 'bye' | 'evening';
+type Phase = 'morning' | 'regulars' | 'serve' | 'price' | 'paid' | 'extra' | 'bye' | 'guest' | 'evening';
 
 /** Wynik zakończonego dnia do podsumowania. */
 interface DayResult {
@@ -114,6 +119,11 @@ export class BazaarScene extends MiniGameScene<Phase> {
   private backdrop!: BazaarBackdrop;
   private peek!: VisitorPeek;
   private dance!: VisitorDance;
+  private visitorVoice!: VisitorVoice;
+  /** Przed którym klientem staje Czekuś; null = dziś nie przychodzi. */
+  private guestBefore: number | null = null;
+  /** Co odpowiedział; null = gracz jeszcze nie zapytał. */
+  private guestLine: VisitorLine | null = null;
 
   private animate: ((patience: number) => void) | null = null;
   /** Klient jeszcze mówi, więc cierpliwość stoi. */
@@ -139,6 +149,8 @@ export class BazaarScene extends MiniGameScene<Phase> {
       getSave: () => this.save,
       setSave: (save) => this.setSave(save),
     });
+    this.visitorVoice = new VisitorVoice(this);
+    preloadVisitorVoice(this, 'queue');
     this.peek = new VisitorPeek(this, {
       place: 'bazaar',
       getSave: () => this.save,
@@ -218,6 +230,7 @@ export class BazaarScene extends MiniGameScene<Phase> {
   private hush(): void {
     this.token += 1;
     this.speaking = false;
+    this.visitorVoice.stop();
     cancelSpeech();
   }
 
@@ -260,6 +273,10 @@ export class BazaarScene extends MiniGameScene<Phase> {
     this.tally = createTally();
     this.newRegulars = [];
     this.index = 0;
+    // Nigdy pierwszy, żeby dzień zaczynał się zwykłym klientem.
+    this.guestBefore = isJokeTime(this.rng, 'queue')
+      ? this.rng.int(1, this.day.customers.length - 1)
+      : null;
     this.teaLeft = this.upgrade('tea');
     playSfx(this, 'stars');
     this.greet();
@@ -298,7 +315,7 @@ export class BazaarScene extends MiniGameScene<Phase> {
   /** Okienko uciszyło klienta, więc mówi jeszcze raz. */
   protected override afterOverlay(): void {
     if (this.phase === 'bye') this.sayGoodbye(this.speech);
-    else if (this.isPlaying()) this.say(this.speech);
+    else if (this.isPlaying() && this.phase !== 'guest') this.say(this.speech);
   }
 
   // --- Klient ---
@@ -479,8 +496,35 @@ export class BazaarScene extends MiniGameScene<Phase> {
     this.hush();
     this.tally = addService(this.tally, this.clean, this.paid);
     this.index += 1;
-    if (this.index < this.day!.customers.length) this.greet();
+    if (this.index === this.guestBefore) this.openGuest();
+    else if (this.index < this.day!.customers.length) this.greet();
     else this.endDay();
+  }
+
+  // --- Czekuś w kolejce (W-177) ---
+
+  /** Bez cierpliwości i pomyłek: dzień i wynik się nie zmieniają. */
+  private openGuest(): void {
+    this.guestLine = null;
+    playSfx(this, 'comic');
+    this.setPhase('guest');
+  }
+
+  private askGuest(): void {
+    if (this.phase !== 'guest' || this.guestLine !== null) return;
+    this.guestLine = pickVisitorLine('queue', null, this.rng);
+    this.setPhase('guest');
+    this.sayGuest();
+  }
+
+  private sayGuest(): void {
+    if (this.guestLine !== null) this.visitorVoice.say('queue', this.guestLine);
+  }
+
+  private leaveGuest(): void {
+    if (this.phase !== 'guest') return;
+    this.visitorVoice.stop();
+    this.greet();
   }
 
   private endDay(): void {
@@ -524,7 +568,12 @@ export class BazaarScene extends MiniGameScene<Phase> {
     this.backdrop.layout(frame);
     this.backdrop.showGifts(regularCustomers(this.save.bazaar, BAZAAR_DATA));
     const customers = this.isPlaying() ? this.day!.customers.map(({ regular }) => regular) : [];
-    this.backdrop.showPeople(customers[this.index] ?? null, customers.slice(this.index + 1));
+    if (this.phase === 'guest') {
+      const guest = visitorTexture(this, visitorHat(this.save.visitor));
+      this.backdrop.showPeople(null, customers.slice(this.index), guest);
+    } else {
+      this.backdrop.showPeople(customers[this.index] ?? null, customers.slice(this.index + 1));
+    }
 
     const sketch = this.clearView();
     this.animate = null;
@@ -621,6 +670,22 @@ export class BazaarScene extends MiniGameScene<Phase> {
         onMute: () => this.toggleMute(),
       },
     );
+    if (this.phase === 'guest') {
+      drawGuest(
+        sketch,
+        frame,
+        {
+          name: text('visitor.name'),
+          speech: this.guestLine?.[getEnemyLineLang()] ?? null,
+        },
+        {
+          onListen: this.tapped(() => this.sayGuest()),
+          onAsk: this.tapped(() => this.askGuest()),
+          onBye: this.tapped(() => this.leaveGuest()),
+        },
+      );
+      return;
+    }
     const onListen = this.tapped(() => this.repeat());
     if ((this.phase === 'serve' || this.phase === 'extra') && service !== null) {
       this.animate = drawServe(

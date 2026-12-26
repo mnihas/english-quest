@@ -35,7 +35,8 @@ import {
 import { HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import { HIT_SPEECH_DELAY_MS } from '../systems/timing';
-import { getChapter } from '../systems/settings';
+import { getChapter, getEnemyLineLang } from '../systems/settings';
+import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
 import { isMuted } from '../systems/sfx';
 import { WORD_RATE_NORMAL, WORD_RATE_SLOW, cancelSpeech, speakEnglish } from '../systems/speech';
 import { HarbourBackdrop, type LineEnd } from '../ui/harbourBackdrop';
@@ -45,9 +46,11 @@ import {
   drawBottle,
   drawCastResult,
   drawChoose,
+  drawHooked,
   drawListen,
   drawReel,
   drawTripHeader,
+  hookedLineEnd,
   reelFishPlace,
   type CastResult,
 } from '../ui/harbourTripViews';
@@ -56,7 +59,9 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { Visitor } from '../ui/visitor';
+import { visitorTexture } from '../ui/visitorArtTextures';
 import { VisitorDance } from '../ui/visitorDance';
+import { VisitorVoice, preloadVisitorVoice } from '../ui/visitorVoice';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
@@ -67,6 +72,8 @@ const VISITOR_X = 40;
 const SPLASH_SPEECH_DELAY_MS = 350;
 /** Gdy głos nie ruszy w tym czasie, gra pokazuje napis (np. brak głosu w telefonie). */
 const VOICE_START_LIMIT_MS = 1800;
+/** Gracz trzymał palec na ekranie w czasie holu, więc przycisk czeka, aż go puści. */
+const HOOKED_INPUT_DELAY_MS = 700;
 /** Pętla przeglądarki po powrocie z tła potrafi podać ogromne delta. */
 const MAX_DELTA_MS = 50;
 
@@ -80,7 +87,7 @@ interface Hook {
 }
 
 /** Ekrany przystani; na pomoście i w albumie wyprawa nie trwa. */
-type Phase = 'pier' | 'album' | 'choose' | 'listen' | 'reel' | 'result' | 'bottle';
+type Phase = 'pier' | 'album' | 'choose' | 'listen' | 'reel' | 'hooked' | 'result' | 'bottle';
 
 /**
  * Mini gra Przystań (W-99): łowienie ze słuchu, hol, album i kosz z rybami.
@@ -106,6 +113,11 @@ export class HarbourScene extends MiniGameScene<Phase> {
   private dance!: VisitorDance;
   /** Dotknięty podczas wyprawy odzywa się dopiero po powrocie na pomost. */
   private visitorWaits = false;
+  private visitorVoice!: VisitorVoice;
+  /** Czekuś na haczyku (W-176): co mówi i wynik rzutu, który pokażemy po nim. */
+  private joke: { readonly line: VisitorLine; readonly result: CastResult } | null = null;
+  /** Najwyżej raz na wyprawę. */
+  private joked = false;
   private spaceKey: Phaser.Input.Keyboard.Key | null = null;
 
   private animate: ((timeMs: number) => void) | null = null;
@@ -134,6 +146,10 @@ export class HarbourScene extends MiniGameScene<Phase> {
 
     this.backdrop = new HarbourBackdrop(this);
     this.visitorWaits = false;
+    this.joke = null;
+    this.joked = false;
+    this.visitorVoice = new VisitorVoice(this);
+    preloadVisitorVoice(this, 'hook');
     this.visitor = Visitor.maybe(this, {
       place: 'harbour',
       depth: 5,
@@ -215,6 +231,8 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.token += 1;
     cancelSpeech();
     this.lastTrip = finished;
+    this.visitorVoice.stop();
+    this.joke = null;
     this.clearCast();
     this.bottle = null;
     this.setPhase('pier');
@@ -227,6 +245,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.visitor?.hideBubble();
     this.achievementBanner.hide();
     this.trip = createTrip(this.castCount(), this.rng);
+    this.joked = false;
     this.clearCast();
     this.bottle = null;
     this.setPhase('choose');
@@ -272,6 +291,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
   protected override openTutorial(): void {
     if (this.isOverlayOpen()) return;
     cancelSpeech();
+    this.visitorVoice.stop();
     super.openTutorial();
   }
 
@@ -414,8 +434,33 @@ export class HarbourScene extends MiniGameScene<Phase> {
     const cm = drawFishSize(HARBOUR_DATA, fish, hook.repeated, this.rng);
     const caught = addCatch(this.save.harbour, fish.id, cm);
     this.setSave({ harbour: caught.save });
-    playSfx(this, caught.news === null ? 'splash' : 'win');
-    this.showResult({ round: hook.round, outcome: 'caught', fish, cm, news: caught.news });
+    const result: CastResult = { round: hook.round, outcome: 'caught', fish, cm, news: caught.news };
+    if (!this.joked && isJokeTime(this.rng, 'hook')) this.openJoke(result);
+    else this.showCatch(result);
+  }
+
+  private showCatch(result: CastResult): void {
+    playSfx(this, result.news === null ? 'splash' : 'win');
+    this.showResult(result);
+  }
+
+  /** Ryba jest już w koszu, więc żart niczego graczowi nie zabiera (W-176). */
+  private openJoke(result: CastResult): void {
+    this.token += 1;
+    this.joked = true;
+    this.reel = null;
+    this.joke = { line: pickVisitorLine('hook', null, this.rng), result };
+    playSfx(this, 'comic');
+    this.setPhase('hooked', HOOKED_INPUT_DELAY_MS);
+    this.visitorVoice.say('hook', this.joke.line);
+  }
+
+  private closeJoke(): void {
+    const { joke } = this;
+    if (joke === null || this.phase !== 'hooked') return;
+    this.visitorVoice.stop();
+    this.joke = null;
+    this.showCatch(joke.result);
   }
 
   /** Pokazuje i czyta parę słów; „Dalej” pojawia się, gdy głos skończy. */
@@ -516,6 +561,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
       const { x, y } = reelFishPlace(this.reel, timeMs);
       return { x: x - 70, y, float: false };
     }
+    if (this.phase === 'hooked') return { ...hookedLineEnd(timeMs), float: false };
     return null;
   }
 
@@ -525,7 +571,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.backdrop.layout(frame, this.isPlaying() ? this.trip.time : 'day');
 
     this.visitor?.setPosition(frame.x + VISITOR_X, frame.y + SEA_LEVEL - 42);
-    this.visitor?.setVisible(this.phase !== 'album' && !this.dance.isOpen());
+    this.visitor?.setVisible(this.phase !== 'album' && this.phase !== 'hooked' && !this.dance.isOpen());
 
     const sketch = this.clearView();
     this.animate = null;
@@ -606,6 +652,16 @@ export class HarbourScene extends MiniGameScene<Phase> {
       this.animate = (timeMs) => {
         if (this.reel !== null) animateReel(this.reel, timeMs);
       };
+    } else if (this.phase === 'hooked' && this.joke !== null) {
+      this.animate = drawHooked(
+        sketch,
+        frame,
+        {
+          texture: visitorTexture(this, visitorHat(this.save.visitor)),
+          speech: this.joke.line[getEnemyLineLang()],
+        },
+        this.tapped(() => this.closeJoke()),
+      );
     } else if (this.phase === 'result' && result !== null) {
       drawCastResult(sketch, frame, result, !this.busy, {
         onListen: this.tapped(() => this.say(result.round.spoken, false)),

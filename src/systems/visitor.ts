@@ -19,6 +19,13 @@ export type PeekPlace = (typeof PEEK_PLACES)[number];
 export const VISITOR_PLACES = ['map', 'arena', 'harbour', ...PEEK_PLACES] as const;
 export type VisitorPlace = (typeof VISITOR_PLACES)[number];
 
+/** Żarty (W-176, W-177): Czekuś na haczyku w przystani i w kolejce na bazarze. */
+export const VISITOR_JOKES = ['hook', 'queue'] as const;
+export type VisitorJoke = (typeof VISITOR_JOKES)[number];
+/** Wszystko, dla czego Czekuś ma zdania i nagrania. */
+export const VISITOR_LINE_PLACES = [...VISITOR_PLACES, ...VISITOR_JOKES] as const;
+export type VisitorLinePlace = (typeof VISITOR_LINE_PLACES)[number];
+
 /** Zdanie do nauki: zawsze para PL i EN, jak w `sentences.json`. */
 export interface VisitorLine {
   readonly en: string;
@@ -41,11 +48,13 @@ export interface VisitorData {
   readonly peekOneIn: Readonly<Record<PeekPlace, number>>;
   /** Tańczy średnio po tylu udanych grach (W-175). */
   readonly danceOneIn: number;
+  /** Żart raz na tyle złowionych ryb (`hook`) i raz na tyle dni na bazarze (`queue`). */
+  readonly jokeOneIn: Readonly<Record<VisitorJoke, number>>;
   /** Ruda za pierwsze spotkanie danego dnia. */
   readonly giftOre: number;
   /** Od najmniejszej liczby spotkań. */
   readonly prizes: readonly VisitorPrize[];
-  readonly lines: Readonly<Record<VisitorPlace, readonly VisitorLine[]>>;
+  readonly lines: Readonly<Record<VisitorLinePlace, readonly VisitorLine[]>>;
 }
 
 export const VISITOR_DATA: VisitorData = parseVisitorData(rawVisitor);
@@ -115,9 +124,13 @@ export function isPeekTime(
   return rng.chance(1 / data.peekOneIn[place]);
 }
 
+export function isJokeTime(rng: Rng, joke: VisitorJoke, data: VisitorData = VISITOR_DATA): boolean {
+  return rng.chance(1 / data.jokeOneIn[joke]);
+}
+
 /** Losuje zdanie, inne niż poprzednie. */
 export function pickVisitorLine(
-  place: VisitorPlace,
+  place: VisitorLinePlace,
   previous: VisitorLine | null,
   rng: Rng,
   data: VisitorData = VISITOR_DATA,
@@ -127,7 +140,7 @@ export function pickVisitorLine(
 
 /** Plik nagrania (W-170), np. `visitor/map-1.mp3` albo `visitor/map-pl-1.mp3`. */
 export function visitorVoiceFile(
-  place: VisitorPlace,
+  place: VisitorLinePlace,
   line: VisitorLine,
   lang: 'en' | 'pl',
   data: VisitorData = VISITOR_DATA,

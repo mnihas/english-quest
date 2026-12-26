@@ -363,6 +363,51 @@ export function drawCastResult(
   sketch.gold(x + 504, y + 344, 210, 60, text('harbour.next'), handlers.onNext);
 }
 
+/** Środek Czekusia na haczyku, w polu 960×540. */
+const HOOKED = { x: 470, y: 300 } as const;
+const HOOKED_SCALE = 6;
+/** Czubek czapki, w którym trzyma go żyłka. */
+export function hookedLineEnd(timeMs: number): { x: number; y: number } {
+  return { x: HOOKED.x, y: HOOKED.y - 76 + hookedBob(timeMs) };
+}
+
+function hookedBob(timeMs: number): number {
+  return Math.round(Math.sin(timeMs / 450) * 8);
+}
+
+/** Zamiast ryby wisi Czekuś (W-176); złowiona ryba i tak zostaje. */
+export function drawHooked(
+  sketch: Sketch,
+  frame: GameFrame,
+  { texture, speech }: { readonly texture: string; readonly speech: string },
+  onNext: () => void,
+): (timeMs: number) => void {
+  const { x, y } = frame;
+  const visitor = sketch
+    .image(texture, x + HOOKED.x, y + HOOKED.y, HOOKED_SCALE)
+    .setOrigin(0.5, 0.5);
+  sketch.paint().fillStyle(0x3f2631, 1).fillTriangle(x + 584, y + 250, x + 584, y + 278, x + 560, y + 286);
+  sketch.box(x + 580, y + 216, 330, 92, { fill: 0xfff6e4, stroke: 0x3f2631, radius: 10 });
+  sketch.text(x + 592, y + 216, 306, 90, speech, {
+    size: 30,
+    color: '#3f2631',
+    align: 'center',
+    wrap: true,
+  });
+  sketch.box(x + 230, y + 70, 500, 90, { fill: PANEL, alpha: 0.92, stroke: 0xffd166, radius: 12 });
+  sketch.text(x + 240, y + 78, 480, 40, text('harbour.hooked'), {
+    size: 24,
+    color: GOLD,
+    align: 'center',
+    title: true,
+  });
+  sketch.text(x + 240, y + 118, 480, 32, text('harbour.hookedNote'), { size: 26, align: 'center' });
+  sketch.gold(x + 370, y + 446, 220, 60, text('harbour.next'), onNext);
+  return (timeMs) => {
+    visitor.setY(y + HOOKED.y + hookedBob(timeMs)).setAngle(Math.sin(timeMs / 700) * 6);
+  };
+}
+
 export interface BottleHandlers {
   onListen: (slow: boolean) => void;
   onPick: (index: number) => void;

@@ -3,8 +3,10 @@ import { createRng } from '../src/systems/rng';
 import { SAVE_KEY, createEmptySave, loadSave } from '../src/systems/save';
 import {
   VISITOR_DATA,
-  VISITOR_PLACES,
+  VISITOR_JOKES,
+  VISITOR_LINE_PLACES,
   PEEK_PLACES,
+  isJokeTime,
   isPeekTime,
   isVisitorHere,
   pickVisitorLine,
@@ -33,9 +35,19 @@ describe('Czekuś (W-167)', () => {
     }
   });
 
+  it('żarty zdarzają się tak często, jak mówią dane (W-176, W-177)', () => {
+    const rng = createRng(11);
+    for (const joke of VISITOR_JOKES) {
+      let jokes = 0;
+      for (let i = 0; i < 6000; i += 1) if (isJokeTime(rng, joke)) jokes += 1;
+      const expected = 6000 / VISITOR_DATA.jokeOneIn[joke];
+      expect(Math.abs(jokes - expected)).toBeLessThan(expected * 0.15);
+    }
+  });
+
   it('w każdym miejscu ma zdania po polsku i angielsku i nie powtarza ich od razu', () => {
     const rng = createRng(1);
-    for (const place of VISITOR_PLACES) {
+    for (const place of VISITOR_LINE_PLACES) {
       const lines = VISITOR_DATA.lines[place];
       expect(lines.length).toBeGreaterThan(1);
       for (const line of lines) {

@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Czekuś żartuje w przystani i na bazarze** (W-176, W-177). *Powód:* Michał wybrał te dwa pomysły z sześciu. Żart nie zabiera
+  ryby, czasu ani monet, żeby niespodzianka nigdy nie była karą.
 - **Czekuś ma listę zdobyczy i czasem tańczy po udanej grze** (W-174, W-175). *Powód:* pomysł Michała. Zdobycze nie dają
   rudy, żeby nie zmieniać cen ulepszeń, a taniec jest tylko na podsumowaniu, żeby nie przeszkadzał w pytaniach.
 - **Druga część porządków w kodzie** (W-173, zadania 2.96–2.98): drobiazgi, wspólne części kuźni, przystani i bazaru,

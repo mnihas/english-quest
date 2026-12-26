@@ -569,6 +569,11 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Ekran:** układ osiągnięć (5.9, `layoutAchievements`) z 3 wierszami po 7 pól: czapki `#ff7a55`, pamiątki `#8ef0b0`, tańce `#ff9ec4`. Obrazki: czapka 26×26 ×3, pamiątka 16×16 ×4, taniec 38×30 ×2. Zdobyte ze złotą ramką, niezdobyte jako kształt `#453d6b`, wybrane z białą ramką.
 - **Taniec:** `ui/visitorDance.ts`, nad podsumowaniem i komunikatem o osiągnięciu, tło `#0d0b16` 94%. Czekuś ×7 stoi na 72% wysokości, podłoga 8×2 pola 64×26, nutki po bokach. Najpierw 0,7 s na fanfarę wygranej, potem 16 kroków po 250 ms. Dotknięcie działa po 350 ms.
 
+### 5.15 Żarty Czekusia (W-176, W-177)
+
+- **Haczyk:** ekran `hooked` w `HarbourScene`, widok `drawHooked`: Czekuś ×6 na żyłce w (470, 300), kołysze się o 8 px i 6°, dymek 330×92 po prawej, tabliczka „To nie jest ryba!” 500×90 u góry, „Dalej” 220×60 działa po 700 ms.
+- **Kolejka:** ekran `guest` w `BazaarScene`, widok `drawGuest`: Czekuś ×5 w miejscu klienta, jeden żółty przycisk 390×84: „Can I help you?”, a po odpowiedzi „Goodbye!”.
+
 ## 6. Dziennik drobnych zmian UI
 
 Drobne poprawki wyglądu zgłoszone bezpośrednio agentowi dopisuj tutaj (data, co, dlaczego).
