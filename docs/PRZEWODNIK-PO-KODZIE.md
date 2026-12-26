@@ -5,7 +5,7 @@ Ten plik tłumaczy narzędzia (TypeScript, Vite, Phaser, PWA, Vitest, GitHub Act
 mapę folderów i to, jak jeden ruch gracza przechodzi przez kod. Zasady gry opisuje
 [`GDD.md`](GDD.md), wygląd [`UI.md`](UI.md); tu jest tylko „jak to jest zbudowane”.
 
-Stan opisu: commit `57e1d38` (21.12.2026). Gdy kod się zmieni, nazwy funkcji mogą się
+Stan opisu: 26.12.2026 (porządki W-173). Gdy kod się zmieni, nazwy funkcji mogą się
 przesunąć, ale układ projektu powinien zostać ten sam.
 
 ---
@@ -85,7 +85,7 @@ w ustalonej kolejności:
 | `constructor()` | raz | `super('Battle')` nadaje scenie nazwę |
 | `preload()` | przed startem | `this.load.image(...)`, `this.load.audio(...)`: kolejka plików do pobrania |
 | `create()` | po wczytaniu plików | tworzymy obiekty na ekranie i stan walki |
-| `update(time, delta)` | ~60 razy na sekundę | **nie używamy**: gra jest turowa i reaguje na zdarzenia |
+| `update(time, delta)` | ~60 razy na sekundę | tylko tam, gdzie coś się rusza albo płynie czas: lampa w kopalni, żelazo w kuźni, cierpliwość na bazarze, hol w przystani. Arena reaguje na same zdarzenia |
 
 Przejścia: `this.scene.start('Battle')` (zamyka bieżącą, włącza inną),
 `this.scene.restart()` (od nowa ta sama; tak działa „Jeszcze raz”).
@@ -170,7 +170,10 @@ Kiedy chcesz zrozumieć **wygląd albo animację**, czytaj `scenes/` i `ui/`.
 | `sfx.ts` | Nazwy i ścieżki efektów dźwiękowych, wyciszenie. |
 | `music.ts` | Plik, pętla i głośność muzyki ekranu głównego (odtwarza `src/ui/menuMusic.ts`). |
 | `settings.ts` | Ustawienia w pamięci (np. dymki wrogów). |
-| `layout.ts` | Prostokąty układu walki 960×540 (gdzie ręka, stół, arena). Liczby z `UI.md`. |
+| `layout.ts` | Prostokąty układu walki 960×540 (gdzie ręka, stół, arena) i marginesy telefonu `SafeAreaInsets`. Liczby z `UI.md`. |
+| `gameFrame.ts` | Wspólna rama 960×540 na środku ekranu dla przystani i bazaru. |
+| `timing.ts` | Wspólne czasy mini gier: chwila bez dotyku po zmianie ekranu, przerwy przed mową. |
+| `validate.ts` | Wspólne sprawdzanie danych z JSON (obiekt, kolor `#rrggbb`). |
 | `assets.ts`, `cardArt.ts` | Ścieżki i klucze grafik. |
 | `version.ts` | Napis wersji w stopce („v 0.1.0 · build 42 · ...”). |
 
@@ -198,7 +201,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 ### `src/scenes/`
 
 - `BootScene.ts`: wczytanie plików, bez napisów; od razu przechodzi do `MenuScene`. Krótka, dobra na początek.
-- `BattleScene.ts` (~1760 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
+- `BattleScene.ts` (~1870 linii): cała walka. Duża, bo łączy wszystkie klocki z `ui/` i animacje.
   Nie czytaj jej od góry do dołu; patrz rozdział 6.
 - `MenuScene.ts`: ekran główny z mapą wyspy, tytułem, paskiem krainy, wersją, zębatką ustawień i przesuwanym rzędem pól gier.
 - `SchoolScene.ts`: Szkoła (W-155); gwiazdki i polecana lekcja w `systems/school.ts`, okienko lekcji w `ui/grammarLesson.ts`, treść w `data/lessons.json`.
@@ -217,7 +220,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 | `lessons.json` | Lekcje gramatyki: scenki (`steps`) i zadania (`tasks`). Nowa lekcja = uzupełnione obie listy; pusta pokazuje „Wkrótce”. |
 | `enemies.json` | Wrogowie w kolejności walk: życie, grafika, głos, okrzyki EN + PL, akcje. |
 | `deck.json` | Karty (`cards`) i talia startowa (`startingDeck`, lista id). |
-| `texts.json` | Wszystkie polskie napisy interfejsu. |
+| `texts.json` | Wszystkie napisy interfejsu, po polsku i angielsku. |
 | `effects.json` | Efekty trafienia i komiksowe wykrzykniki. |
 
 Każdy plik ma pole `version`. Typy tych danych są w `systems/types.ts`; jeśli dodajesz pole
@@ -352,9 +355,9 @@ Po każdej zmianie: `npm test` i `npm run build`. Test `tests/data.test.ts` piln
 
 ---
 
-## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 23.12.2026)
+## 11. Gdzie kod i dokumenty się rozjeżdżają (stan 26.12.2026)
 
-- `BattleScene.ts` ma ~1760 linii po podziale w 2.34–2.36; wspólne klocki są w `src/ui/`,
-  a logika w `src/systems/`.
+- `BattleScene.ts` ma ~1870 linii. Następny podział robimy razem z poziomami areny (W-88);
+  wspólne klocki są w `src/ui/`, a logika w `src/systems/`.
 - `tests/battleSceneWiring.test.ts` sprawdza tekst `BattleScene.ts` (podpięcie stopni słówek
   w walce, K-11) — jeśli kod odpowiedzi przeniesie się do innego pliku, popraw ścieżkę w teście.

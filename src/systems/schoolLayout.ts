@@ -1,6 +1,6 @@
 /** Układ ekranu Szkoły i okienka lekcji (UI.md 5.3.1, 5.12), bez Phasera. */
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
-import { layoutMineTutorial, type MineInsets } from './mineLayout';
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect, type SafeAreaInsets } from './layout';
+import { layoutMineTutorial } from './mineLayout';
 
 export const SCHOOL_COLUMNS = 4;
 const MARGIN = 12;
@@ -18,7 +18,7 @@ export interface SchoolLayout {
 export function layoutSchool(
   width: number,
   height: number,
-  insets: MineInsets,
+  insets: SafeAreaInsets,
   lessonCount: number,
 ): SchoolLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
@@ -66,7 +66,7 @@ const BUTTON_GAP = 12;
 const BUTTON_HEIGHT = 64;
 
 /** Okienko lekcji (W-122, W-156): rozmiar jak samouczek kopalni. */
-export function layoutLesson(width: number, height: number, insets: MineInsets): LessonLayout {
+export function layoutLesson(width: number, height: number, insets: SafeAreaInsets): LessonLayout {
   const { panel } = layoutMineTutorial(width, height, insets);
   const left = panel.x + LESSON_PAD;
   const innerWidth = panel.width - LESSON_PAD * 2;

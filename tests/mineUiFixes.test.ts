@@ -3,7 +3,14 @@ import arenaIconUrl from '../public/assets/kenney-tiny-dungeon/Tiles/tile_0103.p
 import mineIconUrl from '../public/assets/kenney-tiny-town/Tiles/tile_0115.png?url';
 import { GAMES } from '../src/systems/gameData';
 import { layoutGameCard } from '../src/systems/gameCardLayout';
-import { bottom, intersects, right, type Rect } from '../src/systems/layout';
+import {
+  bottom,
+  intersects,
+  right,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from '../src/systems/layout';
 import { MINE_DATA } from '../src/systems/gameData';
 import {
   availableMineStarts,
@@ -11,12 +18,10 @@ import {
   limitMineStarts,
 } from '../src/systems/mine';
 import {
-  NO_MINE_INSETS,
   crackMarks,
   layoutMine,
   layoutMineStart,
   layoutMineSummary,
-  type MineInsets,
 } from '../src/systems/mineLayout';
 import { mineSummaryLines } from '../src/systems/mineSummary';
 import {
@@ -25,15 +30,15 @@ import {
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../src/systems/mineTiming';
+} from '../src/systems/timing';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 import menuScene from '../src/scenes/MenuScene.ts?raw';
 import gameCardSource from '../src/ui/gameCard.ts?raw';
 import realmBarSource from '../src/ui/realmBar.ts?raw';
 import bootScene from '../src/scenes/BootScene.ts?raw';
 
-const INSETS: Array<[string, MineInsets]> = [
-  ['komputer', NO_MINE_INSETS],
+const INSETS: Array<[string, SafeAreaInsets]> = [
+  ['komputer', NO_SAFE_INSETS],
   ['iPhone', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
 
@@ -322,7 +327,7 @@ describe('7. rysy nie nachodzą na lampę i są większe; spadające kamienie', 
         }
       }
     }
-    const layout = layoutMine(960, 540, NO_MINE_INSETS, {
+    const layout = layoutMine(960, 540, NO_SAFE_INSETS, {
       rockCount: 4,
       hasTimeLimit: true,
       hasProximity: true,

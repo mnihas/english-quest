@@ -40,13 +40,13 @@ import {
   regularCustomers,
 } from '../systems/bazaarSave';
 import { ALL_WORDS, BAZAAR_DATA, HARBOUR_DATA, wordsUpToChapter } from '../systems/gameData';
-import { layoutHarbour, type HarbourFrame } from '../systems/harbourLayout';
+import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import {
   NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../systems/mineTiming';
+} from '../systems/timing';
 import { createRng, type Rng } from '../systems/rng';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
@@ -125,7 +125,7 @@ export class BazaarScene extends Phaser.Scene {
   private result: DayResult = { newStar: false, newRecord: false };
   private selectedRegular = '';
 
-  private frame!: HarbourFrame;
+  private frame!: GameFrame;
   private backdrop!: BazaarBackdrop;
   private peek!: VisitorPeek;
   private view!: Phaser.GameObjects.Container;
@@ -592,7 +592,7 @@ export class BazaarScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const insets = readSafeAreaInsets();
     updateTextResolution(this);
-    const frame = layoutHarbour(width, height, insets);
+    const frame = layoutGameFrame(width, height, insets);
     this.frame = frame;
     this.backdrop.layout(frame);
     this.backdrop.showGifts(regularCustomers(this.save.bazaar, BAZAAR_DATA));

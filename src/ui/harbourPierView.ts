@@ -1,6 +1,5 @@
 import type { HarbourTrip } from '../systems/harbour';
 import { HARBOUR_ZONES, type HarbourMeal } from '../systems/harbourData';
-import type { HarbourFrame } from '../systems/harbourLayout';
 import {
   albumFish,
   basketFish,
@@ -10,6 +9,7 @@ import {
   type HarbourSave,
 } from '../systems/harbourSave';
 import { HARBOUR_DATA } from '../systems/gameData';
+import type { GameFrame } from '../systems/gameFrame';
 import { text } from '../systems/texts';
 import { ZONE_COLORS, drawFishImage } from './harbourTripViews';
 import { paintArrowIcon } from './icons';
@@ -42,7 +42,7 @@ export interface PierHandlers {
 /** Pomost: kosz z rybami, kuchnia, album, szopa i nowa wyprawa. */
 export function drawPier(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { harbour, coins, trip }: PierState,
   handlers: PierHandlers,
 ): void {
@@ -143,7 +143,7 @@ export interface AlbumHandlers {
 /** Album: 18 gatunków w trzech strefach i opis wybranej ryby. */
 export function drawFishAlbum(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { harbour, selectedId }: { readonly harbour: HarbourSave; readonly selectedId: string },
   handlers: AlbumHandlers,
 ): void {

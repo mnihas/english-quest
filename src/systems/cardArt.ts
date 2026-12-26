@@ -28,11 +28,6 @@ export function cardArtUrl(art: CardArt): string {
   return assetUrl(`assets/${pack}/Tiles/${file}`);
 }
 
-/** Czy grafika jest kafelkiem (true) czy rysowana kodem (false). */
-export function hasCardArt(card: DeckCard): boolean {
-  return card.art !== null;
-}
-
 /** Unikalne kafelki użyte przez karty — tylko te wczytuje BootScene. */
 export function uniqueCardArt(cards: readonly DeckCard[]): readonly CardArt[] {
   const seen = new Map<string, CardArt>();

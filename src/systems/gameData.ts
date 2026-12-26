@@ -19,7 +19,6 @@ import rawMine from '../data/mine.json';
 import rawMineRooms from '../data/mineRooms.json';
 import rawSentences from '../data/sentences.json';
 import rawWords from '../data/words.json';
-import rawWorkshopArt from '../data/workshopArt.json';
 import rawWorldTrees from '../data/worldTrees.json';
 import { parseArenaArt } from './arenaArt';
 import { parseBazaar, type BazaarData } from './bazaarData';
@@ -53,7 +52,6 @@ import type {
   WorldTree,
   WorldTreeKind,
   WorldTreesData,
-  WorkshopArtData,
 } from './types';
 
 const WORDS_DATA = rawWords as unknown as WordsData;
@@ -90,9 +88,6 @@ export const MINE_DATA = rawMine as unknown as MineData;
 
 /** Komory kopalni z `mineRooms.json`, sprawdzone przy starcie (W-108). */
 export const MINE_ROOMS = parseMineRooms(rawMineRooms as unknown as MineRoomsData);
-
-/** Rysunki ulepszeń warsztatu z `workshopArt.json` (W-111). */
-export const WORKSHOP_ART = rawWorkshopArt as unknown as WorkshopArtData;
 
 const WORLD_TREE_KINDS: ReadonlySet<string> = new Set([
   'tallGreen',

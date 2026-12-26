@@ -142,57 +142,6 @@ export function paintProgressIcon(
   }
 }
 
-/**
- * Dymek z literą „A” — wymowa słówka.
- *
- * Celowo inna ikona niż głośnik, żeby nie myliło się z przyciskiem wyciszenia
- * dźwięku (oba stały w tym samym rogu ekranu i wyglądały jak duplikat).
- */
-export function paintPronounceIcon(
-  graphics: Phaser.GameObjects.Graphics,
-  width: number,
-  height: number,
-): void {
-  const size = Math.min(width, height);
-  const lineWidth = Math.max(2, Math.round(size * 0.05));
-
-  // Dymek mówienia.
-  const bubbleWidth = size * 0.68;
-  const bubbleHeight = size * 0.46;
-  const bubbleTop = -size * 0.36;
-
-  graphics.lineStyle(lineWidth, ICON_COLOR, 1);
-  graphics.strokeRoundedRect(
-    -bubbleWidth / 2,
-    bubbleTop,
-    bubbleWidth,
-    bubbleHeight,
-    size * 0.1,
-  );
-
-  // Ogon dymku (w lewo, w dół).
-  graphics.beginPath();
-  graphics.moveTo(-bubbleWidth * 0.3, bubbleTop + bubbleHeight);
-  graphics.lineTo(-bubbleWidth * 0.46, bubbleTop + bubbleHeight + size * 0.15);
-  graphics.lineTo(-bubbleWidth * 0.02, bubbleTop + bubbleHeight);
-  graphics.strokePath();
-
-  // Litera „A” w dymku — nieco cieńszą linią, żeby przy 56–84 px była czytelna.
-  const topY = bubbleTop + bubbleHeight * 0.2;
-  const baseY = bubbleTop + bubbleHeight * 0.8;
-  const halfWidth = size * 0.115;
-
-  graphics.lineStyle(Math.max(2, Math.round(size * 0.045)), ICON_COLOR, 1);
-  graphics.beginPath();
-  graphics.moveTo(0, topY);
-  graphics.lineTo(-halfWidth, baseY);
-  graphics.moveTo(0, topY);
-  graphics.lineTo(halfWidth, baseY);
-  graphics.moveTo(-halfWidth * 0.5, baseY - (baseY - topY) * 0.35);
-  graphics.lineTo(halfWidth * 0.5, baseY - (baseY - topY) * 0.35);
-  graphics.strokePath();
-}
-
 /** Trójkąt w lewo (-1) albo w prawo (1); VT323 nie ma strzałek. */
 export function paintArrowIcon(direction: -1 | 1) {
   return (graphics: Phaser.GameObjects.Graphics, width: number, height: number): void => {

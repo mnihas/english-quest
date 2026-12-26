@@ -5,9 +5,8 @@
 
 import { rect, type Rect } from './layout';
 
-/** Górna krawędź lady i miejsce, w którym kończy się jej blat. */
+/** Górna krawędź lady. */
 export const COUNTER_TOP = 339;
-export const COUNTER_BOTTOM = 384;
 
 export const BUBBLE: Rect = rect(352, 92, 556, 100);
 export const PATIENCE_BAR: Rect = rect(352, 200, 340, 22);

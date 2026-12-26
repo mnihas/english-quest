@@ -29,6 +29,16 @@ export interface Rect {
   height: number;
 }
 
+/** Marginesy bezpiecznego obszaru ekranu; czyta je `ui/safeArea.ts`. */
+export interface SafeAreaInsets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+export const NO_SAFE_INSETS: SafeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
 export interface BattleLayout {
   width: number;
   height: number;

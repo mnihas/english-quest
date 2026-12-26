@@ -4,25 +4,7 @@
  */
 
 import type { HarbourZone } from './harbourData';
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
-
-export interface HarbourInsets {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
-
-export interface HarbourFrame {
-  readonly width: number;
-  readonly height: number;
-  /** Lewy górny róg środkowego pola 960×540. */
-  readonly x: number;
-  readonly y: number;
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-}
+import { rect, type Rect } from './layout';
 
 /** Linia wody na polu 960×540. */
 export const SEA_LEVEL = 196;
@@ -30,20 +12,6 @@ export const SEA_LEVEL = 196;
 export const HARBOUR_HEADER = 62;
 /** Koniec żyłki w czasie słuchania, względem pola 960×540. */
 export const ROD_TIP = { x: 264, y: 76 } as const;
-
-export function layoutHarbour(width: number, height: number, insets: HarbourInsets): HarbourFrame {
-  const w = Math.max(LOGICAL_WIDTH, Math.round(width));
-  const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
-  return {
-    width: w,
-    height: h,
-    x: Math.round((w - LOGICAL_WIDTH) / 2),
-    y: Math.round((h - LOGICAL_HEIGHT) / 2),
-    left: insets.left,
-    right: w - insets.right,
-    top: insets.top,
-  };
-}
 
 /** Jak daleko ryba odpływa w bok od swojego miejsca. */
 export const FISH_SWAY = 34;

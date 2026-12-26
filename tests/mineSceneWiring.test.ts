@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/mineTiming';
+import { HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/timing';
 import mineScene from '../src/scenes/MineScene.ts?raw';
 
 describe('podpięcie kopalni w scenie (W-94, W-95, W-96)', () => {

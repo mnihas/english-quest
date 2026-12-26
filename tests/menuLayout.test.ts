@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { bottom, intersects, right, type Rect } from '../src/systems/layout';
+import {
+  bottom,
+  intersects,
+  right,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from '../src/systems/layout';
 import {
   layoutMenu,
   scrollToCard,
   snapScroll,
-  NO_MENU_INSETS,
   VERSION_BOTTOM_GAP,
   VERSION_HEIGHT,
-  type MenuInsets,
 } from '../src/systems/menuLayout';
 import { createEmptyWordProgress, countWordStages } from '../src/systems/wordStages';
 import type { WordProgressMap } from '../src/systems/wordStages';
 
 const WIDTHS = [960, 1168, 1280];
-const INSETS: Array<[string, MenuInsets]> = [
-  ['komputer', NO_MENU_INSETS],
+const INSETS: Array<[string, SafeAreaInsets]> = [
+  ['komputer', NO_SAFE_INSETS],
   ['iPhone 12–14 w poziomie', { top: 0, right: 47, bottom: 21, left: 47 }],
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
@@ -138,7 +143,7 @@ describe('layoutMenu (W-109)', () => {
   }
 
   it('w 960×540 bez marginesów pasek ma 544 px, a wersja stoi 4 px nad dołem', () => {
-    const layout = layoutMenu(960, 540, NO_MENU_INSETS, 2);
+    const layout = layoutMenu(960, 540, NO_SAFE_INSETS, 2);
     expect(layout.topBar).toEqual({ x: 12, y: 8, width: 544, height: 72 });
     expect(layout.titleSize).toBe(24);
     expect(layout.chapter).toEqual({ x: 568, y: 12, width: 150, height: 56 });
@@ -150,7 +155,7 @@ describe('layoutMenu (W-109)', () => {
   });
 
   it('dodanie trzeciej gry mieści się bez przebudowy ekranu', () => {
-    const layout = layoutMenu(960, 540, NO_MENU_INSETS, 3);
+    const layout = layoutMenu(960, 540, NO_SAFE_INSETS, 3);
     expect(layout.cards).toHaveLength(3);
     for (const card of layout.cards) {
       expect(card.width).toBeGreaterThanOrEqual(280);
@@ -206,7 +211,7 @@ describe('przesuwana mapa z czterema grami (W-144)', () => {
   });
 
   it('na bardzo szerokim ekranie wszystkie pola widać bez przesuwania', () => {
-    const layout = layoutMenu(1600, 540, NO_MENU_INSETS, 4);
+    const layout = layoutMenu(1600, 540, NO_SAFE_INSETS, 4);
     expect(layout.scrollMax).toBe(0);
     expect(right(layout.cards[3]!)).toBeLessThanOrEqual(layout.safeRight);
   });

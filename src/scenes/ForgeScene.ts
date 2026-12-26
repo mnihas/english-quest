@@ -42,7 +42,7 @@ import {
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../systems/mineTiming';
+} from '../systems/timing';
 import { createRng, type Rng } from '../systems/rng';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';

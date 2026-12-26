@@ -8,14 +8,9 @@ import {
   paintGear,
 } from '../src/systems/harbourArt';
 import { HARBOUR_UPGRADE_IDS, HARBOUR_ZONES } from '../src/systems/harbourData';
-import {
-  FISH_SWAY,
-  HARBOUR_HEADER,
-  SEA_LEVEL,
-  fishPlaces,
-  layoutHarbour,
-} from '../src/systems/harbourLayout';
+import { FISH_SWAY, HARBOUR_HEADER, SEA_LEVEL, fishPlaces } from '../src/systems/harbourLayout';
 import { HARBOUR_DATA } from '../src/systems/gameData';
+import { layoutGameFrame } from '../src/systems/gameFrame';
 import { bottom, intersects, right } from '../src/systems/layout';
 
 const PHONE = { top: 0, right: 47, bottom: 21, left: 47 };
@@ -23,8 +18,8 @@ const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
 
 describe('układ przystani (W-99)', () => {
   it('środkowe pole stoi na środku, a na iPadzie także w pionie', () => {
-    expect(layoutHarbour(1168, 540, PHONE)).toMatchObject({ x: 104, y: 0, left: 47, right: 1121 });
-    expect(layoutHarbour(960, 720, NONE)).toMatchObject({ x: 0, y: 90 });
+    expect(layoutGameFrame(1168, 540, PHONE)).toMatchObject({ x: 104, y: 0, left: 47, right: 1121 });
+    expect(layoutGameFrame(960, 720, NONE)).toMatchObject({ x: 0, y: 90 });
   });
 
   it('ryby pływają w wodzie, nie nachodzą na siebie i mieszczą się na telefonie', () => {

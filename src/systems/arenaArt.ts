@@ -5,8 +5,8 @@
  */
 import { ART_SCALE, PixelBuffer } from './pixelBuffer';
 import type { ArenaArtData, ArenaCrowdEntry } from './types';
+import { isRecord, parseHexColor } from './validate';
 
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 /** Ile grup widowni podskakuje na przemian (W-114). */
 export const ARENA_CROWD_GROUPS = 3;
@@ -21,17 +21,6 @@ export interface ParsedArenaArt {
   outline: number;
   crowd: readonly ArenaCrowdEntry[];
   rows: readonly string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseHexColor(value: unknown, where: string): number {
-  if (typeof value !== 'string' || !HEX_COLOR.test(value)) {
-    throw new RangeError(`arenaArt: zły kolor (${where})`);
-  }
-  return Number.parseInt(value.slice(1), 16);
 }
 
 /**
@@ -54,7 +43,7 @@ export function parseArenaArt(data: ArenaArtData): ParsedArenaArt {
   const palette: Record<string, number> = {};
   for (const [char, value] of Object.entries(raw.palette)) {
     if (char.length !== 1) throw new RangeError(`arenaArt: zły znak palety "${char}"`);
-    palette[char] = parseHexColor(value, `palette.${char}`);
+    palette[char] = parseHexColor(value, `arenaArt: palette.${char}`);
   }
 
   if (!Array.isArray(raw.rows) || raw.rows.length === 0) {
@@ -86,7 +75,7 @@ export function parseArenaArt(data: ArenaArtData): ParsedArenaArt {
   if (!Array.isArray(raw.shirts) || raw.shirts.length === 0) {
     throw new RangeError('arenaArt: brak kolorów koszul');
   }
-  const shirts = raw.shirts.map((value, index) => parseHexColor(value, `shirts.${String(index)}`));
+  const shirts = raw.shirts.map((value, index) => parseHexColor(value, `arenaArt: shirts.${String(index)}`));
 
   if (!Array.isArray(raw.looks) || raw.looks.length === 0) {
     throw new RangeError('arenaArt: brak wyglądów widowni');
@@ -98,12 +87,12 @@ export function parseArenaArt(data: ArenaArtData): ParsedArenaArt {
       throw new RangeError(`arenaArt: zły wygląd widowni ${String(index)}`);
     }
     looks.push([
-      parseHexColor(look[0], `looks.${String(index)}.skóra`),
-      parseHexColor(look[1], `looks.${String(index)}.włosy`),
+      parseHexColor(look[0], `arenaArt: looks.${String(index)}.skóra`),
+      parseHexColor(look[1], `arenaArt: looks.${String(index)}.włosy`),
     ]);
   }
 
-  const outline = parseHexColor(raw.outline, 'outline');
+  const outline = parseHexColor(raw.outline, 'arenaArt: outline');
 
   if (!Array.isArray(raw.crowd)) throw new RangeError('arenaArt: brak widowni');
   const crowd: ArenaCrowdEntry[] = [];

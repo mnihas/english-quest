@@ -7,12 +7,17 @@
  * Liczby pochodzą z docs/UI.md 5.4.
  */
 
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, bottom, rect, type Rect } from './layout';
-import type { SafeAreaInsets } from '../ui/safeArea';
+import {
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  bottom,
+  rect,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from './layout';
 
-export type StatsInsets = SafeAreaInsets;
 
-export const NO_STATS_INSETS: StatsInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export const STATS_MARGIN = 12;
 export const STATS_GAP = 12;
@@ -99,7 +104,7 @@ export interface StatsLayout {
 export function layoutStats(
   width: number,
   height: number,
-  insets: StatsInsets = NO_STATS_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   wordCount = 0,
   wordPage = 0,
 ): StatsLayout {

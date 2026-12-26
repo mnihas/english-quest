@@ -1,17 +1,17 @@
 import Phaser from 'phaser';
+import type { SafeAreaInsets } from '../systems/layout';
 import { layoutMineWorkshop, type MineWorkshopLayout } from '../systems/mineLayout';
 import {
   WORKSHOP_BUY_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../systems/mineTiming';
+} from '../systems/timing';
 import { text } from '../systems/texts';
 import type { LevelOffer } from '../systems/upgrades';
 import { placeTopLeftHitArea } from './hitArea';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 import { playSfx } from './sfxPlayer';
-import type { SafeAreaInsets } from './safeArea';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleStyle } from './textStyles';
 

@@ -4,6 +4,12 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-26
+
+- **Druga część porządków w kodzie** (W-173, zadania 2.96–2.98): drobiazgi, wspólne części kuźni, przystani i bazaru,
+  podział kopalni. Arena czeka do prac nad jej poziomami (W-88). *Powód:* kopie tej samej obsługi w kilku grach
+  utrudniają dodawanie następnych. Decyzja Michała.
+
 ## 2026-12-25
 
 - **Czekuś nigdy nie mówi syntezatorem** (W-172): bez wczytanego nagrania zostaje sam dymek. *Powód:* kobiecy głos
