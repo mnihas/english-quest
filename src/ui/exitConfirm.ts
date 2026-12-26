@@ -31,6 +31,8 @@ export interface ExitConfirmOptions {
   texts?: ExitConfirmTexts;
   /** Czy można otworzyć okienko (tylko w turze gracza, bez animacji i „Talii”). */
   canOpen: () => boolean;
+  /** Wartości do tytułu i treści, np. nazwa gry; czytane przy każdym otwarciu. */
+  params?: () => Record<string, string | number>;
   /** Kolor przycisku „Wyjdź”, np. czerwony przy kasowaniu postępu (W-112). */
   leaveTone?: ButtonTone;
   /** Wołane tuż przed pokazaniem okienka, np. żeby schować podpowiedzi. */
@@ -52,6 +54,7 @@ export class ExitConfirm {
   private readonly onLeave: () => void;
   private readonly onClose: () => void;
   private readonly texts: ExitConfirmTexts;
+  private readonly params: () => Record<string, string | number>;
 
   private readonly modal: ModalPanel;
   private readonly title: Phaser.GameObjects.Text;
@@ -65,6 +68,7 @@ export class ExitConfirm {
     this.scene = scene;
     const texts = options.texts ?? BATTLE_TEXTS;
     this.texts = texts;
+    this.params = options.params ?? (() => ({}));
     this.canOpen = options.canOpen;
     this.onBeforeOpen = options.onBeforeOpen;
     this.onLeave = options.onLeave;
@@ -114,8 +118,9 @@ export class ExitConfirm {
     this.onBeforeOpen?.();
     this.openState = true;
     // Napisy na nowo: język gry mógł się zmienić, odkąd okienko powstało (W-93).
-    this.title.setText(text(this.texts.title));
-    this.body.setText(text(this.texts.body));
+    const params = this.params();
+    this.title.setText(text(this.texts.title, params));
+    this.body.setText(text(this.texts.body, params));
     this.stayButton.setLabel(text(this.texts.stay));
     this.leaveButton.setLabel(text(this.texts.leave));
     this.modal.show();
