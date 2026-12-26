@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Arena ma te same przyciski co inne mini gry: strzałka wyjścia w lewym rogu zamiast drzwi po prawej** (W-190, zmienia
+  W-84). *Powód:* Michał: ekran areny ma być spójny z pozostałymi grami.
 - **Mapa mówi, po jakiej lekcji kopalnia i przystań dostaną nowe zdania** (W-189). *Powód:* Michał: skąd gracz ma
   wiedzieć, że warto zrobić lekcję, skoro gra jest już otwarta.
 - **Gra pyta tylko o gramatykę z ukończonych lekcji** (W-188, uzupełnia W-184). *Powód:* decyzja Michała: kopalnia,

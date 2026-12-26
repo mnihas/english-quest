@@ -34,24 +34,24 @@ https://claude.ai/artifact/Ure4rnGu9GD8WXKnLL947c
 ## 3. Ekran walki (960×540)
 
 ```
-y 0–50     PASEK GÓRNY: serca, tarcza, Seria: N   Do pokonania: N   [Talia] [dźwięk] [wyjdź]
-y 55–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
+y 0–56     PASEK GÓRNY: [wyjdź] serca, tarcza, Seria: N   Do pokonania: N   [Talia] [dźwięk]
+y 60–240   ARENA: bohater (lewo)   „Twoja tura…”   nazwa wroga
                                    ┌ STÓŁ ┐       pasek życia
                                    └──────┘       wróg (prawo)
 y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 ```
 
-- **Pasek górny** (0–50): serca, tarcza z liczbą, „Seria: N” po lewej; na środku
+- **Pasek górny** (0–56, W-190): w lewym rogu wyjście, za nim serca, tarcza z liczbą, „Seria: N”; na środku
   „Do pokonania: N” (VT323 22 px, `#ffd166`), po pokonaniu wroga liczba miga (250 ms);
-  po prawej przyciski „Talia”, wyciszenie i wyjście (ikona drzwi), wszystkie 44×44 (W-81, W-84).
+  po prawej „Talia” 84×48 i wyciszenie 48×48 (W-81, W-84). Przyciski omijają wycięcie telefonu.
   Wyjście z walki i koniec runy wracają na ekran wyboru (5.1).
-- **Przycisk wyjścia** (W-84): 44×44 za wyciszeniem. Aktywny tylko w turze gracza (także bez
+- **Przycisk wyjścia** (W-84, W-190): strzałka w lewo 48×48 w lewym rogu, jak w innych mini grach. Aktywny tylko w turze gracza (także bez
   trwającej animacji dobierania); nieaktywny w okienku odpowiedzi, turze wroga, animacjach
   i na ekranie nagrody. Dotknięcie otwiera okienko jak w 3.2 (przyciemnione tło, panel z żółtą
   ramką): „Wyjść do ekranu głównego? Ta runa się skończy.” z przyciskami „Zostań” i „Wyjdź”
   (min. 200×72). „Zostań” albo dotknięcie poza okienkiem zamyka je bez zmian w grze. „Wyjdź”
   zatrzymuje dźwięki i głosy wroga i wraca na ekran główny (scena Menu).
-- **Arena** (55–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
+- **Arena** (60–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
 - **Stół** na środku, szer. max 420, przerywana ramka, podpis „Zagrane w tej turze”
@@ -62,8 +62,8 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
   albo zachodzą). Wróg i bohater nie zachodzą na rękę.
 - **Stosy** 90×126 w dolnych rogach: „Do dobrania” (lewy, 2–3 rewersy) i „Odrzucone”
   (prawy, przygaszona wierzchnia karta). Liczba kart w kółku, podpis pod stosem.
-- **Przycisk „Koniec tury”** 120×56, prawy dół, 8 px nad stosem odrzuconych; widoczny
-  tylko w turze gracza (W-12). Pozycja liczona w `BattleScene.layout()`, nie w `layout.ts`.
+- **Przycisk „Koniec tury”** 120×56, napis 24 px, prawy dół, 16 px nad stosem odrzuconych; widoczny
+  tylko w turze gracza (W-12).
 - **Zapowiedź akcji wroga** na lewo od imienia wroga: ikona 26 px + liczba (VT323 20).
   Miecz żółty `#ffd166` (atak), czaszka czerwona `#ff6b6b` (mocny), tarcza błękitna `#aad4ff` (obrona) (W-14).
 - **Tarcza wroga**: plakietka z liczbą przy wrogu, gdy wróg się broni.
@@ -646,3 +646,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-26 | Lampa kryształowa i słoneczna, pięć kwadracików na karcie lampy | dwa nowe poziomy lampy (W-178) |
 | 2026-12-26 | „Zacznij od nowa” (czerwony) obok „Gotowe” na dole okienka „Ustawienia”, okienko potwierdzenia „Anuluj” / „Usuń postęp” | reset postępu (W-112) |
 | 2026-12-26 | Okienko „Wracasz na górę?” po dotknięciu windy w kopalni | można zrezygnować z powrotu (W-187) |
+| 2026-12-26 | Arena: strzałka wyjścia w lewym rogu zamiast drzwi, przyciski 48 px, szersza „Talia”, większy napis „Koniec tury”; ikona głośnika na środku przycisku we wszystkich grach | przyciski jak w pozostałych mini grach (W-190) |
