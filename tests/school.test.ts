@@ -175,7 +175,6 @@ describe('zapis Szkoły', () => {
     });
     expect(save.mine.ore).toBe(7);
     expect(save.school).toEqual(EMPTY);
-    expect(save.demonstrativesSeen).toBe(false);
   });
 
   it('uszkodzone wpisy znikają, dobre zostają', () => {

@@ -166,10 +166,20 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - Dane: `src/data/words.json` (362 słówka, zgodne z [SLOWNICTWO.md](SLOWNICTWO.md)) i `sentences.json` (90 zdań z luką), rozdziały 0–8.
   Pole `thing: true` mają rzeczy i osoby, które pasują do this/that/these/those.
-- Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116). Arena i kopalnia
+- Gracz wybiera rozdział na ekranie głównym; wszystkie są otwarte (W-116), a mini gry w nich otwierają lekcje (W-184). Arena i kopalnia
   biorą 3/4 słów z wybranego rozdziału i 1/4 z wcześniejszych (W-117). Rekord, przystanki i medal
   kopalni są osobne dla rozdziału, a ruda i warsztat wspólne (W-118). „Postępy” pokazują każdy
   rozdział osobno (W-119).
+- **Gramatyka w mini grach.** Pytania biorą się z wybranego zestawu i wcześniejszych, a lekcje otwierają się tylko w Szkole (W-183):
+
+  | Gra | Kiedy pojawia się gramatyka |
+  |---|---|
+  | Arena | nigdy, same słówka |
+  | Kopalnia | poziomy 6–10: this/that/these/those (zestawy 3–8, tylko przy rzeczach i osobach); od poziomu 22 co drugi poziom zdanie z luką |
+  | Kuźnia | zawsze: 5 zdań do ułożenia, a na koniec zdanie z luką, tylko z wybranego zestawu |
+  | Przystań | w Głębinie całe zdania ze słuchu; na płyciźnie i w zatoce same słówka |
+  | Bazar | bez osobnych pytań: gramatyka jest tylko w prośbach klientów (a/an, some/any, liczba mnoga) |
+
 - Losowanie słowa ma wagi (W-20): ostatnio pomylone 6, nowe 4, w trakcie nauki 3,
   opanowane (3 dobre z rzędu) 1. Postęp zapisuje się między sesjami (W-21).
 - **Dziś** karty pytają tylko w kierunku PL→EN.
@@ -250,7 +260,7 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 | Poziom | Co się zmienia |
 |---|---|
 | 1–5 | 3 skały, słowa z różnych tematów |
-| 6–10 | słowo z this/that/these/those (przed pierwszym takim raz pokazuje się animowana lekcja, W-122) |
+| 6–10 | słowo z this/that/these/those w zestawach 3–8; lekcja o nich jest tylko w Szkole (W-183) |
 | 11–20 | 4 skały z jednego tematu, lampa gaśnie po 10 s |
 | od 21 | na zmianę słowa i zdania z luką (20 s) |
 
@@ -399,6 +409,9 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 4. Gwiazdki: 1 za przejście, 2 bez pomyłki, 3 za powtórkę bez pomyłki innego dnia.
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
+
+Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza otwiera kopalnię i przystań,
+komplet kuźnię i bazar. Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
 
 ### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179–W-182)
 

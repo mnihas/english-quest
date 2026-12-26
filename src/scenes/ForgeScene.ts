@@ -35,6 +35,7 @@ import {
   HIT_SPEECH_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
 } from '../systems/timing';
+import { payKeyBonus } from '../systems/gameKeys';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { cancelSpeech } from '../systems/speech';
@@ -54,6 +55,7 @@ import {
   type ForgeWorkHeader,
 } from '../ui/forgeWorkView';
 import { ForgeWorkshop } from '../ui/forgeWorkshop';
+import { showKeyBonus } from '../ui/keyBonusToast';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
@@ -428,7 +430,11 @@ export class ForgeScene extends MiniGameScene<Phase> {
         mine: { ...this.save.mine, ore: this.save.mine.ore - target.cost },
       });
     }
-    const earnedSave = hot === results.length ? withAchievementFlag(this.save, 'allHot') : this.save;
+    // Kuźnia nic nie zarabia, więc premią jest zwrot rudy za pierwszą kartę (W-185).
+    const refund = success ? target.cost : 0;
+    const bonus = payKeyBonus(this.save, getChapter(), 'forge', 'ore', refund);
+    const earnedSave =
+      hot === results.length ? withAchievementFlag(bonus.save, 'allHot') : bonus.save;
     const award = this.saveWithAchievements(earnedSave);
     this.result = {
       success,
@@ -449,6 +455,7 @@ export class ForgeScene extends MiniGameScene<Phase> {
       this.setPhase('result', OVERLAY_INPUT_DELAY_MS);
       // Albo był już na karcie, albo tańczy, albo tylko zagląda (W-175).
       if (!joke && (!success || !this.dance.maybeShow(award))) this.peek.maybeShow();
+      showKeyBonus(this, 'ore', bonus.amount, () => this.dance.isOpen());
     };
     if (joke) this.openJoke(showResult);
     else showResult();

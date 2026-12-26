@@ -114,8 +114,8 @@ interface Actor {
 }
 
 export interface GrammarLessonHandlers {
-  /** Lekcja ukończona do końca; zwraca gwiazdki po zapisaniu wyniku. */
-  readonly onFinish: (lessonId: string, clean: boolean) => Stars;
+  /** Lekcja ukończona do końca; zwraca gwiazdki po zapisaniu wyniku i gry otwarte kluczem. */
+  readonly onFinish: (lessonId: string, clean: boolean) => { stars: Stars; opened: readonly string[] };
   readonly onClose: () => void;
 }
 
@@ -264,10 +264,14 @@ export class GrammarLesson {
 
     if (at.kind === 'end') {
       this.setActors({});
-      const stars = this.handlers.onFinish(lesson.id, this.clean);
+      const { stars, opened } = this.handlers.onFinish(lesson.id, this.clean);
       this.showStars(stars);
       this.setSentence('', 'Well done!', '');
-      this.setNote(text(`mine.lesson.stars${String(stars)}`));
+      this.setNote(
+        opened.length > 0
+          ? text('keys.opened', { games: opened.join(', ') })
+          : text(`mine.lesson.stars${String(stars)}`),
+      );
       return;
     }
     if (at.kind === 'task') {

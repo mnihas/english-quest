@@ -226,7 +226,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 
 ### 5.3.1 Lekcja gramatyki (W-122, W-156)
 
-- **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/data/lessons.json`. To samo w Szkole i w kopalni.
+- **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/data/lessons.json`. Tylko w Szkole (W-183).
 - **Góra:** zdanie po angielsku VT323 40 px (słowo z lekcji żółte), pod nim objaśnienie 26 px; po prawej „Pomiń” 110×48.
 - **Scenka:** 680×248, niebo, trawa, dwa drzewa, na nich postacie i przedmioty z Kenney oraz towary narysowane dla bazaru (książka, parasol, pies…). Miejsca w `lessons.json` liczone od lewego dolnego rogu. Przejście trwa 0,8 s, postać może skakać, latać, biegać, tańczyć albo spać na boku. Nad głową może mieć biały dymek z krótkim słowem („Hi!”, „Zzz”), VT323 26 px.
 - **Dół:** w scenkach „Dalej”, w zadaniach 2–4 odpowiedzi (dobra zielona, zła czerwona i wyłączona), 0,9 s po dobrej w ich miejscu „Dalej”; na końcu trzy gwiazdki, „Jeszcze raz” i „Gotowe”.
@@ -557,6 +557,13 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Stany:** gotowa lekcja ma ramkę `PixelButton`, polecana złotą ramkę i napis „Polecana”, lekcja bez treści jest przygaszona i nie reaguje.
 - **Mapa główna:** Szkoła stoi między areną i kuźnią (`schoolTiles` w `worldMapArt.ts`), tablica ABC i dwoje uczniów w `worldMap.ts`. Wszystko od kuźni w prawo przesunięte o 106.
 
+### 5.12.1 Kłódki i premia (W-184, W-185)
+
+- **Kłódka** 64×84 px na budynku, 60 px nad tabliczką (`src/ui/padlock.ts`). Po lekcji mapa przesuwa się do otwartej gry, kłódka drży, kabłąk odskakuje i całość znika (razem ok. 2 s).
+- **Tabliczka zamkniętej gry:** „Lekcja: …”, „Lekcje do klucza: 0 z 2”, przycisk „Ucz się”.
+- **Koniec lekcji:** „Masz klucz! Kopalnia, Przystań” zamiast objaśnienia gwiazdek.
+- **Pasek premii** (`src/ui/keyBonusToast.ts`): u góry, 48 px, znika po 4,5 s; po tańcu Czekusia, na bazarze 95 px w prawo od środka. W kopalni premia stoi w wierszu rudy w podsumowaniu.
+
 ### 5.13 Czekuś (W-167–W-170)
 
 - **Rysunek:** 26×26 pikseli w skali 3 (78 px), oddycha i mruga co ok. 3 s.
@@ -625,6 +632,8 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Tytuł „Wordholm” na pasku górnym i nowa ikona gry | nowa nazwa gry (W-166) |
 | 2026-12-25 | Tytuł „WordHill” zamiast „Wordholm”, ikona bez zmian | lepiej brzmi (W-166) |
 | 2026-12-25 | Lekcje gramatyki czekają na „Dalej” w każdej scence i po dobrej odpowiedzi | samoczynna zmiana ekranów była za szybka (W-156) |
+| 2026-12-26 | Kłódki na zamkniętych grach, które pękają po lekcji; w Szkole „Daje klucz”; pasek „Pierwsza gra z kluczem” | lekcje otwierają mini gry (W-184, W-185) |
+| 2026-12-26 | Lekcja this / that nie otwiera się już w kopalni | niespodziewanie przerywała wyprawę (W-183) |
 | 2026-12-26 | Przycisk „Czekuś 3/14” w „Postępach” i ekran zdobyczy, taniec na podsumowaniu gry | lista rzeczy do zebrania i niespodzianka po udanej grze (W-174, W-175) |
 | 2026-12-26 | Czekuś w windzie kopalni i śpiący na polu gry | dwa kolejne żarty (W-179, W-180) |
 | 2026-12-26 | Wróg ucieka przed Czekusiem na arenie, karta z Czekusiem w kuźni | ostatnie dwa żarty z listy (W-181, W-182) |

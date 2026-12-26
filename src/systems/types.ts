@@ -351,6 +351,8 @@ export interface GameEntry {
   icon: string;
   /** Klucz napisu na przycisku; domyślnie „Graj”. */
   playKey: string;
+  /** Które lekcje zestawu otwierają grę (W-184): jedna, wszystkie albo żadna. */
+  lock: 'first' | 'all' | null;
 }
 
 /** Zawartość pliku src/data/games.json. */

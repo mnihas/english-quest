@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
+import { gameLock } from '../systems/gameKeys';
+import { localizedText } from '../systems/i18n';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
 import { layoutMenu, scrollToCard, snapScroll, type MenuLayout } from '../systems/menuLayout';
@@ -13,7 +15,7 @@ import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { createRng } from '../systems/rng';
 import { schoolProgress } from '../systems/school';
-import { getChapter } from '../systems/settings';
+import { getChapter, getUiLang } from '../systems/settings';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
@@ -25,9 +27,11 @@ import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { pauseMenuMusic, updateMenuMusic } from '../ui/menuMusic';
+import { takeOpened } from '../ui/openedLocks';
 import { RealmBar } from '../ui/realmBar';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { StartPrompt } from '../ui/startPrompt';
+import { playSfx } from '../ui/sfxPlayer';
 import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
@@ -179,9 +183,14 @@ export class MenuScene extends Phaser.Scene {
     this.scroll = 0;
 
     this.refreshTexts();
-    const last = GAMES.findIndex((entry) => entry.id === lastGameId);
+    const opened = takeOpened(this);
+    const last = GAMES.findIndex((entry) => entry.id === (opened[0] ?? lastGameId));
     this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
     this.inviteCzekus();
+    this.cards.forEach((card, index) => {
+      const first = GAMES[index]!.id === opened[0];
+      if (opened.includes(GAMES[index]!.id)) card.breakLock(() => first && playSfx(this, 'special'));
+    });
 
     // Muzyka gra tylko na tym ekranie (W-153).
     updateMenuMusic(this);
@@ -300,7 +309,17 @@ export class MenuScene extends Phaser.Scene {
     for (let index = 0; index < this.cards.length; index += 1) {
       const entry = GAMES[index];
       if (entry === undefined) continue;
-      this.cards[index]!.refresh(this.detailFor(entry), this.medalFor(entry));
+      const lock = gameLock(entry, this.save.school, getChapter());
+      if (lock === null) {
+        this.cards[index]!.refresh(this.detailFor(entry), this.medalFor(entry), false);
+        continue;
+      }
+      const title = localizedText(lock.lesson.title, getUiLang()) ?? '';
+      this.cards[index]!.refresh(
+        text('menu.lock.lesson', { title }),
+        { id: 'lock', label: text('menu.lock.count', { n: lock.n, total: lock.total }) },
+        true,
+      );
     }
     this.layout();
   }
@@ -487,6 +506,13 @@ export class MenuScene extends Phaser.Scene {
     this.starting = true;
     lastGameId = entry.id;
     pauseMenuMusic();
-    this.worldMap.walkTo(entry.id, () => this.scene.start(scene));
+    // Zamknięta gra prowadzi do lekcji, która ją otwiera (W-184).
+    const lock = gameLock(entry, this.save.school, getChapter());
+    if (lock !== null) {
+      this.worldMap.walkTo('school', () => this.scene.start('School', { lessonId: lock.lesson.id }));
+      return;
+    }
+    // Phaser pamięta dane z poprzedniego startu sceny, więc zawsze podajemy nowe.
+    this.worldMap.walkTo(entry.id, () => this.scene.start(scene, {}));
   }
 }

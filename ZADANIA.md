@@ -222,3 +222,9 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 ## Lampa w kopalni
 
 - [x] 2.102 Dwa nowe poziomy lampy: `mine.json`, `workshopArt.json`, `workshopArt.ts`, `achievements.json`. → W-178
+
+## Lekcje tylko w Szkole
+
+- [x] 2.105 Kopalnia nie otwiera sama lekcji gramatyki: `MineScene.ts`, `save.ts`. → W-183
+- [x] 2.106 Klucze do mini gier: `gameKeys.ts`, `padlock.ts`, `MenuScene.ts`, `SchoolScene.ts`, `games.json`. → W-184
+- [x] 2.107 Podwójna nagroda w pierwszej grze: `gameKeys.ts`, `keyBonusToast.ts`, sceny czterech gier. → W-185

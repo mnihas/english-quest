@@ -41,6 +41,7 @@ import {
 } from '../systems/bazaarSave';
 import { BAZAAR_DATA, HARBOUR_DATA, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
+import { payKeyBonus } from '../systems/gameKeys';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { cancelSpeech, speakEnglish } from '../systems/speech';
@@ -60,6 +61,7 @@ import {
   drawTopBar,
   earnedLabel,
 } from '../ui/bazaarViews';
+import { showKeyBonus } from '../ui/keyBonusToast';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
@@ -71,6 +73,8 @@ import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
 const BACKGROUND = 0x8a5236;
 /** Pożegnanie widać co najmniej tyle, także przy wyciszonym dźwięku. */
+/** Pasek premii obok tytułu „Koniec dnia” (W-185). */
+const BONUS_OFFSET_X = 95;
 const GOODBYE_MS = 1300;
 /** Pętla przeglądarki po powrocie z tła potrafi podać ogromne delta. */
 const MAX_DELTA_MS = 50;
@@ -534,11 +538,14 @@ export class BazaarScene extends MiniGameScene<Phase> {
       bestStreak: this.tally.bestStreak,
     });
     this.result = { newStar, newRecord };
-    const award = this.saveWithAchievements({ ...this.save, bazaar: save });
+    const day = { ...this.save, bazaar: save };
+    const bonus = payKeyBonus(day, getChapter(), 'bazaar', 'coins', this.tally.coins);
+    const award = this.saveWithAchievements(bonus.save);
     playSfx(this, 'win');
     this.setPhase('evening');
     this.achievementBanner.show(award);
     if (clean > 0) this.dance.maybeShow(award);
+    showKeyBonus(this, 'coins', bonus.amount, () => this.dance.isOpen(), BONUS_OFFSET_X);
   }
 
   private fishCoins(): number {

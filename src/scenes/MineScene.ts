@@ -49,12 +49,10 @@ import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import {
   DEMONSTRATIVES_LESSON,
-  finishLesson,
   lessonForGrammar,
-  lessonStars,
   recordGrammarAnswer,
-  type Stars,
 } from '../systems/school';
+import { payKeyBonus } from '../systems/gameKeys';
 import { getChapter } from '../systems/settings';
 import { isMuted, toggleMuted } from '../systems/sfx';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
@@ -83,7 +81,6 @@ import { answerSpeech, revealContent, wordPairs } from '../systems/mineReveal';
 import { spawnFloatingText } from '../ui/floatingText';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop } from '../ui/mineBackdrop';
-import { GrammarLesson } from '../ui/grammarLesson';
 import { MineTutorial } from '../ui/mineTutorial';
 import { MineWorkshop } from '../ui/mineWorkshop';
 import { MineUpgradeBadges } from '../ui/mineUpgradeBadges';
@@ -170,10 +167,8 @@ export class MineScene extends Phaser.Scene {
   private startPanel!: MineStartPanel;
 
   private tutorial!: MineTutorial;
-  /** Otwarty samouczek albo lekcja gramatyki: gra stoi, lampa nie gaśnie. */
+  /** Otwarty samouczek: gra stoi, lampa nie gaśnie. */
   private tutorialOpen = false;
-  private lesson!: GrammarLesson;
-  private lessonOpen = false;
   /** Czy ta wyprawa ma premię z kanapki (W-141). */
   private sandwichEaten = false;
   private tutorialOrigin: 'start' | 'run' = 'run';
@@ -202,7 +197,6 @@ export class MineScene extends Phaser.Scene {
     this.advancedWordIds = [];
     this.missedWordIds = [];
     this.tutorialOpen = false;
-    this.lessonOpen = false;
     this.sandwichEaten = false;
     this.tutorialOrigin = 'run';
     this.workshopOpen = false;
@@ -343,10 +337,6 @@ export class MineScene extends Phaser.Scene {
       () => this.closeTutorial(),
       () => this.mineConfig(),
     );
-    this.lesson = new GrammarLesson(this, {
-      onFinish: (id, clean) => this.finishLesson(id, clean),
-      onClose: () => this.closeTutorial(),
-    });
     this.workshop = new MineWorkshop(this, {
       getConfig: () => MINE_DATA,
       getMine: () => this.mine,
@@ -419,49 +409,25 @@ export class MineScene extends Phaser.Scene {
   }
 
   /**
-   * Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106)
-   * lub od razu lekcję gramatyki (W-122). Oba okienka tak samo zatrzymują grę.
+   * Otwiera samouczek z paska górnego („?”) albo z okienka przystanków (W-106).
+   * Lekcje gramatyki są tylko w Szkole (W-183).
    */
-  private openTutorial(origin: 'start' | 'run', view: 'help' | 'lesson' = 'help'): void {
+  private openTutorial(origin: 'start' | 'run'): void {
     if (origin === 'start' ? !this.canUsePanel() : !this.isWaitingForRock()) return;
     this.tutorialOrigin = origin;
     this.tutorialOpen = true;
     if (origin === 'run') this.setControlsEnabled(false);
-    if (view === 'lesson') this.showLesson();
-    else this.tutorial.open();
+    this.tutorial.open();
     this.layout();
   }
 
-  private showLesson(): void {
-    this.lessonOpen = true;
-    this.lesson.open(DEMONSTRATIVES_LESSON);
-  }
-
-  /** Lekcja ukończona w kopalni daje te same gwiazdki co w Szkole (W-156). */
-  private finishLesson(id: string, clean: boolean): Stars {
-    const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
-    this.save = { ...this.save, school };
-    writeSave(this.save);
-    return lessonStars(school, id);
-  }
-
-  /** Pierwsze pytanie o this, that, these albo those: raz pokazuje lekcję (W-122). */
-  private maybeOpenLesson(): void {
-    if (!this.save.mineTutorialSeen || this.save.demonstrativesSeen) return;
-    if ((this.run?.round?.demonstrative ?? null) === null) return;
-    this.openTutorial('run', 'lesson');
-  }
-
-  /** Zamyka samouczek albo lekcję i wznawia wyprawę w tym samym stanie po 350 ms (W-106). */
+  /** Zamyka samouczek i wznawia wyprawę w tym samym stanie po 350 ms (W-106). */
   private closeTutorial(): void {
     if (!this.tutorialOpen) return;
     this.tutorialOpen = false;
     this.tutorial.close();
-    this.lesson.close();
-    const lessonSeen = this.save.demonstrativesSeen || this.lessonOpen;
-    this.lessonOpen = false;
-    if (!this.save.mineTutorialSeen || lessonSeen !== this.save.demonstrativesSeen) {
-      this.save = { ...this.save, mineTutorialSeen: true, demonstrativesSeen: lessonSeen };
+    if (!this.save.mineTutorialSeen) {
+      this.save = { ...this.save, mineTutorialSeen: true };
       writeSave(this.save);
     }
     if (this.tutorialOrigin === 'run') {
@@ -471,7 +437,6 @@ export class MineScene extends Phaser.Scene {
       this.holdPanel();
     }
     this.layout();
-    if (this.tutorialOrigin === 'run') this.maybeOpenLesson();
   }
 
   private hideGameplay(): void {
@@ -608,7 +573,6 @@ export class MineScene extends Phaser.Scene {
     this.refreshStatus();
     this.layout();
     this.drawLamp();
-    this.maybeOpenLesson();
   }
 
   private refreshStatus(): void {
@@ -810,6 +774,8 @@ export class MineScene extends Phaser.Scene {
     );
     this.settlement = settlement;
     this.setMine(settlement.mine);
+    const bonus = payKeyBonus(this.save, this.chapter, 'mine', 'ore', settlement.oreBanked);
+    this.save = bonus.save;
     const award = awardAchievements(
       { ...this.save, words: this.progress },
       localDateKey(new Date()),
@@ -817,13 +783,13 @@ export class MineScene extends Phaser.Scene {
     this.save = award.save;
     writeSave(this.save);
 
-    this.openSummary();
+    this.openSummary(bonus.amount);
     this.summaryPanel.showAward(award);
     // Czekuś tańczy po powrocie windą, a nie po zawale (W-175).
     if (!collapsed && this.run.deepestLevel > 0) this.dance.maybeShow(award);
   }
 
-  private openSummary(): void {
+  private openSummary(keyBonus: number): void {
     const { run, settlement } = this;
     if (run === null || settlement === null) return;
     this.holdPanel();
@@ -832,6 +798,7 @@ export class MineScene extends Phaser.Scene {
         collapsed: this.collapsed,
         reachedLevel: run.deepestLevel > 0 ? run.deepestLevel : null,
         oreBanked: settlement.oreBanked,
+        keyBonus,
         newRecord: settlement.newRecord,
         medalLabel: text(`menu.medal.${settlement.medal}`),
         goldWordsMissing: settlement.goldWordsMissing,
@@ -1022,8 +989,7 @@ export class MineScene extends Phaser.Scene {
 
   private layoutTutorial(width: number, height: number): void {
     if (!this.tutorialOpen) return;
-    if (this.lessonOpen) this.lesson.layout(width, height, readSafeAreaInsets());
-    else this.tutorial.layout(width, height, readSafeAreaInsets());
+    this.tutorial.layout(width, height, readSafeAreaInsets());
   }
 
   private layoutWorkshop(width: number, height: number): void {
