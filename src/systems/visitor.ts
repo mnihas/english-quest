@@ -19,7 +19,7 @@ export type PeekPlace = (typeof PEEK_PLACES)[number];
 export const VISITOR_PLACES = ['map', 'arena', 'harbour', ...PEEK_PLACES] as const;
 export type VisitorPlace = (typeof VISITOR_PLACES)[number];
 
-/** Żarty (W-176–W-179): na haczyku, w kolejce na bazarze, w windzie kopalni i drzemka na mapie. */
+/** Żarty (W-176, W-177, W-179, W-180): na haczyku, w kolejce na bazarze, w windzie kopalni i drzemka na mapie. */
 export const VISITOR_JOKES = ['hook', 'queue', 'lift', 'nap'] as const;
 export type VisitorJoke = (typeof VISITOR_JOKES)[number];
 /** Wszystko, dla czego Czekuś ma zdania i nagrania. */

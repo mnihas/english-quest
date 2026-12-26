@@ -208,7 +208,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.99 Zdobycze Czekusia: `TrophiesScene.ts`, `visitorTrophies.ts`, `visitorTrophyArt.ts`, przycisk w „Postępach”. → W-174
 - [x] 2.100 Taniec Czekusia po udanej grze: `visitorDance.ts`, `visitorDanceArt.ts`, `dance.wav`. → W-175
 - [x] 2.101 Czekuś na haczyku i w kolejce: `HarbourScene.ts`, `BazaarScene.ts`, `visitorVoice.ts`, `visitor.json`. → W-176, W-177
-- [x] 2.102 Czekuś w windzie i drzemka na mapie: `visitorLift.ts`, `visitorNap.ts`, `visitorBubble.ts`, `MineScene.ts`, `MenuScene.ts`, `visitor.json`. → W-178, W-179
+- [x] 2.103 Czekuś w windzie i drzemka na mapie: `visitorLift.ts`, `visitorNap.ts`, `visitorBubble.ts`, `MineScene.ts`, `MenuScene.ts`, `visitor.json`. → W-179, W-180
 
 ## Porządki w kodzie, druga część (W-173)
 
@@ -217,3 +217,7 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 - [x] 2.96 Drobiazgi: usunięte nieużywane fragmenty, jedne marginesy telefonu, `gameFrame.ts`, `timing.ts`, `validate.ts`, aktualny przewodnik po kodzie. → W-173
 - [x] 2.97 Wspólna baza kuźni, przystani i bazaru; zapis odpowiedzi gracza w jednym miejscu dla pięciu gier: `MiniGameScene.ts`, `answers.ts`. → W-173
 - [x] 2.98 Kopalnia w mniejszych plikach (`mineLamp.ts`, `mineReveal.ts`, `ui/mineRock.ts`, `ui/mineCracks.ts`, `ui/mineLampBar.ts`, `ui/mine*Panel.ts`), testy działania zamiast testów szukających tekstu w kodzie: `tests/mineScene.test.ts`. → W-173
+
+## Lampa w kopalni
+
+- [x] 2.102 Dwa nowe poziomy lampy: `mine.json`, `workshopArt.json`, `workshopArt.ts`, `achievements.json`. → W-178

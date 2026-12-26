@@ -601,7 +601,7 @@ describe('kopalnia: warsztat (W-111)', () => {
   });
 });
 
-describe('Czekuś w windzie (W-178)', () => {
+describe('Czekuś w windzie (W-179)', () => {
   it('wyprawa rusza dopiero po przejażdżce', () => {
     peek.inLift = true;
     const game = startMine();

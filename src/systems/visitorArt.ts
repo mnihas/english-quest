@@ -69,7 +69,7 @@ const CROWN_ROWS: readonly string[] = [
   '.......oggyggggyggo.......',
 ];
 
-/** Oczy: zwykłe, zamknięte (mruga albo śpi) i patrzące w górę (W-178). */
+/** Oczy: zwykłe, zamknięte (mruga albo śpi) i patrzące w górę (W-179). */
 export type VisitorEyes = 'open' | 'closed' | 'up';
 
 /** Wiersze z oczami innymi niż zwykłe. */

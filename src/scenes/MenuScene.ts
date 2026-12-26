@@ -69,7 +69,7 @@ const GAME_SCENES: Readonly<Record<string, string>> = {
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
   private visitor: Visitor | null = null;
-  /** Czekuś śpiący na polu gry o tym numerze (W-179). */
+  /** Czekuś śpiący na polu gry o tym numerze (W-180). */
   private nap: { readonly visitor: VisitorNap; readonly card: number } | null = null;
   private topBarPanel!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
@@ -339,7 +339,7 @@ export class MenuScene extends Phaser.Scene {
     return { id, label: text(`menu.medal.${id}`) };
   }
 
-  /** Czekuś śpi na widocznym polu gry (W-179) albo, jak zwykle, czasem siedzi na mapie. */
+  /** Czekuś śpi na widocznym polu gry (W-180) albo, jak zwykle, czasem siedzi na mapie. */
   private inviteCzekus(): void {
     const rng = createRng(Date.now() >>> 0);
     if (!isJokeTime(rng, 'nap')) {

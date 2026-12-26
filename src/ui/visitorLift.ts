@@ -25,7 +25,7 @@ const RUNG_GAP = 72;
 const RUNG_MS = 420;
 
 /**
- * Czekuś w windzie kopalni (W-178): czasem przed zejściem gracz jedzie z nim windą.
+ * Czekuś w windzie kopalni (W-179): czasem przed zejściem gracz jedzie z nim windą.
  * On patrzy w sufit i mówi jedno zdanie. Wyprawa rusza dopiero po przejażdżce,
  * więc lampa się nie wypala. Dotknięcie kończy żart od razu.
  */

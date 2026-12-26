@@ -30,7 +30,7 @@ export interface VisitorNapOptions {
 }
 
 /**
- * Drzemka na polu gry (W-179): Czekuś leży na tabliczce i zasłania „Graj”.
+ * Drzemka na polu gry (W-180): Czekuś leży na tabliczce i zasłania „Graj”.
  * Pierwsze dotknięcie pola tylko go budzi; wtedy wstaje, mówi zdanie i odchodzi,
  * a pole od razu znowu działa.
  */

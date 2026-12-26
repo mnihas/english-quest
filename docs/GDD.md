@@ -258,7 +258,7 @@ Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 8
 ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
 
 **Warsztat (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
-i podporę (więcej pęknięć). Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
+i podporę (więcej pęknięć). Lampa ma 5 poziomów (W-178), kilof 3, podpora 2. Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
 Liczby kopalni po ulepszeniach liczy czysta funkcja `mineWithUpgrades` w `systems/workshop.ts`;
 z niej korzystają wyprawa, podpowiedź „Następna skała”, licznik i rysy pęknięć, lampa i samouczek.
 
@@ -400,7 +400,7 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
 
-### 8.10 Czekuś (W-167–W-172, W-174–W-179)
+### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179, W-180)
 
 Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 2 wejścia).
 Dotknięty mówi jedno ze zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
