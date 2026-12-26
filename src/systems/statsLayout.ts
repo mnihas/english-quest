@@ -58,6 +58,8 @@ export interface StatsLayout {
   title: Rect;
   /** Przycisk „Osiągnięcia 7/24” w prawym górnym rogu (W-136). */
   achievements: Rect;
+  /** Przycisk „Czekuś 3/14” obok „Wstecz” (W-174). */
+  trophies: Rect;
   /** Panel słówek (12, 76, 614×452 w 960×540). */
   wordsPanel: Rect;
   /** Panel „Rekordy” (638, 76, 310×206 w 960×540). */
@@ -116,7 +118,8 @@ export function layoutStats(
 
   const back = rect(safeLeft, top + 12, 120, 52);
   const titleCenterY = top + 38;
-  const title = rect(Math.round(w / 2 - 150), Math.round(titleCenterY - 20), 300, 40);
+  const title = rect(Math.round(w / 2 - 100), Math.round(titleCenterY - 20), 200, 40);
+  const trophies = rect(safeLeft + 128, top + 9, 168, 58);
   const achievements = rect(safeRight - 248, top + 9, 248, 58);
 
   const panelsTop = top + STATS_PANELS_TOP;
@@ -257,6 +260,7 @@ export function layoutStats(
     back,
     title,
     achievements,
+    trophies,
     wordsPanel,
     recordsPanel,
     weekPanel,

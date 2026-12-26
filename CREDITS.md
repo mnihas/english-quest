@@ -87,6 +87,7 @@ bez pobierania cudzych plików). Można je odtworzyć komendą `npm run sfx`.
 | `public/assets/sfx/bellows.wav` | podmuch miecha w kuźni | WordHill (własne) | CC0 |
 | `public/assets/sfx/quench.wav` | syk pary przy hartowaniu | WordHill (własne) | CC0 |
 | `public/assets/sfx/splash.wav` | plusk spławika i ryby w przystani | WordHill (własne) | CC0 |
+| `public/assets/sfx/dance.wav` | taniec Czekusia | WordHill (własne) | CC0 |
 
 ## Muzyka (`public/assets/music/`)
 

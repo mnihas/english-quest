@@ -51,7 +51,7 @@ describe('Czekuś (W-167)', () => {
     expect(first.ore).toBe(5);
     expect(first.save.visitor.meetings).toBe(1);
     const again = meetVisitor(first.save, 'map', '2026-12-25');
-    expect(again).toEqual({ save: first.save, ore: 0, coins: 0, prize: null });
+    expect(again).toEqual({ save: first.save, ore: 0, coins: 0, prize: null, souvenir: false });
     const arena = meetVisitor(first.save, 'arena', '2026-12-25');
     expect(arena.ore).toBe(0);
     expect(arena.save.visitor.meetings).toBe(2);
@@ -90,6 +90,7 @@ describe('Czekuś (W-167)', () => {
       lastGift: null,
       meetings: 0,
       met: { arena: '2026-12-25' },
+      dances: [],
     });
     expect(load({ lastGift: 'wczoraj' }).visitor.lastGift).toBeNull();
     expect(load({ lastGift: '2026-12-25' }).visitor.lastGift).toBe('2026-12-25');

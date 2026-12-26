@@ -99,6 +99,7 @@ import { playSfx } from '../ui/sfxPlayer';
 import { speakThen } from '../ui/speakThen';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
+import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
@@ -149,6 +150,7 @@ export class MineScene extends Phaser.Scene {
   private hero!: Phaser.GameObjects.Image;
   private backdrop!: MineBackdrop;
   private peek!: VisitorPeek;
+  private dance!: VisitorDance;
   private upgradeRow!: MineUpgradeBadges;
   private cracksGraphics!: Phaser.GameObjects.Graphics;
   private lampGraphics!: Phaser.GameObjects.Graphics;
@@ -213,6 +215,13 @@ export class MineScene extends Phaser.Scene {
       this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }
     this.backdrop = new MineBackdrop(this);
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
     this.peek = new VisitorPeek(this, {
       place: 'mine',
       getSave: () => this.save,
@@ -804,6 +813,8 @@ export class MineScene extends Phaser.Scene {
 
     this.openSummary();
     this.summaryPanel.showAward(award);
+    // Czekuś tańczy po powrocie windą, a nie po zawale (W-175).
+    if (!collapsed && this.run.deepestLevel > 0) this.dance.maybeShow(award);
   }
 
   private openSummary(): void {

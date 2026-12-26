@@ -23,6 +23,7 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { updateTextResolution } from '../ui/textResolution';
+import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
 
 const BACKGROUND = 0x14121f;
@@ -38,6 +39,9 @@ export class SchoolScene extends Phaser.Scene {
   private view!: Phaser.GameObjects.Container;
   private lesson!: GrammarLesson;
   private peek!: VisitorPeek;
+  private dance!: VisitorDance;
+  /** Gracz przeszedł lekcję, a okienko jest jeszcze otwarte. */
+  private lessonDone = false;
 
   constructor() {
     super('School');
@@ -47,6 +51,14 @@ export class SchoolScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(BACKGROUND);
     this.save = loadSave();
     this.view = this.add.container(0, 0);
+    this.lessonDone = false;
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
     this.peek = new VisitorPeek(this, {
       place: 'school',
       getSave: () => this.save,
@@ -60,7 +72,9 @@ export class SchoolScene extends Phaser.Scene {
       onClose: () => {
         this.lesson.close();
         this.redraw();
-        this.peek.maybeShow();
+        const done = this.lessonDone;
+        this.lessonDone = false;
+        if (!done || !this.dance.maybeShow()) this.peek.maybeShow();
       },
     });
     this.redraw();
@@ -77,6 +91,7 @@ export class SchoolScene extends Phaser.Scene {
     this.save = { ...this.save, school };
     writeSave(this.save);
     playSfx(this, 'stars');
+    this.lessonDone = true;
     return lessonStars(school, id);
   }
 

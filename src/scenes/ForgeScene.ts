@@ -55,6 +55,7 @@ import { ForgeWorkshop } from '../ui/forgeWorkshop';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
+import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
@@ -98,6 +99,7 @@ export class ForgeScene extends MiniGameScene<Phase> {
 
   private backdrop!: ForgeBackdrop;
   private peek!: VisitorPeek;
+  private dance!: VisitorDance;
 
   private effects: ForgeEffects = NO_EFFECTS;
   private updateHeat: ((heat: number) => void) | null = null;
@@ -131,6 +133,10 @@ export class ForgeScene extends MiniGameScene<Phase> {
 
     this.backdrop = new ForgeBackdrop(this);
     this.createView();
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => this.setSave(save),
+    });
     this.peek = new VisitorPeek(this, {
       place: 'forge',
       getSave: () => this.save,
@@ -429,7 +435,8 @@ export class ForgeScene extends MiniGameScene<Phase> {
     };
     this.busy = false;
     this.setPhase('result', OVERLAY_INPUT_DELAY_MS);
-    this.peek.maybeShow();
+    // Albo tańczy, albo tylko zagląda (W-175).
+    if (!success || !this.dance.maybeShow(award)) this.peek.maybeShow();
   }
 
   // --- Rysowanie ---

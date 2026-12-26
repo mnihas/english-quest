@@ -16,13 +16,21 @@ import type { FakeObject, FakeScene } from './fakePhaser';
 
 vi.mock('phaser', async () => await import('./fakePhaser'));
 /** Czekuś losuje z zegara, więc tu tylko liczymy, ile razy gra go zaprasza. */
-const peek = vi.hoisted(() => ({ invited: 0 }));
+const peek = vi.hoisted(() => ({ invited: 0, dances: 0 }));
 vi.mock('../src/ui/visitorPeek', () => ({
   VisitorPeek: class {
     maybeShow(): void {
       peek.invited += 1;
     }
     leave(): void {}
+  },
+}));
+vi.mock('../src/ui/visitorDance', () => ({
+  VisitorDance: class {
+    maybeShow(): boolean {
+      peek.dances += 1;
+      return false;
+    }
   },
 }));
 
@@ -106,6 +114,7 @@ beforeEach(() => {
   page.hidden = false;
   spoken.length = 0;
   peek.invited = 0;
+  peek.dances = 0;
   const stored = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => stored.get(key) ?? null,
@@ -438,6 +447,18 @@ describe('kopalnia: Czekuś (W-169)', () => {
     hit(game);
     expect(game.run?.level).toBe(11);
     expect(peek.invited).toBe(1);
+  });
+
+  it('może zatańczyć po powrocie windą, ale nie po zawale (W-175)', () => {
+    const lost = startMine();
+    for (let i = 0; i < 3; i += 1) miss(lost);
+    lost.advance(COLLAPSE_FALL_MS + 1000);
+    expect(lost.shownTexts().join('\n')).toContain(text('mine.summary.collapsed'));
+    expect(peek.dances).toBe(0);
+    const game = startMine();
+    hit(game);
+    game.tap(ELEVATOR);
+    expect(peek.dances).toBe(1);
   });
 });
 

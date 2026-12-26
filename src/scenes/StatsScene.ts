@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { chapterName } from '../systems/chapterText';
 import { countAchievements } from '../systems/achievements';
+import { visitorHat } from '../systems/visitor';
+import { countTrophies } from '../systems/visitorTrophies';
+import { visitorTexture } from '../ui/visitorArtTextures';
 import { TILE_SHEETS } from '../systems/assets';
 import { stepChapter } from '../systems/chapters';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
@@ -88,6 +91,9 @@ export class StatsScene extends Phaser.Scene {
   private previousButton!: PixelButton;
   private nextButton!: PixelButton;
   private pagerButton!: PixelButton;
+  private trophiesButton!: PixelButton;
+  private trophiesIcon!: Phaser.GameObjects.Image;
+  private trophiesLabel!: Phaser.GameObjects.Text;
   private achievementsButton!: PixelButton;
   private achievementsIcon!: Phaser.GameObjects.Image;
   private achievementsLabel!: Phaser.GameObjects.Text;
@@ -145,7 +151,18 @@ export class StatsScene extends Phaser.Scene {
     this.pagerButton = new PixelButton(this, { onClick: () => this.showNextPage() });
     this.pagerButton.root.setDepth(20);
 
-    this.achievementsButton = new PixelButton(this, { onClick: () => this.openAchievements() });
+    this.trophiesButton = new PixelButton(this, { onClick: () => this.openScene('Trophies') });
+    this.trophiesButton.root.setDepth(30);
+    this.trophiesIcon = this.add
+      .image(0, 0, visitorTexture(this, visitorHat(this.save.visitor)))
+      .setScale(2)
+      .setDepth(31);
+    this.trophiesLabel = crispText(this, 0, 0, '', bodyStyle(23, TEXT_COLORS.body, { align: 'center' }))
+      .setOrigin(0.5)
+      .setPadding(2)
+      .setDepth(31);
+
+    this.achievementsButton = new PixelButton(this, { onClick: () => this.openScene('Achievements') });
     this.achievementsButton.root.setDepth(30);
     this.achievementsIcon = this.add
       .image(0, 0, TILE_SHEETS.town.key, COIN_FRAME)
@@ -298,6 +315,7 @@ export class StatsScene extends Phaser.Scene {
   private refreshTexts(): void {
     this.titleText.setText(text('stats.title'));
     this.achievementsLabel.setText(text('achievements.button', countAchievements(this.save)));
+    this.trophiesLabel.setText(text('trophies.button', countTrophies(this.save.visitor)));
     this.backButton.setLabel(text('stats.back'));
     this.headerRight.setText(
       text('realm.label', { n: this.counts.mastered, total: this.counts.total }),
@@ -355,6 +373,19 @@ export class StatsScene extends Phaser.Scene {
       l.back.width,
       l.back.height,
       26,
+    );
+    const { trophies } = l;
+    const trophiesY = Math.round(trophies.y + trophies.height / 2);
+    this.trophiesButton.setRect(
+      trophies.x + trophies.width / 2,
+      trophiesY,
+      trophies.width,
+      trophies.height,
+    );
+    this.trophiesIcon.setPosition(trophies.x + 32, trophiesY);
+    this.trophiesLabel.setPosition(
+      Math.round(trophies.x + 56 + (trophies.width - 62) / 2),
+      trophiesY,
     );
     const awards = l.achievements;
     const awardsY = Math.round(awards.y + awards.height / 2);
@@ -537,11 +568,11 @@ export class StatsScene extends Phaser.Scene {
     }
   }
 
-  private openAchievements(): void {
+  private openScene(key: 'Achievements' | 'Trophies'): void {
     if (this.starting) return;
     this.starting = true;
     cancelSpeech();
-    this.scene.start('Achievements');
+    this.scene.start(key);
   }
 
   private backToMenu(): void {

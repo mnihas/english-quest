@@ -19,12 +19,12 @@ import {
   type VisitorMeeting,
   type VisitorPlace,
 } from '../systems/visitor';
-import { VISITOR_ART_SIZE, paintVisitor } from '../systems/visitorArt';
+import { VISITOR_ART_SIZE } from '../systems/visitorArt';
 import { localDateKey } from '../systems/wordStages';
-import { ensureArtTexture } from './artTextures';
 import { playSfx } from './sfxPlayer';
 import { crispText } from './textResolution';
 import { bodyStyle } from './textStyles';
+import { visitorTexture } from './visitorArtTextures';
 import { VoiceFilePlayer } from './voiceFilePlayer';
 
 export const VISITOR_SIZE = VISITOR_ART_SIZE * ART_SCALE;
@@ -144,12 +144,8 @@ export class Visitor {
   /** Bierze rysunki z czapką z ostatniej nagrody (W-168). */
   private wearHat(): void {
     const hat = visitorHat(this.options.getSave().visitor);
-    this.openKey = ensureArtTexture(this.scene, `visitor-${hat}-open`, () =>
-      paintVisitor(false, hat),
-    );
-    this.closedKey = ensureArtTexture(this.scene, `visitor-${hat}-closed`, () =>
-      paintVisitor(true, hat),
-    );
+    this.openKey = visitorTexture(this.scene, hat);
+    this.closedKey = visitorTexture(this.scene, hat, true);
   }
 
   /** Mówi zdanie sam od siebie; za spotkanie liczy się dopiero dotknięcie. */
@@ -266,11 +262,15 @@ export class Visitor {
 
   private addGiftRows(
     rows: Phaser.GameObjects.Text[],
-    { save, ore, coins, prize }: VisitorMeeting,
+    { save, ore, coins, prize, souvenir }: VisitorMeeting,
   ): void {
     const gifts: string[] = [];
     if (prize !== null) {
       gifts.push(text(prize.hat === 'crown' ? 'visitor.crown' : 'visitor.newHat'));
+    }
+    if (souvenir) {
+      const name = text(`trophies.souvenir.${this.options.place}.name`);
+      gifts.push(text('visitor.souvenir', { name }));
     }
     if (ore > 0) gifts.push(text('mine.orePopup', { n: ore }));
     if (coins > 0) gifts.push(text('visitor.coins', { n: coins }));

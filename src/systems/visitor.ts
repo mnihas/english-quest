@@ -10,6 +10,7 @@ import type { Rng } from './rng';
 import type { SaveData } from './save';
 import { safeCount } from './upgrades';
 import { VISITOR_HATS, type VisitorHat } from './visitorArt';
+import { DANCE_IDS, type DanceId } from './visitorDance';
 import { isDateKey } from './wordStages';
 
 /** Minigry, w których wygląda z prawego górnego rogu (W-169). */
@@ -38,6 +39,8 @@ export interface VisitorData {
   readonly oneIn: number;
   /** W minigrze wygląda średnio raz na tyle spokojnych chwil. */
   readonly peekOneIn: Readonly<Record<PeekPlace, number>>;
+  /** Tańczy średnio po tylu udanych grach (W-175). */
+  readonly danceOneIn: number;
   /** Ruda za pierwsze spotkanie danego dnia. */
   readonly giftOre: number;
   /** Od najmniejszej liczby spotkań. */
@@ -54,6 +57,8 @@ export interface VisitorSave {
   readonly meetings: number;
   /** Miejsce → dzień ostatniego policzonego spotkania. */
   readonly met: Readonly<Partial<Record<VisitorPlace, string>>>;
+  /** Tańce, które gracz widział (W-174). */
+  readonly dances: readonly DanceId[];
 }
 
 /** Sprawdza czapki i kolejność nagród przy starcie gry. */
@@ -75,7 +80,7 @@ function parseVisitorData(
 }
 
 export function createEmptyVisitorSave(): VisitorSave {
-  return { lastGift: null, meetings: 0, met: {} };
+  return { lastGift: null, meetings: 0, met: {}, dances: [] };
 }
 
 export function sanitizeVisitorSave(value: unknown): VisitorSave {
@@ -89,10 +94,12 @@ export function sanitizeVisitorSave(value: unknown): VisitorSave {
     const date = dates[place];
     if (isDateKey(date)) met[place] = date;
   }
+  const dances: readonly unknown[] = Array.isArray(entry.dances) ? entry.dances : [];
   return {
     lastGift: isDateKey(entry.lastGift) ? entry.lastGift : null,
     meetings: safeCount(entry.meetings),
     met,
+    dances: DANCE_IDS.filter((id) => dances.includes(id)),
   };
 }
 
@@ -149,6 +156,8 @@ export interface VisitorMeeting {
   readonly ore: number;
   readonly coins: number;
   readonly prize: VisitorPrize | null;
+  /** Pierwsze spotkanie w tym miejscu: gracz dostaje pamiątkę (W-174). */
+  readonly souvenir: boolean;
 }
 
 /**
@@ -162,7 +171,7 @@ export function meetVisitor(
   data: VisitorData = VISITOR_DATA,
 ): VisitorMeeting {
   const { visitor } = save;
-  if (visitor.met[place] === today) return { save, ore: 0, coins: 0, prize: null };
+  if (visitor.met[place] === today) return { save, ore: 0, coins: 0, prize: null, souvenir: false };
   const meetings = visitor.meetings + 1;
   const prize = data.prizes.find((item) => item.meetings === meetings) ?? null;
   const ore = (visitor.lastGift === today ? 0 : data.giftOre) + (prize?.ore ?? 0);
@@ -172,10 +181,11 @@ export function meetVisitor(
       ...save,
       mine: { ...save.mine, ore: save.mine.ore + ore },
       coins: save.coins + coins,
-      visitor: { lastGift: today, meetings, met: { ...visitor.met, [place]: today } },
+      visitor: { ...visitor, lastGift: today, meetings, met: { ...visitor.met, [place]: today } },
     },
     ore,
     coins,
     prize,
+    souvenir: visitor.met[place] === undefined,
   };
 }

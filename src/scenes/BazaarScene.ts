@@ -61,6 +61,7 @@ import {
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
+import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
@@ -112,6 +113,7 @@ export class BazaarScene extends MiniGameScene<Phase> {
   private frame!: GameFrame;
   private backdrop!: BazaarBackdrop;
   private peek!: VisitorPeek;
+  private dance!: VisitorDance;
 
   private animate: ((patience: number) => void) | null = null;
   /** Klient jeszcze mówi, więc cierpliwość stoi. */
@@ -133,6 +135,10 @@ export class BazaarScene extends MiniGameScene<Phase> {
 
     this.backdrop = new BazaarBackdrop(this);
     this.createView();
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => this.setSave(save),
+    });
     this.peek = new VisitorPeek(this, {
       place: 'bazaar',
       getSave: () => this.save,
@@ -488,6 +494,7 @@ export class BazaarScene extends MiniGameScene<Phase> {
     playSfx(this, 'win');
     this.setPhase('evening');
     this.achievementBanner.show(award);
+    if (clean > 0) this.dance.maybeShow(award);
   }
 
   private fishCoins(): number {

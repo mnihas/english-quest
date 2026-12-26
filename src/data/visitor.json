@@ -2,6 +2,7 @@
   "version": 1,
   "oneIn": 2,
   "peekOneIn": { "mine": 3, "forge": 2, "bazaar": 3, "school": 2 },
+  "danceOneIn": 3,
   "giftOre": 5,
   "prizes": [
     { "meetings": 3, "hat": "blue", "ore": 20, "coins": 0 },

@@ -93,6 +93,7 @@ import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { BattleTutorial } from '../ui/battleTutorial';
 import { VISITOR_SIZE, Visitor } from '../ui/visitor';
+import { VisitorDance } from '../ui/visitorDance';
 import { ArenaBackdrop } from '../ui/arenaBackdrop';
 import { BattleAnimations } from '../ui/battleAnimations';
 import type { HandSlot } from '../ui/battleAnimations';
@@ -257,6 +258,7 @@ export class BattleScene extends Phaser.Scene {
   private tutorial!: BattleTutorial;
   private backdrop!: ArenaBackdrop;
   private visitor: Visitor | null = null;
+  private dance!: VisitorDance;
   private cardTip!: HintBubble;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
@@ -324,6 +326,13 @@ export class BattleScene extends Phaser.Scene {
     this.heartLost = false;
 
     this.backdrop = new ArenaBackdrop(this);
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
     this.visitor = Visitor.maybe(this, {
       place: 'arena',
       depth: -8.5,
@@ -1614,6 +1623,7 @@ export class BattleScene extends Phaser.Scene {
     this.backButton.setEnabled(true);
 
     this.layout();
+    if (won) this.dance.maybeShow(award);
   }
 
   /** Serca, tarcza, combo i licznik wrogów na górnym pasku. */

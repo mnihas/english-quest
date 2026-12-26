@@ -56,6 +56,7 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { Visitor } from '../ui/visitor';
+import { VisitorDance } from '../ui/visitorDance';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { MiniGameScene, type MiniGameScreen } from './MiniGameScene';
 
@@ -102,6 +103,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
   private frame!: GameFrame;
   private backdrop!: HarbourBackdrop;
   private visitor: Visitor | null = null;
+  private dance!: VisitorDance;
   /** Dotknięty podczas wyprawy odzywa się dopiero po powrocie na pomost. */
   private visitorWaits = false;
   private spaceKey: Phaser.Input.Keyboard.Key | null = null;
@@ -143,6 +145,14 @@ export class HarbourScene extends MiniGameScene<Phase> {
       },
       getSave: () => this.save,
       setSave: (save) => this.setSave(save),
+    });
+    this.dance = new VisitorDance(this, {
+      getSave: () => this.save,
+      setSave: (save) => this.setSave(save),
+      onStart: () => this.visitor?.setVisible(false),
+      onEnd: () => {
+        this.dirty = true;
+      },
     });
     this.createView();
     this.createOverlays({
@@ -454,6 +464,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     playSfx(this, 'win');
     this.showPier(this.trip);
     this.achievementBanner.show(award);
+    if (this.trip.results.some(Boolean)) this.dance.maybeShow(award);
   }
 
   // --- List w butelce ---
@@ -514,7 +525,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.backdrop.layout(frame, this.isPlaying() ? this.trip.time : 'day');
 
     this.visitor?.setPosition(frame.x + VISITOR_X, frame.y + SEA_LEVEL - 42);
-    this.visitor?.setVisible(this.phase !== 'album');
+    this.visitor?.setVisible(this.phase !== 'album' && !this.dance.isOpen());
 
     const sketch = this.clearView();
     this.animate = null;

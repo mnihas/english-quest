@@ -20,11 +20,12 @@ const inlineFiles = import.meta.glob('../public/assets/sfx/*.wav', {
 const names = Object.keys(SFX_KEYS) as SfxName[];
 
 describe('efekty dźwiękowe', () => {
-  it('jest trzynaście razem z młotem, miechem, hartowaniem i pluskiem', () => {
+  it('jest czternaście razem z młotem, miechem, hartowaniem, pluskiem i tańcem', () => {
     expect(names.sort()).toEqual([
       'bellows',
       'comic',
       'correct',
+      'dance',
       'flight',
       'hit',
       'hitDull',

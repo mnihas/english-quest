@@ -145,6 +145,178 @@
       "pl": "Spotkania do nagrody: {n}",
       "en": "Meetings to next prize: {n}"
     },
+    "visitor.souvenir": {
+      "pl": "Pamiątka: {name}",
+      "en": "A souvenir: {name}"
+    },
+    "dance.title": {
+      "pl": "Czekuś tańczy!",
+      "en": "Mr Wait dances!"
+    },
+    "dance.new": {
+      "pl": "Nowy taniec!",
+      "en": "A new dance!"
+    },
+    "dance.skip": {
+      "pl": "Dotknij, żeby pominąć",
+      "en": "Tap to skip"
+    },
+    "trophies.button": {
+      "pl": "Czekuś\n{n}/{all}",
+      "en": "Mr Wait\n{n}/{all}"
+    },
+    "trophies.title": {
+      "pl": "Zdobycze Czekusia",
+      "en": "Mr Wait's Things"
+    },
+    "trophies.hint": {
+      "pl": "Dotknij pola, żeby zobaczyć, jak zdobyć tę rzecz.",
+      "en": "Tap a tile to see how to get it."
+    },
+    "trophies.hat": {
+      "pl": "Czapki",
+      "en": "Hats"
+    },
+    "trophies.souvenir": {
+      "pl": "Pamiątki",
+      "en": "Souvenirs"
+    },
+    "trophies.dance": {
+      "pl": "Tańce",
+      "en": "Dances"
+    },
+    "trophies.hat.how": {
+      "pl": "Spotkania z Czekusiem: {n} z {all}",
+      "en": "Meetings with Mr Wait: {n} of {all}"
+    },
+    "trophies.dance.how": {
+      "pl": "Czasem tańczy, gdy uda ci się gra. Dokończ dowolną!",
+      "en": "Sometimes he dances when you do well. Finish any game!"
+    },
+    "trophies.hat.blue.name": {
+      "pl": "Niebieska",
+      "en": "Blue hat"
+    },
+    "trophies.hat.green.name": {
+      "pl": "Zielona",
+      "en": "Green hat"
+    },
+    "trophies.hat.purple.name": {
+      "pl": "Fioletowa",
+      "en": "Purple hat"
+    },
+    "trophies.hat.crown.name": {
+      "pl": "Korona",
+      "en": "Crown"
+    },
+    "trophies.souvenir.map.name": {
+      "pl": "Budzik",
+      "en": "Alarm clock"
+    },
+    "trophies.souvenir.map.about": {
+      "pl": "Stoi od wtorku. Czekuś mówi, że też czeka.",
+      "en": "It stopped on Tuesday. Mr Wait says it's waiting too."
+    },
+    "trophies.souvenir.map.how": {
+      "pl": "Spotkaj Czekusia na mapie i dotknij go.",
+      "en": "Meet Mr Wait on the map and tap him."
+    },
+    "trophies.souvenir.arena.name": {
+      "pl": "Popcorn",
+      "en": "Popcorn"
+    },
+    "trophies.souvenir.arena.about": {
+      "pl": "Ty walczysz, on chrupie.",
+      "en": "You fight, he eats."
+    },
+    "trophies.souvenir.arena.how": {
+      "pl": "Spotkaj Czekusia na widowni areny i dotknij go.",
+      "en": "Meet Mr Wait at the arena and tap him."
+    },
+    "trophies.souvenir.harbour.name": {
+      "pl": "Ryba",
+      "en": "Fish"
+    },
+    "trophies.souvenir.harbour.about": {
+      "pl": "Czekała na Czekusia dłużej niż on na nią.",
+      "en": "It waited for Mr Wait longer than he waited for it."
+    },
+    "trophies.souvenir.harbour.how": {
+      "pl": "Spotkaj Czekusia w przystani i dotknij go.",
+      "en": "Meet Mr Wait at the harbour and tap him."
+    },
+    "trophies.souvenir.mine.name": {
+      "pl": "Kamień",
+      "en": "Rock"
+    },
+    "trophies.souvenir.mine.about": {
+      "pl": "Ma na imię Stefan. Nie lubi młotów.",
+      "en": "His name is Steve. He doesn't like hammers."
+    },
+    "trophies.souvenir.mine.how": {
+      "pl": "Spotkaj Czekusia w kopalni i dotknij go.",
+      "en": "Meet Mr Wait in the mine and tap him."
+    },
+    "trophies.souvenir.forge.name": {
+      "pl": "Lody",
+      "en": "Ice cream"
+    },
+    "trophies.souvenir.forge.about": {
+      "pl": "W kuźni przetrwały całe trzy sekundy.",
+      "en": "They lasted three seconds in the forge."
+    },
+    "trophies.souvenir.forge.how": {
+      "pl": "Spotkaj Czekusia w kuźni i dotknij go.",
+      "en": "Meet Mr Wait in the forge and tap him."
+    },
+    "trophies.souvenir.bazaar.name": {
+      "pl": "Banan",
+      "en": "Banana"
+    },
+    "trophies.souvenir.bazaar.about": {
+      "pl": "Jeden dla nosa, jeden dla brzucha. Ten jest dla nosa.",
+      "en": "One for the nose, one for the belly. This is the nose one."
+    },
+    "trophies.souvenir.bazaar.how": {
+      "pl": "Spotkaj Czekusia na bazarze i dotknij go.",
+      "en": "Meet Mr Wait at the bazaar and tap him."
+    },
+    "trophies.souvenir.school.name": {
+      "pl": "Pizza",
+      "en": "Pizza"
+    },
+    "trophies.souvenir.school.about": {
+      "pl": "Dwa i dwa to pizza. Oto dowód.",
+      "en": "Two and two is pizza. Here is the proof."
+    },
+    "trophies.souvenir.school.how": {
+      "pl": "Spotkaj Czekusia w Szkole i dotknij go.",
+      "en": "Meet Mr Wait at School and tap him."
+    },
+    "trophies.dance.wave.name": {
+      "pl": "Machanie",
+      "en": "Waving"
+    },
+    "trophies.dance.wave.about": {
+      "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
+      "en": "Tap again to see it one more time."
+    },
+    "trophies.dance.jump.name": {
+      "pl": "Skakanie",
+      "en": "Jumping"
+    },
+    "trophies.dance.jump.about": {
+      "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
+      "en": "Tap again to see it one more time."
+    },
+    "trophies.dance.spin.name": {
+      "pl": "Kręcenie",
+      "en": "Spinning"
+    },
+    "trophies.dance.spin.about": {
+      "pl": "Dotknij jeszcze raz, żeby znów zatańczył.",
+      "en": "Tap again to see it one more time."
+    },
     "mine.orePopup": {
       "pl": "+{n} rudy",
       "en": "+{n} ore"
