@@ -1,9 +1,10 @@
 import { bottleSpeech, type BottleRound, type HarbourRound, type HarbourTrip, type ReelState } from '../systems/harbour';
 import { HARBOUR_ZONES, type FishSpecies, type HarbourZone } from '../systems/harbourData';
-import { FISH_SWAY, fishPlaces, type HarbourFrame } from '../systems/harbourLayout';
+import { FISH_SWAY, fishPlaces } from '../systems/harbourLayout';
 import type { CatchNews } from '../systems/harbourSave';
 import { FISH_HEIGHT, FISH_WIDTH } from '../systems/harbourArt';
 import { HARBOUR_DATA } from '../systems/gameData';
+import type { GameFrame } from '../systems/gameFrame';
 import { text } from '../systems/texts';
 import { FISH_SHADOW, fishTexture } from './harbourTextures';
 import { paintArrowIcon, paintMutedIcon, paintSpeakerIcon } from './icons';
@@ -62,7 +63,7 @@ export interface TripHandlers {
 /** Pasek górny wyprawy: rzuty, kosz, monety, dźwięk i pomoc. */
 export function drawTripHeader(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { trip, basket, coins, muted }: TripHeader,
   handlers: TripHandlers,
 ): void {
@@ -101,7 +102,7 @@ export function drawTripHeader(
 /** Wybór odległości: im dalej, tym trudniej i drożej. */
 export function drawChoose(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   state: { readonly trip: HarbourTrip; readonly silent: boolean },
   onCast: (zone: HarbourZone) => void,
 ): void {
@@ -164,7 +165,7 @@ export interface ListenHandlers {
 /** Słuchanie: ryby pływają z napisami, a jedna z nich „mówi” dobrze. */
 export function drawListen(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { round, shoal, written }: ListenState,
   handlers: ListenHandlers,
 ): (timeMs: number) => void {
@@ -228,7 +229,7 @@ export function reelFishPlace(reel: ReelState, timeMs: number): { x: number; y: 
 /** Hol: zielone pole goni rybę na wskaźniku, a złoty pasek pokazuje postęp. */
 export function drawReel(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   fishId: string,
 ): (reel: ReelState, timeMs: number) => void {
   const { x, y } = frame;
@@ -317,7 +318,7 @@ function drawHeard(sketch: Sketch, x: number, y: number, width: number, round: H
 
 export function drawCastResult(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   result: CastResult,
   ready: boolean,
   handlers: ResultHandlers,
@@ -371,7 +372,7 @@ export interface BottleHandlers {
 /** List w butelce: trzy słowa ze słuchu we właściwej kolejności. */
 export function drawBottle(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   state: { readonly bottle: BottleRound; readonly written: boolean },
   handlers: BottleHandlers,
 ): void {

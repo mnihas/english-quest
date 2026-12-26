@@ -49,7 +49,7 @@ import {
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../systems/mineTiming';
+} from '../systems/timing';
 import { awardAchievements } from '../systems/achievements';
 import { AchievementBanner, BANNER_HEIGHT } from '../ui/achievementBanner';
 import { DEFAULT_CHAPTER } from '../systems/chapters';

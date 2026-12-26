@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { bottom, intersects, right, type Rect } from '../src/systems/layout';
+import {
+  bottom,
+  intersects,
+  right,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from '../src/systems/layout';
 import {
   HINT_LINE_HEIGHT,
-  NO_STATS_INSETS,
   RIGHT_PANEL_WIDTH,
   TILE_MIN_WIDTH,
   RECORD_ROWS,
@@ -11,12 +17,11 @@ import {
   WEEK_BAR_WIDTH,
   layoutStats,
   weekBarHeight,
-  type StatsInsets,
 } from '../src/systems/statsLayout';
 
 const WIDTHS = [960, 1168, 1280];
-const INSETS: Array<[string, StatsInsets]> = [
-  ['komputer', NO_STATS_INSETS],
+const INSETS: Array<[string, SafeAreaInsets]> = [
+  ['komputer', NO_SAFE_INSETS],
   ['iPhone 12–14 w poziomie', { top: 0, right: 47, bottom: 21, left: 47 }],
   ['iPhone z wyspą w poziomie', { top: 0, right: 59, bottom: 21, left: 59 }],
 ];
@@ -199,7 +204,7 @@ describe('layoutStats (W-110)', () => {
   }
 
   it('w 960×540 bez marginesów panele są dokładnie jak w UI.md', () => {
-    const layout = layoutStats(960, 540, NO_STATS_INSETS, WORDS);
+    const layout = layoutStats(960, 540, NO_SAFE_INSETS, WORDS);
     expect(layout.back).toEqual({ x: 12, y: 12, width: 120, height: 52 });
     expect(layout.wordsPanel).toEqual({ x: 12, y: 76, width: 614, height: 452 });
     expect(layout.recordsPanel).toEqual({ x: 638, y: 76, width: 310, height: 206 });
@@ -207,7 +212,7 @@ describe('layoutStats (W-110)', () => {
   });
 
   it('w 960×540 jest 5 kolumn kafelków o szerokości co najmniej 106 px', () => {
-    const layout = layoutStats(960, 540, NO_STATS_INSETS, WORDS);
+    const layout = layoutStats(960, 540, NO_SAFE_INSETS, WORDS);
     expect(layout.columns).toBe(5);
     expect(layout.tileWidth).toBeGreaterThanOrEqual(TILE_MIN_WIDTH);
     expect(layout.rows).toBe(6);
@@ -218,8 +223,8 @@ describe('layoutStats (W-110)', () => {
   });
 
   it('na szerszym ekranie (1280) kafelki rosną do 72 px', () => {
-    const narrow = layoutStats(960, 540, NO_STATS_INSETS, 29);
-    const wide = layoutStats(1280, 540, NO_STATS_INSETS, 29);
+    const narrow = layoutStats(960, 540, NO_SAFE_INSETS, 29);
+    const wide = layoutStats(1280, 540, NO_SAFE_INSETS, 29);
     expect(wide.tileHeight).toBeGreaterThan(narrow.tileHeight);
     expect(wide.tileHeight).toBe(72);
     expect(wide.rows).toBeLessThan(narrow.rows);

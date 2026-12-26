@@ -1,5 +1,5 @@
 /**
- * Wspólne czasy (ms) dla ekranów kopalni: chwila po nowym słowie, zanim
+ * Wspólne czasy (ms) dla mini gier: chwila po nowym słowie, zanim
  * skały przyjmą dotknięcie i ruszy lampa, oraz zabezpieczenie okienek przed
  * podwójnym dotknięciem. Czyste funkcje bez Phasera — da się testować.
  */

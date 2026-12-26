@@ -1,8 +1,7 @@
 /** Układ ekranu „Osiągnięcia” (UI.md 5.9), bez Phasera. */
 
 import { ACHIEVEMENT_GROUPS } from './achievements';
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
-import type { StatsInsets } from './statsLayout';
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect, type SafeAreaInsets } from './layout';
 
 export const ACHIEVEMENTS_PER_ROW = 6;
 const MARGIN = 14;
@@ -29,7 +28,7 @@ export interface AchievementsLayout {
 export function layoutAchievements(
   width: number,
   height: number,
-  insets: StatsInsets,
+  insets: SafeAreaInsets,
 ): AchievementsLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));

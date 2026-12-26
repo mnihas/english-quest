@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { SafeAreaInsets } from '../systems/layout';
 import { layoutMineTutorial, type MineTutorialLayout } from '../systems/mineLayout';
 import {
   clampTutorialPage,
@@ -9,7 +10,6 @@ import {
 import { text } from '../systems/texts';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
-import type { SafeAreaInsets } from './safeArea';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from './textStyles';
 

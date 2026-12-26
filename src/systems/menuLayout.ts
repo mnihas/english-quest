@@ -6,12 +6,16 @@
  * się na ekranie przy różnych szerokościach i marginesach bezpiecznego obszaru
  * (iPhone). Pola gier kończą się co najmniej 4 px nad wersją.
  */
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
-import type { SafeAreaInsets } from '../ui/safeArea';
+import {
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  rect,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from './layout';
 
-export type MenuInsets = SafeAreaInsets;
 
-export const NO_MENU_INSETS: MenuInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 /** Wysokość stopki z wersją i buildem na dole ekranu głównego. */
 export const VERSION_HEIGHT = 26;
@@ -92,7 +96,7 @@ const SCROLL_BUTTON_TOP = 70;
 export function layoutMenu(
   width: number,
   height: number,
-  insets: MenuInsets = NO_MENU_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   cardCount = 2,
 ): MenuLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));

@@ -11,12 +11,11 @@ import {
   LOGICAL_WIDTH,
   rect,
   type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
 } from './layout';
-import type { SafeAreaInsets } from '../ui/safeArea';
 import type { Rng } from './rng';
 
-export type MineInsets = SafeAreaInsets;
-export const NO_MINE_INSETS: MineInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 const MARGIN = 12;
 const TOP_BAR_HEIGHT = 44;
@@ -132,7 +131,7 @@ export function fitPromptFont(
 export function layoutMine(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   options: MineLayoutOptions = {
     rockCount: 3,
     hasTimeLimit: false,
@@ -291,7 +290,7 @@ export interface MineStartLayout {
 export function layoutMineStart(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   stopCount = 1,
 ): MineStartLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
@@ -394,7 +393,7 @@ export interface MineTutorialLayout {
 export function layoutMineTutorial(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   pageIndex = 0,
   pageCount = 5,
 ): MineTutorialLayout {
@@ -475,7 +474,7 @@ export interface MineSummaryLayout {
 export function layoutMineSummary(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
 ): MineSummaryLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));
@@ -605,7 +604,7 @@ export interface MineWorkshopLayout {
 export function layoutMineWorkshop(
   width: number,
   height: number,
-  insets: MineInsets = NO_MINE_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
   cardCount = 3,
 ): MineWorkshopLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));

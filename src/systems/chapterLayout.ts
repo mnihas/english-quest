@@ -4,8 +4,7 @@
  * Czyste funkcje bez Phasera, liczby z docs/UI.md 5.6. Położenie kafli jest
  * względem ekranu, a wnętrze kafla względem jego lewego górnego rogu.
  */
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
-import type { SafeAreaInsets } from '../ui/safeArea';
+import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect, type SafeAreaInsets } from './layout';
 
 export const CHAPTER_COLUMNS = 3;
 export const CHAPTER_TILE_MIN_WIDTH = 232;

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { HERO_TEXTURE } from '../systems/assets';
+import type { GameFrame } from '../systems/gameFrame';
 import type { HarbourTime } from '../systems/harbourData';
-import { ROD_TIP, SEA_LEVEL, type HarbourFrame } from '../systems/harbourLayout';
+import { ROD_TIP, SEA_LEVEL } from '../systems/harbourLayout';
 import { ART_SCALE } from '../systems/pixelBuffer';
 
 interface SkyColors {
@@ -64,7 +65,7 @@ export class HarbourBackdrop {
   private readonly pier: Phaser.GameObjects.Graphics;
   private readonly hero: Phaser.GameObjects.Image;
   private readonly tackle: Phaser.GameObjects.Graphics;
-  private frame: HarbourFrame | null = null;
+  private frame: GameFrame | null = null;
   private time: HarbourTime = 'day';
 
   constructor(scene: Phaser.Scene) {
@@ -75,7 +76,7 @@ export class HarbourBackdrop {
     this.tackle = scene.add.graphics();
   }
 
-  layout(frame: HarbourFrame, time: HarbourTime): void {
+  layout(frame: GameFrame, time: HarbourTime): void {
     this.frame = frame;
     this.time = time;
     this.paintSky(frame, time);
@@ -83,7 +84,7 @@ export class HarbourBackdrop {
     this.hero.setPosition(frame.x + 150, frame.y + SEA_LEVEL - 87);
   }
 
-  private paintSky(frame: HarbourFrame, time: HarbourTime): void {
+  private paintSky(frame: GameFrame, time: HarbourTime): void {
     const { width, height, x, y } = frame;
     const sea = y + SEA_LEVEL;
     const colors = SKIES[time];
@@ -125,7 +126,7 @@ export class HarbourBackdrop {
     }
   }
 
-  private paintPier(frame: HarbourFrame): void {
+  private paintPier(frame: GameFrame): void {
     const { x } = frame;
     const sea = frame.y + SEA_LEVEL;
     const g = this.pier.clear();
@@ -178,7 +179,7 @@ export class HarbourBackdrop {
     this.paintTackle(frame, seconds, end);
   }
 
-  private paintTackle(frame: HarbourFrame, seconds: number, end: LineEnd | null): void {
+  private paintTackle(frame: GameFrame, seconds: number, end: LineEnd | null): void {
     const g = this.tackle.clear();
     const tip = { x: frame.x + ROD_TIP.x, y: frame.y + ROD_TIP.y };
     g.lineStyle(6, 0x6a4028).lineBetween(frame.x + 192, frame.y + SEA_LEVEL - 60, tip.x, tip.y);

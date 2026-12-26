@@ -5,17 +5,16 @@
  * ekranie, nic w nim nie nachodzi na siebie, a dolna krawędź okienka nie
  * zasłania napisu z wersją na dole ekranu głównego.
  */
-import { LOGICAL_HEIGHT, LOGICAL_WIDTH, rect, type Rect } from './layout';
+import {
+  LOGICAL_HEIGHT,
+  LOGICAL_WIDTH,
+  rect,
+  type Rect,
+  type SafeAreaInsets,
+  NO_SAFE_INSETS,
+} from './layout';
 import { VERSION_BOTTOM_GAP, VERSION_HEIGHT } from './menuLayout';
 
-export interface SettingsInsets {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
-
-export const NO_SETTINGS_INSETS: SettingsInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export interface SettingsRowLayout {
   label: Rect;
@@ -56,7 +55,7 @@ export function splitStepper(toggle: Rect): { minus: Rect; value: Rect; plus: Re
 export function layoutSettingsWindow(
   width: number,
   height: number,
-  insets: SettingsInsets = NO_SETTINGS_INSETS,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
 ): SettingsWindowLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = Math.max(LOGICAL_HEIGHT, Math.round(height));

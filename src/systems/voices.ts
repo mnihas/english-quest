@@ -17,6 +17,7 @@ import { DEFAULT_LANG, SUPPORTED_LANGS, localizedList, type Lang } from './i18n'
 import type { Rng } from './rng';
 import { getSettings } from './settings';
 import type { Enemy } from './types';
+import { isRecord } from './validate';
 
 /** Rodzaje kwestii: okrzyk po angielsku, kwestia po trafieniu i przechwałka po udanym ciosie. */
 export type VoiceLineKind = 'cry' | 'hit' | 'taunt';
@@ -52,10 +53,6 @@ export interface EnemyVoiceLine {
 
 /** Dozwolone języki wpisu manifestu. */
 const LANGS: readonly VoiceLineLang[] = SUPPORTED_LANGS;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 /**
  * Sprawdza manifest z `voices.json`.
@@ -122,11 +119,6 @@ let manifestRequest: Promise<VoiceManifest> | null = null;
 export function getVoiceManifest(url: string): Promise<VoiceManifest> {
   manifestRequest ??= loadVoiceManifest(url);
   return manifestRequest;
-}
-
-/** Czyści zapamiętany manifest (testy; gra pobiera go tylko raz). */
-export function resetVoiceManifestCache(): void {
-  manifestRequest = null;
 }
 
 /**

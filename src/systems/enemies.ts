@@ -9,6 +9,7 @@
 import { DEFAULT_LANG, SUPPORTED_LANGS, localizedList, type LocalizedList } from './i18n';
 import type { Rng } from './rng';
 import type { EnemiesData, Enemy, EnemyVoice } from './types';
+import { isRecord } from './validate';
 
 /** Zakres życia wroga przyjęty w danych. */
 export const MIN_ENEMY_HP = 1;
@@ -193,11 +194,6 @@ function checkLine(line: string): string | null {
  * Sprawdza listę wrogów i zwraca ją jako niemodyfikowalną tablicę.
  * Rzuca `RangeError`, gdy dane są niespójne.
  */
-/** Czy wartość jest mapą list (obiekt, nie tablica). */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** Sprawdza listę kwestii z tagami emocji i zwraca pierwszy problem albo null. */
 function checkTaggedLine(line: unknown, maxLength: number, label: string): string | null {
   if (typeof line !== 'string') return `zła kwestia (${label}) — to nie tekst`;

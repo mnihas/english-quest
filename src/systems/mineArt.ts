@@ -6,6 +6,7 @@
  */
 import { PixelBuffer, hash2, noise2 } from './pixelBuffer';
 import type { MineRoom, MineRoomsData } from './types';
+import { isRecord, parseHexColor } from './validate';
 
 export type MineBiomeId = 'shaft' | 'ice' | 'lava' | 'treasury';
 
@@ -64,7 +65,6 @@ export const MINE_BIOMES: readonly MineBiome[] = [
 
 const OUTLINE = 0x1a1220;
 const GOLD: readonly [number, number] = [0xffd166, 0xfff6d0];
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const BIOME_COLOR = /^(next\.)?(rock|ore)\.[012]$/;
 
 /** Komory z `mineRooms.json` po sprawdzeniu danych (W-108). */
@@ -75,17 +75,6 @@ export interface ParsedMineRooms {
   palette: Record<string, number>;
   biomePalette: Record<string, string>;
   rooms: readonly MineRoom[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseHexColor(value: unknown, where: string): number {
-  if (typeof value !== 'string' || !HEX_COLOR.test(value)) {
-    throw new RangeError(`mineRooms: zły kolor (${where})`);
-  }
-  return Number.parseInt(value.slice(1), 16);
 }
 
 /**
@@ -112,7 +101,7 @@ export function parseMineRooms(data: MineRoomsData): ParsedMineRooms {
     if (char.length !== 1 || char === '.') {
       throw new RangeError(`mineRooms: zły znak palety "${char}"`);
     }
-    palette[char] = parseHexColor(value, `palette.${char}`);
+    palette[char] = parseHexColor(value, `mineRooms: palette.${char}`);
   }
 
   if (!isRecord(raw.biomePalette)) throw new RangeError('mineRooms: brak palety krain');

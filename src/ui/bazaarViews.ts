@@ -27,8 +27,8 @@ import {
   visitsToNextHeart,
   type BazaarSave,
 } from '../systems/bazaarSave';
-import type { HarbourFrame } from '../systems/harbourLayout';
 import { BAZAAR_DATA } from '../systems/gameData';
+import type { GameFrame } from '../systems/gameFrame';
 import { text } from '../systems/texts';
 import { drawGift, drawGood, drawPerson, drawTeaCup } from './bazaarTextures';
 import { paintArrowIcon, paintMutedIcon, paintSpeakerIcon } from './icons';
@@ -90,7 +90,7 @@ function drawCoins(sketch: Sketch, x: number, y: number, coins: number, size = 2
   sketch.text(x + 34, y - 6, 100, 38, String(coins), { size, color: GOLD });
 }
 
-function drawBubble(sketch: Sketch, frame: HarbourFrame, label: string, onListen: () => void): void {
+function drawBubble(sketch: Sketch, frame: GameFrame, label: string, onListen: () => void): void {
   const { x, y, width, height } = BUBBLE;
   const left = frame.x + x;
   const top = frame.y + y;
@@ -121,7 +121,7 @@ export interface TopBarHandlers {
 /** Pasek dnia: który klient, wyniki, gwiazdki i monety. */
 export function drawTopBar(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { number, tally, stars, coins, muted }: TopBar,
   handlers: TopBarHandlers,
 ): void {
@@ -166,13 +166,13 @@ export interface ServeHandlers {
   onTea: () => void;
 }
 
-function drawName(sketch: Sketch, frame: HarbourFrame, { name }: Regular): void {
+function drawName(sketch: Sketch, frame: GameFrame, { name }: Regular): void {
   sketch.box(frame.x + 206, frame.y + 190, 128, 26, { fill: PANEL, alpha: 0.88, radius: 6 });
   sketch.text(frame.x + 210, frame.y + 190, 120, 24, name, { size: 22, align: 'center' });
 }
 
 /** Pasek cierpliwości; zwraca funkcję, która go odświeża w każdej klatce. */
-function drawPatience(sketch: Sketch, frame: HarbourFrame): (patience: number) => void {
+function drawPatience(sketch: Sketch, frame: GameFrame): (patience: number) => void {
   const { x, y, width, height } = PATIENCE_BAR;
   const left = frame.x + x;
   const top = frame.y + y;
@@ -188,7 +188,7 @@ function drawPatience(sketch: Sketch, frame: HarbourFrame): (patience: number) =
 
 function drawGiven(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   service: Service,
   shelf: readonly ShelfItem[],
   onTakeBack: ((index: number) => void) | null,
@@ -217,7 +217,7 @@ function drawGiven(
 /** Stragan: prośba klienta, towary na ladzie i odpowiedzi. */
 export function drawServe(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   state: ServeState,
   handlers: ServeHandlers,
 ): (patience: number) => void {
@@ -271,7 +271,7 @@ export function drawServe(
 
 function drawTea(
   sketch: Sketch,
-  { x, y }: HarbourFrame,
+  { x, y }: GameFrame,
   { teaLeft, teaAll }: ServeState,
   onTea: () => void,
 ): void {
@@ -300,7 +300,7 @@ export interface PriceState {
 /** „How much is it?”: kwota z metki słowami. */
 export function drawPrice(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { customer, speech, price, service, shelf, wrong }: PriceState,
   handlers: { onListen: () => void; onPick: (index: number) => void },
 ): (patience: number) => void {
@@ -329,7 +329,7 @@ export function drawPrice(
   return animate;
 }
 
-function drawAnswerBackground(sketch: Sketch, { y, width, height }: HarbourFrame): void {
+function drawAnswerBackground(sketch: Sketch, { y, width, height }: GameFrame): void {
   sketch.box(0, y + 384, width, height - y - 384, { fill: PANEL, alpha: 0.82 });
 }
 
@@ -350,7 +350,7 @@ export function earnedLabel({ pay, tip }: Payment): string | null {
 /** Zapłata i wybór: jeszcze jedna prośba albo następny klient. */
 export function drawPaid(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { customer, speech, earned, offer }: PaidState,
   handlers: { onListen: () => void; onExtra: () => void; onBye: () => void },
 ): void {
@@ -397,7 +397,7 @@ export interface MorningHandlers {
   onOpen: () => void;
 }
 
-function drawTitle(sketch: Sketch, frame: HarbourFrame, title: string, onBack: () => void): void {
+function drawTitle(sketch: Sketch, frame: GameFrame, title: string, onBack: () => void): void {
   const { left, top } = frame;
   sketch.box(0, 0, frame.width, frame.height, { fill: 0x0d0a18, alpha: 0.74 });
   sketch.button(left + 12, top + 10, 56, 56, '', onBack, { icon: paintArrowIcon(-1) });
@@ -407,7 +407,7 @@ function drawTitle(sketch: Sketch, frame: HarbourFrame, title: string, onBack: (
 /** Poranek (W-145, W-159): trzy karteczki i po jednym towarze dla każdej. */
 export function drawMorning(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { morning, picks, note: active, bazaar, coins }: MorningState,
   handlers: MorningHandlers,
 ): void {
@@ -512,7 +512,7 @@ export interface EveningHandlers {
 /** Podsumowanie dnia (W-147): zarobek, seria, serca i prezenty. */
 export function drawEvening(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { tally, guests, bazaar, newStar, newRecord, newRegulars, fishCoins }: EveningState,
   handlers: EveningHandlers,
 ): void {
@@ -591,7 +591,7 @@ function nextMedalLabel(n: number): string {
 /** Album 12 klientów z sercami, upodobaniem i prezentem (W-147). */
 export function drawRegulars(
   sketch: Sketch,
-  frame: HarbourFrame,
+  frame: GameFrame,
   { bazaar, selectedId }: { readonly bazaar: BazaarSave; readonly selectedId: string },
   handlers: { onBack: () => void; onSelect: (id: string) => void },
 ): void {

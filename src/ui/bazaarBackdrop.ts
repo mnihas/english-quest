@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { TILE_SHEETS, TILE_SIZE } from '../systems/assets';
 import type { Regular } from '../systems/bazaarData';
 import { COUNTER_TOP } from '../systems/bazaarLayout';
-import type { HarbourFrame } from '../systems/harbourLayout';
+import type { GameFrame } from '../systems/gameFrame';
 import { ART_SCALE, PixelBuffer, hash2 } from '../systems/pixelBuffer';
 import { ensureArtTexture } from './artTextures';
 import { giftTexture, personTexture } from './bazaarTextures';
@@ -186,7 +186,7 @@ export class BazaarBackdrop {
     this.gifts = scene.add.container(0, 0);
   }
 
-  layout(frame: HarbourFrame): void {
+  layout(frame: GameFrame): void {
     const x = frame.x - LEFT * ART_SCALE;
     const y = frame.y - TOP * ART_SCALE;
     this.square.setPosition(x, y);

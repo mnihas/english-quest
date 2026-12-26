@@ -3,6 +3,7 @@ import { TILE_SHEETS } from '../systems/assets';
 import { gapFor } from '../systems/gap';
 import type { GoodColor } from '../systems/bazaarData';
 import { localizedText, type LocalizedText } from '../systems/i18n';
+import type { SafeAreaInsets } from '../systems/layout';
 import {
   MAX_STARS,
   findLesson,
@@ -28,7 +29,6 @@ import { singleMushroomTexture } from './lessonTextures';
 import { goodTexture } from './bazaarTextures';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
-import type { SafeAreaInsets } from './safeArea';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodyStyle, fitLineSize } from './textStyles';
 

@@ -21,7 +21,7 @@ import {
   type ReelState,
 } from '../systems/harbour';
 import type { FishSpecies, HarbourMeal, HarbourUpgradeId, HarbourZone } from '../systems/harbourData';
-import { SEA_LEVEL, layoutHarbour, type HarbourFrame } from '../systems/harbourLayout';
+import { SEA_LEVEL } from '../systems/harbourLayout';
 import {
   addCatch,
   albumFish,
@@ -33,13 +33,14 @@ import {
   sellBasket,
 } from '../systems/harbourSave';
 import { ALL_WORDS, HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/gameData';
+import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import {
   HIT_SPEECH_DELAY_MS,
   NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
   inputReadyAt,
   isInputReady,
-} from '../systems/mineTiming';
+} from '../systems/timing';
 import { createRng, type Rng } from '../systems/rng';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
 import { getChapter } from '../systems/settings';
@@ -120,7 +121,7 @@ export class HarbourScene extends Phaser.Scene {
   /** Bez głosu angielski tekst jest napisany na ekranie. */
   private written = false;
 
-  private frame!: HarbourFrame;
+  private frame!: GameFrame;
   private backdrop!: HarbourBackdrop;
   private visitor: Visitor | null = null;
   /** Dotknięty podczas wyprawy odzywa się dopiero po powrocie na pomost. */
@@ -592,7 +593,7 @@ export class HarbourScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const insets = readSafeAreaInsets();
     updateTextResolution(this);
-    const frame = layoutHarbour(width, height, insets);
+    const frame = layoutGameFrame(width, height, insets);
     this.frame = frame;
     this.backdrop.layout(frame, this.isFishing() ? this.trip.time : 'day');
 

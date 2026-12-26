@@ -3,14 +3,7 @@
  * a wyjście, miech i postęp trzymają się marginesów telefonu.
  */
 
-import type { Rect } from './layout';
-
-export interface ForgeInsets {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-}
+import type { Rect, SafeAreaInsets } from './layout';
 
 export interface ForgeFrame {
   readonly width: number;
@@ -34,7 +27,7 @@ const TILE_PADDING = 36;
 const TILE_GAP = 12;
 const TILE_ROW_MAX = 720;
 
-export function layoutForgeFrame(width: number, height: number, insets: ForgeInsets): ForgeFrame {
+export function layoutForgeFrame(width: number, height: number, insets: SafeAreaInsets): ForgeFrame {
   const w = Math.max(960, Math.round(width));
   const h = Math.max(FORGE_HEIGHT, Math.round(height));
   return {

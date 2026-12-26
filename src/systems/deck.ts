@@ -341,11 +341,6 @@ export function totalCards(deck: DeckState): number {
   return deck.drawPile.length + deck.hand.length + deck.discardPile.length;
 }
 
-/** Etykieta karty z numerem egzemplarza, np. „Uderzenie#3” — kopie są rozróżnialne. */
-export function cardLabel(instance: CardInstance): string {
-  return `${localizedText(instance.card.name, getCardLang()) ?? ''}#${String(instance.uid)}`;
-}
-
 /** Jedna grupa w oknie „Talia”: karta i liczba jej kopii. */
 export interface DeckGroup {
   readonly card: DeckCard;

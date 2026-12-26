@@ -1,3 +1,4 @@
+import { NO_SAFE_INSETS, type SafeAreaInsets } from '../systems/layout';
 /**
  * Marginesy bezpiecznego obszaru ekranu (notch, wyspa, pasek gestów).
  *
@@ -5,15 +6,6 @@
  * musi sama odsunąć serca, przyciski odpowiedzi i stopkę od krawędzi.
  * Wartości pochodzą z CSS `env(safe-area-inset-*)`; na komputerze są zerowe.
  */
-export interface SafeAreaInsets {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
-
-export const NO_SAFE_INSETS: SafeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 };
-
 /** Zamienia `"47px"` na `47`; puste albo błędne wartości dają 0. */
 export function parseInset(value: string | null | undefined): number {
   if (value === null || value === undefined || value.trim() === '') return 0;
