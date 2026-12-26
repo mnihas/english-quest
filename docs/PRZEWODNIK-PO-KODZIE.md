@@ -190,7 +190,7 @@ Każdy plik to mała klasa albo funkcja, która dostaje scenę i rysuje jedną r
 `battleAnimations.ts` (cios, trafienie bohatera, wylatujące napisy, dobieranie, tasowanie,
 odrzucanie kart), `battleTutorial.ts` (pierwsze podpowiedzi w walce), `grammarLesson.ts` (animowana lekcja gramatyki, w Szkole i w kopalni), `mineTutorial.ts` (samouczek kopalni
 „Jak grać?”), `sfxPlayer.ts`,
-`wordPairReveal.ts` (para słów po pudle), `speakThen.ts` (czytanie i czekanie na koniec wymowy), `mineUpgradeBadges.ts` (kupione ulepszenia w kopalni), `visitor.ts` i `visitorPeek.ts` (Czekuś, zasady w `systems/visitor.ts`, zdania w `data/visitor.json`), `choicePanel.ts`, `gameCard.ts`,
+`wordPairReveal.ts` (para słów po pudle), `speakThen.ts` (czytanie i czekanie na koniec wymowy), `mineUpgradeBadges.ts` (kupione ulepszenia w kopalni), `visitor.ts` i `visitorPeek.ts` (Czekuś, zasady w `systems/visitor.ts`, zdania w `data/visitor.json`; `visitorBubble.ts` to jego dymek, a `visitorLift.ts` i `visitorNap.ts` żarty W-178 i W-179), `choicePanel.ts`, `gameCard.ts`,
 `icons.ts`, `cardIcons.ts`, `cardArtGraphics.ts` (ikony rysowane kodem),
 `textStyles.ts` (wszystkie czcionki i kolory napisów), `textResolution.ts`,
 `safeArea.ts` (marginesy pod notchem iPhone'a), `factions.ts`, `effectLabels.ts`

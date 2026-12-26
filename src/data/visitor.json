@@ -3,7 +3,7 @@
   "oneIn": 2,
   "peekOneIn": { "mine": 3, "forge": 2, "bazaar": 3, "school": 2 },
   "danceOneIn": 3,
-  "jokeOneIn": { "hook": 12, "queue": 3 },
+  "jokeOneIn": { "hook": 12, "queue": 3, "lift": 4, "nap": 5 },
   "giftOre": 5,
   "prizes": [
     { "meetings": 3, "hat": "blue", "ore": 20, "coins": 0 },
@@ -60,6 +60,16 @@
       { "en": "No, thanks. I'm just waiting.", "pl": "Nie, dziękuję. Ja tylko czekam." },
       { "en": "Yes! Have you got a chair?", "pl": "Tak! Czy masz krzesło?" },
       { "en": "No, thanks. I like your queue!", "pl": "Nie, dziękuję. Podoba mi się ta kolejka!" }
+    ],
+    "lift": [
+      { "en": "Down again? I live in this lift!", "pl": "Znowu w dół? Ja mieszkam w tej windzie!" },
+      { "en": "Shh! I'm looking at the ceiling.", "pl": "Ciii! Patrzę w sufit." },
+      { "en": "I'm not going down. I'm just waiting.", "pl": "Nie jadę na dół. Ja tylko czekam." }
+    ],
+    "nap": [
+      { "en": "Five more minutes, please!", "pl": "Jeszcze pięć minut, proszę!" },
+      { "en": "Is this your game? Nice pillow!", "pl": "To twoja gra? Wygodna poduszka!" },
+      { "en": "OK, OK! I'm going. Slowly.", "pl": "Dobrze, dobrze! Już idę. Powoli." }
     ]
   }
 }

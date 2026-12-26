@@ -17,6 +17,7 @@ import {
 import { VISITOR_ART_SIZE } from '../systems/visitorArt';
 import { localDateKey } from '../systems/wordStages';
 import { playSfx } from './sfxPlayer';
+import { speechBubble, speechRow } from './visitorBubble';
 import { crispText } from './textResolution';
 import { bodyStyle } from './textStyles';
 import { visitorTexture } from './visitorArtTextures';
@@ -27,13 +28,7 @@ export const VISITOR_SIZE = VISITOR_ART_SIZE * ART_SCALE;
 const BLINK_MS = 160;
 const BUBBLE_MS = 4500;
 const TALK_CHECK_MS = 250;
-const BUBBLE_DEPTH = 1000;
-const BUBBLE_PAD = 12;
 const BUBBLE_MARGIN = 8;
-/** Dłuższe zdanie zawija się w dymku. */
-const BUBBLE_TEXT_WIDTH = 280;
-const BUBBLE_FILL = 0xfff6e4;
-const BUBBLE_LINE = 0x3f2631;
 
 export interface VisitorOptions {
   readonly place: VisitorPlace;
@@ -118,7 +113,7 @@ export class Visitor {
   private wearHat(): void {
     const hat = visitorHat(this.options.getSave().visitor);
     this.openKey = visitorTexture(this.scene, hat);
-    this.closedKey = visitorTexture(this.scene, hat, true);
+    this.closedKey = visitorTexture(this.scene, hat, 'closed');
   }
 
   /** Mówi zdanie sam od siebie; za spotkanie liczy się dopiero dotknięcie. */
@@ -171,25 +166,9 @@ export class Visitor {
 
   private showBubble(line: VisitorLine, meeting: VisitorMeeting | null): void {
     this.hideBubble();
-    const rows = [
-      crispText(this.scene, 0, 0, line[getEnemyLineLang()], bodyStyle(26, '#3f2631')),
-    ];
+    const rows = [speechRow(this.scene, line[getEnemyLineLang()])];
     if (meeting !== null) this.addGiftRows(rows, meeting);
-    for (const row of rows) row.setAlign('center').setWordWrapWidth(BUBBLE_TEXT_WIDTH);
-    const width = Math.ceil(Math.max(...rows.map((row) => row.width))) + BUBBLE_PAD * 2;
-    const height = Math.ceil(rows.reduce((sum, row) => sum + row.height, 0)) + BUBBLE_PAD;
-    const box = this.scene.add.graphics();
-    box.fillStyle(BUBBLE_LINE).fillRect(-width / 2 - 3, -height - 3, width + 6, height + 6);
-    box.fillStyle(BUBBLE_FILL).fillRect(-width / 2, -height, width, height);
-    let y = -height + BUBBLE_PAD / 2;
-    for (const row of rows) {
-      row.setOrigin(0.5, 0).setPosition(0, Math.round(y));
-      y += row.height;
-    }
-    this.bubble = this.scene.add
-      .container(0, 0, [box, ...rows])
-      .setSize(width, height)
-      .setDepth(BUBBLE_DEPTH);
+    this.bubble = speechBubble(this.scene, rows);
     this.placeBubble();
     this.closeBubbleAfter(BUBBLE_MS);
   }

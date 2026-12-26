@@ -11,12 +11,14 @@ import { mineForChapter } from '../systems/mine';
 import type { Medal } from '../systems/mine';
 import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
+import { createRng } from '../systems/rng';
 import { schoolProgress } from '../systems/school';
 import { getChapter } from '../systems/settings';
 import { SEA_COLOR } from '../systems/worldMapArt';
 import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
+import { isJokeTime, visitorHat } from '../systems/visitor';
 import { countMasteredWords, countWordStages } from '../systems/wordStages';
 import { ChapterPicker } from '../ui/chapterPicker';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
@@ -30,6 +32,7 @@ import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
 import { Visitor } from '../ui/visitor';
+import { VisitorNap } from '../ui/visitorNap';
 import { WorldMap } from '../ui/worldMap';
 
 const GEAR_SIZE = 56;
@@ -41,6 +44,8 @@ const VERSION_RADIUS = 8;
 const VERSION_PAD = 16;
 /** Tyle pikseli musi przejechać palec, żeby przesuwał mapę zamiast wybierać grę. */
 const DRAG_START = 14;
+/** Nad polami gier, bo ich pole dotyku sięga aż na budynki. */
+const VISITOR_DEPTH = 11;
 const SCROLL_MS = 260;
 /** Gra wybrana ostatnio: po powrocie mapa pokazuje jej pole (W-144). */
 let lastGameId: string | null = null;
@@ -64,6 +69,8 @@ const GAME_SCENES: Readonly<Record<string, string>> = {
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
   private visitor: Visitor | null = null;
+  /** Czekuś śpiący na polu gry o tym numerze (W-179). */
+  private nap: { readonly visitor: VisitorNap; readonly card: number } | null = null;
   private topBarPanel!: Phaser.GameObjects.Graphics;
   private title!: Phaser.GameObjects.Text;
   private mastered!: Phaser.GameObjects.Text;
@@ -98,17 +105,8 @@ export class MenuScene extends Phaser.Scene {
     this.save = loadSave();
 
     this.worldMap = new WorldMap(this);
-    this.visitor = Visitor.maybe(this, {
-      place: 'map',
-      // Nad polami gier, bo ich pole dotyku sięga aż na budynki.
-      depth: 11,
-      canTalk: () => !this.isBusy() && this.drag?.moved !== true,
-      getSave: () => this.save,
-      setSave: (save) => {
-        this.save = save;
-        writeSave(save);
-      },
-    });
+    this.visitor = null;
+    this.nap = null;
     this.topBarPanel = this.add.graphics().setDepth(9);
     this.title = crispText(this, 0, 0, text('app.title'), titleStyle(24, TEXT_COLORS.title, {
         align: 'left',
@@ -183,6 +181,7 @@ export class MenuScene extends Phaser.Scene {
     this.refreshTexts();
     const last = GAMES.findIndex((entry) => entry.id === lastGameId);
     this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
+    this.inviteCzekus();
 
     // Muzyka gra tylko na tym ekranie (W-153).
     updateMenuMusic(this);
@@ -340,6 +339,50 @@ export class MenuScene extends Phaser.Scene {
     return { id, label: text(`menu.medal.${id}`) };
   }
 
+  /** Czekuś śpi na widocznym polu gry (W-179) albo, jak zwykle, czasem siedzi na mapie. */
+  private inviteCzekus(): void {
+    const rng = createRng(Date.now() >>> 0);
+    if (!isJokeTime(rng, 'nap')) {
+      this.inviteVisitor();
+      return;
+    }
+    const { cards, safeLeft, safeRight } = this.menuLayout;
+    const visible = cards.flatMap(({ x, width }, index) => {
+      const left = x - this.scroll;
+      return left >= safeLeft && left + width <= safeRight ? [index] : [];
+    });
+    const visitor = new VisitorNap(this, {
+      hat: visitorHat(this.save.visitor),
+      depth: VISITOR_DEPTH,
+      rng,
+      canWake: () => this.canTouchCzekus(),
+      onGone: () => {
+        this.nap = null;
+        this.inviteVisitor();
+      },
+    });
+    this.nap = { visitor, card: visible.length > 0 ? rng.pick(visible) : 0 };
+    this.setScroll(this.scroll);
+  }
+
+  private inviteVisitor(): void {
+    this.visitor = Visitor.maybe(this, {
+      place: 'map',
+      depth: VISITOR_DEPTH,
+      canTalk: () => this.canTouchCzekus(),
+      getSave: () => this.save,
+      setSave: (save) => {
+        this.save = save;
+        writeSave(save);
+      },
+    });
+    this.setScroll(this.scroll);
+  }
+
+  private canTouchCzekus(): boolean {
+    return !this.isBusy() && this.drag?.moved !== true;
+  }
+
   // --- Przesuwanie mapy (W-144) ---
 
   private setScroll(scroll: number): void {
@@ -357,6 +400,7 @@ export class MenuScene extends Phaser.Scene {
     this.cards.forEach((card, index) => {
       const place = l.cards[index]!;
       card.setRect(place.x - this.scroll, place.y, place.width, place.height);
+      if (index === this.nap?.card) this.nap.visitor.setCard({ ...place, x: place.x - this.scroll });
     });
     this.scrollLeftButton.setVisible(this.scroll > 1);
     this.scrollRightButton.setVisible(this.scroll < l.scrollMax - 1);

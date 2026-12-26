@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { VisitorPlace } from '../systems/visitor';
-import { paintVisitor, type VisitorHat } from '../systems/visitorArt';
+import { paintVisitor, type VisitorEyes, type VisitorHat } from '../systems/visitorArt';
 import type { DancePose } from '../systems/visitorDance';
 import { paintDancer } from '../systems/visitorDanceArt';
 import { paintSouvenir, silhouette } from '../systems/visitorTrophyArt';
@@ -23,11 +23,11 @@ function artTexture(
 export function visitorTexture(
   scene: Phaser.Scene,
   hat: VisitorHat,
-  eyesClosed = false,
+  eyes: VisitorEyes = 'open',
   earned = true,
 ): string {
-  const key = `visitor-${hat}-${eyesClosed ? 'closed' : 'open'}`;
-  return artTexture(scene, key, () => paintVisitor(eyesClosed, hat), earned);
+  const key = `visitor-${hat}-${eyes}`;
+  return artTexture(scene, key, () => paintVisitor(eyes, hat), earned);
 }
 
 export function dancerTexture(

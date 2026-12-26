@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Czekuś jeździ windą i śpi na mapie** (W-178, W-179). *Powód:* Michał wybrał dwa następne pomysły z tej samej listy. W windzie
+  czas lampy jeszcze nie płynie, a drzemkę kończy jedno dotknięcie, żeby żart nie blokował gry.
+- **Częstość Czekusia zostaje** (zamyka K-22 w tej części, K-23 i K-24). *Powód:* Michał sprawdził, że nie pojawia się za często.
 - **Czekuś żartuje w przystani i na bazarze** (W-176, W-177). *Powód:* Michał wybrał te dwa pomysły z sześciu. Żart nie zabiera
   ryby, czasu ani monet, żeby niespodzianka nigdy nie była karą.
 - **Czekuś ma listę zdobyczy i czasem tańczy po udanej grze** (W-174, W-175). *Powód:* pomysł Michała. Zdobycze nie dają
