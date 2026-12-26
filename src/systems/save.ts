@@ -326,6 +326,16 @@ export function writeSave(data: SaveData, storage: StorageLike | null = defaultS
   }
 }
 
+/**
+ * „Zacznij od nowa” (W-112): zastępuje cały zapis czystym, jak przy pierwszym
+ * uruchomieniu. Ustawienia (`settings.ts`, osobny klucz) zostają bez zmian.
+ */
+export function resetProgress(storage: StorageLike | null = defaultStorage()): SaveData {
+  const fresh = createEmptySave();
+  writeSave(fresh, storage);
+  return fresh;
+}
+
 export interface RecordUpdateInput {
   /** Najdłuższe combo zakończonej runy. */
   combo: number;

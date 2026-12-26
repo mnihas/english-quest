@@ -228,3 +228,9 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 - [x] 2.105 Kopalnia nie otwiera sama lekcji gramatyki: `MineScene.ts`, `save.ts`. → W-183
 - [x] 2.106 Klucze do mini gier: `gameKeys.ts`, `padlock.ts`, `MenuScene.ts`, `SchoolScene.ts`, `games.json`. → W-184
 - [x] 2.107 Podwójna nagroda w pierwszej grze: `gameKeys.ts`, `keyBonusToast.ts`, sceny czterech gier. → W-185
+
+## Zacznij od nowa
+
+Zrobił Claude na prośbę Michała (2026-12-26).
+
+- [x] 2.45 „Zacznij od nowa”: przycisk w okienku ustawień, okienko potwierdzenia, `resetProgress()` w `save.ts` (ustawienia zostają), powrót na ekran startowy, test, napisy PL i EN. → W-112
