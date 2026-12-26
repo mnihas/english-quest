@@ -157,6 +157,7 @@ function parseGames(data: GamesData): GameEntry[] {
       icon: entry.icon,
       playKey: typeof entry.playKey === 'string' ? entry.playKey : 'menu.play',
       lock: entry.lock === 'first' || entry.lock === 'all' ? entry.lock : null,
+      lockExtra: entry.lockExtra ?? {},
     });
   }
   return games;

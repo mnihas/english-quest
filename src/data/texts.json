@@ -589,6 +589,10 @@
       "pl": "Lekcje do klucza: {n} z {total}",
       "en": "Lessons for the key: {n} of {total}"
     },
+    "menu.newSentences": {
+      "pl": "Nowe zdania po lekcji:\n{title}",
+      "en": "New sentences after:\n{title}"
+    },
     "keys.needed.title": {
       "pl": "Potrzebny klucz: {game}",
       "en": "You need a key: {game}"
@@ -2094,8 +2098,8 @@
       "en": "similar words"
     },
     "harbour.zoneNote.deep": {
-      "pl": "całe zdanie",
-      "en": "a whole sentence"
+      "pl": "zdania i słowa",
+      "en": "sentences, words"
     },
     "harbour.zoneCoins": {
       "pl": "{from}–{to} monet",

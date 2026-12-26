@@ -1,5 +1,6 @@
 /** Sprawdzanie danych kuźni przy starcie (W-101, W-123). Czysty TypeScript bez Phasera. */
 
+import { LESSONS } from './school';
 import type {
   DeckCard,
   ForgeData,
@@ -33,6 +34,7 @@ export function parseForgeSentences(
     throw new RangeError('forgeSentences: brak listy zdań');
   }
   const wordUnits = new Map(words.map((word) => [word.id, word.unit]));
+  const lessonIds = new Set(LESSONS.map((lesson) => lesson.id));
   const seen = new Set<string>();
   for (const item of data.sentences) {
     const label = `forgeSentences: zdanie ${String(item.id)}`;
@@ -62,6 +64,9 @@ export function parseForgeSentences(
       if (unit === undefined || unit > item.unit) {
         throw new RangeError(`${label}: słówko ${id} spoza zestawu`);
       }
+    }
+    if (!Array.isArray(item.lessons) || !item.lessons.every((id) => lessonIds.has(id))) {
+      throw new RangeError(`${label}: nieznana lekcja`);
     }
   }
   return data.sentences;

@@ -141,6 +141,19 @@ export function lessonForGrammar(grammar: string): string | null {
   return LESSONS.find((lesson) => lesson.grammar.includes(grammar))?.id ?? null;
 }
 
+/**
+ * Zdania, o które gra może pytać (W-188): tylko z gramatyki, której lekcję gracz
+ * ukończył. Zdanie bez lekcji (np. o rodzinie) jest dozwolone zawsze.
+ */
+export function learnedSentences<
+  T extends { readonly lessons: readonly string[] } | { readonly grammar: string },
+>(save: SchoolSave, sentences: readonly T[]): T[] {
+  return sentences.filter((sentence) => {
+    const ids = 'lessons' in sentence ? sentence.lessons : [lessonForGrammar(sentence.grammar)];
+    return ids.every((id) => id === null || lessonStars(save, id) > 0);
+  });
+}
+
 /** Odpowiedź w grze: pomyłka przybliża lekcję do polecenia, dobra odpowiedź oddala. */
 export function recordGrammarAnswer(
   save: SchoolSave,

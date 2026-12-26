@@ -142,7 +142,8 @@ export interface MineRun {
   readonly round: MineRound | null;
   readonly missed: readonly MissedWord[];
   readonly lastWordId: string | null;
-  readonly lastSentenceId: string | null;
+  /** Zdania z tej wyprawy; gdy nie ma już nowych, pytania są tylko o słowa (W-188). */
+  readonly usedSentenceIds: readonly string[];
 }
 
 export interface MineContext {
@@ -151,6 +152,8 @@ export interface MineContext {
   readonly chapter: number;
   readonly words: readonly Word[];
   readonly sentences: readonly Sentence[];
+  /** Czy gracz ukończył lekcję this/that; bez niej poziomy 6–10 pytają o same słowa (W-188). */
+  readonly demonstratives: boolean;
   readonly progress: WordProgressMap;
   readonly rng: Rng;
 }
@@ -287,6 +290,7 @@ function buildWordRound(
   if (
     demonstrativeLevel &&
     word.thing === true &&
+    context.demonstratives &&
     context.chapter >= config.demonstrativeFromChapter
   ) {
     const proximity: Proximity = rng.chance(0.5) ? 'near' : 'far';
@@ -360,16 +364,10 @@ function buildWordRound(
 function buildSentenceRound(
   context: MineContext,
   level: number,
-  lastSentenceId: string | null,
+  sentences: readonly Sentence[],
 ): MineRound {
   const { config, chapter, rng } = context;
-  const sentences = context.sentences.filter((sentence) => sentence.unit <= chapter);
-  if (sentences.length === 0) {
-    throw new RangeError('mine: brak zdań w rozdziale');
-  }
-  const withoutLast = sentences.filter((sentence) => sentence.id !== lastSentenceId);
-  const pool = withoutLast.length > 0 ? withoutLast : sentences;
-  const sentence = rng.pick(pickChapterGroup(rng, pool, chapter));
+  const sentence = rng.pick(pickChapterGroup(rng, sentences, chapter));
 
   const seen = new Set<string>([normalize(sentence.answer)]);
   const wrong: string[] = [];
@@ -412,21 +410,16 @@ function buildRound(
   context: MineContext,
   level: number,
   lastWordId: string | null,
-  lastSentenceId: string | null,
+  usedSentenceIds: readonly string[],
   missed: readonly MissedWord[],
-): { round: MineRound; missed: MissedWord[]; lastSentenceId: string | null } {
-  const hasSentences = context.sentences.some(
-    (sentence) => sentence.unit <= context.chapter,
+): { round: MineRound; missed: MissedWord[] } {
+  const sentences = context.sentences.filter(
+    (sentence) => sentence.unit <= context.chapter && !usedSentenceIds.includes(sentence.id),
   );
-  const kind = hasSentences ? roundKindForLevel(level, context.config) : 'word';
-
-  if (kind === 'sentence') {
-    const round = buildSentenceRound(context, level, lastSentenceId);
-    return { round, missed: [...missed], lastSentenceId: round.sentenceId };
+  if (sentences.length > 0 && roundKindForLevel(level, context.config) === 'sentence') {
+    return { round: buildSentenceRound(context, level, sentences), missed: [...missed] };
   }
-
-  const built = buildWordRound(context, level, lastWordId, missed);
-  return { round: built.round, missed: built.missed, lastSentenceId };
+  return buildWordRound(context, level, lastWordId, missed);
 }
 
 /** Zaczyna wyprawę na wybranym przystanku (domyślnie poziom 1). */
@@ -434,7 +427,7 @@ export function startMineRun(context: MineContext, startLevel = 1): MineRun {
   if (!Number.isInteger(startLevel) || startLevel < 1) {
     throw new RangeError(`mine: zły poziom startowy ${String(startLevel)}`);
   }
-  const built = buildRound(context, startLevel, null, null, []);
+  const built = buildRound(context, startLevel, null, [], []);
   return {
     status: 'active',
     startLevel,
@@ -445,7 +438,7 @@ export function startMineRun(context: MineContext, startLevel = 1): MineRun {
     round: built.round,
     missed: built.missed,
     lastWordId: null,
-    lastSentenceId: built.lastSentenceId,
+    usedSentenceIds: [],
   };
 }
 
@@ -471,7 +464,8 @@ export function answerMineRock(
   const wordId = round.kind === 'word' ? round.wordId : null;
   const sentenceId = round.kind === 'sentence' ? round.sentenceId : null;
   const nextLastWordId = wordId ?? run.lastWordId;
-  const nextLastSentenceId = sentenceId ?? run.lastSentenceId;
+  const usedSentenceIds =
+    sentenceId === null ? run.usedSentenceIds : [...run.usedSentenceIds, sentenceId];
 
   if (rock.correct) {
     const config = context.config;
@@ -484,12 +478,12 @@ export function answerMineRock(
       deepestLevel: Math.max(run.deepestLevel, run.level),
       ore: run.ore + gained,
       lastWordId: nextLastWordId,
-      lastSentenceId: nextLastSentenceId,
+      usedSentenceIds,
       round: null,
     };
-    const built = buildRound(context, nextLevel, base.lastWordId, base.lastSentenceId, run.missed);
+    const built = buildRound(context, nextLevel, base.lastWordId, usedSentenceIds, run.missed);
     return {
-      run: { ...base, round: built.round, missed: built.missed, lastSentenceId: built.lastSentenceId },
+      run: { ...base, round: built.round, missed: built.missed },
       correct: true,
       oreGained: gained,
       golden,
@@ -520,7 +514,7 @@ export function answerMineRock(
         round: null,
         missed,
         lastWordId: nextLastWordId,
-        lastSentenceId: nextLastSentenceId,
+        usedSentenceIds,
       },
       correct: false,
       oreGained: 0,
@@ -538,12 +532,12 @@ export function answerMineRock(
     cracks,
     missed,
     lastWordId: nextLastWordId,
-    lastSentenceId: nextLastSentenceId,
+    usedSentenceIds,
     round: null,
   };
-  const built = buildRound(context, run.level, base.lastWordId, base.lastSentenceId, missed);
+  const built = buildRound(context, run.level, base.lastWordId, usedSentenceIds, missed);
   return {
-    run: { ...base, round: built.round, missed: built.missed, lastSentenceId: built.lastSentenceId },
+    run: { ...base, round: built.round, missed: built.missed },
     correct: false,
     oreGained: 0,
     golden: false,

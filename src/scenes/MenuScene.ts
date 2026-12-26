@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
-import { gameLock, type GameLock } from '../systems/gameKeys';
+import { gameLock, nextSentenceLesson, type GameLock } from '../systems/gameKeys';
 import { localizedText } from '../systems/i18n';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
@@ -336,7 +336,14 @@ export class MenuScene extends Phaser.Scene {
       if (entry === undefined) continue;
       const lock = gameLock(entry, this.save.school, getChapter());
       if (lock === null) {
-        this.cards[index]!.refresh(this.detailFor(entry), this.medalFor(entry), false);
+        const next = nextSentenceLesson(entry.id, this.save.school, getChapter());
+        const title = next === null ? null : (localizedText(next.title, getUiLang()) ?? '');
+        this.cards[index]!.refresh(
+          this.detailFor(entry),
+          this.medalFor(entry),
+          false,
+          title === null ? '' : text('menu.newSentences', { title }),
+        );
         continue;
       }
       const title = localizedText(lock.lesson.title, getUiLang()) ?? '';
@@ -393,7 +400,8 @@ export class MenuScene extends Phaser.Scene {
     const { cards, safeLeft, safeRight } = this.menuLayout;
     const visible = cards.flatMap(({ x, width }, index) => {
       const left = x - this.scroll;
-      return left >= safeLeft && left + width <= safeRight ? [index] : [];
+      const free = !this.cards[index]!.hasNote();
+      return free && left >= safeLeft && left + width <= safeRight ? [index] : [];
     });
     const visitor = new VisitorNap(this, {
       hat: visitorHat(this.save.visitor),

@@ -7,9 +7,18 @@
  * Czysty TypeScript bez Phasera.
  */
 import { CHAPTERS } from './chapters';
-import { GAMES } from './gameData';
+import { GAMES, HARBOUR_SENTENCES, sentencesUpToChapter } from './gameData';
 import type { SaveData } from './save';
-import { LESSONS, findLesson, isLessonReady, lessonStars, type Lesson, type SchoolSave } from './school';
+import {
+  LESSONS,
+  findLesson,
+  finishLesson,
+  isLessonReady,
+  learnedSentences,
+  lessonStars,
+  type Lesson,
+  type SchoolSave,
+} from './school';
 import type { GameEntry } from './types';
 
 export interface GameLock {
@@ -24,10 +33,16 @@ export function chapterLessons(chapter: number): Lesson[] {
   return LESSONS.filter((lesson) => lesson.unit === chapter && isLessonReady(lesson));
 }
 
+/** Lekcje, z których otwiera się gra: z zestawu, a po nich brakujące z innych (W-188). */
+function lockLessons(game: GameEntry, chapter: number): Lesson[] {
+  if (game.lock === null) return [];
+  const extra = game.lockExtra[String(chapter)] ?? [];
+  return [...chapterLessons(chapter), ...extra.map(findLesson)];
+}
+
 /** Kłódka na grze w tym zestawie albo null, gdy gra jest otwarta. */
 export function gameLock(game: GameEntry, school: SchoolSave, chapter: number): GameLock | null {
-  if (game.lock === null) return null;
-  const lessons = chapterLessons(chapter);
+  const lessons = lockLessons(game, chapter);
   const missing = lessons.filter((lesson) => lessonStars(school, lesson.id) === 0);
   const done = lessons.length - missing.length;
   const total = game.lock === 'all' ? lessons.length : Math.min(1, lessons.length);
@@ -35,12 +50,41 @@ export function gameLock(game: GameEntry, school: SchoolSave, chapter: number): 
   return lesson === undefined || done >= total ? null : { lesson, n: done, total };
 }
 
-/** Gry, które otworzyła właśnie skończona lekcja, w jej zestawie. */
-export function openedGames(before: SchoolSave, after: SchoolSave, lessonId: string): string[] {
-  const { unit } = findLesson(lessonId);
+/** Gry, które otworzyła w tym zestawie właśnie skończona lekcja. */
+export function openedGames(before: SchoolSave, after: SchoolSave, chapter: number): string[] {
   return GAMES.filter(
-    (game) => gameLock(game, before, unit) !== null && gameLock(game, after, unit) === null,
+    (game) => gameLock(game, before, chapter) !== null && gameLock(game, after, chapter) === null,
   ).map((game) => game.id);
+}
+
+/** Czy bez tej lekcji jakaś gra w zestawie jest jeszcze zamknięta. */
+export function givesKey(school: SchoolSave, chapter: number, lessonId: string): boolean {
+  if (lessonStars(school, lessonId) > 0) return false;
+  return GAMES.some(
+    (game) =>
+      gameLock(game, school, chapter) !== null &&
+      lockLessons(game, chapter).some((lesson) => lesson.id === lessonId),
+  );
+}
+
+/**
+ * Pierwsza nieprzerobiona lekcja zestawu, po której otwarta kopalnia albo przystań
+ * dostanie nowe zdania (W-189); null, gdy żadna już nic nie doda.
+ */
+export function nextSentenceLesson(
+  gameId: string,
+  school: SchoolSave,
+  chapter: number,
+): Lesson | null {
+  const known = (save: SchoolSave): number => {
+    if (gameId === 'mine') return learnedSentences(save, sentencesUpToChapter(chapter)).length;
+    if (gameId !== 'harbour') return 0;
+    const sentences = HARBOUR_SENTENCES.filter((item) => item.unit <= chapter);
+    return learnedSentences(save, sentences).length;
+  };
+  const now = known(school);
+  const missing = chapterLessons(chapter).filter((item) => lessonStars(school, item.id) === 0);
+  return missing.find((item) => known(finishLesson(school, item.id, false, '')) > now) ?? null;
 }
 
 // --- Premia: pierwsza gra po otwarciu daje podwójną nagrodę (W-185) ---

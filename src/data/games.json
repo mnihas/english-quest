@@ -19,7 +19,8 @@
       "titleKey": "menu.forge",
       "detailKey": "menu.forgeDetail",
       "icon": "assets/kenney-tiny-dungeon/Tiles/tile_0117.png",
-      "lock": "all"
+      "lock": "all",
+      "lockExtra": { "0": ["be", "questions"], "1": ["questions"], "2": ["be"] }
     },
     {
       "id": "bazaar",

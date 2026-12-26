@@ -22,6 +22,7 @@ function perfectRun(chapter: number, seed: number, levels: number): MineRound[] 
     chapter,
     words: wordsUpToChapter(chapter),
     sentences: sentencesUpToChapter(chapter),
+    demonstratives: true,
     progress: {},
     rng: createRng(seed),
   };

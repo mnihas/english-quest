@@ -36,6 +36,7 @@ import {
   OVERLAY_INPUT_DELAY_MS,
 } from '../systems/timing';
 import { payKeyBonus } from '../systems/gameKeys';
+import { learnedSentences } from '../systems/school';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { cancelSpeech } from '../systems/speech';
@@ -261,7 +262,7 @@ export class ForgeScene extends MiniGameScene<Phase> {
     const form = FORGE_DATA.forms[card.faction];
     const chapter = getChapter();
     const sentences = pickForgeSentences({
-      sentences: forgeSentencesUpToChapter(chapter),
+      sentences: learnedSentences(this.save.school, forgeSentencesUpToChapter(chapter)),
       form,
       chapter,
       retry: this.save.forge.retry,
@@ -282,7 +283,11 @@ export class ForgeScene extends MiniGameScene<Phase> {
       target: offer.next,
       form,
       sentences,
-      quench: createQuench(sentencesUpToChapter(chapter), chapter, this.rng),
+      quench: createQuench(
+        learnedSentences(this.save.school, sentencesUpToChapter(chapter)),
+        chapter,
+        this.rng,
+      ),
       results: [],
       round: this.makeRound(sentences[0]!, offer.next),
       bellowsLeft: forgeUpgradeValue(FORGE_DATA, 'bellows', this.save.forge.upgrades.bellows),

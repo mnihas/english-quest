@@ -302,7 +302,7 @@ export interface ResultHandlers {
 }
 
 function drawHeard(sketch: Sketch, x: number, y: number, width: number, round: HarbourRound): void {
-  const long = round.zone === 'deep';
+  const long = round.sentence;
   sketch.box(x, y, width, long ? 72 : 52, { fill: PANEL, radius: 8 });
   if (long) {
     sketch.text(x + 10, y + 4, width - 20, 32, round.spoken, { size: 28, color: GOOD, align: 'center' });

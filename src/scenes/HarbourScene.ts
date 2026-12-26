@@ -37,6 +37,7 @@ import { HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/ga
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import { HIT_SPEECH_DELAY_MS } from '../systems/timing';
 import { payKeyBonus } from '../systems/gameKeys';
+import { learnedSentences } from '../systems/school';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
 import { isMuted } from '../systems/sfx';
@@ -224,7 +225,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
       config: HARBOUR_DATA,
       chapter,
       words: wordsUpToChapter(chapter),
-      sentences: HARBOUR_SENTENCES,
+      sentences: learnedSentences(this.save.school, HARBOUR_SENTENCES),
       progress: this.save.words,
       rng: this.rng,
     };
@@ -392,7 +393,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     if (fish === undefined) return;
     const right = index === round.correct;
     // Przy zdaniu nie wiadomo, które słowo było trudne, więc pudło niczego nie cofa.
-    const wrong = right || round.zone === 'deep' ? [] : round.wordIds;
+    const wrong = right || round.sentence ? [] : round.wordIds;
     this.setSave(
       recordAnswers(this.save, {
         game: 'harbour',

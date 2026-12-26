@@ -22,6 +22,9 @@ export interface GameCardMedal {
   label: string;
 }
 
+/** Odstęp dopisku od tabliczki gry. */
+const NOTE_GAP = 8;
+
 export interface GameCardConfig {
   entry: GameEntry;
   /** Klucz tekstury obrazka z Kenney (ładowany w BootScene). */
@@ -50,6 +53,8 @@ export class GameCard {
   private pressed = false;
   private medal: GameCardMedal | null = null;
   private readonly padlock: Padlock;
+  /** Tabliczka nad polem: po jakiej lekcji gra dostanie nowe zdania (W-189). */
+  private readonly note: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene, private readonly config: GameCardConfig) {
     this.graphics = scene.add.graphics();
@@ -71,6 +76,9 @@ export class GameCard {
       .setOrigin(0.5)
       .setPadding(2);
 
+    this.note = crispText(scene, 0, 0, '', bodyStyle(22, TEXT_COLORS.title, { align: 'center' }))
+      .setOrigin(0.5)
+      .setPadding(2);
     this.padlock = new Padlock(scene);
     this.padlock.setVisible(false);
     this.root = scene.add.container(0, 0, [
@@ -81,6 +89,7 @@ export class GameCard {
       this.medalGraphics,
       this.medalLabel,
       this.playLabel,
+      this.note,
       this.padlock.root,
     ]);
     placeTopLeftHitArea(this.root, this.width, this.height);
@@ -125,19 +134,26 @@ export class GameCard {
   }
 
   /** Odświeża teksty po zmianie języka gry (W-93); zamknięta gra ma kłódkę i przycisk do lekcji. */
-  refresh(detail: string, medal: GameCardMedal | null, locked: boolean): void {
+  refresh(detail: string, medal: GameCardMedal | null, locked: boolean, note = ''): void {
     this.title.setText(text(this.config.entry.titleKey));
     this.playLabel.setText(text(locked ? 'menu.learn' : this.config.entry.playKey));
     this.padlock.setVisible(locked);
     this.detail.setText(detail);
     this.medal = medal;
     this.medalLabel.setText(medal?.label ?? '');
+    this.note.setText(note);
 
     this.title.setFontSize(titleSize(24));
     this.detail.setFontSize(bodySize(24));
     this.medalLabel.setFontSize(bodySize(22));
+    this.note.setFontSize(bodySize(22));
     this.applyTextWidths();
     this.draw();
+  }
+
+  /** Tabliczka zajmuje miejsce, w którym siada Czekuś. */
+  hasNote(): boolean {
+    return this.note.text !== '';
   }
 
   private applyTextWidths(): void {
@@ -176,6 +192,14 @@ export class GameCard {
     this.graphics.fillRoundedRect(play.x, play.y, play.width, play.height, 8);
     this.graphics.fillStyle(CARD_BORDER, 1);
     this.graphics.fillRoundedRect(play.x, play.y, play.width, play.height - 5, 8);
+    if (this.hasNote()) {
+      const width = this.note.width + 24;
+      const height = this.note.height + 8;
+      const top = Math.max(0, sign.y - height - NOTE_GAP);
+      this.graphics.fillStyle(CARD_FILL, 0.92);
+      this.graphics.fillRoundedRect(Math.round((w - width) / 2), top, width, height, 8);
+      this.note.setPosition(w / 2, top + height / 2);
+    }
     this.playLabel.setPosition(play.x + play.width / 2, play.y + (play.height - 5) / 2);
 
     this.title.setPosition(l.titleX, l.titleY);

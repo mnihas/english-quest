@@ -30,6 +30,8 @@ export interface HarbourRound {
   readonly wordIds: readonly string[];
   /** Id słówka albo zdania, do powtórki po pudle. */
   readonly sourceId: string;
+  /** Całe zdanie; w Głębinie bywa też słowo, gdy brakuje zdań z ukończonych lekcji (W-188). */
+  readonly sentence: boolean;
 }
 
 /** Słowo albo zdanie po pudle; wraca w rzucie `due` lub później. */
@@ -100,7 +102,7 @@ export function finishCast(
           ...missed,
           {
             sourceId: round.sourceId,
-            sentence: round.zone === 'deep',
+            sentence: round.sentence,
             due: trip.results.length + config.missedReturnsAfter,
           },
         ],
@@ -186,7 +188,12 @@ function pickFreshWord(context: HarbourContext, trip: HarbourTrip, exclude: read
   ]);
 }
 
-function shallowRound(context: HarbourContext, trip: HarbourTrip): HarbourRound {
+/** Słowo ze słuchu i polskie znaczenia do wyboru. */
+function meaningRound(
+  context: HarbourContext,
+  trip: HarbourTrip,
+  zone: 'shallow' | 'deep',
+): HarbourRound {
   const { config, words, rng } = context;
   const returned = words.find((item) => item.id === dueSource(trip, false));
   const word = returned ?? pickFreshWord(context, trip, []);
@@ -194,18 +201,19 @@ function shallowRound(context: HarbourContext, trip: HarbourTrip): HarbourRound 
   const others = rng.shuffle(words.filter((item) => item.id !== word.id));
   const near = others.filter((item) => item.topic === word.topic);
   for (const item of [...near, ...others]) {
-    if (wrong.length >= config.choices.shallow - 1) break;
+    if (wrong.length >= config.choices[zone] - 1) break;
     if (normalize(item.en) === normalize(word.en)) continue;
     if ([word.pl, ...wrong].some((meaning) => meaningsOverlap(meaning, item.pl))) continue;
     wrong.push(item.pl);
   }
   return {
-    zone: 'shallow',
+    zone,
     spoken: word.en,
     meaning: word.pl,
     ...withOptions(rng, word.pl, wrong),
     wordIds: [word.id],
     sourceId: word.id,
+    sentence: false,
   };
 }
 
@@ -233,17 +241,17 @@ function bayRound(context: HarbourContext, trip: HarbourTrip): HarbourRound {
     ...withOptions(rng, word.en, wrong.map((item) => item.en)),
     wordIds: [word.id],
     sourceId: word.id,
+    sentence: false,
   };
 }
 
 function deepRound(context: HarbourContext, trip: HarbourTrip): HarbourRound {
   const { chapter, rng } = context;
   const open = context.sentences.filter((item) => item.unit <= chapter);
-  if (open.length === 0) throw new RangeError('harbour: brak zdań w rozdziale');
   const fresh = open.filter((item) => !trip.used.includes(item.id));
   const returned = open.find((item) => item.id === dueSource(trip, true));
-  const sentence =
-    returned ?? rng.pick(pickChapterGroup(rng, fresh.length > 0 ? fresh : open, chapter));
+  if (returned === undefined && fresh.length === 0) return meaningRound(context, trip, 'deep');
+  const sentence = returned ?? rng.pick(pickChapterGroup(rng, fresh, chapter));
   return {
     zone: 'deep',
     spoken: sentence.en,
@@ -251,6 +259,7 @@ function deepRound(context: HarbourContext, trip: HarbourTrip): HarbourRound {
     ...withOptions(rng, sentence.pl, sentence.wrong),
     wordIds: sentence.words,
     sourceId: sentence.id,
+    sentence: true,
   };
 }
 
@@ -259,7 +268,7 @@ export function createHarbourRound(
   trip: HarbourTrip,
   zone: HarbourZone,
 ): HarbourRound {
-  if (zone === 'shallow') return shallowRound(context, trip);
+  if (zone === 'shallow') return meaningRound(context, trip, 'shallow');
   return zone === 'bay' ? bayRound(context, trip) : deepRound(context, trip);
 }
 

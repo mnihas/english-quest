@@ -49,7 +49,9 @@ import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import {
   DEMONSTRATIVES_LESSON,
+  learnedSentences,
   lessonForGrammar,
+  lessonStars,
   recordGrammarAnswer,
 } from '../systems/school';
 import { payKeyBonus } from '../systems/gameKeys';
@@ -210,7 +212,7 @@ export class MineScene extends Phaser.Scene {
     this.progress = this.save.words;
     this.chapter = getChapter();
     this.words = wordsUpToChapter(this.chapter);
-    this.sentences = sentencesUpToChapter(this.chapter);
+    this.sentences = learnedSentences(this.save.school, sentencesUpToChapter(this.chapter));
 
     if (this.textures.exists(HERO_TEXTURE)) {
       this.textures.get(HERO_TEXTURE).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -533,6 +535,7 @@ export class MineScene extends Phaser.Scene {
       chapter: this.chapter,
       words: this.words,
       sentences: this.sentences,
+      demonstratives: lessonStars(this.save.school, DEMONSTRATIVES_LESSON) > 0,
       progress: this.progress,
       rng: this.rng,
     };

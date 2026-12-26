@@ -170,14 +170,15 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
   biorą 3/4 słów z wybranego rozdziału i 1/4 z wcześniejszych (W-117). Rekord, przystanki i medal
   kopalni są osobne dla rozdziału, a ruda i warsztat wspólne (W-118). „Postępy” pokazują każdy
   rozdział osobno (W-119).
-- **Gramatyka w mini grach.** Pytania biorą się z wybranego zestawu i wcześniejszych, a lekcje otwierają się tylko w Szkole (W-183):
+- **Gramatyka w mini grach.** Pytania biorą się z wybranego zestawu i wcześniejszych, a lekcje otwierają się tylko w Szkole (W-183).
+  Gra pyta tylko o gramatykę, której lekcję gracz ukończył; gdy takich zdań brakuje, pyta o słowa (W-188):
 
   | Gra | Kiedy pojawia się gramatyka |
   |---|---|
   | Arena | nigdy, same słówka |
   | Kopalnia | poziomy 6–10: this/that/these/those (zestawy 3–8, tylko przy rzeczach i osobach); od poziomu 22 co drugi poziom zdanie z luką |
   | Kuźnia | zawsze: 5 zdań do ułożenia, a na koniec zdanie z luką, tylko z wybranego zestawu |
-  | Przystań | w Głębinie całe zdania ze słuchu; na płyciźnie i w zatoce same słówka |
+  | Przystań | w Głębinie całe zdania ze słuchu, a gdy brakuje zdań z ukończonych lekcji, słowa; na płyciźnie i w zatoce same słówka |
   | Bazar | bez osobnych pytań: gramatyka jest tylko w prośbach klientów (a/an, some/any, liczba mnoga) |
 
 - Losowanie słowa ma wagi (W-20): ostatnio pomylone 6, nowe 4, w trakcie nauki 3,
@@ -367,7 +368,7 @@ a nie szczęście: opanowane słówka, cały zestaw i liczbę dni, które nie mu
 |---|---|---|---|
 | Płycizna | słowo | 3 polskie znaczenia | 4–12 monet |
 | Zatoka | słowo | 4 podobnie brzmiące angielskie słowa | 9–22 monety |
-| Głębina | całe zdanie | 3 polskie zdania | 18–45 monet |
+| Głębina | całe zdanie (albo słowo, W-188) | 3 polskie zdania | 18–45 monet |
 
 **Po co:** kopalnia, kuźnia i arena uczą głównie z tekstu, przystań ćwiczy samo słuchanie. Hol daje chwilę zabawy
 po każdej dobrej odpowiedzi, a album, rekordowe okazy i pora dnia powód, żeby wrócić. Posiłki łączą
@@ -413,7 +414,7 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
 
 Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza otwiera kopalnię i przystań,
-komplet kuźnię i bazar. Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
+komplet kuźnię i bazar. Kuźnia w trzech pierwszych zestawach czeka też na lekcje, których używają jej zdania (W-188). Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
 
 ### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179–W-182)
 

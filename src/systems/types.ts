@@ -353,6 +353,8 @@ export interface GameEntry {
   playKey: string;
   /** Które lekcje zestawu otwierają grę (W-184): jedna, wszystkie albo żadna. */
   lock: 'first' | 'all' | null;
+  /** Lekcje z innych zestawów, których gra też wymaga: numer zestawu i id lekcji (W-188). */
+  lockExtra: Record<string, string[]>;
 }
 
 /** Zawartość pliku src/data/games.json. */
@@ -411,6 +413,8 @@ export interface ForgeSentence {
   extra: string;
   /** Id słówek z words.json, które to zdanie ćwiczy (W-131). */
   words: string[];
+  /** Lekcje Szkoły o gramatyce tego zdania; bez nich gra o nie nie pyta (W-188). */
+  lessons: string[];
   /** Inne poprawne kolejności tych samych słów. */
   alt?: string[];
   /** Pierwsze słowo zawsze ma wielką literę (imię albo „I”). */

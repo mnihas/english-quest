@@ -31,6 +31,7 @@ function context(seed = 1, progress: WordProgressMap = {}): MineContext {
     chapter: 3,
     words: MINE_WORDS,
     sentences: MINE_SENTENCES,
+    demonstratives: true,
     progress,
     rng: createRng(seed),
   };
