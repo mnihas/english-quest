@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
-import { gameLock } from '../systems/gameKeys';
+import { gameLock, type GameLock } from '../systems/gameKeys';
 import { localizedText } from '../systems/i18n';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
@@ -23,6 +23,7 @@ import { formatVersionLabel } from '../systems/version';
 import { isJokeTime, visitorHat } from '../systems/visitor';
 import { countMasteredWords, countWordStages } from '../systems/wordStages';
 import { ChapterPicker } from '../ui/chapterPicker';
+import { ExitConfirm } from '../ui/exitConfirm';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
 import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
@@ -87,6 +88,9 @@ export class MenuScene extends Phaser.Scene {
   private gearButton!: PixelButton;
   private settingsOverlay!: SettingsOverlay;
   private startPrompt!: StartPrompt;
+  /** Zapowiedź lekcji po dotknięciu zamkniętej gry (W-186). */
+  private keyNotice!: ExitConfirm;
+  private wanted: { readonly entry: GameEntry; readonly lock: GameLock } | null = null;
   private cards: GameCard[] = [];
   private save!: SaveData;
   private starting = false;
@@ -149,6 +153,20 @@ export class MenuScene extends Phaser.Scene {
       () => window.location.reload(),
     );
     this.startPrompt = new StartPrompt(this);
+    this.wanted = null;
+    this.keyNotice = new ExitConfirm(this, {
+      texts: {
+        title: 'keys.needed.title',
+        body: 'keys.needed.body',
+        stay: 'keys.needed.stay',
+        leave: 'keys.needed.go',
+      },
+      leaveTone: 'accent',
+      params: () => this.keyNoticeParams(),
+      canOpen: () => !this.isBusy(),
+      onLeave: () => this.goToLesson(),
+      onClose: () => undefined,
+    });
     this.chapterPicker = new ChapterPicker(this, () => this.refreshTexts());
     this.chapterButton = new PixelButton(this, { onClick: () => this.openChapterPicker() });
     this.chapterButton.setTone('accent');
@@ -302,6 +320,7 @@ export class MenuScene extends Phaser.Scene {
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
     this.chapterPicker.layout();
     this.startPrompt.layout();
+    this.keyNotice.layout(Math.round(width / 2), width, height);
   }
 
   /** Odświeża napisy, rekordy i pasek krainy po zmianie języka gry (W-93). */
@@ -493,6 +512,7 @@ export class MenuScene extends Phaser.Scene {
       this.starting ||
       this.startPrompt.isOpen() ||
       this.settingsOverlay.isOpen() ||
+      this.keyNotice.isOpen() ||
       this.chapterPicker.isOpen()
     );
   }
@@ -509,16 +529,41 @@ export class MenuScene extends Phaser.Scene {
     const scene = GAME_SCENES[entry.id];
     // Nieznana gra z danych: zostajemy na ekranie, żeby nic nie zablokowało gry.
     if (scene === undefined) return;
+    // Zamknięta gra najpierw mówi, czego trzeba się nauczyć (W-184, W-186).
+    const lock = gameLock(entry, this.save.school, getChapter());
+    if (lock !== null) {
+      this.wanted = { entry, lock };
+      this.keyNotice.open();
+      return;
+    }
     this.starting = true;
     lastGameId = entry.id;
     pauseMenuMusic();
-    // Zamknięta gra prowadzi do lekcji, która ją otwiera (W-184).
-    const lock = gameLock(entry, this.save.school, getChapter());
-    if (lock !== null) {
-      this.worldMap.walkTo('school', () => this.scene.start('School', { lessonId: lock.lesson.id }));
-      return;
-    }
     // Phaser pamięta dane z poprzedniego startu sceny, więc zawsze podajemy nowe.
     this.worldMap.walkTo(entry.id, () => this.scene.start(scene, {}));
+  }
+
+  private keyNoticeParams(): Record<string, string | number> {
+    const { wanted } = this;
+    if (wanted === null) return {};
+    const { lesson, n, total } = wanted.lock;
+    const left = total - n;
+    const title = localizedText(lesson.title, getUiLang()) ?? '';
+    return {
+      game: text(wanted.entry.titleKey),
+      how: text(left > 1 ? 'keys.needed.many' : 'keys.needed.one', { n: left, lesson: title }),
+    };
+  }
+
+  /** „Do Szkoły”: bohater idzie do Szkoły, a tam od razu otwiera się potrzebna lekcja. */
+  private goToLesson(): void {
+    const { wanted } = this;
+    if (wanted === null) return;
+    this.keyNotice.close();
+    this.starting = true;
+    lastGameId = wanted.entry.id;
+    pauseMenuMusic();
+    const lessonId = wanted.lock.lesson.id;
+    this.worldMap.walkTo('school', () => this.scene.start('School', { lessonId }));
   }
 }

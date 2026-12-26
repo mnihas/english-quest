@@ -142,6 +142,8 @@ export class GrammarLesson {
   private lesson: Lesson | null = null;
   private at: Stage = { kind: 'step', index: 0 };
   private clean = true;
+  /** Lekcja dała klucz: zostaje samo „Gotowe”, żeby gracz od razu wrócił do otwartej gry. */
+  private gaveKey = false;
   /** Rośnie przy każdej zmianie sceny; spóźniony „Dalej” nie trafi do nowej. */
   private token = 0;
   private lastLayout: LessonLayout | null = null;
@@ -231,8 +233,15 @@ export class GrammarLesson {
     place(this.skipButton, l.skip);
     place(this.nextButton, l.next);
     place(this.againButton, l.again);
-    place(this.doneButton, l.done);
+    this.placeDone();
     this.placeAnswers();
+  }
+
+  private placeDone(): void {
+    if (this.lastLayout === null) return;
+    const { done, panel } = this.lastLayout;
+    const x = panel.x + Math.round((panel.width - done.width) / 2);
+    place(this.doneButton, this.gaveKey ? { ...done, x } : done);
   }
 
   private start(): void {
@@ -265,6 +274,9 @@ export class GrammarLesson {
     if (at.kind === 'end') {
       this.setActors({});
       const { stars, opened } = this.handlers.onFinish(lesson.id, this.clean);
+      this.gaveKey = opened.length > 0;
+      this.againButton.setVisible(!this.gaveKey);
+      this.placeDone();
       this.showStars(stars);
       this.setSentence('', 'Well done!', '');
       this.setNote(

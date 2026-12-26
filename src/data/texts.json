@@ -589,6 +589,30 @@
       "pl": "Lekcje do klucza: {n} z {total}",
       "en": "Lessons for the key: {n} of {total}"
     },
+    "keys.needed.title": {
+      "pl": "Potrzebny klucz: {game}",
+      "en": "You need a key: {game}"
+    },
+    "keys.needed.body": {
+      "pl": "Najpierw naucz się czegoś w Szkole.\n{how}",
+      "en": "First learn something at School.\n{how}"
+    },
+    "keys.needed.one": {
+      "pl": "Klucz dostaniesz po całej lekcji:\n„{lesson}”.",
+      "en": "You get the key after the whole lesson:\n{lesson}"
+    },
+    "keys.needed.many": {
+      "pl": "Do klucza brakuje lekcji: {n}. Teraz:\n„{lesson}”.",
+      "en": "Lessons left for the key: {n}. Now:\n{lesson}"
+    },
+    "keys.needed.stay": {
+      "pl": "Nie teraz",
+      "en": "Not now"
+    },
+    "keys.needed.go": {
+      "pl": "Do Szkoły",
+      "en": "To School"
+    },
     "keys.opened": {
       "pl": "Masz klucz! {games}",
       "en": "You have a key! {games}"
