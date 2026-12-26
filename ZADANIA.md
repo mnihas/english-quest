@@ -236,6 +236,7 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 
 - [x] 2.109 Pytanie przed powrotem windą z kopalni: `MineScene.ts`, `exitConfirm.ts`, `texts.json`. → W-187
 - [x] 2.112 Przyciski areny jak w innych grach: `layout.ts`, `BattleScene.ts`, `icons.ts`. → W-190
+- [x] 2.113 Karty na stole areny bez nachodzących napisów: `tableLayout.ts`, `tableArea.ts`, `cardMiniature.ts`. → W-191
 
 ## Zacznij od nowa
 

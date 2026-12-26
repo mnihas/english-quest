@@ -54,10 +54,11 @@ y 260–530  [Do dobrania]       RĘKA: karty 170×250        [Odrzucone]
 - **Arena** (60–240): bohater i wróg 128×128 przy krawędziach. Nad wrogiem nazwa
   (wyżej) i pasek życia (niżej), blok szer. 200. Napis „Twoja tura: wybierz kartę do zagrania”
   nad stołem, nie na jego ramce.
-- **Stół** na środku, szer. max 420, przerywana ramka, podpis „Zagrane w tej turze”
-  przy górnej krawędzi. Miniatury zagranych kart z obrazkiem i nazwą; nad każdą osobny
-  wiersz (min. 28 px) na efekt („−2”, „+1 tarcza”), przy premii „Sojusz! +1” w kolorze
-  frakcji. Na dole „Ta tura: obrażenia X, tarcza Y”. Przy 5 kartach miniatury się zwężają.
+- **Stół** na środku, szer. max 420, przerywana ramka (W-191, `src/systems/tableLayout.ts`). Pusty ma podpis
+  „Zagrane w tej turze”; po pierwszej karcie podpis znika. Do 5 kart: karta 78×96 z obrazkiem i nazwą w najwyżej
+  2 liniach, przy premii „Sojusz +1” w kolorze frakcji. Od 6 kart: węższa karta 60 px wysokości z samym obrazkiem.
+  Nad kartą efekty jako ikona 14 px z liczbą (miecz, tarcza, karta, serce); gdy nie mieszczą się obok siebie,
+  stoją w kilku wierszach. Na dole „Ta tura: obrażenia X, tarcza Y”.
 - **Ręka** (260–530): karty 170×250 obok siebie, do 6 kart (przy większej liczbie się zwężają
   albo zachodzą). Wróg i bohater nie zachodzą na rękę.
 - **Stosy** 90×126 w dolnych rogach: „Do dobrania” (lewy, 2–3 rewersy) i „Odrzucone”
@@ -647,3 +648,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-26 | „Zacznij od nowa” (czerwony) obok „Gotowe” na dole okienka „Ustawienia”, okienko potwierdzenia „Anuluj” / „Usuń postęp” | reset postępu (W-112) |
 | 2026-12-26 | Okienko „Wracasz na górę?” po dotknięciu windy w kopalni | można zrezygnować z powrotu (W-187) |
 | 2026-12-26 | Arena: strzałka wyjścia w lewym rogu zamiast drzwi, przyciski 48 px, szersza „Talia”, większy napis „Koniec tury”; ikona głośnika na środku przycisku we wszystkich grach | przyciski jak w pozostałych mini grach (W-190) |
+| 2026-12-26 | Zagrane karty na stole: obrazek, nazwa i efekty jako ikony z liczbą; nazwa karty w ręce stoi na środku paska | napisy nachodziły na siebie, a obrazków nie było widać (W-191) |

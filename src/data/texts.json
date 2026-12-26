@@ -798,8 +798,8 @@
       "en": "with {faction}: {effect}"
     },
     "battle.allyNote": {
-      "pl": "Sojusz! +{n}",
-      "en": "Ally! +{n}"
+      "pl": "Sojusz +{n}",
+      "en": "Ally +{n}"
     },
     "battle.correct": {
       "pl": "Dobrze!",

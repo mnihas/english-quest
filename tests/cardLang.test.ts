@@ -171,7 +171,7 @@ describe('wybór języka kart (W-83, W-93)', () => {
         effect: effectLabel('draw', 2),
       }),
     ).toBe('with Merchants: +2 cards');
-    expect(cardText('battle.allyNote', { n: 1 })).toBe('Ally! +1');
+    expect(cardText('battle.allyNote', { n: 1 })).toBe('Ally +1');
     expect(cardText('battle.popupAlly', { n: 2 })).toBe('Ally! +2');
   });
 

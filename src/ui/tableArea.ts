@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { text } from '../systems/texts';
 import type { PlayedCard } from '../systems/table';
+import { layoutTableRow } from '../systems/tableLayout';
 import { CardMiniature } from './cardMiniature';
 import { crispText } from './textResolution';
 import { bodyStyle, smallStyle } from './textStyles';
@@ -10,27 +11,13 @@ const TITLE_COLOR = '#c9c2ff';
 const STATS_COLOR = '#ffd166';
 const MAX_MINIATURES = 8;
 
-/** Docelowa szerokość miniatury i jej proporcje (120×160). */
-const MINI_WIDTH = 120;
-const MINI_ASPECT = 4 / 3;
-/** Minimalna szerokość miniatury, zanim karty zaczną na siebie zachodzić. */
-const MIN_MINI_WIDTH = 72;
-/** Odstęp podpisu od bloku miniatur. */
-const TITLE_GAP = 12;
-/** Minimalna wysokość wiersza na efekt nad miniaturą. */
-const EFFECT_ROW = 28;
-/** Odstęp między kartą a dolnym licznikiem. */
-const CARD_STATS_GAP = 8;
+const EMPTY_HEIGHT = 108;
 const FRAME_PAD_Y = 6;
 
 /**
- * Stół walki: przerywana ramka z podpisem „Zagrane w tej turze” przy górnej
- * krawędzi, wierszem efektów (min. 28 px) nad każdą miniaturą i licznikiem
- * „Ta tura: obrażenia X, tarcza Y” przy dolnej krawędzi.
- *
- * Wysokość ramki liczy się z zawartości: rośnie wraz z miniaturami, a przy
- * 5 kartach miniatury zwężają się i lekko zachodzą na siebie.
- * Moduł tylko rysuje to, co dostaje z `systems/table.ts`.
+ * Stół walki: przerywana ramka z podpisem „Zagrane w tej turze” (dopóki stół
+ * jest pusty), kartami zagranymi w tej turze i licznikiem „Ta tura: obrażenia X,
+ * tarcza Y” przy dolnej krawędzi. Miejsca kart liczy `systems/tableLayout.ts`.
  */
 export class TableArea {
   private readonly scene: Phaser.Scene;
@@ -46,8 +33,7 @@ export class TableArea {
   private width = 340;
   private maxHeight = 174;
   private frameHeight = 120;
-  private cardHeight = Math.round(MINI_WIDTH * MINI_ASPECT);
-  private rowY = 0;
+  private cardHeight = 0;
 
   constructor(scene: Phaser.Scene, maxMiniatures = MAX_MINIATURES) {
     this.scene = scene;
@@ -77,7 +63,7 @@ export class TableArea {
   setVisible(visible: boolean): void {
     this.visible = visible;
     this.frame.setVisible(visible);
-    this.title.setVisible(visible);
+    this.title.setVisible(visible && this.items.length === 0);
     this.stats.setVisible(visible);
     if (!visible) this.hideMiniatures();
     else this.layout(false, null);
@@ -144,125 +130,70 @@ export class TableArea {
     this.stats.setText(text('battle.turnStats', { damage, shield }));
   }
 
-  /**
-   * Jeden przebieg układu: wysokość ramki z zawartości, podpis u góry,
-   * wiersz efektów, miniatury i licznik u dołu.
-   */
+  /** Ramka, podpis pustego stołu, karty i licznik u dołu. */
   private layout(animateLast: boolean, from: { x: number; y: number } | null): void {
-    const w = this.width;
-    const count = this.items.length;
-    const padX = Math.max(10, Math.round(w * 0.025));
-
-    // Najpierw ustaw teksty efektów, żeby znać wysokość wiersza nad kartami.
-    let maxEffectHeight = 0;
-    for (let index = 0; index < count; index += 1) {
-      const mini = this.miniatures[index];
-      if (mini === undefined) break;
-      mini.setPlayed(this.items[index]!);
-      maxEffectHeight = Math.max(maxEffectHeight, mini.getEffectHeight());
-    }
-    const effectRow = Math.max(EFFECT_ROW, Math.round(maxEffectHeight) + 2);
-
-    const titleHeight = this.title.height;
-    const statsHeight = this.stats.height;
-    const fixedHeight =
-      FRAME_PAD_Y + titleHeight + TITLE_GAP + effectRow + CARD_STATS_GAP + statsHeight + FRAME_PAD_Y;
-    const availableCardHeight = Math.max(48, this.maxHeight - fixedHeight);
-
-    let cardWidth = 0;
-    let cardHeight = 0;
-    let spacing = 0;
-    if (count > 0) {
-      const gap = count > 1 ? Math.max(6, Math.round(w * 0.015)) : 0;
-      const innerWidth = Math.max(40, w - padX * 2);
-      const fitWidth = Math.floor((innerWidth - gap * (count - 1)) / count);
-      cardWidth = Math.min(MINI_WIDTH, fitWidth);
-      if (cardWidth < MIN_MINI_WIDTH) cardWidth = MIN_MINI_WIDTH;
-
-      cardHeight = Math.round(cardWidth * MINI_ASPECT);
-      if (cardHeight > availableCardHeight) {
-        cardHeight = availableCardHeight;
-        cardWidth = Math.max(32, Math.round(cardHeight / MINI_ASPECT));
-        cardHeight = Math.round(cardWidth * MINI_ASPECT);
-      }
-
-      if (count > 1) {
-        const naturalTotal = count * cardWidth + (count - 1) * gap;
-        spacing = naturalTotal <= innerWidth
-          ? cardWidth + gap
-          : Math.max(cardWidth * 0.45, (innerWidth - cardWidth) / (count - 1));
-      }
-    }
-
-    const neededHeight = fixedHeight + cardHeight;
-    const frameHeight = Math.max(96, Math.min(this.maxHeight, neededHeight));
+    const count = Math.min(this.items.length, this.miniatures.length);
+    const frameHeight = count === 0 ? Math.min(EMPTY_HEIGHT, this.maxHeight) : this.maxHeight;
     const frameTop = this.centerY - Math.round(frameHeight / 2);
-    const frameBottom = frameTop + frameHeight;
-    const left = this.centerX - w / 2;
-
+    const left = this.centerX - this.width / 2;
     this.frameHeight = frameHeight;
-    this.cardHeight = cardHeight;
 
     this.frame.clear();
     if (count > 0) {
       this.frame.fillStyle(0x1b1730, 0.55);
-      this.frame.fillRoundedRect(left, frameTop, w, frameHeight, 10);
+      this.frame.fillRoundedRect(left, frameTop, this.width, frameHeight, 10);
     }
-    this.drawDashedRect(this.frame, left, frameTop, w, frameHeight, 10);
+    this.drawDashedRect(this.frame, left, frameTop, this.width, frameHeight, 10);
 
-    this.title.setPosition(this.centerX, frameTop + FRAME_PAD_Y);
-    this.stats.setPosition(this.centerX, frameBottom - FRAME_PAD_Y);
+    this.title
+      .setPosition(this.centerX, frameTop + FRAME_PAD_Y)
+      .setVisible(this.visible && count === 0);
+    this.stats.setPosition(this.centerX, frameTop + frameHeight - (count === 0 ? FRAME_PAD_Y : 2));
 
-    if (!this.visible) {
+    if (!this.visible || count === 0) {
       this.hideMiniatures();
       return;
     }
-    if (count === 0) {
-      this.hideMiniatures();
-      return;
-    }
 
-    // Podpis → 12 px → wiersz efektu → miniatura.
-    const effectRowTop = frameTop + FRAME_PAD_Y + titleHeight + TITLE_GAP;
-    const cardTop = effectRowTop + effectRow;
-    this.rowY = Math.round(cardTop + cardHeight / 2);
+    const items = this.items.slice(0, count);
+    const row = layoutTableRow(
+      count,
+      this.width,
+      frameHeight,
+      items.some((item) => item.allyBonus),
+    );
+    this.cardHeight = row.cardHeight;
+    const rowY = Math.round(frameTop + row.centerY);
 
-    const totalWidth = cardWidth + spacing * (count - 1);
-    const startX = this.centerX - totalWidth / 2 + cardWidth / 2;
-
-    for (let index = 0; index < this.miniatures.length; index += 1) {
-      const mini = this.miniatures[index]!;
-      if (index >= count) {
+    this.miniatures.forEach((mini, index) => {
+      const played = items[index];
+      if (played === undefined) {
         mini.setVisible(false);
-        continue;
+        return;
       }
-
-      const played = this.items[index]!;
-      const slotX = Math.round(startX + index * spacing);
-      const isLast = index === count - 1;
+      const slotX = Math.round(this.centerX + row.firstX + index * row.spacing);
       const wasVisible = mini.isVisible();
-
-      mini.setPlayed(played);
+      mini.draw(played, row);
       mini.setVisible(true);
 
-      if (animateLast && isLast && from !== null) {
+      if (animateLast && index === count - 1 && from !== null) {
         this.scene.tweens.killTweensOf(mini.root);
-        mini.setRect(from.x, from.y, cardWidth, cardHeight);
+        mini.setPosition(from.x, from.y);
         mini.root.setScale(0.55).setAlpha(1);
         this.scene.tweens.add({
           targets: mini.root,
           x: slotX,
-          y: this.rowY,
+          y: rowY,
           scale: 1,
           duration: 250,
           ease: 'Quad.easeOut',
         });
       } else {
         mini.root.setScale(1);
-        mini.setRect(slotX, this.rowY, cardWidth, cardHeight);
+        mini.setPosition(slotX, rowY);
         if (!wasVisible) mini.root.setAlpha(1);
       }
-    }
+    });
   }
 
   private hideMiniatures(): void {
