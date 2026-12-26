@@ -137,7 +137,7 @@ export class TrophiesScene extends Phaser.Scene {
     const [key, scale] = ((): [string, number] => {
       switch (item.kind) {
         case 'hat':
-          return [visitorTexture(this, item.prize.hat, false, earned), 3];
+          return [visitorTexture(this, item.prize.hat, 'open', earned), 3];
         case 'souvenir':
           return [souvenirTexture(this, item.place, earned), 4];
         case 'dance':

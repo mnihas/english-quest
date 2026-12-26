@@ -16,13 +16,29 @@ import type { FakeObject, FakeScene } from './fakePhaser';
 
 vi.mock('phaser', async () => await import('./fakePhaser'));
 /** Czekuś losuje z zegara, więc tu tylko liczymy, ile razy gra go zaprasza. */
-const peek = vi.hoisted(() => ({ invited: 0, dances: 0 }));
+const peek = vi.hoisted(() => ({
+  invited: 0,
+  dances: 0,
+  /** Gdy Czekuś jedzie windą, wyprawa czeka na wywołanie `arrive`. */
+  inLift: false,
+  rides: 0,
+  arrive: (): void => {},
+}));
 vi.mock('../src/ui/visitorPeek', () => ({
   VisitorPeek: class {
     maybeShow(): void {
       peek.invited += 1;
     }
     leave(): void {}
+  },
+}));
+vi.mock('../src/ui/visitorLift', () => ({
+  VisitorLift: class {
+    ride(_hat: string, onArrive: () => void): void {
+      peek.rides += 1;
+      if (peek.inLift) peek.arrive = onArrive;
+      else onArrive();
+    }
   },
 }));
 vi.mock('../src/ui/visitorDance', () => ({
@@ -115,6 +131,8 @@ beforeEach(() => {
   spoken.length = 0;
   peek.invited = 0;
   peek.dances = 0;
+  peek.inLift = false;
+  peek.rides = 0;
   const stored = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => stored.get(key) ?? null,
@@ -580,5 +598,21 @@ describe('kopalnia: warsztat (W-111)', () => {
     game.advance(400);
     game.tap(AGAIN);
     expect(game.run?.status).toBe('active');
+  });
+});
+
+describe('Czekuś w windzie (W-179)', () => {
+  it('wyprawa rusza dopiero po przejażdżce', () => {
+    peek.inLift = true;
+    const game = startMine();
+    expect(game.run).toBeNull();
+    peek.arrive();
+    expect(game.run?.round).not.toBeNull();
+  });
+
+  it('nie jedzie z graczem, który nie zna jeszcze samouczka', () => {
+    const game = startMine(createEmptySave());
+    expect(peek.rides).toBe(0);
+    expect(game.run).not.toBeNull();
   });
 });

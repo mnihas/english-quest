@@ -19,8 +19,8 @@ export type PeekPlace = (typeof PEEK_PLACES)[number];
 export const VISITOR_PLACES = ['map', 'arena', 'harbour', ...PEEK_PLACES] as const;
 export type VisitorPlace = (typeof VISITOR_PLACES)[number];
 
-/** Żarty (W-176, W-177): Czekuś na haczyku w przystani i w kolejce na bazarze. */
-export const VISITOR_JOKES = ['hook', 'queue'] as const;
+/** Żarty (W-176, W-177, W-179, W-180): na haczyku, w kolejce na bazarze, w windzie kopalni i drzemka na mapie. */
+export const VISITOR_JOKES = ['hook', 'queue', 'lift', 'nap'] as const;
 export type VisitorJoke = (typeof VISITOR_JOKES)[number];
 /** Wszystko, dla czego Czekuś ma zdania i nagrania. */
 export const VISITOR_LINE_PLACES = [...VISITOR_PLACES, ...VISITOR_JOKES] as const;
@@ -48,7 +48,10 @@ export interface VisitorData {
   readonly peekOneIn: Readonly<Record<PeekPlace, number>>;
   /** Tańczy średnio po tylu udanych grach (W-175). */
   readonly danceOneIn: number;
-  /** Żart raz na tyle złowionych ryb (`hook`) i raz na tyle dni na bazarze (`queue`). */
+  /**
+   * Żart raz na tyle złowionych ryb (`hook`), dni na bazarze (`queue`),
+   * zjazdów do kopalni (`lift`) i wejść na mapę (`nap`).
+   */
   readonly jokeOneIn: Readonly<Record<VisitorJoke, number>>;
   /** Ruda za pierwsze spotkanie danego dnia. */
   readonly giftOre: number;

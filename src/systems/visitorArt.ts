@@ -69,18 +69,23 @@ const CROWN_ROWS: readonly string[] = [
   '.......oggyggggyggo.......',
 ];
 
-/** Wiersze z oczami, gdy postać mruga albo drzemie. */
-const CLOSED_EYES: Readonly<Record<number, string>> = {
-  6: '.......ollbbbbbbsso.......',
+/** Oczy: zwykłe, zamknięte (mruga albo śpi) i patrzące w górę (W-179). */
+export type VisitorEyes = 'open' | 'closed' | 'up';
+
+/** Wiersze z oczami innymi niż zwykłe. */
+const EYE_ROWS: Readonly<Record<VisitorEyes, Readonly<Record<number, string>>>> = {
+  open: {},
+  closed: { 6: '.......ollbbbbbbsso.......' },
+  up: { 6: '.......oeebbbbbbeeo.......', 7: '.......owwbllllbwwo.......' },
 };
 
-export function paintVisitor(eyesClosed: boolean, hat: VisitorHat): PixelBuffer {
+export function paintVisitor(eyes: VisitorEyes, hat: VisitorHat): PixelBuffer {
   const buffer = new PixelBuffer(VISITOR_ART_SIZE, VISITOR_ART_SIZE);
   const [hatColor, hatShade] = HAT_COLORS[hat];
   const palette: Readonly<Record<string, number>> = { ...VISITOR_PALETTE, r: hatColor, d: hatShade };
   ROWS.forEach((normal, y) => {
     const open = hat === 'crown' ? (CROWN_ROWS[y] ?? normal) : normal;
-    const row = eyesClosed ? (CLOSED_EYES[y] ?? open) : open;
+    const row = EYE_ROWS[eyes][y] ?? open;
     [...row].forEach((pixel, x) => {
       const color = palette[pixel];
       if (color !== undefined) buffer.set(x, y, color);

@@ -149,6 +149,14 @@
       "pl": "Pamiątka: {name}",
       "en": "A souvenir: {name}"
     },
+    "visitor.lift": {
+      "pl": "Winda jedzie w dół",
+      "en": "The lift is going down"
+    },
+    "visitor.zzz": {
+      "pl": "Chrr...",
+      "en": "Zzz..."
+    },
     "dance.title": {
       "pl": "Czekuś tańczy!",
       "en": "Mr Wait dances!"

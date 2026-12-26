@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-26
 
+- **Czekuś jeździ windą i śpi na mapie** (W-179, W-180). *Powód:* Michał wybrał dwa następne pomysły z tej samej listy. W windzie
+  czas lampy jeszcze nie płynie, a drzemkę kończy jedno dotknięcie, żeby żart nie blokował gry.
+- **Częstość Czekusia zostaje** (zamyka K-22 w tej części, K-23 i K-24). *Powód:* Michał sprawdził, że nie pojawia się za często.
 - **Lampa w kopalni ma dwa kolejne poziomy** (W-178): 18 i 20 s na słowo za 1500 i 3000 rudy. *Powód:* Michał o nie poprosił.
   Ceny są wysokie, żeby po kupieniu wszystkich ulepszeń ruda miała na co iść.
 - **Czekuś żartuje w przystani i na bazarze** (W-176, W-177). *Powód:* Michał wybrał te dwa pomysły z sześciu. Żart nie zabiera

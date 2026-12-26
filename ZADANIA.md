@@ -208,6 +208,7 @@ Zrobił Claude na prośbę Michała (2026-12-25).
 - [x] 2.99 Zdobycze Czekusia: `TrophiesScene.ts`, `visitorTrophies.ts`, `visitorTrophyArt.ts`, przycisk w „Postępach”. → W-174
 - [x] 2.100 Taniec Czekusia po udanej grze: `visitorDance.ts`, `visitorDanceArt.ts`, `dance.wav`. → W-175
 - [x] 2.101 Czekuś na haczyku i w kolejce: `HarbourScene.ts`, `BazaarScene.ts`, `visitorVoice.ts`, `visitor.json`. → W-176, W-177
+- [x] 2.103 Czekuś w windzie i drzemka na mapie: `visitorLift.ts`, `visitorNap.ts`, `visitorBubble.ts`, `MineScene.ts`, `MenuScene.ts`, `visitor.json`. → W-179, W-180
 
 ## Porządki w kodzie, druga część (W-173)
 

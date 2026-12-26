@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-26T12:36:15.113Z",
+  "generatedAt": "2026-12-26T12:58:28.918Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -3143,6 +3143,126 @@
       "chars": 40,
       "hash": "5de0669f9e3acb7f1a6e2cc1d9da628e3c7f6c4fc8b329de905126105ae7ad4e",
       "bytes": 30765
+    },
+    "visitor/lift-1": {
+      "enemy": "visitor",
+      "file": "visitor/lift-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Down again? I live in this lift!",
+      "chars": 32,
+      "hash": "6c004e39a18fb3895a9ad9e166e1eaf1f3426e72ee756122e9e9e4e3294afe40",
+      "bytes": 29037
+    },
+    "visitor/lift-2": {
+      "enemy": "visitor",
+      "file": "visitor/lift-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Shh! I'm looking at the ceiling.",
+      "chars": 32,
+      "hash": "922c4633e0ba9b0b431789339509ae5a1fd21f66bb516f83fa4d9bb8c5dabc12",
+      "bytes": 29037
+    },
+    "visitor/lift-3": {
+      "enemy": "visitor",
+      "file": "visitor/lift-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm not going down. I'm just waiting.",
+      "chars": 37,
+      "hash": "89aae954fb8723a7051d683585ec4f154ed64b8df0cb40189e578219d8c457fd",
+      "bytes": 32493
+    },
+    "visitor/lift-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/lift-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Znowu w dół? Ja mieszkam w tej windzie!",
+      "chars": 39,
+      "hash": "5372d6a4ed58460a69110f5bdde9fbd8dd851af1851bf8d5f8ff495c5ad6d296",
+      "bytes": 32493
+    },
+    "visitor/lift-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/lift-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ciii! Patrzę w sufit.",
+      "chars": 21,
+      "hash": "7aff2450c857bc4c4be8045ab4c3eda1e9d48971c117b04a2e43d2090137b839",
+      "bytes": 29037
+    },
+    "visitor/lift-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/lift-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie jadę na dół. Ja tylko czekam.",
+      "chars": 33,
+      "hash": "ea133b9cc8d3d274f326800a78b39dd6b29967e26d5a67c5ef702f42008feca8",
+      "bytes": 30765
+    },
+    "visitor/nap-1": {
+      "enemy": "visitor",
+      "file": "visitor/nap-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Five more minutes, please!",
+      "chars": 26,
+      "hash": "64643ba7133b051be1d64f121d4c47607f2af0abe901b3354dc53e5bc66834ea",
+      "bytes": 18285
+    },
+    "visitor/nap-2": {
+      "enemy": "visitor",
+      "file": "visitor/nap-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Is this your game? Nice pillow!",
+      "chars": 31,
+      "hash": "9c47bab8ae32ccbb4205b4c945d76cb4d62fec4fbf971f78db7814503d15d39c",
+      "bytes": 32493
+    },
+    "visitor/nap-3": {
+      "enemy": "visitor",
+      "file": "visitor/nap-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "OK, OK! I'm going. Slowly.",
+      "chars": 26,
+      "hash": "07d1ff59e8755df6ddc18415f92f94701da0ededc79bee61cec2554a7c7e96df",
+      "bytes": 36141
+    },
+    "visitor/nap-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/nap-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Jeszcze pięć minut, proszę!",
+      "chars": 27,
+      "hash": "1f4f6ab955876dc5b65fcc940d9dc8fe6bf6dd0cf173a50f1e4ab221c7aca21c",
+      "bytes": 25389
+    },
+    "visitor/nap-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/nap-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "To twoja gra? Wygodna poduszka!",
+      "chars": 31,
+      "hash": "abf694a33d2ec2136c8c992917d330a3566d77c49e2e74ea1e56cf57db4c68d5",
+      "bytes": 27117
+    },
+    "visitor/nap-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/nap-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Dobrze, dobrze! Już idę. Powoli.",
+      "chars": 32,
+      "hash": "e7762ccc06771d04b548e1af6f8d21380b373a200d362d1d1ef05ca435d1e0bf",
+      "bytes": 34413
     }
   }
 }

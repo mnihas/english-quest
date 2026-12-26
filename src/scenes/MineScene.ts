@@ -60,6 +60,7 @@ import { isMuted, toggleMuted } from '../systems/sfx';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import type { Sentence, Word } from '../systems/types';
+import { visitorHat } from '../systems/visitor';
 import {
   localDateKey,
   WORD_STAGES,
@@ -100,6 +101,7 @@ import { speakThen } from '../ui/speakThen';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
 import { VisitorDance } from '../ui/visitorDance';
+import { VisitorLift } from '../ui/visitorLift';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
 
@@ -151,6 +153,7 @@ export class MineScene extends Phaser.Scene {
   private backdrop!: MineBackdrop;
   private peek!: VisitorPeek;
   private dance!: VisitorDance;
+  private lift!: VisitorLift;
   private upgradeRow!: MineUpgradeBadges;
   private cracksGraphics!: Phaser.GameObjects.Graphics;
   private lampGraphics!: Phaser.GameObjects.Graphics;
@@ -222,6 +225,7 @@ export class MineScene extends Phaser.Scene {
         writeSave(save);
       },
     });
+    this.lift = new VisitorLift(this);
     this.peek = new VisitorPeek(this, {
       place: 'mine',
       getSave: () => this.save,
@@ -409,7 +413,9 @@ export class MineScene extends Phaser.Scene {
   private chooseStart(level: number): void {
     if (!this.canUsePanel()) return;
     this.startPanel.close();
-    this.startRun(level);
+    // Za pierwszym razem od razu samouczek, bez żartu.
+    if (!this.save.mineTutorialSeen) this.startRun(level);
+    else this.lift.ride(visitorHat(this.save.visitor), () => this.startRun(level));
   }
 
   /**

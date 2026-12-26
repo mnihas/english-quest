@@ -29,10 +29,9 @@ Zasady:
 | K-19 | 2026-12-23 | W-113 (drzewa na mapie) | Jedno drzewo `smallGold` z `worldTrees.json` (x 272, y 52) stoi prawą krawędzią na zboczu góry (punkt stopy x 284, y 52 leży na pomalowanej górze), choć wymaganie mówi „poza górą”. Pozycji nie zmieniałem, bo zadanie 2.46 zabraniało zmieniać układ. | Zostać przy obecnym układzie, jeśli drzewo na tle szczytu wygląda dobrze, albo przesunąć ten jeden wpis o kilka pikseli w lewo w `worldTrees.json`. |
 | K-20 | 2026-12-24 | W-117 (słówka) | Przy doborze słówek rozdziałów 0–2 i 4–8 korzystano z zewnętrznej listy, więc przed szerszym udostępnieniem gry trzeba go przejrzeć (W-75). Od W-121 gra i `SLOWNICTWO.md` mają te same słówka (np. „sweater” zamiast „jumper”). | Przejrzeć i ułożyć dobór słówek po swojemu, według tematów poziomu A1; poprawić `words.json`. |
 | K-21 | 2026-12-24 | W-146–W-148 (bazar) | Cierpliwość 25 s, napiwki, ceny rozbudowy i 6 wizyt na stałego klienta są z symulacji, a nie z gry z graczem. Liczby są w `src/data/bazaar.json`. | Zagrać kilka dni i w razie potrzeby zmienić same liczby w tym pliku. |
-| K-22 | 2026-12-25 | W-167–W-171 (Czekuś) | Częstość (raz na 2 wejścia, do 2026-12-25 raz na 6, co było za rzadko), 5 rudy dziennie i progi nagród (3, 7, 12, 20 spotkań) są z wyliczenia, a nie z gry z graczem. Częstość w minigrach (`peekOneIn`) też. | Sprawdzić w grze, czy nie pojawia się teraz za często; zmienić same liczby w `src/data/visitor.json`. |
-| K-23 | 2026-12-26 | W-175 (taniec Czekusia) | Częstość (po co trzeciej udanej grze) i długość tańca (4 s) są z wyliczenia, a nie z gry z graczem. | Sprawdzić w grze, czy nie nudzi się ani nie przeszkadza; zmienić `danceOneIn` w `src/data/visitor.json`. |
-| K-24 | 2026-12-26 | W-176, W-177 (żarty Czekusia) | Częstość żartów (co dwunasta ryba, raz na 3 dni bazaru) jest z wyliczenia, a nie z gry z graczem. | Sprawdzić w grze; zmienić `jokeOneIn` w `src/data/visitor.json`. |
+| K-22 | 2026-12-25 | W-167, W-168 (Czekuś) | 5 rudy dziennie i progi nagród (3, 7, 12, 20 spotkań) są z wyliczenia, a nie z gry z graczem. Częstość pojawiania się jest już potwierdzona (2026-12-26). | Sprawdzić w grze; zmienić same liczby w `src/data/visitor.json`. |
 | K-25 | 2026-12-26 | W-178 (lampa 4 i 5) | Ceny 1500 i 3000 rudy są z wyliczenia, a nie z gry z graczem: ze złotym kilofem wyprawa z poziomu 1 do 20 daje ok. 620 rudy. | Sprawdzić w grze; zmienić `workshop.lamp.prices` w `src/data/mine.json`. |
+| K-26 | 2026-12-26 | W-179, W-180 (winda i drzemka) | Częstość (co czwarty zjazd, co piąte wejście na mapę) jest z wyliczenia, a nie z gry z graczem. | Sprawdzić w grze; zmienić `jokeOneIn` w `src/data/visitor.json`. |
 
 ## Zamknięte
 
@@ -45,3 +44,5 @@ Zasady:
 | K-4 | 2026-12-23 | `MenuScene` była w kodzie, ale żadna scena jej nie uruchamiała. | Zamknięte w zadaniu 2.33 (W-97): `MenuScene` jest ekranem wyboru Arena/Kopalnia z paskiem krainy i zębatką ustawień. |
 | K-1 | 2026-12-23 | `BattleScene.ts` miała ponad 2800 linii. | Zamknięte w zadaniu 2.36 (W-103): walka podzielona w 2.34–2.36 na mniejsze pliki (`battleAnimations`, `battleTutorial`, `enemyVoicePlayer`, `questionModal`, `exitConfirm` i wspólne klocki). |
 | K-14 | 2026-12-23 | Resztki w `BattleScene.ts` po wydzieleniu głosu i okienek (2.35). | Zamknięte w zadaniu 2.36: usunięte pola `layoutGap` i `cryMaxWidth` oraz metody `sayEnemyTaunt`, `sayEnemyCry` i `hideQuestionModal`. |
+| K-23 | 2026-12-26 | Częstość i długość tańca Czekusia (W-175) były z wyliczenia. | Michał sprawdził w grze: nie pojawia się za często, liczby zostają. |
+| K-24 | 2026-12-26 | Częstość żartów na haczyku i w kolejce (W-176, W-177) była z wyliczenia. | Jak K-23: liczby zostają. |

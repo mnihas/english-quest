@@ -35,7 +35,7 @@ describe('Czekuś (W-167)', () => {
     }
   });
 
-  it('żarty zdarzają się tak często, jak mówią dane (W-176, W-177)', () => {
+  it('żarty zdarzają się tak często, jak mówią dane (W-176, W-177, W-179, W-180)', () => {
     const rng = createRng(11);
     for (const joke of VISITOR_JOKES) {
       let jokes = 0;
@@ -108,16 +108,17 @@ describe('Czekuś (W-167)', () => {
     expect(load({ lastGift: '2026-12-25' }).visitor.lastGift).toBe('2026-12-25');
   });
 
-  it('rysunek mieści się w ramce, a zamknięte oczy zmieniają obrazek', () => {
-    const open = paintVisitor(false, 'red');
+  it('rysunek mieści się w ramce, a każde oczy wyglądają inaczej', () => {
+    const open = paintVisitor('open', 'red');
     expect([open.width, open.height]).toEqual([VISITOR_ART_SIZE, VISITOR_ART_SIZE]);
     expect(open.alphaAt(0, 0)).toBe(0);
     expect(open.alphaAt(13, 13)).toBe(255);
-    expect(paintVisitor(true, 'red').data).not.toEqual(open.data);
+    const looks = (['open', 'closed', 'up'] as const).map((eyes) => paintVisitor(eyes, 'red').data.join());
+    expect(new Set(looks).size).toBe(3);
   });
 
   it('każda czapka wygląda inaczej', () => {
-    const looks = VISITOR_HATS.map((hat) => paintVisitor(false, hat).data.join());
+    const looks = VISITOR_HATS.map((hat) => paintVisitor('open', hat).data.join());
     expect(new Set(looks).size).toBe(VISITOR_HATS.length);
   });
 });

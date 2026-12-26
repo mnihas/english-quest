@@ -400,7 +400,7 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
 
-### 8.10 Czekuś (W-167–W-172, W-174–W-177)
+### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179, W-180)
 
 Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 2 wejścia).
 Dotknięty mówi jedno ze zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
@@ -423,7 +423,8 @@ Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
 Po udanej grze, średnio co trzeciej, Czekuś tańczy przez 4 sekundy. Są trzy tańce, a dotknięcie kończy pokaz.
 
 Czasem robi żart: w przystani wisi na haczyku zamiast ryby (ryba i tak zostaje w koszu), a na bazarze staje w kolejce
-i na „Can I help you?” odpowiada, że tylko czeka. Żarty niczego nie zabierają ani nie dają.
+i na „Can I help you?” odpowiada, że tylko czeka. W kopalni bywa już w windzie i patrzy w sufit, a na mapie śpi na polu gry,
+dopóki gracz go nie dotknie. Żarty niczego nie zabierają ani nie dają.
 
 W „Postępach” jest lista 14 zdobyczy: 4 czapki, 7 pamiątek (po jednej z każdego miejsca, w którym gracz go spotkał)
 i 3 tańce. Zdobycze nie dają rudy ani monet; są do zbierania i do śmiechu.

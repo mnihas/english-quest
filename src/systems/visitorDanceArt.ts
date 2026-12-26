@@ -52,7 +52,7 @@ export function paintDancer(hat: VisitorHat, pose: DancePose): PixelBuffer {
   arm(pose === 'left' || pose === 'up' ? ARM_UP : ARM_DOWN, false);
   arm(pose === 'right' || pose === 'up' ? ARM_UP : ARM_DOWN, true);
 
-  const body = paintVisitor(pose === 'up', hat);
+  const body = paintVisitor(pose === 'up' ? 'closed' : 'open', hat);
   BELLY.forEach((row, index) => {
     [...row].forEach((pixel, x) => {
       const color = VISITOR_PALETTE[pixel];
