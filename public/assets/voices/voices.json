@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-25T16:01:28.689Z",
+  "generatedAt": "2026-12-26T12:36:15.113Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -3022,6 +3022,126 @@
       "text": "Umiem spać z otwartymi oczami. Patrz!",
       "chars": 37,
       "hash": "0255860feba2a5387e32d4603de8d7fd9ba185f05dc90b0c9ab57c68612664d3",
+      "bytes": 30765
+    },
+    "visitor/hook-1": {
+      "enemy": "visitor",
+      "file": "visitor/hook-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I'm not a fish!",
+      "chars": 15,
+      "hash": "657317bd57cc4455bbf5cfa0601341a45bba640531316600380d13e50472e4fd",
+      "bytes": 16557
+    },
+    "visitor/hook-2": {
+      "enemy": "visitor",
+      "file": "visitor/hook-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Hello! Is this the bus?",
+      "chars": 23,
+      "hash": "c584af477a797821ff290e56eacc122ba8b99da1e5f4a58d5401f528c2a1a21a",
+      "bytes": 21933
+    },
+    "visitor/hook-3": {
+      "enemy": "visitor",
+      "file": "visitor/hook-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I was waiting for a hook!",
+      "chars": 25,
+      "hash": "816569d2b17fc1b6da5e1b801ca912baddbc1d2d7d4f2ff1c35e1d4ac7ec449b",
+      "bytes": 20013
+    },
+    "visitor/hook-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/hook-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie jestem rybą!",
+      "chars": 16,
+      "hash": "b30dc6e3e9d19b47c252a84d8649af427bec303df083f8d911b0654c61481715",
+      "bytes": 16557
+    },
+    "visitor/hook-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/hook-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Dzień dobry! Czy to autobus?",
+      "chars": 28,
+      "hash": "97e58b04100f0ca592a0721889e9a36783454520cc991df23ac323d91e31e764",
+      "bytes": 29037
+    },
+    "visitor/hook-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/hook-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czekałem na haczyk!",
+      "chars": 19,
+      "hash": "166f9be09eef74198317aba293d0f94666c42bfa1897d4d5bfca0b0b45dd2912",
+      "bytes": 18285
+    },
+    "visitor/queue-1": {
+      "enemy": "visitor",
+      "file": "visitor/queue-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "No, thanks. I'm just waiting.",
+      "chars": 29,
+      "hash": "66446afb09df5a6a18c4190952e7703250e2a4d76f4b5776fe71207a891e7856",
+      "bytes": 27309
+    },
+    "visitor/queue-2": {
+      "enemy": "visitor",
+      "file": "visitor/queue-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Yes! Have you got a chair?",
+      "chars": 26,
+      "hash": "42c532ea6c8bb1b2464d5710d6cc10a7470a6bdeb547092b6de11cbf41b3912a",
+      "bytes": 27117
+    },
+    "visitor/queue-3": {
+      "enemy": "visitor",
+      "file": "visitor/queue-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "No, thanks. I like your queue!",
+      "chars": 30,
+      "hash": "105e13691ea2b3678572988f26e7aa9413c132ed13b6d5fae38e02147fb836da",
+      "bytes": 25389
+    },
+    "visitor/queue-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/queue-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie, dziękuję. Ja tylko czekam.",
+      "chars": 31,
+      "hash": "6fdc9b64752a37d88655cbcb2823e3c0d338893740a381a32be1f9449e0cd661",
+      "bytes": 32685
+    },
+    "visitor/queue-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/queue-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Tak! Czy masz krzesło?",
+      "chars": 22,
+      "hash": "f4163e20efed9e76fdca6eb087dce1239ccf1a0495914eca7c63cf47e567d541",
+      "bytes": 25389
+    },
+    "visitor/queue-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/queue-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Nie, dziękuję. Podoba mi się ta kolejka!",
+      "chars": 40,
+      "hash": "5de0669f9e3acb7f1a6e2cc1d9da628e3c7f6c4fc8b329de905126105ae7ad4e",
       "bytes": 30765
     }
   }

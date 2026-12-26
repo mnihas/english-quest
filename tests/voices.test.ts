@@ -4,7 +4,7 @@ import rawManifest from '../public/assets/voices/voices.json';
 import { parseEnemies, stripAudioTags } from '../src/systems/enemies';
 import { createRng } from '../src/systems/rng';
 import { resetSettings, setEnemyCryLang, setEnemyLineLang } from '../src/systems/settings';
-import { VISITOR_DATA, VISITOR_PLACES, visitorVoiceFile } from '../src/systems/visitor';
+import { VISITOR_DATA, VISITOR_LINE_PLACES, visitorVoiceFile } from '../src/systems/visitor';
 import type { EnemiesData } from '../src/systems/types';
 import type { EnemyVoiceLine } from '../src/systems/voices';
 import {
@@ -104,7 +104,7 @@ describe('manifest voices.json', () => {
 
   it('ma nagranie każdego zdania Czekusia po angielsku i polsku (W-170)', () => {
     const missing: string[] = [];
-    for (const place of VISITOR_PLACES) {
+    for (const place of VISITOR_LINE_PLACES) {
       for (const line of VISITOR_DATA.lines[place]) {
         for (const lang of ['en', 'pl'] as const) {
           const file = visitorVoiceFile(place, line, lang);
