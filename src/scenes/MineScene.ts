@@ -78,6 +78,7 @@ import { mineBiome } from '../systems/mineArt';
 import { burnLamp, lightLamp } from '../systems/mineLamp';
 import type { MineLamp } from '../systems/mineLamp';
 import { answerSpeech, revealContent, wordPairs } from '../systems/mineReveal';
+import { ExitConfirm } from '../ui/exitConfirm';
 import { spawnFloatingText } from '../ui/floatingText';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { MineBackdrop } from '../ui/mineBackdrop';
@@ -172,6 +173,9 @@ export class MineScene extends Phaser.Scene {
   /** Czy ta wyprawa ma premię z kanapki (W-141). */
   private sandwichEaten = false;
   private tutorialOrigin: 'start' | 'run' = 'run';
+
+  /** Pytanie przed powrotem windą: „Kop dalej” albo „Wracam” (W-187). */
+  private liftConfirm!: ExitConfirm;
 
   private workshop!: MineWorkshop;
   private workshopOpen = false;
@@ -288,7 +292,7 @@ export class MineScene extends Phaser.Scene {
 
     this.elevatorButton = new PixelButton(this, {
       label: text('mine.elevator'),
-      onClick: () => this.onElevator(),
+      onClick: () => this.liftConfirm.open(),
     });
     this.elevatorButton.root.setDepth(20);
 
@@ -337,6 +341,22 @@ export class MineScene extends Phaser.Scene {
       () => this.closeTutorial(),
       () => this.mineConfig(),
     );
+    this.liftConfirm = new ExitConfirm(this, {
+      texts: {
+        title: 'mine.lift.title',
+        body: 'mine.lift.body',
+        stay: 'mine.lift.stay',
+        leave: 'mine.lift.leave',
+      },
+      params: () => ({ n: this.run?.ore ?? 0 }),
+      canOpen: () => this.canPlay(),
+      onBeforeOpen: () => this.setControlsEnabled(false),
+      onLeave: () => {
+        this.liftConfirm.close();
+        this.rideUp();
+      },
+      onClose: () => this.resumeRun(),
+    });
     this.workshop = new MineWorkshop(this, {
       getConfig: () => MINE_DATA,
       getMine: () => this.mine,
@@ -377,6 +397,7 @@ export class MineScene extends Phaser.Scene {
     return (
       this.phase === 'playing' &&
       !this.tutorialOpen &&
+      !this.liftConfirm.isOpen() &&
       !this.answering &&
       !this.settled &&
       this.run !== null &&
@@ -431,12 +452,17 @@ export class MineScene extends Phaser.Scene {
       writeSave(this.save);
     }
     if (this.tutorialOrigin === 'run') {
-      this.setControlsEnabled(true);
-      this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
+      this.resumeRun();
     } else {
       this.holdPanel();
     }
     this.layout();
+  }
+
+  /** Wraca do tego samego pytania po okienku: samouczku (W-106) albo pytaniu o windę (W-187). */
+  private resumeRun(): void {
+    this.setControlsEnabled(true);
+    this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
   }
 
   private hideGameplay(): void {
@@ -748,8 +774,9 @@ export class MineScene extends Phaser.Scene {
     });
   }
 
-  private onElevator(): void {
-    if (!this.canPlay() || this.run === null) return;
+  /** Potwierdzony powrót windą z całą rudą. */
+  private rideUp(): void {
+    if (this.run === null) return;
     this.answering = true;
     this.setRocksEnabled(false);
     this.run = elevatorMineRun(this.run);
@@ -874,7 +901,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private toggleMute(): void {
-    if (this.tutorialOpen) return;
+    if (this.tutorialOpen || this.liftConfirm.isOpen()) return;
     const muted = toggleMuted();
     this.sound.mute = muted;
     this.muteButton.setIcon(muted ? paintMutedIcon : paintSpeakerIcon);
@@ -983,6 +1010,7 @@ export class MineScene extends Phaser.Scene {
     this.revealPanel.layout(width, height);
     this.summaryPanel.layout(width, height, insets);
     this.startPanel.layout(width, height, insets);
+    this.liftConfirm.layout(Math.round(width / 2), width, height);
     this.layoutTutorial(width, height);
     this.layoutWorkshop(width, height);
   }

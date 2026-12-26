@@ -257,7 +257,7 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 1. Gracz wybiera przystanek windy i zjeżdża. Widzi polskie słowo i skały z angielskimi.
 2. Dobra skała daje rudę i prowadzi poziom niżej. Im głębiej, tym więcej rudy.
 3. Zła skała to pęknięcie stropu. Po trzecim strop się wali i połowa rudy z wyprawy przepada.
-4. Przy każdym słowie gracz może wrócić windą z całą rudą. To ta sama decyzja co „uderz albo ryzykuj”.
+4. Przy każdym słowie gracz może wrócić windą z całą rudą. Gra najpierw pyta, czy na pewno (W-187). To ta sama decyzja co „uderz albo ryzykuj”.
 
 | Poziom | Co się zmienia |
 |---|---|

@@ -230,6 +230,10 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 - [x] 2.107 Podwójna nagroda w pierwszej grze: `gameKeys.ts`, `keyBonusToast.ts`, sceny czterech gier. → W-185
 - [x] 2.108 Zapowiedź przed lekcją z mapy i samo „Gotowe” po zdobyciu klucza: `MenuScene.ts`, `exitConfirm.ts`, `grammarLesson.ts`, `padlock.ts`. → W-186
 
+## Poprawki interfejsu
+
+- [x] 2.109 Pytanie przed powrotem windą z kopalni: `MineScene.ts`, `exitConfirm.ts`, `texts.json`. → W-187
+
 ## Zacznij od nowa
 
 Zrobił Claude na prośbę Michała (2026-12-26).
