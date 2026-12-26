@@ -26,18 +26,15 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
         expect(layout.width).toBe(Math.max(LOGICAL_WIDTH, width));
       });
 
-      it('pasek górny y 0–50, przyciski 44×44 po prawej (Talia, dźwięk, wyjście), nic się nie przecina', () => {
+      it('pasek górny y 0–56: wyjście w lewym rogu, Talia i dźwięk po prawej, nic się nie przecina (W-190)', () => {
         expect(layout.topBar.y).toBe(0);
-        expect(bottom(layout.topBar)).toBe(50);
-        expect(layout.deckButton.width).toBe(44);
-        expect(layout.deckButton.height).toBe(44);
-        expect(layout.muteButton.width).toBe(44);
-        expect(layout.muteButton.height).toBe(44);
-        expect(layout.exitButton.width).toBe(44);
-        expect(layout.exitButton.height).toBe(44);
-        expect(right(layout.exitButton)).toBe(layout.width - 12);
-        expect(right(layout.muteButton)).toBe(layout.exitButton.x - 8);
+        expect(bottom(layout.topBar)).toBe(56);
+        expect(layout.exitButton).toMatchObject({ x: 12, width: 48, height: 48 });
+        expect(layout.muteButton).toMatchObject({ width: 48, height: 48 });
+        expect(layout.deckButton).toMatchObject({ width: 84, height: 48 });
+        expect(right(layout.muteButton)).toBe(layout.width - 12);
         expect(right(layout.deckButton)).toBe(layout.muteButton.x - 8);
+        expect(layout.status.x).toBe(right(layout.exitButton) + 12);
         expect(intersects(layout.status, layout.enemiesLeft)).toBe(false);
         expect(intersects(layout.status, layout.deckButton)).toBe(false);
         expect(intersects(layout.status, layout.muteButton)).toBe(false);
@@ -54,7 +51,7 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
         expect(right(layout.enemiesLeft)).toBeLessThanOrEqual(layout.deckButton.x);
       });
 
-      it('arena y 55–240: nazwa nad paskiem życia, oba nad sprite’em wroga', () => {
+      it('arena y 60–240: nazwa nad paskiem życia, oba nad sprite’em wroga', () => {
         expect(layout.arena.y).toBe(ARENA_TOP);
         expect(bottom(layout.arena)).toBe(ARENA_BOTTOM);
         expect(layout.enemyName.y).toBe(ARENA_TOP);
@@ -129,6 +126,7 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
           ['discardPile', layout.discardPile],
           ['drawPileLabel', layout.drawPileLabel],
           ['discardPileLabel', layout.discardPileLabel],
+          ['endTurnButton', layout.endTurnButton],
         ];
         for (const [, r] of elements) {
           expect(r.x).toBeGreaterThanOrEqual(0);
@@ -149,6 +147,17 @@ describe('layoutBattle — stała rozdzielczość logiczna 960×540', () => {
       });
     });
   }
+
+  it('przyciski paska omijają wycięcie telefonu, a arena zostaje na miejscu (W-190)', () => {
+    const plain = layoutBattle(1168, 3);
+    const notched = layoutBattle(1168, 3, { top: 0, right: 59, bottom: 21, left: 59 });
+    expect(notched.exitButton.x).toBe(71);
+    expect(right(notched.muteButton)).toBe(1168 - 71);
+    expect(right(notched.status)).toBeLessThanOrEqual(notched.enemiesLeft.x);
+    expect(right(notched.enemiesLeft)).toBeLessThanOrEqual(notched.deckButton.x);
+    expect(notched.hero).toEqual(plain.hero);
+    expect(notched.cards).toEqual(plain.cards);
+  });
 
   it('przy 5 zagranych kartach w ręce miniatury mieszczą się między stosami', () => {
     const layout = layoutBattle(960, 5);

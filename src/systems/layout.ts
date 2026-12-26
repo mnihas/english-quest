@@ -9,9 +9,9 @@
 export const LOGICAL_WIDTH = 960;
 export const LOGICAL_HEIGHT = 540;
 
-export const TOP_BAR_HEIGHT = 50;
-export const CONTROL_SIZE = 44;
-export const ARENA_TOP = 55;
+export const TOP_BAR_HEIGHT = 56;
+export const CONTROL_SIZE = 48;
+export const ARENA_TOP = 60;
 export const ARENA_BOTTOM = 240;
 export const HAND_TOP = 260;
 export const HAND_BOTTOM = 530;
@@ -61,6 +61,7 @@ export interface BattleLayout {
   discardPile: Rect;
   drawPileLabel: Rect;
   discardPileLabel: Rect;
+  endTurnButton: Rect;
 }
 
 const MARGIN = 12;
@@ -71,6 +72,11 @@ const ENEMIES_LEFT_WIDTH = 190;
 const PROMPT_HEIGHT = 26;
 const PILE_LABEL_HEIGHT = 22;
 const PILE_STACK_BOTTOM = 506;
+const DECK_BUTTON_WIDTH = 84;
+const END_TURN_WIDTH = 120;
+const END_TURN_HEIGHT = 56;
+/** Odstęp „Końca tury” od stosu: kółko z liczbą kart wystaje nad stos. */
+const END_TURN_GAP = 16;
 
 export function rect(x: number, y: number, width: number, height: number): Rect {
   return { x, y, width, height };
@@ -155,31 +161,46 @@ export function layoutHandCards(width: number, count: number): Rect[] {
   return cards;
 }
 
-export function layoutBattle(width: number, handCount = 3): BattleLayout {
+export function layoutBattle(
+  width: number,
+  handCount = 3,
+  insets: SafeAreaInsets = NO_SAFE_INSETS,
+): BattleLayout {
   const w = Math.max(LOGICAL_WIDTH, Math.round(width));
   const h = LOGICAL_HEIGHT;
 
-  // --- Górny pasek y 0–50: serca/tarcza/combo po lewej, licznik wrogów na środku,
-  //     Talia, dźwięk i wyjście po prawej (W-84) ---
+  // --- Górny pasek y 0–56 jak w innych grach (W-190): wyjście w lewym rogu, za nim
+  //     serca/tarcza/combo, licznik wrogów na środku, Talia i dźwięk po prawej ---
   const topBar = rect(0, 0, w, TOP_BAR_HEIGHT);
   const controlY = Math.round((TOP_BAR_HEIGHT - CONTROL_SIZE) / 2);
-  const exitButton = rect(w - MARGIN - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
-  const muteButton = rect(exitButton.x - GAP - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
-  const deckButton = rect(muteButton.x - GAP - CONTROL_SIZE, controlY, CONTROL_SIZE, CONTROL_SIZE);
+  const exitButton = rect(insets.left + MARGIN, controlY, CONTROL_SIZE, CONTROL_SIZE);
+  const muteButton = rect(
+    w - insets.right - MARGIN - CONTROL_SIZE,
+    controlY,
+    CONTROL_SIZE,
+    CONTROL_SIZE,
+  );
+  const deckButton = rect(
+    muteButton.x - GAP - DECK_BUTTON_WIDTH,
+    controlY,
+    DECK_BUTTON_WIDTH,
+    CONTROL_SIZE,
+  );
   const enemiesLeft = rect(
     Math.round((w - ENEMIES_LEFT_WIDTH) / 2),
     controlY,
     ENEMIES_LEFT_WIDTH,
     CONTROL_SIZE,
   );
+  const statusLeft = right(exitButton) + MARGIN;
   const status = rect(
-    MARGIN,
+    statusLeft,
     controlY,
-    Math.max(0, enemiesLeft.x - MARGIN - GAP),
+    Math.max(0, enemiesLeft.x - statusLeft - GAP),
     CONTROL_SIZE,
   );
 
-  // --- Arena y 55–240: bohater po lewej, wróg po prawej, stół pośrodku ---
+  // --- Arena y 60–240: bohater po lewej, wróg po prawej, stół pośrodku ---
   const arena = rect(0, ARENA_TOP, w, ARENA_BOTTOM - ARENA_TOP);
 
   // Napis „Twoja tura...” nad stołem (nie na ramce).
@@ -227,6 +248,14 @@ export function layoutBattle(width: number, handCount = 3): BattleLayout {
     PILE_LABEL_HEIGHT,
   );
 
+  // „Koniec tury” nad stosem odrzuconych.
+  const endTurnButton = rect(
+    w - MARGIN - END_TURN_WIDTH,
+    discardPile.y - END_TURN_GAP - END_TURN_HEIGHT,
+    END_TURN_WIDTH,
+    END_TURN_HEIGHT,
+  );
+
   return {
     width: w,
     height: h,
@@ -249,5 +278,6 @@ export function layoutBattle(width: number, handCount = 3): BattleLayout {
     discardPile,
     drawPileLabel,
     discardPileLabel,
+    endTurnButton,
   };
 }

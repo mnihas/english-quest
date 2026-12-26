@@ -13,8 +13,9 @@ function paintSpeakerBody(
   width: number,
   height: number,
 ): { centerX: number; size: number } {
-  const size = Math.min(width, height);
-  const centerX = -size * 0.16;
+  // Głośnik z falami ma 0,75 `size` szerokości; stoi na środku, z odstępem od ramki.
+  const size = Math.min(width, height) * 0.8;
+  const centerX = -size * 0.04;
 
   graphics.fillStyle(ICON_COLOR, 1);
   graphics.fillRect(centerX - size * 0.34, -size * 0.15, size * 0.2, size * 0.3);
@@ -65,35 +66,6 @@ export function paintMutedIcon(
   graphics.moveTo(crossX + arm, -arm);
   graphics.lineTo(crossX - arm, arm);
   graphics.strokePath();
-}
-
-/** Drzwi — przycisk „wyjdź z walki” na pasku górnym (W-84). */
-export function paintExitIcon(
-  graphics: Phaser.GameObjects.Graphics,
-  width: number,
-  height: number,
-): void {
-  const size = Math.min(width, height);
-  const line = Math.max(2, Math.round(size * 0.07));
-  const doorW = size * 0.42;
-  const doorH = size * 0.64;
-
-  // Rama drzwi.
-  graphics.lineStyle(line, ICON_COLOR, 1);
-  graphics.strokeRect(-doorW / 2, -doorH / 2, doorW, doorH);
-
-  // Wypełnienie skrzydła drzwi (lekko przygaszone, żeby rama była wyraźna).
-  graphics.fillStyle(ICON_COLOR, 0.3);
-  graphics.fillRect(
-    -doorW / 2 + line,
-    -doorH / 2 + line,
-    doorW - line * 2,
-    doorH - line * 2,
-  );
-
-  // Klamka po prawej stronie drzwi.
-  graphics.fillStyle(ICON_COLOR, 1);
-  graphics.fillCircle(doorW / 2 - line * 2.2, 0, Math.max(1.5, size * 0.05));
 }
 
 /** Zębatka — przycisk „Ustawienia” na ekranie startowym (W-80). */

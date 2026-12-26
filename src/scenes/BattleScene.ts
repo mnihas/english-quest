@@ -107,9 +107,11 @@ import { waitForWordPairReveal } from '../ui/wordPairReveal';
 import { eatMeal } from '../systems/harbourSave';
 import { spawnFloatingText } from '../ui/floatingText';
 import { HintBubble } from '../ui/hintBubble';
-import { paintExitIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
+import { paintArrowIcon, paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
 import { paintShield, paintSkull, paintSword } from '../ui/cardIcons';
+import { placeButton } from '../ui/panelParts';
 import { PixelButton } from '../ui/pixelButton';
+import { readSafeAreaInsets } from '../ui/safeArea';
 import { PileView } from '../ui/pileView';
 import { playSfx } from '../ui/sfxPlayer';
 import { EnemyVoicePlayer } from '../ui/enemyVoicePlayer';
@@ -522,7 +524,7 @@ export class BattleScene extends Phaser.Scene {
 
     // Wyjście z walki do ekranu głównego po potwierdzeniu (W-84).
     this.exitButton = new PixelButton(this, {
-      icon: paintExitIcon,
+      icon: paintArrowIcon(-1),
       onClick: () => this.exitConfirm.open(),
     });
     this.exitButton.root.setDepth(1100);
@@ -1697,7 +1699,7 @@ export class BattleScene extends Phaser.Scene {
     const handCount = this.mode === 'reward'
       ? Math.max(1, Math.min(3, this.rewardCards.length))
       : this.deck.hand.length;
-    const l = layoutBattle(width, handCount);
+    const l = layoutBattle(width, handCount, readSafeAreaInsets());
 
     // --- Tło areny pod wszystkimi obiektami sceny (W-114) ---
     this.backdrop.layout(
@@ -1718,27 +1720,11 @@ export class BattleScene extends Phaser.Scene {
     );
     this.visitor?.setPosition((visitorLeft + visitorRight) / 2, VISITOR_WALL_Y);
 
-    // --- Górny pasek y 0–50: serca, tarcza, combo | Talia, dźwięk (44×44) ---
-    this.muteButton.setRect(
-      rectCenterX(l.muteButton),
-      rectCenterY(l.muteButton),
-      CONTROL_SIZE,
-      CONTROL_SIZE,
-    );
-    this.deckButton.setRect(
-      rectCenterX(l.deckButton),
-      rectCenterY(l.deckButton),
-      CONTROL_SIZE,
-      CONTROL_SIZE,
-      MIN_BODY_SIZE,
-    );
+    // --- Górny pasek: wyjście, serca, tarcza, combo | Talia, dźwięk (W-190) ---
+    placeButton(this.exitButton, l.exitButton);
+    placeButton(this.deckButton, l.deckButton);
+    placeButton(this.muteButton, l.muteButton);
     this.deckButton.setEnabled(this.mode === 'hand');
-    this.exitButton.setRect(
-      rectCenterX(l.exitButton),
-      rectCenterY(l.exitButton),
-      CONTROL_SIZE,
-      CONTROL_SIZE,
-    );
     this.status.setRect(l.status.x, rectCenterY(l.status), l.status.width, CONTROL_SIZE);
     this.status.setEnemiesLeftPlace(rectCenterX(l.enemiesLeft), rectCenterY(l.enemiesLeft));
 
@@ -1803,15 +1789,7 @@ export class BattleScene extends Phaser.Scene {
     this.discardPoint = { x: rectCenterX(l.discardPile), y: rectCenterY(l.discardPile) };
 
     // --- Przycisk „Koniec tury” nad stosem odrzuconych (prawy dół) ---
-    const endTurnWidth = 120;
-    const endTurnHeight = 56;
-    this.endTurnButton.setRect(
-      width - 12 - endTurnWidth / 2,
-      l.discardPile.y - 8 - endTurnHeight / 2,
-      endTurnWidth,
-      endTurnHeight,
-      MIN_BODY_SIZE,
-    );
+    placeButton(this.endTurnButton, l.endTurnButton);
 
     // --- Ikona zapowiedzi akcji wroga na lewo od nazwy wroga ---
     this.intentX = l.enemyName.x - 8 - 30;

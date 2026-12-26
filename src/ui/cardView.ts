@@ -274,7 +274,7 @@ export class CardView {
     const nameLineH = Math.round(NAME_FONT * 1.18);
     this.nameText
       .setFontSize(NAME_FONT)
-      .setWordWrapWidth(innerW - 4);
+      .setWordWrapWidth(innerW - 4, true);
     const nameLines = Math.min(2, Math.max(1, this.nameText.getWrappedText().length));
     const barPad = Math.max(2, Math.round(pad * 0.5));
     const barHeight = barPad * 2 + nameLines * nameLineH;

@@ -159,6 +159,7 @@ Kiedy chcesz zrozumieć **wygląd albo animację**, czytaj `scenes/` i `ui/`.
 | `questions.ts` | Pytania PL→EN, EN→PL i „uzupełnij zdanie” z 4 odpowiedziami. |
 | `difficulty.ts` | Które słówko wylosować: opanowane rzadziej, pomylone częściej (powtórki). |
 | `table.ts` | Karty zagrane w tej turze (miniatury na stole). |
+| `tableLayout.ts` | Miejsca zagranych kart na stole. |
 | `answers.ts` | Zapis odpowiedzi gracza dla wszystkich pięciu gier: stopnie słówek i dzień w „Postępach” (`recordAnswers`). |
 | `summary.ts` | Podsumowanie jednej walki (obrażenia, najlepsza seria) dla ekranu nagrody. |
 | `enemies.ts` | Sprawdza poprawność `enemies.json` przy starcie (`parseEnemies`), losuje okrzyki. |
