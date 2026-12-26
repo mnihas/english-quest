@@ -110,6 +110,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-23
 
+- **Reset postępu w okienku „Ustawienia”, ustawienia zostają** (W-112). *Powód:* prośba
+  Michała, żeby dało się zacząć wszystko od początku; język i dźwięk to wybór rodzica, nie
+  postęp, więc nie znikają. Osobne okienko potwierdzenia, bo tego nie da się cofnąć.
 - **Walka na arenie z widownią zamiast ciemnego tła** (W-114). *Powód:* Michał: poprawiamy grafikę;
   środek areny ma pasować do mapy i kopalni. Napisy zostają na ciemnych tabliczkach, żeby były czytelne.
 - **Warsztat przy kopalni przed kuźnią** (W-111): za rudę kupuje się lepszy kilof, lampę i podporę.

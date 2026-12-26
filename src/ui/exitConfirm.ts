@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { layoutChoiceButtons, centerX as rectCenterX, centerY as rectCenterY } from '../systems/layout';
 import { text } from '../systems/texts';
 import { ModalPanel } from './modalPanel';
-import { PixelButton } from './pixelButton';
+import { PixelButton, type ButtonTone } from './pixelButton';
 import { crispText } from './textResolution';
 import {
   TEXT_COLORS,
@@ -31,6 +31,8 @@ export interface ExitConfirmOptions {
   texts?: ExitConfirmTexts;
   /** Czy można otworzyć okienko (tylko w turze gracza, bez animacji i „Talii”). */
   canOpen: () => boolean;
+  /** Kolor przycisku „Wyjdź”, np. czerwony przy kasowaniu postępu (W-112). */
+  leaveTone?: ButtonTone;
   /** Wołane tuż przed pokazaniem okienka, np. żeby schować podpowiedzi. */
   onBeforeOpen?: () => void;
   /** „Wyjdź” — scena kończy walkę i wraca na ekran startowy. */
@@ -49,6 +51,7 @@ export class ExitConfirm {
   private readonly onBeforeOpen?: () => void;
   private readonly onLeave: () => void;
   private readonly onClose: () => void;
+  private readonly texts: ExitConfirmTexts;
 
   private readonly modal: ModalPanel;
   private readonly title: Phaser.GameObjects.Text;
@@ -61,6 +64,7 @@ export class ExitConfirm {
   constructor(scene: Phaser.Scene, options: ExitConfirmOptions) {
     this.scene = scene;
     const texts = options.texts ?? BATTLE_TEXTS;
+    this.texts = texts;
     this.canOpen = options.canOpen;
     this.onBeforeOpen = options.onBeforeOpen;
     this.onLeave = options.onLeave;
@@ -95,6 +99,7 @@ export class ExitConfirm {
       label: text(texts.leave),
       onClick: () => this.onLeave(),
     });
+    if (options.leaveTone !== undefined) this.leaveButton.setTone(options.leaveTone);
     this.leaveButton.root.setDepth(1603);
     this.leaveButton.setVisible(false);
   }
@@ -108,6 +113,11 @@ export class ExitConfirm {
     if (this.openState || !this.canOpen()) return;
     this.onBeforeOpen?.();
     this.openState = true;
+    // Napisy na nowo: język gry mógł się zmienić, odkąd okienko powstało (W-93).
+    this.title.setText(text(this.texts.title));
+    this.body.setText(text(this.texts.body));
+    this.stayButton.setLabel(text(this.texts.stay));
+    this.leaveButton.setLabel(text(this.texts.leave));
     this.modal.show();
     this.title.setVisible(true);
     this.body.setVisible(true);

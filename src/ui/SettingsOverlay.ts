@@ -29,6 +29,8 @@ import {
 } from '../systems/settings';
 import { layoutSettingsWindow, splitStepper, type SettingsRowLayout } from '../systems/settingsLayout';
 import type { Rect } from '../systems/layout';
+import { resetProgress } from '../systems/save';
+import { ExitConfirm } from './exitConfirm';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
 
@@ -52,8 +54,8 @@ interface ToggleRow {
  * Okienko „Ustawienia” (W-80, W-93) otwierane zębatką na ekranie startowym.
  *
  * Wygląd jak okienko odpowiedzi (UI.md 3.2): przyciemnione tło, panel
- * z żółtą ramką, siedem wierszy i „Gotowe” na dole. Pierwszy wiersz to język
- * całej gry (W-92, W-93); kolejne to dźwięk, muzyka, dymki i języki wrogów oraz kart.
+ * z żółtą ramką, siedem wierszy, a na dole „Zacznij od nowa” (W-112) i „Gotowe”.
+ * Pierwszy wiersz to język całej gry (W-92, W-93); kolejne to dźwięk, muzyka, dymki i języki wrogów oraz kart.
  * Każda zmiana działa od razu i od razu zapisuje się w `localStorage`.
  */
 export class SettingsOverlay {
@@ -63,12 +65,21 @@ export class SettingsOverlay {
   private readonly title: Phaser.GameObjects.Text;
   private readonly rows: ToggleRow[];
   private readonly doneButton: PixelButton;
+  /** „Zacznij od nowa” i jego okienko potwierdzenia (W-112). */
+  private readonly resetButton: PixelButton;
+  private readonly resetConfirm: ExitConfirm;
+  private readonly onReset?: () => void;
 
   private open = false;
 
-  constructor(scene: Phaser.Scene, onChange?: () => void) {
+  /**
+   * `onReset` dostaje scena: woła się po skasowaniu postępu, żeby gra zaczęła
+   * od nowa z czystym zapisem (W-112).
+   */
+  constructor(scene: Phaser.Scene, onChange?: () => void, onReset?: () => void) {
     this.scene = scene;
     this.onChange = onChange;
+    this.onReset = onReset;
 
     // Tło przechwytuje każde dotknięcie, więc tapnięcie poza okienkiem
     // nie startuje gry (W-80).
@@ -135,6 +146,31 @@ export class SettingsOverlay {
     this.doneButton.root.setDepth(1503);
     this.doneButton.setVisible(false);
 
+    this.resetButton = new PixelButton(scene, {
+      label: text('settings.reset'),
+      onClick: () => this.resetConfirm.open(),
+    });
+    this.resetButton.setTone('wrong');
+    this.resetButton.root.setDepth(1503);
+    this.resetButton.setVisible(false);
+    this.resetConfirm = new ExitConfirm(scene, {
+      texts: {
+        title: 'settings.resetTitle',
+        body: 'settings.resetBody',
+        stay: 'settings.resetCancel',
+        leave: 'settings.resetConfirm',
+      },
+      leaveTone: 'wrong',
+      canOpen: () => this.open,
+      onLeave: () => {
+        resetProgress();
+        this.resetConfirm.close();
+        this.hide();
+        this.onReset?.();
+      },
+      onClose: () => undefined,
+    });
+
     this.refreshTexts();
     this.refreshLabels();
   }
@@ -152,6 +188,7 @@ export class SettingsOverlay {
       this.setRowButtonsVisible(row, true);
     }
     this.doneButton.setVisible(true);
+    this.resetButton.setVisible(true);
     this.refreshTexts();
     this.refreshLabels();
     this.layout();
@@ -167,6 +204,7 @@ export class SettingsOverlay {
       this.setRowButtonsVisible(row, false);
     }
     this.doneButton.setVisible(false);
+    this.resetButton.setVisible(false);
   }
 
   layout(): void {
@@ -199,6 +237,10 @@ export class SettingsOverlay {
       layout.done.height,
       24,
     );
+    this.placeButton(this.resetButton, layout.reset);
+    if (this.resetConfirm.isOpen()) {
+      this.resetConfirm.layout(Math.round(width / 2), width, height);
+    }
   }
 
   private layoutRow(row: ToggleRow, r: SettingsRowLayout): void {
@@ -279,6 +321,7 @@ export class SettingsOverlay {
       row.label.setText(text(row.key));
     }
     this.doneButton.setLabel(text('settings.done'));
+    this.resetButton.setLabel(text('settings.reset'));
   }
 
   private refreshLabels(): void {

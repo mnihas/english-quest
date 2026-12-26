@@ -178,7 +178,8 @@ Głośność muzyki („-”, liczba 0–10, „+”; W-154), Dymki wrogów wł.
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
 Napisy okienka zmieniają się od razu po zmianie języka gry. Wiersze mają 44 px
 i odstęp 4 px, żeby 7 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
-na dole „Gotowe”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
+na dole „Gotowe”, a obok niego czerwony „Zacznij od nowa” z okienkiem potwierdzenia
+„Anuluj” / „Usuń postęp” (W-112). Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 
 ### 5.1 Kopalnia i ekran wyboru (W-94–W-97)
@@ -638,3 +639,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-26 | Czekuś w windzie kopalni i śpiący na polu gry | dwa kolejne żarty (W-179, W-180) |
 | 2026-12-26 | Wróg ucieka przed Czekusiem na arenie, karta z Czekusiem w kuźni | ostatnie dwa żarty z listy (W-181, W-182) |
 | 2026-12-26 | Lampa kryształowa i słoneczna, pięć kwadracików na karcie lampy | dwa nowe poziomy lampy (W-178) |
+| 2026-12-26 | „Zacznij od nowa” (czerwony) obok „Gotowe” na dole okienka „Ustawienia”, okienko potwierdzenia „Anuluj” / „Usuń postęp” | reset postępu (W-112) |

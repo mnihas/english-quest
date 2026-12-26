@@ -677,6 +677,26 @@
       "pl": "Wył.",
       "en": "Off"
     },
+    "settings.reset": {
+      "pl": "Zacznij od nowa",
+      "en": "Start over"
+    },
+    "settings.resetTitle": {
+      "pl": "Usunąć cały postęp?",
+      "en": "Delete all progress?"
+    },
+    "settings.resetBody": {
+      "pl": "Znikną rekordy, słówka, monety i postęp gier. Ustawienia zostaną. Nie da się tego cofnąć.",
+      "en": "Records, words, coins and game progress will be gone. Settings stay. No undo."
+    },
+    "settings.resetCancel": {
+      "pl": "Anuluj",
+      "en": "Cancel"
+    },
+    "settings.resetConfirm": {
+      "pl": "Usuń postęp",
+      "en": "Delete"
+    },
     "settings.done": {
       "pl": "Gotowe",
       "en": "Done"

@@ -138,10 +138,16 @@ export class MenuScene extends Phaser.Scene {
       .setPadding(2)
       .setDepth(10);
 
-    this.settingsOverlay = new SettingsOverlay(this, () => {
-      this.refreshTexts();
-      updateMenuMusic(this);
-    });
+    this.settingsOverlay = new SettingsOverlay(
+      this,
+      () => {
+        this.refreshTexts();
+        updateMenuMusic(this);
+      },
+      // Po „Zacznij od nowa” (W-112) przeładowujemy stronę: każda scena i moduł
+      // startują od czystego zapisu, bez resztek starego stanu w pamięci.
+      () => window.location.reload(),
+    );
     this.startPrompt = new StartPrompt(this);
     this.chapterPicker = new ChapterPicker(this, () => this.refreshTexts());
     this.chapterButton = new PixelButton(this, { onClick: () => this.openChapterPicker() });

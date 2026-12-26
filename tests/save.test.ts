@@ -5,6 +5,7 @@ import {
   SAVE_VERSION,
   createEmptySave,
   loadSave,
+  resetProgress,
   updateRecords,
   writeSave,
 } from '../src/systems/save';
@@ -492,5 +493,32 @@ describe('updateRecords', () => {
 
     expect(update.newFastest).toBe(false);
     expect(update.records.fastestRunMs).toBeNull();
+  });
+});
+
+describe('„Zacznij od nowa” (W-112)', () => {
+  it('kasuje cały postęp, ale nie rusza ustawień', () => {
+    const storage = memoryStorage();
+    const played = createEmptySave();
+    played.records = { longestCombo: 9, fastestRunMs: 12_000 };
+    played.words = { apple: { ...emptyEntry } };
+    played.tutorialSeen = true;
+    played.mineTutorialSeen = true;
+    played.coins = 50;
+    played.keyBonuses = ['3:mine'];
+    played.days = { '2026-12-20': 4 };
+    writeSave(played, storage);
+    const settings = '{"version":1,"uiLang":"en"}';
+    storage.setItem('english-quest/settings', settings);
+
+    const fresh = resetProgress(storage);
+
+    expect(fresh).toEqual(createEmptySave());
+    expect(loadSave(storage)).toEqual(createEmptySave());
+    expect(storage.data.get('english-quest/settings')).toBe(settings);
+  });
+
+  it('bez magazynu nie wywala gry', () => {
+    expect(resetProgress(null)).toEqual(createEmptySave());
   });
 });

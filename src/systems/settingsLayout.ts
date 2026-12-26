@@ -28,6 +28,8 @@ export interface SettingsWindowLayout {
   title: Rect;
   rows: SettingsRowLayout[];
   done: Rect;
+  /** „Zacznij od nowa” obok „Gotowe” (W-112). */
+  reset: Rect;
   /** Miejsce na stopkę z wersją (tekst ma origin 0.5/1) — okienko nie może w nią wejść. */
   versionReserve: Rect;
 }
@@ -98,13 +100,13 @@ export function layoutSettingsWindow(
     rowTop += ROW_HEIGHT + ROW_GAP;
   }
 
-  const doneWidth = Math.min(220, innerWidth);
-  const done = rect(
-    Math.round(innerLeft + (innerWidth - doneWidth) / 2),
-    panelTop + panelHeight - PAD - doneHeight,
-    doneWidth,
-    doneHeight,
-  );
+  // Dół okienka: „Zacznij od nowa” po lewej, „Gotowe” po prawej (W-112).
+  const bottomGap = 16;
+  const buttonWidth = Math.min(240, Math.floor((innerWidth - bottomGap) / 2));
+  const buttonsLeft = Math.round(innerLeft + (innerWidth - buttonWidth * 2 - bottomGap) / 2);
+  const buttonsTop = panelTop + panelHeight - PAD - doneHeight;
+  const reset = rect(buttonsLeft, buttonsTop, buttonWidth, doneHeight);
+  const done = rect(buttonsLeft + buttonWidth + bottomGap, buttonsTop, buttonWidth, doneHeight);
 
-  return { width: w, height: h, panel, title, rows, done, versionReserve };
+  return { width: w, height: h, panel, title, rows, done, reset, versionReserve };
 }
