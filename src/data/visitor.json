@@ -3,7 +3,7 @@
   "oneIn": 2,
   "peekOneIn": { "mine": 3, "forge": 2, "bazaar": 3, "school": 2 },
   "danceOneIn": 3,
-  "jokeOneIn": { "hook": 12, "queue": 3, "lift": 4, "nap": 5 },
+  "jokeOneIn": { "hook": 12, "queue": 3, "lift": 4, "nap": 5, "scare": 10, "card": 6 },
   "giftOre": 5,
   "prizes": [
     { "meetings": 3, "hat": "blue", "ore": 20, "coins": 0 },
@@ -70,6 +70,16 @@
       { "en": "Five more minutes, please!", "pl": "Jeszcze pięć minut, proszę!" },
       { "en": "Is this your game? Nice pillow!", "pl": "To twoja gra? Wygodna poduszka!" },
       { "en": "OK, OK! I'm going. Slowly.", "pl": "Dobrze, dobrze! Już idę. Powoli." }
+    ],
+    "scare": [
+      { "en": "I only said hello!", "pl": "Ja tylko powiedziałem cześć!" },
+      { "en": "Where is he going? I can wait.", "pl": "Dokąd on idzie? Ja poczekam." },
+      { "en": "Is it my big nose?", "pl": "Czy to przez mój duży nos?" }
+    ],
+    "card": [
+      { "en": "I'm a card now! What do I do?", "pl": "Jestem kartą! Co mam robić?" },
+      { "en": "Don't play me. I'm waiting!", "pl": "Nie zagrywaj mnie. Ja czekam!" },
+      { "en": "It was warm in there!", "pl": "Ciepło tam było!" }
     ]
   }
 }

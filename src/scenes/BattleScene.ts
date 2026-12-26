@@ -10,6 +10,7 @@ import {
   createBattle,
   currentEnemy,
   enemiesRemaining,
+  enemyFlees,
   isCriticAnswer,
   playCard,
 } from '../systems/battle';
@@ -94,6 +95,7 @@ import { HitEffectPlayer } from '../ui/hitEffects';
 import { BattleTutorial } from '../ui/battleTutorial';
 import { VISITOR_SIZE, Visitor } from '../ui/visitor';
 import { VisitorDance } from '../ui/visitorDance';
+import { VisitorScare } from '../ui/visitorScare';
 import { ArenaBackdrop } from '../ui/arenaBackdrop';
 import { BattleAnimations } from '../ui/battleAnimations';
 import type { HandSlot } from '../ui/battleAnimations';
@@ -123,6 +125,7 @@ import {
   layoutBattle,
   layoutChoiceButtons,
 } from '../systems/layout';
+import { visitorHat } from '../systems/visitor';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
   MIN_BODY_SIZE,
@@ -152,7 +155,7 @@ const TILE_SIZE = 16;
 const TAUNT_AFTER_HURT_MS = 360;
 
 /** Co teraz robi ekran: pokazuje rękę, czeka na odpowiedź, daje nagrodę albo kończy runę. */
-type BattleMode = 'hand' | 'answer' | 'enemy' | 'reward' | 'end';
+type BattleMode = 'hand' | 'answer' | 'enemy' | 'scare' | 'reward' | 'end';
 
 /**
  * Walka w układzie poziomym: górny pasek (serca, tarcza, combo, wyciszenie),
@@ -259,6 +262,9 @@ export class BattleScene extends Phaser.Scene {
   private backdrop!: ArenaBackdrop;
   private visitor: Visitor | null = null;
   private dance!: VisitorDance;
+  private scare!: VisitorScare;
+  /** Czekuś straszy wroga najwyżej raz na rundę (W-181). */
+  private scared = false;
   private cardTip!: HintBubble;
   private cardTipTimer: Phaser.Time.TimerEvent | null = null;
 
@@ -333,6 +339,8 @@ export class BattleScene extends Phaser.Scene {
         writeSave(save);
       },
     });
+    this.scare = new VisitorScare(this);
+    this.scared = false;
     this.visitor = Visitor.maybe(this, {
       place: 'arena',
       depth: -8.5,
@@ -1482,8 +1490,8 @@ export class BattleScene extends Phaser.Scene {
     this.voice.finishTaunt();
   }
 
-  /** Ekran nagrody: trzy duże karty do wyboru po pokonaniu wroga. */
-  private showReward(): void {
+  /** Ekran nagrody: trzy duże karty do wyboru po pokonaniu albo ucieczce wroga. */
+  private showReward(fled = false): void {
     this.mode = 'reward';
     this.answering = false;
     this.question = null;
@@ -1510,15 +1518,19 @@ export class BattleScene extends Phaser.Scene {
 
     const summary = this.pendingSummary ?? this.battle.summary;
     this.questionText
-      .setText(text('battle.won'))
+      .setText(text(fled ? 'visitor.scared' : 'battle.won'))
       .setColor(FEEDBACK_GOOD)
       .setVisible(true);
     this.feedback
       .setOrigin(0.5, 0)
       .setText(
         [
-          text('battle.summaryDamage', { n: summary.damageDealt }),
-          text('battle.summaryCombo', { n: summary.bestCombo }),
+          ...(fled
+            ? [text('visitor.scaredNote')]
+            : [
+                text('battle.summaryDamage', { n: summary.damageDealt }),
+                text('battle.summaryCombo', { n: summary.bestCombo }),
+              ]),
           text('battle.rewardHint'),
         ].join('\n'),
       )
@@ -1548,7 +1560,33 @@ export class BattleScene extends Phaser.Scene {
     this.hideCardTip();
     this.feedback.setVisible(false);
     playSfx(this, 'correct');
-    this.startTurn();
+    if (!this.scared && enemiesRemaining(this.battle) > 1 && this.scare.isTime()) this.scareEnemy();
+    else this.startTurn();
+  }
+
+  /** Czekuś wchodzi na środek, a wróg ucieka: wygrana bez walki (W-181). */
+  private scareEnemy(): void {
+    this.scared = true;
+    this.mode = 'scare';
+    this.questionText.setVisible(false);
+    this.showEnemy();
+    this.hideIntent();
+    this.layout();
+    const { hero, table } = layoutBattle(this.scale.width, 0);
+    this.scare.play({
+      hat: visitorHat(this.save.visitor),
+      enemy: this.enemy,
+      x: rectCenterX(table),
+      groundY: bottom(hero),
+      onRun: () => {
+        this.enemyName.setVisible(false);
+        this.healthBar.setVisible(false);
+      },
+      onDone: () => {
+        this.battle = enemyFlees(this.battle);
+        this.showReward(true);
+      },
+    });
   }
 
   /** Koniec runy: chowamy karty, pokazujemy podsumowanie, rekordy i „Jeszcze raz”. */
@@ -1662,13 +1700,21 @@ export class BattleScene extends Phaser.Scene {
     const l = layoutBattle(width, handCount);
 
     // --- Tło areny pod wszystkimi obiektami sceny (W-114) ---
-    this.backdrop.layout(l, height, this.mode === 'reward' || this.mode === 'end');
+    this.backdrop.layout(
+      l,
+      height,
+      this.mode === 'reward' || this.mode === 'end',
+      this.mode === 'scare',
+    );
 
     // --- Czekuś na widowni, między bohaterem a stołem (W-167) ---
     const visitorLeft = l.hero.x + l.hero.width;
     const visitorRight = l.table.x - 8;
     this.visitor?.setVisible(
-      this.mode !== 'reward' && this.mode !== 'end' && visitorRight - visitorLeft >= VISITOR_SIZE,
+      this.mode !== 'scare' &&
+        this.mode !== 'reward' &&
+        this.mode !== 'end' &&
+        visitorRight - visitorLeft >= VISITOR_SIZE,
     );
     this.visitor?.setPosition((visitorLeft + visitorRight) / 2, VISITOR_WALL_Y);
 

@@ -160,6 +160,23 @@ export function hasAllyBonus(battle: BattleState, card: { faction: FactionId }):
   return battle.playedFactions.includes(card.faction);
 }
 
+/**
+ * Bieżący wróg ucieka bez walki (W-181), więc czeka już następny. Ostatni wróg
+ * nie ucieka: finał gracz zawsze rozgrywa sam.
+ */
+export function enemyFlees(battle: BattleState): BattleState {
+  const next = battle.enemies[battle.enemyIndex + 1];
+  if (battle.status !== 'ongoing' || next === undefined) return battle;
+  return {
+    ...battle,
+    enemyIndex: battle.enemyIndex + 1,
+    enemyHp: next.hp,
+    enemyShield: 0,
+    enemyActionIndex: 0,
+    summary: EMPTY_BATTLE_SUMMARY,
+  };
+}
+
 /** Zeruje frakcje zagrane w poprzedniej turze — wołane przy dobraniu ręki. */
 export function beginTurn(battle: BattleState): BattleState {
   if (battle.playedFactions.length === 0) return battle;

@@ -32,6 +32,7 @@ Zasady:
 | K-22 | 2026-12-25 | W-167, W-168 (Czekuś) | 5 rudy dziennie i progi nagród (3, 7, 12, 20 spotkań) są z wyliczenia, a nie z gry z graczem. Częstość pojawiania się jest już potwierdzona (2026-12-26). | Sprawdzić w grze; zmienić same liczby w `src/data/visitor.json`. |
 | K-25 | 2026-12-26 | W-178 (lampa 4 i 5) | Ceny 1500 i 3000 rudy są z wyliczenia, a nie z gry z graczem: ze złotym kilofem wyprawa z poziomu 1 do 20 daje ok. 620 rudy. | Sprawdzić w grze; zmienić `workshop.lamp.prices` w `src/data/mine.json`. |
 | K-26 | 2026-12-26 | W-179, W-180 (winda i drzemka) | Częstość (co czwarty zjazd, co piąte wejście na mapę) jest z wyliczenia, a nie z gry z graczem. | Sprawdzić w grze; zmienić `jokeOneIn` w `src/data/visitor.json`. |
+| K-27 | 2026-12-26 | W-181, W-182 (ucieczka wroga i karta) | Częstość (co dziesiąty wróg, co szóste udane kucie) jest z wyliczenia, a nie z gry z graczem. Ucieczka zabiera też jedną walkę, czyli kilka słówek. | Sprawdzić w grze; zmienić `jokeOneIn` w `src/data/visitor.json`. |
 
 ## Zamknięte
 

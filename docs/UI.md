@@ -570,12 +570,14 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Ekran:** układ osiągnięć (5.9, `layoutAchievements`) z 3 wierszami po 7 pól: czapki `#ff7a55`, pamiątki `#8ef0b0`, tańce `#ff9ec4`. Obrazki: czapka 26×26 ×3, pamiątka 16×16 ×4, taniec 38×30 ×2. Zdobyte ze złotą ramką, niezdobyte jako kształt `#453d6b`, wybrane z białą ramką.
 - **Taniec:** `ui/visitorDance.ts`, nad podsumowaniem i komunikatem o osiągnięciu, tło `#0d0b16` 94%. Czekuś ×7 stoi na 72% wysokości, podłoga 8×2 pola 64×26, nutki po bokach. Najpierw 0,7 s na fanfarę wygranej, potem 16 kroków po 250 ms. Dotknięcie działa po 350 ms.
 
-### 5.15 Żarty Czekusia (W-176, W-177, W-179, W-180)
+### 5.15 Żarty Czekusia (W-176, W-177, W-179–W-182)
 
 - **Haczyk:** ekran `hooked` w `HarbourScene`, widok `drawHooked`: Czekuś ×6 na żyłce w (470, 300), kołysze się o 8 px i 6°, dymek 330×92 po prawej, tabliczka „To nie jest ryba!” 500×90 u góry, „Dalej” 220×60 działa po 700 ms.
 - **Kolejka:** ekran `guest` w `BazaarScene`, widok `drawGuest`: Czekuś ×5 w miejscu klienta, jeden żółty przycisk 390×84: „Can I help you?”, a po odpowiedzi „Goodbye!”.
 - **Winda:** `ui/visitorLift.ts`, cały ekran `#0d0b16`. Drewniana kabina 380×320 pośrodku, belki szybu uciekają w górę, bohater ×6 po lewej, Czekuś ×6 ze wzrokiem w górę po prawej, dymek nad nim po 0,9 s. Dotknięcie działa po 400 ms.
 - **Drzemka:** `ui/visitorNap.ts`, Czekuś ×4 na boku, z zamkniętymi oczami, na przycisku „Graj”, obok gasnące „Chrr...”. Dotknąć można całego pola. Obudzony stoi nad tabliczką z dymkiem, potem odsuwa się w lewo i znika.
+- **Ucieczka wroga:** `ui/visitorScare.ts`, tryb `scare` w `BattleScene`. Bez tablicy na środku i bez kart; Czekuś ×4 podskakując idzie z lewej na środek (1,3 s), po 0,6 s wróg drży i ucieka w prawo, potem dymek. Dotknięcie działa po 400 ms.
+- **Karta w kuźni:** ekran `joke` w `ForgeScene`, widok `ui/forgeJokeView.ts`: panel jak przy wyniku kucia, karta 220×290 z Czekusiem ×6, dymek po prawej, żółty przycisk 340×68 „Oddaj moją kartę!”.
 
 ## 6. Dziennik drobnych zmian UI
 
@@ -625,4 +627,5 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-25 | Lekcje gramatyki czekają na „Dalej” w każdej scence i po dobrej odpowiedzi | samoczynna zmiana ekranów była za szybka (W-156) |
 | 2026-12-26 | Przycisk „Czekuś 3/14” w „Postępach” i ekran zdobyczy, taniec na podsumowaniu gry | lista rzeczy do zebrania i niespodzianka po udanej grze (W-174, W-175) |
 | 2026-12-26 | Czekuś w windzie kopalni i śpiący na polu gry | dwa kolejne żarty (W-179, W-180) |
+| 2026-12-26 | Wróg ucieka przed Czekusiem na arenie, karta z Czekusiem w kuźni | ostatnie dwa żarty z listy (W-181, W-182) |
 | 2026-12-26 | Lampa kryształowa i słoneczna, pięć kwadracików na karcie lampy | dwa nowe poziomy lampy (W-178) |
