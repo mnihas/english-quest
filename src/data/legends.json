@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "wordsPercent": 70,
+  "parts": [
+    { "listen": "shallow", "reel": "shallow" },
+    { "listen": "shallow", "reel": "bay" },
+    { "listen": "deep", "reel": "deep" }
+  ],
+  "farewell": { "en": "Bye-bye! See you in the next place!", "pl": "Pa, pa! Do zobaczenia w następnym miejscu!" },
+  "farewellLast": { "en": "Wow! We've got all the big fish!", "pl": "O rany! Mamy wszystkie wielkie ryby!" },
+  "fish": [
+    { "id": "rainbow", "unit": 0, "pl": "Tęczowy rybopies", "en": "rainbow dogfish" },
+    { "id": "pencil", "unit": 1, "pl": "Ryba ołówek", "en": "pencil fish" },
+    { "id": "globe", "unit": 2, "pl": "Ryba globus", "en": "globe fish" },
+    { "id": "sock", "unit": 3, "pl": "Węgorz w skarpetce", "en": "sock eel" },
+    { "id": "knight", "unit": 4, "pl": "Ryba rycerz", "en": "knight fish" },
+    { "id": "super", "unit": 5, "pl": "Superryba", "en": "superfish" },
+    { "id": "pizza", "unit": 6, "pl": "Ryba pizza", "en": "pizza fish" },
+    { "id": "sleepy", "unit": 7, "pl": "Ryba śpioch", "en": "sleepy fish" },
+    { "id": "pirate", "unit": 8, "pl": "Ryba pirat", "en": "pirate fish" }
+  ]
+}

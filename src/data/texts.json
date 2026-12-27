@@ -2305,6 +2305,62 @@
       "pl": "Monety:",
       "en": "Coins:"
     },
+    "harbour.legend.growing": {
+      "pl": "W głębi pływa wielki cień…",
+      "en": "A big shadow swims in the deep…"
+    },
+    "harbour.legend.missing": {
+      "pl": "Weźmie, gdy zrobisz: lekcje {l} z {lessons}, słówka {w} z {words}",
+      "en": "It bites after: lessons {l} of {lessons}, words {w} of {words}"
+    },
+    "harbour.legend.ready": {
+      "pl": "Wielka ryba bierze!",
+      "en": "The big fish is biting!"
+    },
+    "harbour.legend.readyNote": {
+      "pl": "Czekuś ma już podbierak. Płyniecie?",
+      "en": "Mr Wait has got his net. Ready?"
+    },
+    "harbour.legend.hunt": {
+      "pl": "Wielki połów!",
+      "en": "Big catch!"
+    },
+    "harbour.legend.caughtNote": {
+      "pl": "Zakończony zestaw: {name}",
+      "en": "Finished set: {name}"
+    },
+    "harbour.legend.postcard": {
+      "pl": "Pocztówka",
+      "en": "Postcard"
+    },
+    "harbour.legend.tired": {
+      "pl": "Ryba słabnie! Część {n} z {all}",
+      "en": "The fish is tired! Part {n} of {all}"
+    },
+    "harbour.legend.escaped": {
+      "pl": "Uciekła, ale wróci. Spróbuj znowu!",
+      "en": "It got away, but it will be back!"
+    },
+    "harbour.legend.won": {
+      "pl": "Wielka ryba złowiona!",
+      "en": "You caught the big fish!"
+    },
+    "harbour.legend.greetings": {
+      "pl": "Pozdrowienia!",
+      "en": "Greetings!"
+    },
+    "harbour.legend.nextSet": {
+      "pl": "Dalej: {name}",
+      "en": "Next: {name}"
+    },
+    "harbour.legend.back": {
+      "pl": "Na pomost",
+      "en": "To the pier"
+    },
+    "menu.legendReady": {
+      "pl": "Wielka ryba\nbierze!",
+      "en": "The big fish\nis biting!"
+    },
     "harbour.exit.title": {
       "pl": "Skończyć wyprawę?",
       "en": "End the trip?"

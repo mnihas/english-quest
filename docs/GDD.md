@@ -225,7 +225,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
   (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
-  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar, monety i Szkoła (W-131, W-135, W-139, W-149, W-156).
+  z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar, monety, Szkoła i wielkie ryby (W-131, W-135, W-139, W-149, W-156, W-194).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
 - „Zacznij od nowa” w ustawieniach kasuje cały zapis postępu (po potwierdzeniu), ale nie
@@ -380,6 +380,11 @@ przystań z areną i kopalnią.
 jeszcze w albumie, trafia się 3 razy częściej. Na haczyku jest ta ryba,
 której cień gracz wybrał (W-152). Wszystkie liczby są w `src/data/harbour.json`.
 Ceny i trudność holu pochodzą z wyliczeń, do sprawdzenia w grze.
+
+**Wielka ryba zestawu (W-194, W-195):** każdy zestaw kończy połów jednej śmiesznej ryby, np. węgorza w skarpetce.
+Bierze, gdy gracz przerobi wszystkie lekcje zestawu i utrwali 70% jego słówek. Połów ma trzy części: słowo, słowo
+i zdanie ze słuchu, po każdej hol. Potem Czekuś tańczy, żegna się, daje pocztówkę i zaprasza do następnego zestawu.
+Ryby i próg są w `src/data/legends.json`.
 
 ### 8.8 Bazar (W-100, W-145–W-150, W-159)
 

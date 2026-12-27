@@ -245,6 +245,13 @@ Zrobił Claude na prośbę Michała (2026-12-27).
 - [x] 2.114 Licznik gry na urządzeniu: `playLog.ts`, `gameScenes.ts`, `playClock.ts`, sceny gier, `MenuScene.ts`. → W-192, W-71
 - [x] 2.115 Okienko „Statystyki gry” z „Kopiuj”: `playReport.ts`, `playStatsLayout.ts`, `playStatsPanel.ts`, `SettingsOverlay.ts`. → W-193
 
+## Wielka ryba zestawu
+
+Zrobił Claude na prośbę Michała (2026-12-27).
+
+- [x] 2.116 Wielka ryba: `legends.json`, `legends.ts`, `legendArt.ts`, zapis, pas na pomoście, napis na mapie. → W-194
+- [x] 2.117 Wielki połów, pożegnanie i pocztówka: `harbourLegendViews.ts`, `HarbourScene.ts`. → W-195
+
 ## Zacznij od nowa
 
 Zrobił Claude na prośbę Michała (2026-12-26).

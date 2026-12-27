@@ -23,6 +23,8 @@ import type { ForgeSave } from './forgeAlbum';
 import { BAZAAR_DATA, FORGE_DATA, HARBOUR_DATA, MINE_DATA } from './gameData';
 import { createEmptyHarbourSave, sanitizeHarbourSave } from './harbourSave';
 import type { HarbourSave } from './harbourSave';
+import { createEmptyLegendsSave, sanitizeLegendsSave } from './legends';
+import type { LegendsSave } from './legends';
 import { createEmptySchoolSave, sanitizeSchoolSave } from './school';
 import type { SchoolSave } from './school';
 import { trimDays } from './stats';
@@ -86,6 +88,8 @@ export interface SaveData {
   achievements: AchievementsSave;
   /** Ostatni prezent od Czekusia (W-167). */
   visitor: VisitorSave;
+  /** Wielkie ryby, które już biorą, i zakończone zestawy (W-194). */
+  legends: LegendsSave;
 }
 
 /** Minimum, które musi umieć magazyn (localStorage albo atrapa w testach). */
@@ -115,6 +119,7 @@ export function createEmptySave(): SaveData {
     days: {},
     achievements: createEmptyAchievements(),
     visitor: createEmptyVisitorSave(),
+    legends: createEmptyLegendsSave(),
   };
 }
 
@@ -313,6 +318,7 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
     days: sanitizeDays(value.days),
     achievements: sanitizeAchievements(value.achievements),
     visitor: sanitizeVisitorSave(value.visitor),
+    legends: sanitizeLegendsSave(value.legends),
   };
 }
 

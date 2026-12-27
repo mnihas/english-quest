@@ -213,7 +213,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 - Licznik gry (W-192): czas liczy `ui/playClock.ts`, a scena nowej gry woła tylko `playLog.started()` i `playLog.ended()` z `systems/playLog.ts`; nazwę sceny dopisz w `systems/gameScenes.ts`.
 - `ForgeScene.ts`: kuźnia zdań (W-101); zasady w `systems/forge*.ts`, widoki w `ui/forge*.ts`, które rysuje pomocnik `ui/sketch.ts`.
 - `BazaarScene.ts`: bazar (W-100); zasady w `systems/bazaar*.ts`, widoki w `ui/bazaar*.ts`, liczby, towary i klienci w `data/bazaar.json`.
-- `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`.
+- `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`. Wielkie ryby zestawów (W-194): `systems/legends.ts`, `ui/harbourLegendViews.ts`, `data/legends.json`.
 - `AchievementsScene.ts`: osiągnięcia (W-136); lista w `data/achievements.json`, zasady w `systems/achievements.ts`, komunikat po grze w `ui/achievementBanner.ts`.
 - `TrophiesScene.ts`: zdobycze Czekusia (W-174); lista w `systems/visitorTrophies.ts`, a taniec po udanej grze w `ui/visitorDance.ts` (W-175).
 - `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań); pilnuje kolejności: pytanie, odpowiedź, wymowa, następne pytanie albo podsumowanie. Zasady w `systems/mine.ts`, lampa w `systems/mineLamp.ts`, a skały, rysy, pasek lampy i okienka w `ui/mine*.ts`.

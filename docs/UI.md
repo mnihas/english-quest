@@ -526,6 +526,11 @@ Scena `Harbour`, układ w `src/systems/harbourLayout.ts`, widoki w `src/ui/harbo
 - **Hol:** pionowy tor z zielonym polem i rybą, obok pasek postępu. Działa dotknięcie w dowolnym miejscu ekranu.
 - **Wynik rzutu:** ryba, długość w cm, „Nowy gatunek!” albo „nowy rekord!”, para słów PL i EN.
 - **Album:** 18 pól, po 6 na odległość; niezłowione jako ciemny kształt.
+- **Pas wielkiej ryby** (W-194): na pomoście nad koszem, 760×54, cień pływa w miejscu; po prawej złoty „Wielki połów!”
+  albo „Pocztówka” (214×46). Kosz ma pod nim 142 px wysokości, do 8 gatunków z nazwami.
+- **Wielki połów** (W-195): ekrany zwykłej wyprawy wieczorem, ryba w holu w skali 7, Czekuś z podbierakiem przy szopie.
+  Pożegnanie: dymek EN i PL na górze, tańczący Czekuś po lewej, ryba po prawej. Pocztówka 620×400, pod nią
+  „Na pomost” i „Dalej: …”.
 - **Mapa główna:** wyspa ma od W-150 686 px szerokości (środek x = 273), przystań na wschodnim brzegu: drzwi x = 542,
   pomost 510, 139, 86×12, rybak z wędką. Pola gier w jednym rzędzie co `cardStep`, 3 widoczne, gdy każde ma
   co najmniej 280 px. Strzałki 48×64 po bokach pokazują się tylko wtedy, gdy jest dokąd przesunąć.
@@ -651,3 +656,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-26 | Arena: strzałka wyjścia w lewym rogu zamiast drzwi, przyciski 48 px, szersza „Talia”, większy napis „Koniec tury”; ikona głośnika na środku przycisku we wszystkich grach | przyciski jak w pozostałych mini grach (W-190) |
 | 2026-12-26 | Zagrane karty na stole: obrazek, nazwa i efekty jako ikony z liczbą; nazwa karty w ręce stoi na środku paska | napisy nachodziły na siebie, a obrazków nie było widać (W-191) |
 | 2026-12-27 | Przycisk „Statystyki gry” na dole „Ustawień” i okienko z tabelą; trzy przyciski na dole zamiast dwóch | widać, w co gracz gra najchętniej (W-193) |
+| 2026-12-27 | Pas wielkiej ryby na pomoście i niższy kosz; „Wielka ryba bierze!” nad przystanią na mapie | widać, ile brakuje do końca zestawu (W-194) |

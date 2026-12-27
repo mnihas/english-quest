@@ -6,6 +6,7 @@ import { GAME_SCENES } from '../systems/gameScenes';
 import { localizedText } from '../systems/i18n';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
+import { legendProgress, openLegends } from '../systems/legends';
 import { layoutMenu, scrollToCard, snapScroll, type MenuLayout } from '../systems/menuLayout';
 import { bazaarMedal, regularsProgress } from '../systems/bazaarSave';
 import { fishAlbumProgress } from '../systems/harbourSave';
@@ -103,6 +104,10 @@ export class MenuScene extends Phaser.Scene {
     updateTextResolution(this);
     this.starting = false;
     this.save = loadSave();
+    // Każda gra wraca na mapę, więc tu gra zauważa, że wielka ryba zaczęła brać (W-194).
+    const withLegends = openLegends(this.save);
+    if (withLegends !== this.save) writeSave(withLegends);
+    this.save = withLegends;
 
     this.worldMap = new WorldMap(this);
     this.visitor = null;
@@ -339,7 +344,11 @@ export class MenuScene extends Phaser.Scene {
           this.detailFor(entry),
           this.medalFor(entry),
           false,
-          title === null ? '' : text('menu.newSentences', { title }),
+          this.isLegendWaiting(entry)
+            ? text('menu.legendReady')
+            : title === null
+              ? ''
+              : text('menu.newSentences', { title }),
         );
         continue;
       }
@@ -351,6 +360,11 @@ export class MenuScene extends Phaser.Scene {
       );
     }
     this.layout();
+  }
+
+  /** Wielka ryba zestawu czeka w otwartej przystani (W-194). */
+  private isLegendWaiting(entry: GameEntry): boolean {
+    return entry.id === 'harbour' && legendProgress(this.save, getChapter()).state === 'ready';
   }
 
   private detailFor(entry: GameEntry): string {

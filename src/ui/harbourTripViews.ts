@@ -152,7 +152,7 @@ export function drawChoose(
 export interface ListenState {
   readonly round: HarbourRound;
   /** Gatunek ryby przy każdej odpowiedzi. */
-  readonly shoal: readonly FishSpecies[];
+  readonly shoal: ReadonlyArray<Pick<FishSpecies, 'id'>>;
   /** Bez głosu gra pokazuje napis zamiast go czytać. */
   readonly written: boolean;
 }
@@ -231,6 +231,8 @@ export function drawReel(
   sketch: Sketch,
   frame: GameFrame,
   fishId: string,
+  /** Wielka ryba zestawu jest większa (W-195). */
+  scale = 5,
 ): (reel: ReelState, timeMs: number) => void {
   const { x, y } = frame;
   const left = x + GAUGE.x;
@@ -245,8 +247,8 @@ export function drawReel(
   sketch.box(left + 76, top, 24, GAUGE.height, { fill: 0x0d0b16 });
   const live = sketch.add(sketch.scene.add.graphics());
   const marker = drawFishImage(sketch, fishId, left + GAUGE.width / 2, top, 1.5);
-  const shadow = drawFishImage(sketch, fishId, x + 540, y + 330, 5, FISH_SHADOW).setFlipX(true);
-  const fish = drawFishImage(sketch, fishId, x + 540, y + 330, 5).setFlipX(true);
+  const shadow = drawFishImage(sketch, fishId, x + 540, y + 330, scale, FISH_SHADOW).setFlipX(true);
+  const fish = drawFishImage(sketch, fishId, x + 540, y + 330, scale).setFlipX(true);
   sketch.box(x + 270, y + 462, 460, 48, { fill: PANEL, alpha: 0.9, radius: 10 });
   const hint = sketch.text(x + 280, y + 462, 440, 46, text('harbour.hold'), {
     size: 26,
@@ -287,14 +289,27 @@ export function drawReel(
   };
 }
 
-/** Skończony rzut: ryba w koszu albo to, co było słychać. */
-export interface CastResult {
+/** Zwykła ryba w koszu. */
+export interface CaughtResult {
+  readonly outcome: 'caught';
   readonly round: HarbourRound;
-  readonly outcome: 'caught' | 'missed' | 'escaped';
   readonly fish: FishSpecies;
   readonly cm: number;
   readonly news: CatchNews;
 }
+
+/**
+ * Skończony rzut: ryba w koszu albo to, co było słychać. `tired` = wielka ryba
+ * przegrała jedną część połowu i słabnie (W-195).
+ */
+export type CastResult =
+  | CaughtResult
+  | {
+      readonly outcome: 'missed' | 'escaped' | 'tired';
+      readonly round: HarbourRound;
+      /** Napis zamiast zwykłego „Uciekła…” albo „Ta ryba mówiła co innego”. */
+      readonly title?: string;
+    };
 
 export interface ResultHandlers {
   onListen: () => void;
@@ -324,8 +339,9 @@ export function drawCastResult(
   handlers: ResultHandlers,
 ): void {
   const { x, y } = frame;
-  const { round, fish, news } = result;
+  const { round } = result;
   if (result.outcome === 'caught') {
+    const { fish, news } = result;
     sketch.box(x + 240, y + 72, 480, 440, { fill: 0x1c1830, alpha: 0.96, stroke: 0xffd166, radius: 14 });
     sketch.text(x + 250, y + 84, 460, 36, text(news === 'species' ? 'harbour.newSpecies' : 'harbour.caught'), {
       size: 24,
@@ -353,8 +369,8 @@ export function drawCastResult(
     y + 148,
     508,
     40,
-    text(result.outcome === 'missed' ? 'harbour.missed' : 'harbour.escaped'),
-    { size: 32, color: BAD, align: 'center' },
+    result.title ?? text(result.outcome === 'missed' ? 'harbour.missed' : 'harbour.escaped'),
+    { size: 32, color: result.outcome === 'tired' ? GOOD : BAD, align: 'center' },
   );
   sketch.text(x + 226, y + 196, 508, 30, text('harbour.itWas'), { size: 26, align: 'center' });
   drawHeard(sketch, x + 236, y + 236, 488, round);
