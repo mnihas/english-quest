@@ -12,6 +12,7 @@ import { MineScene } from './scenes/MineScene';
 import { StatsScene } from './scenes/StatsScene';
 import { installSpeechUnlock } from './systems/speech';
 import { SEA_COLOR } from './systems/worldMapArt';
+import { startPlayClock } from './ui/playClock';
 import { FONT_BODY, FONT_TITLE, MIN_BODY_SIZE, MIN_TITLE_SIZE } from './ui/textStyles';
 import './styles.css';
 import './pwa';
@@ -78,6 +79,7 @@ async function startGame(): Promise<void> {
     // Gdy przeglądarka nie wspiera Font Loading API, gramy mimo to.
   }
   const game = new Phaser.Game(config);
+  startPlayClock(game);
   // Puste płótno WebGL jest czarne, więc pokazujemy je dopiero po pierwszej klatce.
   game.events.once(Phaser.Core.Events.POST_RENDER, () => {
     document.getElementById('game')?.classList.add('ready');

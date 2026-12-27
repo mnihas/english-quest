@@ -114,6 +114,8 @@ interface Actor {
 }
 
 export interface GrammarLessonHandlers {
+  /** Początek lekcji, także po „Jeszcze raz”. */
+  readonly onStart: () => void;
   /** Lekcja ukończona do końca; zwraca gwiazdki po zapisaniu wyniku i gry otwarte kluczem. */
   readonly onFinish: (lessonId: string, clean: boolean) => { stars: Stars; opened: readonly string[] };
   readonly onClose: () => void;
@@ -245,6 +247,7 @@ export class GrammarLesson {
   }
 
   private start(): void {
+    this.handlers.onStart();
     this.clean = true;
     this.show({ kind: 'step', index: 0 });
   }

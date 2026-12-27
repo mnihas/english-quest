@@ -238,6 +238,13 @@ Robi Claude na prośbę Michała (2026-12-26). Gra działa tak samo jak przedtem
 - [x] 2.112 Przyciski areny jak w innych grach: `layout.ts`, `BattleScene.ts`, `icons.ts`. → W-190
 - [x] 2.113 Karty na stole areny bez nachodzących napisów: `tableLayout.ts`, `tableArea.ts`, `cardMiniature.ts`. → W-191
 
+## Statystyki gry
+
+Zrobił Claude na prośbę Michała (2026-12-27).
+
+- [x] 2.114 Licznik gry na urządzeniu: `playLog.ts`, `gameScenes.ts`, `playClock.ts`, sceny gier, `MenuScene.ts`. → W-192, W-71
+- [x] 2.115 Okienko „Statystyki gry” z „Kopiuj”: `playReport.ts`, `playStatsLayout.ts`, `playStatsPanel.ts`, `SettingsOverlay.ts`. → W-193
+
 ## Zacznij od nowa
 
 Zrobił Claude na prośbę Michała (2026-12-26).

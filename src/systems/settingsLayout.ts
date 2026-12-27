@@ -30,6 +30,8 @@ export interface SettingsWindowLayout {
   done: Rect;
   /** „Zacznij od nowa” obok „Gotowe” (W-112). */
   reset: Rect;
+  /** „Statystyki gry” między nimi (W-193). */
+  stats: Rect;
   /** Miejsce na stopkę z wersją (tekst ma origin 0.5/1) — okienko nie może w nią wejść. */
   versionReserve: Rect;
 }
@@ -100,13 +102,13 @@ export function layoutSettingsWindow(
     rowTop += ROW_HEIGHT + ROW_GAP;
   }
 
-  // Dół okienka: „Zacznij od nowa” po lewej, „Gotowe” po prawej (W-112).
+  // Dół okienka: „Zacznij od nowa” po lewej, „Statystyki gry” na środku, „Gotowe” po prawej (W-112, W-193).
   const bottomGap = 16;
-  const buttonWidth = Math.min(240, Math.floor((innerWidth - bottomGap) / 2));
-  const buttonsLeft = Math.round(innerLeft + (innerWidth - buttonWidth * 2 - bottomGap) / 2);
+  const buttonWidth = Math.floor((innerWidth - 2 * bottomGap) / 3);
   const buttonsTop = panelTop + panelHeight - PAD - doneHeight;
-  const reset = rect(buttonsLeft, buttonsTop, buttonWidth, doneHeight);
-  const done = rect(buttonsLeft + buttonWidth + bottomGap, buttonsTop, buttonWidth, doneHeight);
+  const reset = rect(innerLeft, buttonsTop, buttonWidth, doneHeight);
+  const stats = rect(reset.x + buttonWidth + bottomGap, buttonsTop, buttonWidth, doneHeight);
+  const done = rect(stats.x + buttonWidth + bottomGap, buttonsTop, buttonWidth, doneHeight);
 
-  return { width: w, height: h, panel, title, rows, done, reset, versionReserve };
+  return { width: w, height: h, panel, title, rows, done, reset, stats, versionReserve };
 }

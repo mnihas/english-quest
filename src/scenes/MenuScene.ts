@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { APP_VERSION, BUILD_ID, BUILD_NUMBER, COMMIT_SHA } from '../buildInfo';
 import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords } from '../systems/gameData';
 import { gameLock, nextSentenceLesson, type GameLock } from '../systems/gameKeys';
+import { GAME_SCENES } from '../systems/gameScenes';
 import { localizedText } from '../systems/i18n';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
@@ -11,6 +12,7 @@ import { fishAlbumProgress } from '../systems/harbourSave';
 import { albumProgress, forgeMedal } from '../systems/forgeAlbum';
 import { mineForChapter } from '../systems/mine';
 import type { Medal } from '../systems/mine';
+import { playLog } from '../systems/playLog';
 import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
 import { createRng } from '../systems/rng';
@@ -54,16 +56,6 @@ const VISITOR_DEPTH = 11;
 const SCROLL_MS = 260;
 /** Gra wybrana ostatnio: po powrocie mapa pokazuje jej pole (W-144). */
 let lastGameId: string | null = null;
-
-/** Scena Phasera dla gry z `games.json`. */
-const GAME_SCENES: Readonly<Record<string, string>> = {
-  arena: 'Battle',
-  bazaar: 'Bazaar',
-  forge: 'Forge',
-  harbour: 'Harbour',
-  mine: 'Mine',
-  school: 'School',
-};
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
@@ -331,6 +323,11 @@ export class MenuScene extends Phaser.Scene {
     this.progressButton.setLabel(text('stats.title'));
     this.mastered.setText(text('realm.label', { n: counts.mastered, total: counts.total }));
     this.realmBar.update(counts);
+    playLog.opened(
+      GAMES.filter((game) => gameLock(game, this.save.school, getChapter()) === null).map(
+        (game) => game.id,
+      ),
+    );
     for (let index = 0; index < this.cards.length; index += 1) {
       const entry = GAMES[index];
       if (entry === undefined) continue;
@@ -540,10 +537,12 @@ export class MenuScene extends Phaser.Scene {
     // Zamknięta gra najpierw mówi, czego trzeba się nauczyć (W-184, W-186).
     const lock = gameLock(entry, this.save.school, getChapter());
     if (lock !== null) {
+      playLog.lockTapped(entry.id);
       this.wanted = { entry, lock };
       this.keyNotice.open();
       return;
     }
+    playLog.chosen(entry.id);
     this.starting = true;
     lastGameId = entry.id;
     pauseMenuMusic();
@@ -568,6 +567,7 @@ export class MenuScene extends Phaser.Scene {
     const { wanted } = this;
     if (wanted === null) return;
     this.keyNotice.close();
+    playLog.sentToLesson();
     this.starting = true;
     lastGameId = wanted.entry.id;
     pauseMenuMusic();

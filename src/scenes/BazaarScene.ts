@@ -42,6 +42,7 @@ import {
 import { BAZAAR_DATA, HARBOUR_DATA, wordsUpToChapter } from '../systems/gameData';
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import { payKeyBonus } from '../systems/gameKeys';
+import { playLog } from '../systems/playLog';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { cancelSpeech, speakEnglish } from '../systems/speech';
@@ -271,6 +272,7 @@ export class BazaarScene extends MiniGameScene<Phase> {
 
   private openStall(): void {
     if (!isPicked(this.picks)) return;
+    playLog.started('bazaar');
     this.achievementBanner.hide();
     const context = this.context();
     this.day = createDay(context, this.morning, packStall(context, this.morning, this.picks));
@@ -532,6 +534,7 @@ export class BazaarScene extends MiniGameScene<Phase> {
   }
 
   private endDay(): void {
+    playLog.ended('bazaar');
     const clean = this.tally.results.filter(Boolean).length;
     const { save, newStar, newRecord } = finishDay(this.save.bazaar, BAZAAR_DATA, {
       clean,

@@ -4,6 +4,11 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-27
+
+- **Gra liczy na urządzeniu, co gracz wybiera i gdzie spędza czas** (W-192, W-193, doprecyzowuje W-71). *Powód:* decyzja
+  Michała: chce wiedzieć, co w grze wciąga. Serwer i gotowa analityka odpadły na teraz: wymagałyby zgód i wysyłania danych.
+
 ## 2026-12-26
 
 - **Arena ma te same przyciski co inne mini gry: strzałka wyjścia w lewym rogu zamiast drzwi po prawej** (W-190, zmienia

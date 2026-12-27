@@ -34,6 +34,7 @@ Zasady:
 | K-26 | 2026-12-26 | W-179, W-180 (winda i drzemka) | Częstość (co czwarty zjazd, co piąte wejście na mapę) jest z wyliczenia, a nie z gry z graczem. | Sprawdzić w grze; zmienić `jokeOneIn` w `src/data/visitor.json`. |
 | K-27 | 2026-12-26 | W-181, W-182 (ucieczka wroga i karta) | Częstość (co dziesiąty wróg, co szóste udane kucie) jest z wyliczenia, a nie z gry z graczem. Ucieczka zabiera też jedną walkę, czyli kilka słówek. | Sprawdzić w grze; zmienić `jokeOneIn` w `src/data/visitor.json`. |
 | K-28 | 2026-12-26 | W-184 (klucze) | Gracz może omijać nowe lekcje, zostając w otwartym już zestawie. Nie wiadomo też, czy zamknięte gry nie zniechęcają. | Sprawdzić w grze; zmienić `lock` w `src/data/games.json`. |
+| K-29 | 2026-12-27 | W-71, W-192 | `AGENTS.md` (zasada 9) mówi dalej „żadnej analityki”, a W-71 pozwala już liczyć na urządzeniu. Hermes może uznać licznik za błąd. Tego pliku nie zmieniamy bez zgody Michała. | Dopisać w zasadzie 9: „poza licznikiem na urządzeniu (W-192)”. |
 
 ## Zamknięte
 

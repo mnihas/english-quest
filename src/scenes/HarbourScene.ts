@@ -37,6 +37,7 @@ import { HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/ga
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import { HIT_SPEECH_DELAY_MS } from '../systems/timing';
 import { payKeyBonus } from '../systems/gameKeys';
+import { playLog } from '../systems/playLog';
 import { learnedSentences } from '../systems/school';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
@@ -248,6 +249,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
   }
 
   private startTrip(): void {
+    playLog.started('harbour');
     this.token += 1;
     this.visitor?.hideBubble();
     this.achievementBanner.hide();
@@ -514,6 +516,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
   }
 
   private finishTrip(): void {
+    playLog.ended('harbour');
     // W czasie wyprawy koszyk tylko rośnie, więc różnica to złowione ryby.
     const caught = basketValue(this.save.harbour, HARBOUR_DATA) - this.valueAtStart;
     const earned = caught + this.bottleCoins;

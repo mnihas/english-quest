@@ -12,6 +12,7 @@ describe('okienko ustawień (W-80)', () => {
         ...layout.rows.flatMap((row) => [row.label, row.toggle]),
         layout.done,
         layout.reset,
+        layout.stats,
       ];
 
       expect(layout.panel.x).toBeGreaterThanOrEqual(0);
@@ -56,6 +57,11 @@ describe('okienko ustawień (W-80)', () => {
         expect(intersects(row.toggle, layout.reset)).toBe(false);
         expect(intersects(row.label, layout.reset)).toBe(false);
       }
+
+      // „Statystyki gry” (W-193) między nimi.
+      expect(intersects(layout.stats, layout.reset)).toBe(false);
+      expect(intersects(layout.stats, layout.done)).toBe(false);
+      expect(layout.stats.height).toBeGreaterThanOrEqual(44);
 
       // Okienko nie nachodzi na wersję gry na dole ekranu.
       expect(intersects(layout.panel, layout.versionReserve)).toBe(false);
