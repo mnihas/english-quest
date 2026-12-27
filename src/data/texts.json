@@ -721,6 +721,78 @@
       "pl": "Wył.",
       "en": "Off"
     },
+    "play.title": {
+      "pl": "Statystyki gry",
+      "en": "Play stats"
+    },
+    "play.period": {
+      "pl": "ostatnie {n} dni",
+      "en": "last {n} days"
+    },
+    "play.show": {
+      "pl": "Pokaż {n} dni",
+      "en": "Show {n} days"
+    },
+    "play.place": {
+      "pl": "Miejsce",
+      "en": "Place"
+    },
+    "play.minutes": {
+      "pl": "Minuty",
+      "en": "Minutes"
+    },
+    "play.first": {
+      "pl": "Pierwszy wybór",
+      "en": "First choice"
+    },
+    "play.starts": {
+      "pl": "Rozgrywki",
+      "en": "Rounds"
+    },
+    "play.again": {
+      "pl": "Jeszcze raz",
+      "en": "Play again"
+    },
+    "play.dropped": {
+      "pl": "Przerwane",
+      "en": "Unfinished"
+    },
+    "play.locked": {
+      "pl": "Dotknięta kłódka",
+      "en": "Lock taps"
+    },
+    "play.open": {
+      "pl": "Dni otwarte",
+      "en": "Days open"
+    },
+    "play.note": {
+      "pl": "Te liczby są tylko na tym urządzeniu. Gra ich nigdzie nie wysyła.",
+      "en": "These numbers stay on this device. The game never sends them."
+    },
+    "play.copy": {
+      "pl": "Kopiuj",
+      "en": "Copy"
+    },
+    "play.copied": {
+      "pl": "Skopiowane. Możesz wkleić tekst w dowolnym miejscu.",
+      "en": "Copied. You can paste the text anywhere."
+    },
+    "play.copyFailed": {
+      "pl": "Nie udało się skopiować. Zrób zrzut ekranu.",
+      "en": "Copying failed. Take a screenshot instead."
+    },
+    "play.close": {
+      "pl": "Zamknij",
+      "en": "Close"
+    },
+    "play.daily": {
+      "pl": "Minuty dzień po dniu",
+      "en": "Minutes day by day"
+    },
+    "play.legend": {
+      "pl": "Minuty: czas z dotknięciem ekranu w ostatniej minucie.\nPierwszy wybór: gra wybrana jako pierwsza po włączeniu lub po 30 minutach przerwy.\nJeszcze raz: ta sama gra najwyżej 5 minut po końcu poprzedniej rozgrywki.\nPrzerwane: zaczęte i nieskończone.\nDni otwarte: dni z włączoną grą, w których miejsce nie miało kłódki.",
+      "en": "Minutes: time with a screen touch in the last minute.\nFirst choice: first game picked after launch or a 30-minute break.\nPlay again: the same game within 5 minutes of finishing a round.\nUnfinished: started but not finished.\nDays open: days the app was used and the place was not locked."
+    },
     "settings.reset": {
       "pl": "Zacznij od nowa",
       "en": "Start over"

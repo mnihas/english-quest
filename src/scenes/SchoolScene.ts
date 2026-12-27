@@ -4,6 +4,7 @@ import { CHAPTERS } from '../systems/chapters';
 import { addKeyBonuses, givesKey, openedGames } from '../systems/gameKeys';
 import { localizedText } from '../systems/i18n';
 import type { Rect } from '../systems/layout';
+import { playLog } from '../systems/playLog';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
 import {
   LESSONS,
@@ -81,6 +82,7 @@ export class SchoolScene extends Phaser.Scene {
       },
     });
     this.lesson = new GrammarLesson(this, {
+      onStart: () => playLog.started('school'),
       onFinish: (id, clean) => this.finish(id, clean),
       onClose: () => {
         this.lesson.close();
@@ -105,6 +107,7 @@ export class SchoolScene extends Phaser.Scene {
   }
 
   private finish(id: string, clean: boolean): { stars: Stars; opened: string[] } {
+    playLog.ended('school');
     const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
     const chapter = getChapter();
     // Lekcja może otworzyć grę także w innym zestawie: premia czeka tam na gracza.

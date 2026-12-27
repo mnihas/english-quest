@@ -33,6 +33,7 @@ import { resetProgress } from '../systems/save';
 import { ExitConfirm } from './exitConfirm';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
+import { PlayStatsPanel } from './playStatsPanel';
 
 const TITLE_COLOR = '#ffd166';
 const LABEL_COLOR = TEXT_COLORS.body;
@@ -54,7 +55,7 @@ interface ToggleRow {
  * Okienko „Ustawienia” (W-80, W-93) otwierane zębatką na ekranie startowym.
  *
  * Wygląd jak okienko odpowiedzi (UI.md 3.2): przyciemnione tło, panel
- * z żółtą ramką, siedem wierszy, a na dole „Zacznij od nowa” (W-112) i „Gotowe”.
+ * z żółtą ramką, siedem wierszy, a na dole „Zacznij od nowa” (W-112), „Statystyki gry” (W-193) i „Gotowe”.
  * Pierwszy wiersz to język całej gry (W-92, W-93); kolejne to dźwięk, muzyka, dymki i języki wrogów oraz kart.
  * Każda zmiana działa od razu i od razu zapisuje się w `localStorage`.
  */
@@ -68,6 +69,9 @@ export class SettingsOverlay {
   /** „Zacznij od nowa” i jego okienko potwierdzenia (W-112). */
   private readonly resetButton: PixelButton;
   private readonly resetConfirm: ExitConfirm;
+  /** „Statystyki gry” (W-193). */
+  private readonly statsButton: PixelButton;
+  private readonly statsPanel: PlayStatsPanel;
   private readonly onReset?: () => void;
 
   private open = false;
@@ -171,6 +175,14 @@ export class SettingsOverlay {
       onClose: () => undefined,
     });
 
+    this.statsPanel = new PlayStatsPanel(scene);
+    this.statsButton = new PixelButton(scene, {
+      label: text('play.title'),
+      onClick: () => this.statsPanel.open(),
+    });
+    this.statsButton.root.setDepth(1503);
+    this.statsButton.setVisible(false);
+
     this.refreshTexts();
     this.refreshLabels();
   }
@@ -189,6 +201,7 @@ export class SettingsOverlay {
     }
     this.doneButton.setVisible(true);
     this.resetButton.setVisible(true);
+    this.statsButton.setVisible(true);
     this.refreshTexts();
     this.refreshLabels();
     this.layout();
@@ -205,6 +218,7 @@ export class SettingsOverlay {
     }
     this.doneButton.setVisible(false);
     this.resetButton.setVisible(false);
+    this.statsButton.setVisible(false);
   }
 
   layout(): void {
@@ -238,6 +252,8 @@ export class SettingsOverlay {
       24,
     );
     this.placeButton(this.resetButton, layout.reset);
+    this.placeButton(this.statsButton, layout.stats);
+    this.statsPanel.layout();
     if (this.resetConfirm.isOpen()) {
       this.resetConfirm.layout(Math.round(width / 2), width, height);
     }
@@ -322,6 +338,7 @@ export class SettingsOverlay {
     }
     this.doneButton.setLabel(text('settings.done'));
     this.resetButton.setLabel(text('settings.reset'));
+    this.statsButton.setLabel(text('play.title'));
   }
 
   private refreshLabels(): void {

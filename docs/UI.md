@@ -179,8 +179,9 @@ Głośność muzyki („-”, liczba 0–10, „+”; W-154), Dymki wrogów wł.
 Karty i wrogowie polski/angielski (język nazw i opisów kart oraz nazw wrogów, W-83).
 Napisy okienka zmieniają się od razu po zmianie języka gry. Wiersze mają 44 px
 i odstęp 4 px, żeby 7 wierszy zmieściło się w 540 px także z bezpiecznym obszarem u dołu;
-na dole „Gotowe”, a obok niego czerwony „Zacznij od nowa” z okienkiem potwierdzenia
-„Anuluj” / „Usuń postęp” (W-112). Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
+na dole trzy równe przyciski: czerwony „Zacznij od nowa” z okienkiem potwierdzenia
+„Anuluj” / „Usuń postęp” (W-112), „Statystyki gry” i „Gotowe”. „Statystyki gry” (W-193, `playStatsLayout.ts`) to okienko do 900×476:
+tabela 6 miejsc i 7 liczb (wiersze 36 px, zera przygaszone), pod nią zdanie, że liczby zostają na urządzeniu, i przyciski „Pokaż 30 dni”, „Kopiuj”, „Zamknij”. Okienko nie nachodzi na wersję na dole ekranu. Dotknięcie
 poza okienkiem nie zamyka go i nie działa na przyciski pod spodem.
 
 ### 5.1 Kopalnia i ekran wyboru (W-94–W-97)
@@ -649,3 +650,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-26 | Okienko „Wracasz na górę?” po dotknięciu windy w kopalni | można zrezygnować z powrotu (W-187) |
 | 2026-12-26 | Arena: strzałka wyjścia w lewym rogu zamiast drzwi, przyciski 48 px, szersza „Talia”, większy napis „Koniec tury”; ikona głośnika na środku przycisku we wszystkich grach | przyciski jak w pozostałych mini grach (W-190) |
 | 2026-12-26 | Zagrane karty na stole: obrazek, nazwa i efekty jako ikony z liczbą; nazwa karty w ręce stoi na środku paska | napisy nachodziły na siebie, a obrazków nie było widać (W-191) |
+| 2026-12-27 | Przycisk „Statystyki gry” na dole „Ustawień” i okienko z tabelą; trzy przyciski na dole zamiast dwóch | widać, w co gracz gra najchętniej (W-193) |

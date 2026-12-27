@@ -127,6 +127,7 @@ import {
   layoutBattle,
   layoutChoiceButtons,
 } from '../systems/layout';
+import { playLog } from '../systems/playLog';
 import { visitorHat } from '../systems/visitor';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import {
@@ -309,6 +310,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
 
+    playLog.started('arena');
     this.rng = createRng(readSeed());
     this.save = loadSave();
     this.progress = this.save.words;
@@ -1595,6 +1597,7 @@ export class BattleScene extends Phaser.Scene {
   private finishBattle(): void {
     if (this.mode === 'end') return;
     this.mode = 'end';
+    playLog.ended('arena');
     this.answering = false;
     const won = this.battle.status === 'won';
 

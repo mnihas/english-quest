@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SchoolScene, type SchoolSceneData } from '../src/scenes/SchoolScene';
 import { LESSONS } from '../src/systems/school';
+import { playLog } from '../src/systems/playLog';
 import { createEmptySave, loadSave, writeSave } from '../src/systems/save';
 import { resetSettings } from '../src/systems/settings';
 import { text } from '../src/systems/texts';
@@ -75,5 +76,18 @@ describe('klucz tylko za ukończoną lekcję (W-184, W-186)', () => {
     const second = openLesson();
     play(second, 5);
     expect(second.findButton(AGAIN)?.isShown()).toBe(true);
+  });
+
+  it('licznik widzi lekcję ukończoną, powtórzoną i pominiętą (W-192)', () => {
+    const counts = () => ({ ...Object.values(playLog.days()).at(-1)!.school! });
+    openLesson().tap(SKIP);
+    const before = counts();
+    const game = openLesson();
+    play(game, 5);
+    openLesson().tap(SKIP);
+    const after = counts();
+    expect(after.starts - before.starts).toBe(2);
+    expect(after.ends - before.ends).toBe(1);
+    expect(after.again - before.again).toBe(1);
   });
 });

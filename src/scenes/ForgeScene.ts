@@ -36,6 +36,7 @@ import {
   OVERLAY_INPUT_DELAY_MS,
 } from '../systems/timing';
 import { payKeyBonus } from '../systems/gameKeys';
+import { playLog } from '../systems/playLog';
 import { learnedSentences } from '../systems/school';
 import { getChapter, getEnemyLineLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
@@ -258,6 +259,7 @@ export class ForgeScene extends MiniGameScene<Phase> {
   private startForging(cardId: string): void {
     const offer = this.offerFor(cardId);
     if (offer.blockedBy !== null || offer.next === null) return;
+    playLog.started('forge');
     const card = forgeCardById(cardId);
     const form = FORGE_DATA.forms[card.faction];
     const chapter = getChapter();
@@ -426,6 +428,7 @@ export class ForgeScene extends MiniGameScene<Phase> {
 
   /** Rudę zabiera dopiero udane kucie (W-101). */
   private finishForging(forging: Forging): void {
+    playLog.ended('forge');
     const { card, target, results, sentences } = forging;
     const hot = results.filter(Boolean).length;
     const success = hot >= target.hotNeeded;

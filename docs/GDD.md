@@ -235,6 +235,8 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
   zmieniane w okienku „Ustawienia” z ekranu głównego. Zły zapis albo nieznana wartość
   daje wartości domyślne (dla tej pozycji) i nie wywala gry. Wyciszenie w walce i „Dźwięk”
   w okienku to jedno ustawienie (W-80).
+- Licznik gry (W-192) osobno: klucz `english-quest/play-log`, tylko przez `src/systems/playLog.ts`. Zostaje na urządzeniu
+  i po „Zacznij od nowa”; widać go w ustawieniach pod „Statystyki gry” (W-193).
 
 ## 7. Technika (skrót)
 

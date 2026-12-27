@@ -80,6 +80,7 @@ import { mineBiome } from '../systems/mineArt';
 import { burnLamp, lightLamp } from '../systems/mineLamp';
 import type { MineLamp } from '../systems/mineLamp';
 import { answerSpeech, revealContent, wordPairs } from '../systems/mineReveal';
+import { playLog } from '../systems/playLog';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { spawnFloatingText } from '../ui/floatingText';
 import { paintMutedIcon, paintSpeakerIcon } from '../ui/icons';
@@ -494,6 +495,7 @@ export class MineScene extends Phaser.Scene {
   }
 
   private startRun(startLevel: number): void {
+    playLog.started('mine');
     this.eatSandwich();
     this.stones.clear();
     const context = this.makeContext();
@@ -789,6 +791,7 @@ export class MineScene extends Phaser.Scene {
   private finishRun(collapsed: boolean): void {
     if (this.settled || this.run === null) return;
     this.settled = true;
+    playLog.ended('mine');
     this.answering = true;
     this.phase = 'summary';
     this.collapsed = collapsed;
