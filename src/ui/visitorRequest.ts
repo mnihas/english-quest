@@ -24,11 +24,14 @@ export function requestBubble(
     const title = localizedText(wish.lock.lesson.title, getUiLang()) ?? '';
     rows.push(crispText(scene, 0, 0, text('meal.lessonFirst', { title }), bodyStyle(22, '#a52a35')));
   }
-  // Pusty wiersz robi miejsce na brzuch.
-  rows.push(crispText(scene, 0, 0, ' ', bodyStyle(20, '#3f2631')));
+  const label = crispText(scene, 0, 0, text('meal.belly'), bodyStyle(22, '#5a4a8a'));
+  rows.push(label);
   const bubble = speechBubble(scene, rows);
   const belly = scene.add.graphics();
-  drawBelly(belly, Math.round(-BELLY_WIDTH / 2), -26, bites);
+  // Napis i pasek razem na środku ostatniego wiersza.
+  const start = Math.round(-(label.width + 8 + BELLY_WIDTH) / 2);
+  label.setX(start + label.width / 2);
+  drawBelly(belly, start + Math.ceil(label.width) + 8, Math.round(label.y + label.height / 2 - 6), bites);
   const badge = scene.add.graphics();
   // Obrazek stoi obok dymka, żeby nie zasłonić zdania.
   const left = -bubble.width / 2 - 18;

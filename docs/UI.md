@@ -585,7 +585,7 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 
 - **Wprowadzenie** (W-199, `systems/intro.ts`, `ui/introTour.ts`): mapa przyciemniona `#0a0913` 78%, pokazywane miejsce jasne w pulsującej złotej ramce 5 px. Czekuś 38×30 w skali 5 z łapką w stronę tego miejsca, dymek 370×156 (30 px) z 6 kropkami kroków, pod nim „Pomiń” 130×56 i „Dalej” 224×56. Szkoła i przystań są przesuwane do brzegu ekranu, a Czekuś stoi obok. „Jak grać?” 150×44 w prawym górnym rogu „Ustawień”.
 
-- **Prośba na mapie** (W-200, `ui/visitorRequest.ts`): Czekuś siedzi w przerwie za środkowym z widocznych pól. Dymek jak zwykle, pod zdaniem czerwone 22 px „Najpierw lekcja: …”, na dole 4 kwadraciki brzucha 14 px (zielone = zjedzone), a przy lewym górnym rogu jedzenie 16×16 ×2,5 w złotym kole 52 px. Najedzony ma zamknięte oczy i „Zzz... Najadłem się. Dzięki!”.
+- **Prośba na mapie** (W-200, `ui/visitorRequest.ts`): Czekuś siedzi w przerwie za środkowym z widocznych pól. Dymek jak zwykle, pod zdaniem czerwone 22 px „Najpierw lekcja: …”, na dole „Brzuch:” 22 px i pasek 100×14 (zielony = najedzony), a przy lewym górnym rogu jedzenie 16×16 ×2,5 w złotym kole 52 px. Najedzony ma zamknięte oczy i „Zzz... Najadłem się. Dzięki!”.
 - **Pasek posiłku** (W-201, `ui/visitorMeal.ts`): u góry, 72 px, Czekuś ×2, „Czekuś zjadł rybę.”, brzuch i jedzenie ×3, które leci do pyszczka; 4,5 s. Paski u góry pokazują się po kolei (`ui/topToast.ts`).
 
 ### 5.14 Zdobycze i taniec Czekusia (W-174, W-175)
@@ -680,3 +680,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-27 | Pas wielkiej ryby na pomoście i niższy kosz; „Wielka ryba bierze!” nad przystanią na mapie | widać, ile brakuje do końca zestawu (W-194) |
 | 2026-12-28 | Okienko uderzenia na złotej żyle w kopalni, „Zguby 2/7” na kaflach w „Wybierz zestaw”, rząd i strony zgub w zdobyczach Czekusia, mniejsze obrazki w polach | chwila zręczności z nagrodą od Czekusia i powód, żeby zajrzeć do każdego zestawu (W-196, W-197) |
 | 2026-12-28 | Odkopana zguba Czekusia na całe okienko: większa, z promieniami, konfetti i cieszącym się Czekusiem | znalezienie było za mało widoczne (W-198) |
+| 2026-12-28 | Brzuch Czekusia w dymku i na pasku posiłku: napis „Brzuch:” i jeden pasek zamiast 4 kwadracików | puste kwadraciki wyglądały jak brakujące znaki (W-200) |
