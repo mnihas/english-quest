@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "wordsPercent": [0, 0, 10, 20, 30, 45, 60],
+  "wordsPercent": [0, 0, 15, 30, 45, 60, 80],
   "sets": [
     { "unit": 0, "finds": [
       { "id": "box", "art": "box", "color": "red", "pl": "Pudełko", "en": "Box", "aboutPl": "W środku jest drugie pudełko. I trzecie.", "aboutEn": "There is a box in the box. And one more." },
