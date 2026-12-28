@@ -276,7 +276,7 @@ ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do spraw
 Im bliżej środka, tym szybciej odkopuje zgubę Czekusia. Pudło nic nie zabiera, a ruda ze złotej żyły jest zawsze ta sama.
 
 **Zguby Czekusia (W-197):** w każdym zestawie leży 7 rzeczy związanych z jego słówkami. Pierwsze dwie wymagają tylko
-młota, następne utrwalenia 10, 20, 30, 45 i 60% słówek zestawu, w dowolnej grze. Potem czeka wielka ryba (70%, W-194).
+młota, następne utrwalenia 15, 30, 45, 60 i 80% słówek zestawu, w dowolnej grze. Wielka ryba (W-194) bierze przy 70%, przed ostatnią zgubą.
 Gdy zestaw jest pusty, gra mówi, w którym leży następna rzecz.
 
 **Warsztat (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)

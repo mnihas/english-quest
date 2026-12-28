@@ -6,6 +6,8 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-28
 
+- **Ostatnia zguba w zestawie dopiero po utrwaleniu 80% słówek** (zmienia progi W-197: 0, 0, 15, 30, 45, 60, 80%).
+  *Powód:* decyzja Michała. Zguba po wielkiej rybie zachęca, żeby dokończyć słówka zestawu.
 - **Złota żyła w kopalni ma uderzenie w odpowiednim momencie, a nagrodą są zguby Czekusia** (W-196). *Powód:* decyzja
   Michała: chwila zręczności ma zachęcać do innych gier niż łowienie. Nagrodą miała być ruda, ale Michał wolał
   coś związanego z Czekusiem. Pudło nic nie zabiera, żeby o wyniku dalej decydował angielski.
