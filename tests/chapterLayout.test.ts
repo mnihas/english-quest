@@ -48,7 +48,7 @@ describe('okienko „Wybierz zestaw” (W-116)', () => {
         expectApart(parts);
         for (const tile of l.tiles) {
           expect(tile.width).toBeGreaterThanOrEqual(CHAPTER_TILE_MIN_WIDTH);
-          const inside = [l.tileName, l.tileBar, l.tileMastered, l.tileMedal];
+          const inside = [l.tileName, l.tileBar, l.tileMastered, l.tileFinds, l.tileMedal];
           for (const part of inside) {
             expectInside(part, { x: 0, y: 0, width: tile.width, height: tile.height });
           }

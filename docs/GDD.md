@@ -272,6 +272,13 @@ Obliczenia i źródła: https://claude.ai/artifact/HUxPWsGJqWadtCju9ZC5qs
 Przy celności 70% gracz przechodzi średnio ok. 7 poziomów na wyprawę, przy 85% ok. 17, przy 95%
 ponad 50 (wyliczenie, bez wpływu lampy). Progi medali (10, 20, 30) są do sprawdzenia w grze.
 
+**Złota żyła (W-196):** co 5 poziomów po dobrej odpowiedzi gracz jednym dotknięciem zatrzymuje znacznik na pasku.
+Im bliżej środka, tym szybciej odkopuje zgubę Czekusia. Pudło nic nie zabiera, a ruda ze złotej żyły jest zawsze ta sama.
+
+**Zguby Czekusia (W-197):** w każdym zestawie leży 7 rzeczy związanych z jego słówkami. Pierwsze dwie wymagają tylko
+młota, następne utrwalenia 10, 20, 30, 45 i 60% słówek zestawu, w dowolnej grze. Potem czeka wielka ryba (70%, W-194).
+Gdy zestaw jest pusty, gra mówi, w którym leży następna rzecz.
+
 **Warsztat (W-111):** ruda kupuje na stałe lepszy kilof (więcej rudy), lampę (więcej czasu)
 i podporę (więcej pęknięć). Lampa ma 5 poziomów (W-178), kilof 3, podpora 2. Ostatni poziom każdego ulepszenia wymaga też 10 opanowanych słówek.
 Liczby kopalni po ulepszeniach liczy czysta funkcja `mineWithUpgrades` w `systems/workshop.ts`;
@@ -450,7 +457,7 @@ i na „Can I help you?” odpowiada, że tylko czeka. W kopalni bywa już w win
 dopóki gracz go nie dotknie. W kuźni zamiast wykutej karty wychodzi na chwilę karta „Czekuś: atak 0, czekanie 99”.
 Na arenie wróg czasem przed nim ucieka i to jedyny żart, który coś daje: wygraną bez walki. Pozostałe niczego nie zabierają ani nie dają.
 
-W „Postępach” jest lista 14 zdobyczy: 4 czapki, 7 pamiątek (po jednej z każdego miejsca, w którym gracz go spotkał)
-i 3 tańce. Zdobycze nie dają rudy ani monet; są do zbierania i do śmiechu.
+W „Postępach” jest lista 77 zdobyczy: 4 czapki, 7 pamiątek (po jednej z każdego miejsca, w którym gracz go spotkał),
+3 tańce i 63 zguby z kopalni (W-197). Zdobycze nie dają rudy ani monet; są do zbierania i do śmiechu.
 
 **Po co:** mała niespodzianka i powód, żeby się rozglądać, a przy okazji krótkie zwroty, których inne gry nie ćwiczą.

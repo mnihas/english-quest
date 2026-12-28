@@ -145,6 +145,46 @@
       "pl": "Złota żyła! +{n}",
       "en": "Golden vein! +{n}"
     },
+    "mine.strike.title": {
+      "pl": "Czekuś coś tu zgubił!",
+      "en": "Mr Wait lost something here!"
+    },
+    "mine.strike.hint": {
+      "pl": "Dotknij, gdy znacznik jest na złotym polu.",
+      "en": "Tap when the marker is on the gold."
+    },
+    "mine.strike.perfect": {
+      "pl": "W sam środek! Coś tu wystaje…",
+      "en": "Right in the middle! I can see something…"
+    },
+    "mine.strike.good": {
+      "pl": "Dobre uderzenie! Kop dalej.",
+      "en": "Good hit! Keep digging."
+    },
+    "mine.strike.miss": {
+      "pl": "Obok! Spróbuj na następnej złotej żyle.",
+      "en": "Missed! Try again at the next golden vein."
+    },
+    "mine.strike.found": {
+      "pl": "Zguba Czekusia!",
+      "en": "You found it!"
+    },
+    "mine.strike.locked": {
+      "pl": "Nowa zguba czeka. Słówka do utrwalenia: {n}",
+      "en": "A new thing is waiting. Words to practise: {n}"
+    },
+    "mine.strike.next": {
+      "pl": "Szukaj dalej w zestawie „{name}”.",
+      "en": "Look for more in \"{name}\"."
+    },
+    "mine.strike.all": {
+      "pl": "To już wszystkie zguby Czekusia!",
+      "en": "You found all the lost things!"
+    },
+    "mine.strike.again": {
+      "pl": "Czekuś znowu to zgubił!",
+      "en": "Mr Wait lost it again!"
+    },
     "visitor.coins": {
       "pl": "+{n} monet",
       "en": "+{n} coins"
@@ -340,6 +380,38 @@
     "trophies.souvenir.school.how": {
       "pl": "Spotkaj Czekusia w Szkole i dotknij go.",
       "en": "Meet Mr Wait at School and tap him."
+    },
+    "trophies.finds": {
+      "pl": "Zguby\nz kopalni",
+      "en": "Lost\nthings"
+    },
+    "trophies.finds.open": {
+      "pl": "Zguby z kopalni: {n} z {all}. Dotknij!",
+      "en": "Lost things from the mine: {n} of {all}. Tap!"
+    },
+    "trophies.finds.title": {
+      "pl": "Zguby Czekusia",
+      "en": "Lost Things"
+    },
+    "trophies.finds.next": {
+      "pl": "Następny\nzestaw",
+      "en": "Next\nset"
+    },
+    "trophies.finds.hint": {
+      "pl": "Dotknij rzeczy, żeby zobaczyć, jak ją odkopać.",
+      "en": "Tap a thing to see how to dig it up."
+    },
+    "trophies.finds.dig": {
+      "pl": "Traf młotem w złotą żyłę w kopalni tego zestawu (poziomy 5, 10, 15…).",
+      "en": "Hit a golden vein in the mine of this set (levels 5, 10, 15…)."
+    },
+    "trophies.finds.words": {
+      "pl": "Najpierw utrwal słówka tego zestawu w dowolnej grze. Zostało: {n}.",
+      "en": "First practise the words of this set in any game. Left: {n}."
+    },
+    "chapter.finds": {
+      "pl": "Zguby {n}/{all}",
+      "en": "Lost things {n}/{all}"
     },
     "trophies.dance.wave.name": {
       "pl": "Machanie",

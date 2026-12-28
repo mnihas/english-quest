@@ -37,6 +37,24 @@ export interface WordsData {
  * Liczby i progi kopalni z `src/data/mine.json` (W-94, W-95).
  * Wszystkie wartości zmienia się tutaj, nie w kodzie scen.
  */
+export interface MineStrikeData {
+  /** Przelot znacznika z brzegu na brzeg paska na pierwszej złotej żyle (ms). */
+  sweepMs: number;
+  /** O tyle krócej na każdej następnej złotej żyle (ms). */
+  fasterMs: number;
+  /** Szybciej już nie będzie (ms). */
+  fastestMs: number;
+  /** Połowa szerokości złotego pola; cały pasek to 1. */
+  perfectHalf: number;
+  /** Połowa szerokości pola „dobrze”, razem ze złotym w środku. */
+  goodHalf: number;
+  /** O ile trafienie zbliża do zguby Czekusia. */
+  perfectDig: number;
+  goodDig: number;
+  /** Tyle trzeba uzbierać, żeby ją odkopać. */
+  digToFind: number;
+}
+
 export interface MineData {
   version: number;
   /** Liczba skał na poziomach 1–10. */
@@ -61,6 +79,8 @@ export interface MineData {
   /** Co ile poziomów jest „Złota żyła!”. */
   goldEvery: number;
   goldMultiplier: number;
+  /** Uderzenie w środek po dobrej odpowiedzi na złotej żyle (W-196). */
+  strike: MineStrikeData;
   /** Po tylu pęknięciach strop się wali. */
   cracksToCollapse: number;
   /** Przez ile dzielimy rudę przy zawaleniu (2 = traci połowę). */

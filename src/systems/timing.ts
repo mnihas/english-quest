@@ -22,6 +22,12 @@ export const HIT_SPEECH_DELAY_MS = 200;
 /** Oddech między końcem wymowy a następnym słowem (W-120). */
 export const AFTER_SPEECH_PAUSE_MS = 150;
 
+/** Po uderzeniu w złotą żyłę wynik widać tyle, zanim pojawi się następne słowo (W-196). */
+export const STRIKE_RESULT_MS = 1000;
+
+/** Dodatkowy czas na przeczytanie, gdzie jest następna zguba (W-196). */
+export const STRIKE_NOTE_MS = 1500;
+
 /** Chwila, od której można przyjmować dotknięcia (teraz + opóźnienie). */
 export function inputReadyAt(nowMs: number, delayMs: number): number {
   return nowMs + Math.max(0, Math.round(delayMs));

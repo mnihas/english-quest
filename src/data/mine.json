@@ -13,6 +13,16 @@
   "sentenceSeconds": 20,
   "goldEvery": 5,
   "goldMultiplier": 3,
+  "strike": {
+    "sweepMs": 1500,
+    "fasterMs": 100,
+    "fastestMs": 900,
+    "perfectHalf": 0.07,
+    "goodHalf": 0.2,
+    "perfectDig": 2,
+    "goodDig": 1,
+    "digToFind": 2
+  },
   "cracksToCollapse": 3,
   "collapseDivisor": 2,
   "missedReturnMin": 2,

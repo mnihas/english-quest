@@ -13,6 +13,7 @@ import { text } from '../src/systems/texts';
 import { COLLAPSE_FALL_MS, HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/timing';
 import { mineWithUpgrades } from '../src/systems/workshop';
 import { workshopArtTexture } from '../src/ui/workshopArtTextures';
+import { findGoal } from '../src/systems/visitorFinds';
 import type { FakeObject, FakeScene } from './fakePhaser';
 
 vi.mock('phaser', async () => await import('./fakePhaser'));
@@ -112,9 +113,25 @@ function miss(game: PlayedMine): void {
   game.advance(2500);
 }
 
+/** Dobra skała; na złotej żyle także uderzenie (W-196). */
 function hit(game: PlayedMine): void {
   game.tap(label(goodRock(game)));
   game.advance(400);
+  if (!game.shownTexts().includes(text('mine.strike.title'))) return;
+  strikeVein(game);
+  game.advance(400);
+}
+
+/** Przyciemnione tło okienka uderzenia łapie dotknięcie w dowolnym miejscu. */
+function tapScreen(game: PlayedMine): void {
+  game.press(game.children.list.find((item) => item.depth === 900 && item.input?.enabled === true)!);
+}
+
+/** Uderza w złotą żyłę i czeka na następne słowo. */
+function strikeVein(game: PlayedMine): void {
+  const level = game.run!.level;
+  tapScreen(game);
+  while (game.run!.level === level) game.advance(10);
 }
 
 /** Winda i potwierdzenie „Wracam z rudą” (W-187). */
@@ -324,6 +341,93 @@ describe('kopalnia: wymowa (W-107, W-120)', () => {
   });
 });
 
+describe('kopalnia: uderzenie w złotą żyłę (W-196)', () => {
+  const TITLE = text('mine.strike.title');
+  const golden = (finds: Partial<SaveData['visitor']> = {}): PlayedMine =>
+    startMine(
+      playerSave({ mine: mineSave({}, 12), visitor: { ...createEmptySave().visitor, ...finds } }),
+      5,
+    );
+  const { sweepMs } = MINE_DATA.strike;
+
+  it('zwykła skała nie otwiera okienka, a złota tak, i wyprawa czeka na gracza', () => {
+    const plain = startMine();
+    hit(plain);
+    expect(plain.shownTexts()).not.toContain(TITLE);
+
+    const game = golden();
+    game.press(goodRock(game));
+    expect(game.shownTexts()).toContain(TITLE);
+    expect(game.run?.level).toBe(5);
+    expect(game.tap(ELEVATOR)).toBe(false);
+    game.advance(30_000);
+    expect(game.shownTexts()).toContain(TITLE);
+  });
+
+  it('zielone pole zbliża do zguby, a ruda ze złotej żyły się nie zmienia', () => {
+    const game = golden();
+    game.press(goodRock(game));
+    // Za wczesne dotknięcie się nie liczy.
+    game.advance(100);
+    tapScreen(game);
+    game.advance(sweepMs * 0.4 - 100);
+    tapScreen(game);
+    tapScreen(game);
+    expect(game.shownTexts()).toContain(text('mine.strike.good'));
+    expect(loadSave().visitor).toMatchObject({ finds: [], dug: 1 });
+    game.advance(1100);
+    expect(game.shownTexts()).not.toContain(TITLE);
+    expect(game.run).toMatchObject({ level: 6, ore: 15 });
+  });
+
+  it('odkopana zguba pokazuje nazwę w obu językach i jest od razu w zapisie', () => {
+    const game = golden();
+    game.press(goodRock(game));
+    game.advance(sweepMs / 2);
+    tapScreen(game);
+    expect(game.shownTexts()).toContain(text('mine.strike.found'));
+    expect(game.shownTexts()).toContain('Skarpetka = Sock');
+    expect(loadSave().visitor).toMatchObject({ finds: ['sock'], dug: 0 });
+    game.advance(1900);
+    expect(game.run?.level).toBe(5);
+    game.advance(300);
+    expect(game.run?.level).toBe(6);
+  });
+
+  it('gdy brakuje utrwalonych słówek, wraca stara zguba i gra mówi, ile ich zostało', () => {
+    const game = golden({ finds: ['sock', 'umbrella'] });
+    game.press(goodRock(game));
+    game.advance(sweepMs / 2);
+    tapScreen(game);
+    const { words } = findGoal(loadSave(), DEFAULT_CHAPTER);
+    expect(words).toBeGreaterThan(0);
+    const shown = game.shownTexts();
+    expect(shown).toContain(text('mine.strike.again'));
+    expect(shown.join()).toContain(text('mine.strike.locked', { n: words }));
+    expect(loadSave().visitor.finds).toEqual(['sock', 'umbrella']);
+    // Na przeczytanie podpowiedzi jest więcej czasu.
+    game.advance(3400);
+    expect(game.run?.level).toBe(5);
+    game.advance(200);
+    expect(game.run?.level).toBe(6);
+  });
+
+  it('pudło nic nie zabiera, a w tle znacznik stoi', () => {
+    const game = golden({ dug: 1 });
+    game.press(goodRock(game));
+    game.advance(400);
+    page.hidden = true;
+    game.advance(sweepMs / 2 - 400);
+    page.hidden = false;
+    // Znacznik został przy 400 ms, więc jeszcze jest za wcześnie.
+    tapScreen(game);
+    expect(game.shownTexts()).toContain(text('mine.strike.miss'));
+    expect(loadSave().visitor).toMatchObject({ finds: [], dug: 1 });
+    game.advance(1100);
+    expect(game.run).toMatchObject({ level: 6, ore: 15, cracks: 0 });
+  });
+});
+
 describe('kopalnia: zapis (W-95, W-96)', () => {
   it('każda odpowiedź zapisuje się od razu, a dobra liczy się do dnia (W-110)', () => {
     const game = startMine();
@@ -457,18 +561,20 @@ describe('kopalnia: lampa (W-94)', () => {
 
   it('gaśnie jak zła skała i mówi, że zgasła', () => {
     const game = litMine();
+    game.played.length = 0;
     game.advance(9000);
     expect(game.run?.cracks).toBe(0);
     game.advance(1000);
     expect(game.run?.cracks).toBe(1);
     expect(game.shownTexts()).toContain(text('mine.lampOut'));
-    expect(game.played.slice(-1)).toEqual(['sfx-wrong']);
-    expect(game.played).not.toContain('sfx-hitDull');
+    expect(game.played).toEqual(['sfx-wrong']);
   });
 
   it('czeka 350 ms po nowym pytaniu, a w tle stoi', () => {
     const game = deep();
     game.press(goodRock(game));
+    game.advance(400);
+    strikeVein(game);
     const full = lampWidth(game);
     expect(full).toBeGreaterThan(0);
     game.advance(340);

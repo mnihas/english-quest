@@ -11,6 +11,7 @@ import type { SaveData } from './save';
 import { safeCount } from './upgrades';
 import { VISITOR_HATS, type VisitorHat } from './visitorArt';
 import { DANCE_IDS, type DanceId } from './visitorDance';
+import { ALL_FINDS } from './findsData';
 import { isDateKey } from './wordStages';
 
 /** Minigry, w których wygląda z prawego górnego rogu (W-169). */
@@ -75,6 +76,10 @@ export interface VisitorSave {
   readonly met: Readonly<Partial<Record<VisitorPlace, string>>>;
   /** Tańce, które gracz widział (W-174). */
   readonly dances: readonly DanceId[];
+  /** Zguby odkopane w kopalni (W-196). */
+  readonly finds: readonly string[];
+  /** Ile już odkopano z następnej zguby. */
+  readonly dug: number;
 }
 
 /** Sprawdza czapki i kolejność nagród przy starcie gry. */
@@ -96,7 +101,7 @@ function parseVisitorData(
 }
 
 export function createEmptyVisitorSave(): VisitorSave {
-  return { lastGift: null, meetings: 0, met: {}, dances: [] };
+  return { lastGift: null, meetings: 0, met: {}, dances: [], finds: [], dug: 0 };
 }
 
 export function sanitizeVisitorSave(value: unknown): VisitorSave {
@@ -111,11 +116,14 @@ export function sanitizeVisitorSave(value: unknown): VisitorSave {
     if (isDateKey(date)) met[place] = date;
   }
   const dances: readonly unknown[] = Array.isArray(entry.dances) ? entry.dances : [];
+  const finds: readonly unknown[] = Array.isArray(entry.finds) ? entry.finds : [];
   return {
     lastGift: isDateKey(entry.lastGift) ? entry.lastGift : null,
     meetings: safeCount(entry.meetings),
     met,
     dances: DANCE_IDS.filter((id) => dances.includes(id)),
+    finds: ALL_FINDS.map((find) => find.id).filter((id) => finds.includes(id)),
+    dug: safeCount(entry.dug),
   };
 }
 

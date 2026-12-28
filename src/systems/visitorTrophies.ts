@@ -1,6 +1,6 @@
 /**
  * Zdobycze Czekusia (W-174): czapki za spotkania, pamiątki z miejsc, w których
- * gracz go spotkał, i tańce, które widział. Wszystko wynika z zapisu `visitor`,
+ * gracz go spotkał, i tańce, które widział. Zguby z kopalni liczy `visitorFinds.ts` (W-196). Wszystko wynika z zapisu `visitor`,
  * więc wcześniejsze spotkania też się liczą. Czysty TypeScript bez Phasera.
  */
 
@@ -12,6 +12,7 @@ import {
   type VisitorSave,
 } from './visitor';
 import { DANCE_IDS, type DanceId } from './visitorDance';
+import { ALL_FINDS } from './findsData';
 
 export type VisitorTrophy =
   | { readonly kind: 'hat'; readonly id: string; readonly prize: VisitorPrize }
@@ -40,9 +41,10 @@ export function hasTrophy(save: VisitorSave, trophy: VisitorTrophy): boolean {
   }
 }
 
+/** Razem ze zgubami z kopalni. */
 export function countTrophies(save: VisitorSave): { n: number; all: number } {
   const n = VISITOR_TROPHIES.filter((trophy) => hasTrophy(save, trophy)).length;
-  return { n, all: VISITOR_TROPHIES.length };
+  return { n: n + save.finds.length, all: VISITOR_TROPHIES.length + ALL_FINDS.length };
 }
 
 /** Zapamiętuje taniec; ten sam drugi raz nic nie zmienia. */

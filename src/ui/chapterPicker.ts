@@ -7,6 +7,7 @@ import { mineForChapter } from '../systems/mine';
 import type { SaveData } from '../systems/save';
 import { getChapter, setChapter } from '../systems/settings';
 import { text } from '../systems/texts';
+import { countFinds } from '../systems/visitorFinds';
 import { countWordStages } from '../systems/wordStages';
 import { MEDAL_COLORS } from './gameCard';
 import { placeTopLeftHitArea } from './hitArea';
@@ -30,6 +31,7 @@ interface ChapterTile {
   readonly graphics: Phaser.GameObjects.Graphics;
   readonly name: Phaser.GameObjects.Text;
   readonly mastered: Phaser.GameObjects.Text;
+  readonly finds: Phaser.GameObjects.Text;
   readonly bar: RealmBar;
 }
 
@@ -121,6 +123,9 @@ export class ChapterPicker {
       tile.mastered
         .setText(text('realm.label', { n: counts.mastered, total: counts.total }))
         .setPosition(l.tileMastered.x, l.tileMastered.y);
+      tile.finds
+        .setText(text('chapter.finds', countFinds(save.visitor, tile.chapter)))
+        .setPosition(l.tileFinds.x, l.tileFinds.y);
 
       const g = tile.graphics;
       g.clear();
@@ -146,13 +151,16 @@ export class ChapterPicker {
     const mastered = crispText(this.scene, 0, 0, '', bodyStyle(22, TEXT_COLORS.version))
       .setOrigin(0, 0)
       .setPadding(2);
+    const finds = crispText(this.scene, 0, 0, '', bodyStyle(22, TEXT_COLORS.title))
+      .setOrigin(0, 0)
+      .setPadding(2);
     const root = this.scene.add
-      .container(0, 0, [graphics, name, mastered])
+      .container(0, 0, [graphics, name, mastered, finds])
       .setDepth(DEPTH + 2);
     placeTopLeftHitArea(root, 1, 1);
     root.on(Phaser.Input.Events.POINTER_UP, () => this.choose(chapter));
     const bar = new RealmBar(this.scene, DEPTH + 3, { showLabel: false, barHeight: 14 });
-    return { chapter, root, graphics, name, mastered, bar };
+    return { chapter, root, graphics, name, mastered, finds, bar };
   }
 
   private choose(chapter: number): void {

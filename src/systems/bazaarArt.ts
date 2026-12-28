@@ -16,7 +16,7 @@ const GOLD = 0xffd166;
 const SILVER = 0xaab6cc;
 
 /** Odcienie koloru: zwykły, cień i światło. */
-type Tones = readonly [number, number, number];
+export type Tones = readonly [number, number, number];
 
 export const COLOR_TONES: Readonly<Record<GoodColor, Tones>> = {
   red: [0xe2443c, 0xa52a35, 0xff8a75],
@@ -30,7 +30,7 @@ export const COLOR_TONES: Readonly<Record<GoodColor, Tones>> = {
 const PLAIN_TONES: Tones = [0xb8693f, 0x7d432c, 0xe6a56c];
 
 /** Pędzel z prostymi kształtami; na końcu dokłada obrys. */
-class Pen {
+export class Pen {
   private readonly pixels = new Map<number, number>();
 
   constructor(

@@ -3,6 +3,8 @@ import type { VisitorPlace } from '../systems/visitor';
 import { paintVisitor, type VisitorEyes, type VisitorHat } from '../systems/visitorArt';
 import type { DancePose } from '../systems/visitorDance';
 import { paintDancer } from '../systems/visitorDanceArt';
+import { paintFind } from '../systems/findArt';
+import type { VisitorFind } from '../systems/findsData';
 import { paintSouvenir, silhouette } from '../systems/visitorTrophyArt';
 import type { PixelBuffer } from '../systems/pixelBuffer';
 import { ensureArtTexture } from './artTextures';
@@ -41,4 +43,8 @@ export function dancerTexture(
 
 export function souvenirTexture(scene: Phaser.Scene, place: VisitorPlace, earned = true): string {
   return artTexture(scene, `visitor-souvenir-${place}`, () => paintSouvenir(place), earned);
+}
+
+export function findTexture(scene: Phaser.Scene, find: VisitorFind, earned = true): string {
+  return artTexture(scene, `visitor-find-${find.id}`, () => paintFind(find), earned);
 }
