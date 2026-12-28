@@ -256,6 +256,7 @@ Zrobił Claude na prośbę Michała (2026-12-27).
 
 - [x] 2.118 Uderzenie w złotą żyłę: `mineStrike.ts`, `mineStrikePanel.ts`, `MineScene.ts`. → W-196
 - [x] 2.119 Zguby Czekusia, 7 na zestaw: `finds.json`, `findsData.ts`, `visitorFinds.ts`, `findArt.ts`, `TrophiesScene.ts`, `chapterPicker.ts`. → W-197
+- [x] 2.120 Wyraźne znalezienie zguby: `mineFindView.ts`, `mineStrikePanel.ts`, `timing.ts`. → W-198
 
 ## Zacznij od nowa
 

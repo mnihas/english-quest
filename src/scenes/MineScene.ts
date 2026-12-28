@@ -37,6 +37,7 @@ import {
   HIT_SPEECH_DELAY_MS,
   NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
+  NEW_FIND_MS,
   STRIKE_NOTE_MS,
   STRIKE_RESULT_MS,
   inputReadyAt,
@@ -835,7 +836,8 @@ export class MineScene extends Phaser.Scene {
     if (dig.found === null) this.time.delayedCall(STRIKE_RESULT_MS, done);
     else {
       waitForWordPairReveal(this, dig.found.en, () => {
-        this.time.delayedCall(note === '' ? 0 : STRIKE_NOTE_MS, done);
+        const extraMs = (dig.again ? 0 : NEW_FIND_MS) + (note === '' ? 0 : STRIKE_NOTE_MS);
+        this.time.delayedCall(extraMs, done);
       });
     }
   }
