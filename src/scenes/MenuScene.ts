@@ -17,7 +17,7 @@ import type { Medal } from '../systems/mine';
 import { playLog } from '../systems/playLog';
 import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
-import { createRng } from '../systems/rng';
+import { createRng, type Rng } from '../systems/rng';
 import { schoolProgress } from '../systems/school';
 import { getChapter, getUiLang } from '../systems/settings';
 import { SEA_COLOR } from '../systems/worldMapArt';
@@ -25,7 +25,8 @@ import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
 import { isJokeTime, visitorHat } from '../systems/visitor';
-import { countMasteredWords, countWordStages } from '../systems/wordStages';
+import { ensureWish, isFull } from '../systems/visitorMeals';
+import { countMasteredWords, countWordStages, localDateKey } from '../systems/wordStages';
 import { ChapterPicker } from '../ui/chapterPicker';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
@@ -42,6 +43,9 @@ import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
 import { Visitor } from '../ui/visitor';
+import { showPendingMeal } from '../ui/visitorMeal';
+import { requestBubble } from '../ui/visitorRequest';
+import { preloadVisitorVoice } from '../ui/visitorVoice';
 import { VisitorNap } from '../ui/visitorNap';
 import { WorldMap } from '../ui/worldMap';
 
@@ -225,6 +229,8 @@ export class MenuScene extends Phaser.Scene {
       if (opened.includes(GAMES[index]!.id)) card.breakLock(() => first && playSfx(this, 'special'));
     });
 
+    showPendingMeal(this);
+
     // Muzyka gra tylko na tym ekranie (W-153).
     updateMenuMusic(this);
 
@@ -372,6 +378,8 @@ export class MenuScene extends Phaser.Scene {
         true,
       );
     }
+    // Inny zestaw albo język zmienia lekcję i słowa w prośbie Czekusia.
+    this.visitor?.refreshIdle();
     this.layout();
   }
 
@@ -436,8 +444,10 @@ export class MenuScene extends Phaser.Scene {
         replayIntro = false;
         this.save = { ...this.save, introSeen: true };
         writeSave(this.save);
-        this.setScroll(this.scroll);
-        if (!learn || lock === null) return;
+        if (!learn || lock === null) {
+          this.inviteCzekus();
+          return;
+        }
         this.wanted = { entry, lock };
         this.goToLesson();
       },
@@ -445,10 +455,10 @@ export class MenuScene extends Phaser.Scene {
     this.intro.start();
   }
 
-  /** Czekuś śpi na widocznym polu gry (W-180) albo, jak zwykle, czasem siedzi na mapie. */
+  /** Czekuś siedzi na mapie z prośbą (W-200); najedzony śpi, a czasem na polu gry (W-180). */
   private inviteCzekus(): void {
     const rng = createRng(Date.now() >>> 0);
-    if (!isJokeTime(rng, 'nap')) {
+    if (!isFull(this.save, localDateKey(new Date())) || !isJokeTime(rng, 'nap')) {
       this.inviteVisitor();
       return;
     }
@@ -473,17 +483,37 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private inviteVisitor(): void {
-    this.visitor = Visitor.maybe(this, {
-      place: 'map',
-      depth: VISITOR_DEPTH,
-      canTalk: () => this.canTouchCzekus(),
-      getSave: () => this.save,
-      setSave: (save) => {
-        this.save = save;
-        writeSave(save);
+    const rng = createRng(Date.now() >>> 0);
+    preloadVisitorVoice(this, 'map');
+    this.visitor = new Visitor(
+      this,
+      {
+        place: 'map',
+        depth: VISITOR_DEPTH,
+        asleep: isFull(this.save, localDateKey(new Date())),
+        idleBubble: () => this.askForFood(rng),
+        canTalk: () => this.canTouchCzekus(),
+        getSave: () => this.save,
+        setSave: (save) => {
+          this.save = save;
+          writeSave(save);
+        },
       },
-    });
+      rng,
+    );
     this.setScroll(this.scroll);
+  }
+
+  /** Dymek z prośbą; dotknięty prowadzi do gry albo do brakującej lekcji (W-200). */
+  private askForFood(rng: Rng): Phaser.GameObjects.Container {
+    const { save, wish } = ensureWish(this.save, getChapter(), localDateKey(new Date()), rng);
+    if (save !== this.save) {
+      this.save = save;
+      writeSave(save);
+    }
+    return requestBubble(this, wish, save.visitor.meal.bites, () => {
+      if (wish !== null && this.canTouchCzekus()) this.chooseGame(wish.game);
+    }).setDepth(VISITOR_DEPTH);
   }
 
   private canTouchCzekus(): boolean {
@@ -502,8 +532,11 @@ export class MenuScene extends Phaser.Scene {
       l.cards[0]?.y ?? l.height / 2,
       (l.safeLeft + l.safeRight) / 2,
     );
-    const spot = this.worldMap.visitorSpot();
-    this.visitor?.setPosition(spot.x, spot.y);
+    // Czekuś idzie za graczem: siedzi w przerwie za środkowym z widocznych pól (W-200).
+    const gap = Math.min(l.cards.length - 2, Math.round(this.scroll / l.cardStep) + 1);
+    const beside = l.cards[gap]!;
+    const gapX = beside.x + (beside.width + l.cardStep) / 2 - this.scroll;
+    this.visitor?.setPosition(gapX, this.worldMap.visitorGroundY());
     this.cards.forEach((card, index) => {
       const place = l.cards[index]!;
       card.setRect(place.x - this.scroll, place.y, place.width, place.height);

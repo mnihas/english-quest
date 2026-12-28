@@ -7,6 +7,7 @@ import rawIntro from '../data/intro.json';
 import { GAMES } from './gameData';
 import { rect, type Rect } from './layout';
 import type { MenuLayout } from './menuLayout';
+import { VISITOR_DATA, type VisitorLine } from './visitor';
 
 export type IntroPose = 'wave' | 'point';
 
@@ -14,16 +15,22 @@ export interface IntroStep {
   /** `chapter` (wybór zestawu), numer pola gry w `games.json` albo nic. */
   readonly target: 'chapter' | number | null;
   readonly pose: IntroPose;
-  readonly text: { readonly pl: string; readonly en: string };
+  /** Zdanie z `visitor.json`, więc ma też nagranie (W-170). */
+  readonly line: VisitorLine;
 }
 
 /** Sprawdza przy starcie, czy kroki pokazują istniejące miejsca. */
-export const INTRO_STEPS: readonly IntroStep[] = rawIntro.steps.map(({ target, pose, text }) => {
+export const INTRO_STEPS: readonly IntroStep[] = rawIntro.steps.map(({ target, pose }, index) => {
+  const line = VISITOR_DATA.lines.intro[index];
   const game = GAMES.findIndex((entry) => entry.id === target);
-  if ((pose !== 'wave' && pose !== 'point') || (target !== null && target !== 'chapter' && game < 0)) {
+  if (
+    line === undefined ||
+    (pose !== 'wave' && pose !== 'point') ||
+    (target !== null && target !== 'chapter' && game < 0)
+  ) {
     throw new Error(`intro.json: zły krok ${String(target)}, ${pose}`);
   }
-  return { target: target === null || target === 'chapter' ? target : game, pose, text };
+  return { target: target === null || target === 'chapter' ? target : game, pose, line };
 });
 
 /** Rysunek Czekusia 38×30 w skali 5. */

@@ -585,6 +585,9 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 
 - **Wprowadzenie** (W-199, `systems/intro.ts`, `ui/introTour.ts`): mapa przyciemniona `#0a0913` 78%, pokazywane miejsce jasne w pulsującej złotej ramce 5 px. Czekuś 38×30 w skali 5 z łapką w stronę tego miejsca, dymek 370×156 (30 px) z 6 kropkami kroków, pod nim „Pomiń” 130×56 i „Dalej” 224×56. Szkoła i przystań są przesuwane do brzegu ekranu, a Czekuś stoi obok. „Jak grać?” 150×44 w prawym górnym rogu „Ustawień”.
 
+- **Prośba na mapie** (W-200, `ui/visitorRequest.ts`): Czekuś siedzi w przerwie za środkowym z widocznych pól. Dymek jak zwykle, pod zdaniem czerwone 22 px „Najpierw lekcja: …”, na dole 4 kwadraciki brzucha 14 px (zielone = zjedzone), a przy lewym górnym rogu jedzenie 16×16 ×2,5 w złotym kole 52 px. Najedzony ma zamknięte oczy i „Zzz... Najadłem się. Dzięki!”.
+- **Pasek posiłku** (W-201, `ui/visitorMeal.ts`): u góry, 72 px, Czekuś ×2, „Czekuś zjadł rybę.”, brzuch i jedzenie ×3, które leci do pyszczka; 4,5 s. Paski u góry pokazują się po kolei (`ui/topToast.ts`).
+
 ### 5.14 Zdobycze i taniec Czekusia (W-174, W-175)
 
 - **Wejście:** w „Postępach” obok „Wstecz” przycisk 168×58: Czekuś w swojej czapce ×2 i „Czekuś 3/77” w dwóch liniach. Tytuł ma przez to 200 px zamiast 300.

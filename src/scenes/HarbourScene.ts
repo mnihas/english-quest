@@ -82,6 +82,7 @@ import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { Visitor } from '../ui/visitor';
 import { visitorTexture } from '../ui/visitorArtTextures';
+import { serveMeal } from '../ui/visitorMeal';
 import { VisitorDance } from '../ui/visitorDance';
 import { VisitorVoice, preloadVisitorVoice } from '../ui/visitorVoice';
 import { waitForWordPairReveal } from '../ui/wordPairReveal';
@@ -573,6 +574,11 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.achievementBanner.show(award);
     if (this.trip.results.some(Boolean)) this.dance.maybeShow(award);
     showKeyBonus(this, 'coins', bonus.amount, () => this.dance.isOpen());
+    if (this.trip.results.some(Boolean)) {
+      serveMeal(this, 'harbour', this.save, (save) => this.setSave(save), {
+        isCovered: () => this.dance.isOpen(),
+      });
+    }
   }
 
   // --- Wielka ryba zestawu (W-195) ---

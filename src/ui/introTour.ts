@@ -8,10 +8,10 @@ import type { VisitorHat } from '../systems/visitorArt';
 import type { DancePose } from '../systems/visitorDance';
 import { DANCE_ART_HEIGHT } from '../systems/visitorDanceArt';
 import { PixelButton } from './pixelButton';
-import { playSfx } from './sfxPlayer';
 import { crispText } from './textResolution';
 import { bodySize, bodyStyle } from './textStyles';
 import { dancerTexture } from './visitorArtTextures';
+import { VisitorVoice, preloadVisitorVoice } from './visitorVoice';
 
 /** Nad mapą i paskiem, pod okienkami. */
 const DEPTH = 1400;
@@ -48,6 +48,7 @@ export class IntroTour {
   private readonly skipButton: PixelButton;
   private readonly nextButton: PixelButton;
   private readonly timer: Phaser.Time.TimerEvent;
+  private readonly voice: VisitorVoice;
   private index = 0;
   private armUp = true;
   private open = true;
@@ -56,6 +57,8 @@ export class IntroTour {
     private readonly scene: Phaser.Scene,
     private readonly options: IntroTourOptions,
   ) {
+    preloadVisitorVoice(scene, 'intro');
+    this.voice = new VisitorVoice(scene);
     // Zasłania mapę, żeby dotknięcie obok przycisków niczego nie wybrało.
     this.blocker = scene.add.rectangle(0, 0, 100, 100, DIM, 0.001).setOrigin(0, 0).setDepth(DEPTH);
     this.blocker.setInteractive(new Phaser.Geom.Rectangle(0, 0, 100, 100), Phaser.Geom.Rectangle.Contains);
@@ -141,13 +144,13 @@ export class IntroTour {
     this.armUp = true;
     const last = index === INTRO_STEPS.length - 1;
     // Czekuś mówi w języku z ustawienia „Kwestie postaci”, jak wszędzie (W-170).
-    this.line.setText(this.step().text[getEnemyLineLang()]);
+    this.line.setText(this.step().line[getEnemyLineLang()]);
     const { hasLesson } = this.options;
     this.nextButton.setLabel(text(!last ? 'intro.next' : hasLesson ? 'intro.lesson' : 'intro.play'));
     this.skipButton.setLabel(text(last ? 'intro.map' : 'intro.skip'));
     this.skipButton.setVisible(!last || hasLesson);
     this.pose();
-    playSfx(this.scene, 'stars');
+    this.voice.say('intro', this.step().line);
     this.options.onStep(this.step());
   }
 
@@ -156,6 +159,7 @@ export class IntroTour {
     if (!this.open) return;
     this.open = false;
     this.timer.remove();
+    this.voice.stop();
     this.scene.tweens.killTweensOf(this.ring);
     // Przycisk znika dopiero po obsłudze swojego dotknięcia.
     this.scene.time.delayedCall(0, () => {

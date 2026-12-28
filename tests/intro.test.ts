@@ -14,8 +14,8 @@ describe('wprowadzenie z Czekusiem (W-199)', () => {
   it('najpierw pokazuje Szkołę, a dopiero potem grę', () => {
     const places = INTRO_STEPS.map(({ target }) => (typeof target === 'number' ? GAMES[target]!.id : target));
     expect(places).toEqual([null, null, 'chapter', 'school', 'harbour', null]);
-    for (const { text } of INTRO_STEPS) {
-      for (const line of [text.pl, text.en]) {
+    for (const { line: said } of INTRO_STEPS) {
+      for (const line of [said.pl, said.en]) {
         expect(line.length).toBeGreaterThan(0);
         // Dłuższe zdanie nie zmieści się w czterech wierszach dymka.
         expect(line.length).toBeLessThanOrEqual(80);

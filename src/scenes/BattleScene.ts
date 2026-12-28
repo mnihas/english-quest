@@ -94,6 +94,7 @@ import { HealthBar } from '../ui/healthBar';
 import { HitEffectPlayer } from '../ui/hitEffects';
 import { BattleTutorial } from '../ui/battleTutorial';
 import { VISITOR_SIZE, Visitor } from '../ui/visitor';
+import { serveMeal } from '../ui/visitorMeal';
 import { VisitorDance } from '../ui/visitorDance';
 import { VisitorScare } from '../ui/visitorScare';
 import { ArenaBackdrop } from '../ui/arenaBackdrop';
@@ -1666,7 +1667,13 @@ export class BattleScene extends Phaser.Scene {
     this.backButton.setEnabled(true);
 
     this.layout();
-    if (won) this.dance.maybeShow(award);
+    if (won) {
+      this.dance.maybeShow(award);
+      serveMeal(this, 'arena', this.save, (save) => {
+        this.save = save;
+        writeSave(save);
+      }, { isCovered: () => this.dance.isOpen() });
+    }
   }
 
   /** Serca, tarcza, combo i licznik wrogów na górnym pasku. */

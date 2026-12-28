@@ -80,6 +80,14 @@
       { "en": "I'm a card now! What do I do?", "pl": "Jestem kartą! Co mam robić?" },
       { "en": "Don't play me. I'm waiting!", "pl": "Nie zagrywaj mnie. Ja czekam!" },
       { "en": "It was warm in there!", "pl": "Ciepło tam było!" }
+    ],
+    "intro": [
+      { "en": "Hi! I'm Mr Wait. I like sleeping and eating. Now I'm very, very hungry!", "pl": "Cześć! Jestem Czekuś. Lubię spać i jeść. Teraz jestem baaardzo głodny!" },
+      { "en": "Everyone speaks English here, but I slept through every lesson. Can you help me?", "pl": "Tu wszyscy mówią po angielsku, a ja przespałem wszystkie lekcje. Pomożesz?" },
+      { "en": "Choose your words here. You can change them any time.", "pl": "Tu wybierasz słówka do nauki. Możesz je zmienić, kiedy chcesz." },
+      { "en": "School first! You learn and you get a key to a game.", "pl": "Najpierw Szkoła! Uczysz się i dostajesz klucz do gry." },
+      { "en": "Then we play! One lesson opens the harbour. It's full of fish. Yummy!", "pl": "Potem gra! Jedna lekcja otwiera przystań, a tam są ryby. Mniam!" },
+      { "en": "Ready for the first lesson? You learn, and I look after my pillow.", "pl": "To co, pierwsza lekcja? Ty się uczysz, a ja pilnuję poduszki." }
     ]
   }
 }

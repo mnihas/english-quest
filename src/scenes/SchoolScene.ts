@@ -29,6 +29,7 @@ import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { updateTextResolution } from '../ui/textResolution';
+import { serveMealLater, showPendingMeal } from '../ui/visitorMeal';
 import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
 
@@ -94,6 +95,7 @@ export class SchoolScene extends Phaser.Scene {
         const done = this.lessonDone;
         this.lessonDone = false;
         if (!done || !this.dance.maybeShow()) this.peek.maybeShow();
+        showPendingMeal(this, () => this.dance.isOpen());
       },
     });
     this.redraw();
@@ -117,7 +119,7 @@ export class SchoolScene extends Phaser.Scene {
       this.save.keyBonuses,
     );
     const opened = openedGames(this.save.school, school, chapter);
-    this.save = { ...this.save, school, keyBonuses };
+    this.save = serveMealLater(this, { ...this.save, school, keyBonuses });
     rememberOpened(this, opened);
     writeSave(this.save);
     playSfx(this, 'stars');

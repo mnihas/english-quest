@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "full": 4,
+  "wishBites": 2,
+  "otherBites": 1,
+  "giftCoins": 20,
+  "foods": {
+    "arena": {
+      "art": "popcorn",
+      "name": { "pl": "popcorn", "en": "popcorn" },
+      "ask": { "pl": "Zjadłbym popcorn. Wygraj na arenie!", "en": "I'd like some popcorn. Win in the arena!" }
+    },
+    "school": {
+      "art": "strawberry",
+      "name": { "pl": "truskawkę", "en": "a strawberry" },
+      "ask": { "pl": "Zjadłbym truskawkę. Zrób lekcję w Szkole!", "en": "I'd like a strawberry. Do a lesson at school!" }
+    },
+    "forge": {
+      "art": "bread",
+      "name": { "pl": "ciepły chleb", "en": "some warm bread" },
+      "ask": { "pl": "Zjadłbym ciepły chleb. W kuźni jest piec!", "en": "I'd like some warm bread. The forge is hot!" }
+    },
+    "bazaar": {
+      "art": "cake",
+      "name": { "pl": "ciasto", "en": "a cake" },
+      "ask": { "pl": "Zjadłbym ciasto. Popracuj na bazarze!", "en": "I'd like a cake. Work at the bazaar!" }
+    },
+    "mine": {
+      "art": "mushroom",
+      "name": { "pl": "grzyba", "en": "a mushroom" },
+      "ask": { "pl": "Zjadłbym grzyba. Rosną w kopalni!", "en": "I'd like a mushroom. They grow in the mine!" }
+    },
+    "harbour": {
+      "art": "fish",
+      "name": { "pl": "rybę", "en": "a fish" },
+      "ask": { "pl": "Zjadłbym rybę. Złów mi coś!", "en": "I'd like a fish. Let's go fishing!" }
+    }
+  }
+}

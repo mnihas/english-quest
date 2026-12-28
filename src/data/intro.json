@@ -1,53 +1,11 @@
 {
   "version": 1,
   "steps": [
-    {
-      "target": null,
-      "pose": "wave",
-      "text": {
-        "pl": "Cześć! Jestem Czekuś. Lubię spać i jeść. Teraz jestem baaardzo głodny!",
-        "en": "Hi! I'm Mr Wait. I like sleeping and eating. Now I'm very, very hungry!"
-      }
-    },
-    {
-      "target": null,
-      "pose": "wave",
-      "text": {
-        "pl": "Tu wszyscy mówią po angielsku, a ja przespałem wszystkie lekcje. Pomożesz?",
-        "en": "Everyone speaks English here, but I slept in every lesson. Can you help me?"
-      }
-    },
-    {
-      "target": "chapter",
-      "pose": "point",
-      "text": {
-        "pl": "Tu wybierasz słówka do nauki. Możesz je zmienić, kiedy chcesz.",
-        "en": "Choose your words here. You can change them any time."
-      }
-    },
-    {
-      "target": "school",
-      "pose": "point",
-      "text": {
-        "pl": "Najpierw Szkoła! Uczysz się i dostajesz klucz do gry.",
-        "en": "School first! You learn and you get a key to a game."
-      }
-    },
-    {
-      "target": "harbour",
-      "pose": "point",
-      "text": {
-        "pl": "Potem gra! Jedna lekcja otwiera przystań, a tam są ryby. Mniam!",
-        "en": "Then we play! One lesson opens the harbour. It's full of fish. Yummy!"
-      }
-    },
-    {
-      "target": null,
-      "pose": "wave",
-      "text": {
-        "pl": "To co, pierwsza lekcja? Ty się uczysz, a ja pilnuję poduszki.",
-        "en": "Ready for the first lesson? You learn, and I look after my pillow."
-      }
-    }
+    { "target": null, "pose": "wave" },
+    { "target": null, "pose": "wave" },
+    { "target": "chapter", "pose": "point" },
+    { "target": "school", "pose": "point" },
+    { "target": "harbour", "pose": "point" },
+    { "target": null, "pose": "wave" }
   ]
 }

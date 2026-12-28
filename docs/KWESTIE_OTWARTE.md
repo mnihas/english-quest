@@ -37,7 +37,7 @@ Zasady:
 | K-29 | 2026-12-27 | W-71, W-192 | `AGENTS.md` (zasada 9) mówi dalej „żadnej analityki”, a W-71 pozwala już liczyć na urządzeniu. Hermes może uznać licznik za błąd. Tego pliku nie zmieniamy bez zgody Michała. | Dopisać w zasadzie 9: „poza licznikiem na urządzeniu (W-192)”. |
 | K-30 | 2026-12-27 | W-194, W-195 (wielka ryba) | Próg 70% słówek i trudność trzech holi są z oceny, a nie z gry z graczem. Pożegnanie czyta głos przeglądarki, nie nagranie Czekusia. | Sprawdzić w grze; zmienić `wordsPercent` i `parts` w `src/data/legends.json`. Nagranie zrobić po zgodzie na koszt. |
 | K-31 | 2026-12-28 | W-196, W-197 (uderzenie w złotą żyłę, zguby) | Szybkość znacznika, szerokość pól, 2 kwadraciki na zgubę i progi słówek są z oceny, a nie z gry z graczem. | Sprawdzić w grze; zmienić `strike` w `src/data/mine.json` i `wordsPercent` w `src/data/finds.json`. |
-| K-32 | 2026-12-28 | W-199 (wprowadzenie) | Czekuś we wprowadzeniu nie mówi, bo nowe nagrania wymagają zgody Michała na koszt. | Nagrać 12 zdań z `intro.json` (6 po polsku, 6 po angielsku) tym samym głosem. |
+| K-33 | 2026-12-28 | W-200, W-201 (prośby i karmienie) | 4 kęsy, 2 za prośbę i 20 monet są z oceny, a nie z gry z graczem. Prośby są tylko napisane, bez nagrania. | Sprawdzić w grze; zmienić liczby w `meals.json`. Nagrać 12 próśb po zgodzie Michała. |
 
 ## Zamknięte
 
@@ -52,3 +52,4 @@ Zasady:
 | K-14 | 2026-12-23 | Resztki w `BattleScene.ts` po wydzieleniu głosu i okienek (2.35). | Zamknięte w zadaniu 2.36: usunięte pola `layoutGap` i `cryMaxWidth` oraz metody `sayEnemyTaunt`, `sayEnemyCry` i `hideQuestionModal`. |
 | K-23 | 2026-12-26 | Częstość i długość tańca Czekusia (W-175) były z wyliczenia. | Michał sprawdził w grze: nie pojawia się za często, liczby zostają. |
 | K-24 | 2026-12-26 | Częstość żartów na haczyku i w kolejce (W-176, W-177) była z wyliczenia. | Jak K-23: liczby zostają. |
+| K-32 | 2026-12-28 | Czekuś we wprowadzeniu (W-199) nie miał głosu. | Michał zgodził się na nagranie, 12 zdań jest w grze. |
