@@ -51,6 +51,11 @@
       { "en": "Two and two is pizza!", "pl": "Dwa i dwa to pizza!" },
       { "en": "I can sleep with open eyes. Look!", "pl": "Umiem spać z otwartymi oczami. Patrz!" }
     ],
+    "potato": [
+      { "en": "Are these chips?", "pl": "Czy to są frytki?" },
+      { "en": "I can smell lunch. Yummy!", "pl": "Pachnie obiadem. Mniam!" },
+      { "en": "I've got some ketchup. Just saying.", "pl": "Mam ketchup. Tak tylko mówię." }
+    ],
     "hook": [
       { "en": "I'm not a fish!", "pl": "Nie jestem rybą!" },
       { "en": "Hello! Is this the bus?", "pl": "Dzień dobry! Czy to autobus?" },

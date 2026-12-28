@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {
   FORGE_ART,
+  POTATO_ART,
   HERO_SOURCE,
   HERO_TEXTURE,
   TILE_SHEETS,
@@ -42,7 +43,7 @@ export class BootScene extends Phaser.Scene {
     for (const art of [FORGE_ART.backdrop, FORGE_ART.house]) {
       this.load.image(art.key, assetUrl(art.source));
     }
-    for (const art of [FORGE_ART.fire, FORGE_ART.upgrades]) {
+    for (const art of [FORGE_ART.fire, FORGE_ART.upgrades, ...Object.values(POTATO_ART)]) {
       this.load.spritesheet(art.key, assetUrl(art.source), {
         frameWidth: art.width,
         frameHeight: art.height,

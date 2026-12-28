@@ -25,10 +25,13 @@ import {
   speakEnglish,
 } from '../systems/speech';
 import { text } from '../systems/texts';
+import { SECRET_POTATO, findPotato, type EarnedCard } from '../systems/potatoes';
+import type { SaveData } from '../systems/save';
 import { singleMushroomTexture } from './lessonTextures';
 import { goodTexture } from './bazaarTextures';
 import { ModalPanel } from './modalPanel';
 import { PixelButton } from './pixelButton';
+import { PotatoStage, STARS_SPOT } from './potatoStage';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodyStyle, fitLineSize } from './textStyles';
 
@@ -105,7 +108,13 @@ const FADE_MS = 300;
 /** Po dobrej odpowiedzi „Dalej” pojawia się z opóźnieniem, żeby drugie stuknięcie jej nie ominęło. */
 const NEXT_DELAY_MS = 900;
 
-type Stage = { readonly kind: 'step' | 'task'; readonly index: number } | { readonly kind: 'end' };
+type Stage =
+  | { readonly kind: 'step'; readonly index: number }
+  | { readonly kind: 'task'; readonly index: number }
+  | { readonly kind: 'card'; readonly index: number }
+  | { readonly kind: 'hello' }
+  | { readonly kind: 'joke' }
+  | { readonly kind: 'end' };
 
 interface Actor {
   readonly root: Phaser.GameObjects.Container;
@@ -113,17 +122,26 @@ interface Actor {
   bubble: Phaser.GameObjects.Container | null;
 }
 
+export interface LessonResult {
+  readonly stars: Stars;
+  /** Nazwy gier otwartych kluczem. */
+  readonly opened: readonly string[];
+  /** Nowe i złote kartki z ziemniakami (W-203). */
+  readonly cards: readonly EarnedCard[];
+}
+
 export interface GrammarLessonHandlers {
+  readonly getSave: () => SaveData;
   /** Początek lekcji, także po „Jeszcze raz”. */
   readonly onStart: () => void;
-  /** Lekcja ukończona do końca; zwraca gwiazdki po zapisaniu wyniku i gry otwarte kluczem. */
-  readonly onFinish: (lessonId: string, clean: boolean) => { stars: Stars; opened: readonly string[] };
+  /** Lekcja ukończona do końca; zwraca wynik po zapisaniu. */
+  readonly onFinish: (lessonId: string, clean: boolean) => LessonResult;
   readonly onClose: () => void;
 }
 
 /**
- * Animowana lekcja gramatyki (W-122, W-156): scenki z głosem, potem
- * zadania i gwiazdki. Następny ekran dopiero po „Dalej”. „Pomiń” zamyka ją w każdej chwili. Treść jest
+ * Animowana lekcja gramatyki (W-122, W-156): powitanie magicznego ziemniaka (W-202),
+ * scenki z głosem, zadania, gwiazdki i kartka z ziemniakiem. Następny ekran dopiero po „Dalej”. „Pomiń” zamyka ją w każdej chwili. Treść jest
  * w `lessons.json`, więc nowa lekcja nie wymaga zmian tutaj.
  */
 export class GrammarLesson {
@@ -134,6 +152,7 @@ export class GrammarLesson {
   private readonly ground: Phaser.GameObjects.Graphics;
   private readonly trees: Phaser.GameObjects.Image[];
   private readonly stage: Phaser.GameObjects.Container;
+  private readonly potato: PotatoStage;
   private readonly starRow: Phaser.GameObjects.Container;
   private readonly skipButton: PixelButton;
   private readonly nextButton: PixelButton;
@@ -146,6 +165,9 @@ export class GrammarLesson {
   private clean = true;
   /** Lekcja dała klucz: zostaje samo „Gotowe”, żeby gracz od razu wrócił do otwartej gry. */
   private gaveKey = false;
+  private cards: readonly EarnedCard[] = [];
+  /** Widać „Jeszcze raz”: lekcja nie dała klucza ani kartki. */
+  private canRepeat = false;
   /** Rośnie przy każdej zmianie sceny; spóźniony „Dalej” nie trafi do nowej. */
   private token = 0;
   private lastLayout: LessonLayout | null = null;
@@ -170,6 +192,8 @@ export class GrammarLesson {
       scene.add.image(0, 0, TILE_SHEETS.town.key, TREE_FRAME).setScale(4).setDepth(CONTENT_DEPTH),
     );
     this.stage = scene.add.container(0, 0).setDepth(CONTENT_DEPTH);
+    this.potato = new PotatoStage(scene, handlers.getSave);
+    this.potato.root.setDepth(CONTENT_DEPTH);
     this.starRow = scene.add.container(0, 0).setDepth(CONTENT_DEPTH);
 
     const button = (label: string, onClick: () => void): PixelButton => {
@@ -197,7 +221,8 @@ export class GrammarLesson {
     this.lesson = findLesson(lessonId);
     this.modal.show();
     this.setContentVisible(true);
-    this.start();
+    this.potato.preload(lessonId);
+    this.start(true);
   }
 
   close(): void {
@@ -206,6 +231,7 @@ export class GrammarLesson {
     this.token += 1;
     this.lastLayout = null;
     this.setActors({});
+    this.potato.clear();
     this.starRow.removeAll(true);
     stopSpeech();
     this.modal.hide();
@@ -229,7 +255,8 @@ export class GrammarLesson {
       tree.setPosition(s.x + s.width * (index === 0 ? 0.3 : 0.68), s.y + skyHeight + 12);
     });
     this.stage.setPosition(s.x, s.y + s.height);
-    this.starRow.setPosition(s.x + s.width / 2, s.y + s.height / 2);
+    this.potato.root.setPosition(s.x, s.y);
+    this.starRow.setPosition(s.x + STARS_SPOT.x, s.y + STARS_SPOT.y);
     this.placeTexts();
 
     place(this.skipButton, l.skip);
@@ -243,22 +270,43 @@ export class GrammarLesson {
     if (this.lastLayout === null) return;
     const { done, panel } = this.lastLayout;
     const x = panel.x + Math.round((panel.width - done.width) / 2);
-    place(this.doneButton, this.gaveKey ? { ...done, x } : done);
+    place(this.doneButton, this.canRepeat ? done : { ...done, x });
   }
 
-  private start(): void {
+  /** Po „Jeszcze raz” ziemniak nie wita się drugi raz. */
+  private start(hello = false): void {
     this.handlers.onStart();
     this.clean = true;
-    this.show({ kind: 'step', index: 0 });
+    this.show(hello ? { kind: 'hello' } : { kind: 'step', index: 0 });
   }
 
   private advance(): void {
-    if (this.lesson === null || this.at.kind === 'end') return;
-    const { kind, index } = this.at;
+    if (this.lesson === null) return;
+    const { at } = this;
     const { steps, tasks } = this.lesson;
-    if (index + 1 < (kind === 'step' ? steps : tasks).length) this.show({ kind, index: index + 1 });
-    else if (kind === 'step') this.show({ kind: 'task', index: 0 });
-    else this.show({ kind: 'end' });
+    switch (at.kind) {
+      case 'hello':
+        this.show(this.potato.wantsJoke() ? { kind: 'joke' } : { kind: 'step', index: 0 });
+        return;
+      case 'joke':
+        this.show({ kind: 'step', index: 0 });
+        return;
+      case 'step': {
+        const index = at.index + 1;
+        this.show(index < steps.length ? { kind: 'step', index } : { kind: 'task', index: 0 });
+        return;
+      }
+      case 'task': {
+        const index = at.index + 1;
+        this.show(index < tasks.length ? { kind: 'task', index } : { kind: 'end' });
+        return;
+      }
+      case 'end':
+      case 'card': {
+        const index = at.kind === 'end' ? 0 : at.index + 1;
+        if (index < this.cards.length) this.show({ kind: 'card', index });
+      }
+    }
   }
 
   private show(at: Stage): void {
@@ -268,18 +316,36 @@ export class GrammarLesson {
     this.token += 1;
     stopSpeech();
     this.starRow.removeAll(true);
-    this.skipButton.setVisible(at.kind !== 'end');
-    this.nextButton.setVisible(at.kind === 'step');
-    this.againButton.setVisible(at.kind === 'end');
-    this.doneButton.setVisible(at.kind === 'end');
+    this.potato.clear();
+    const over = at.kind === 'end' || at.kind === 'card';
+    this.skipButton.setVisible(!over);
+    this.nextButton.setVisible(!over && at.kind !== 'task');
+    this.againButton.setVisible(false);
+    this.doneButton.setVisible(false);
     for (const button of this.answerButtons) button.setVisible(false);
 
+    if (at.kind === 'hello' || at.kind === 'joke') {
+      this.setActors({});
+      this.potato[at.kind](lesson.id);
+      this.setSentence('', localized(lesson.title), '');
+      this.setNote(localized(findPotato(lesson.id).name));
+      return;
+    }
+    if (at.kind === 'card') {
+      const card = this.cards[at.index]!;
+      this.potato.card(card);
+      this.setSentence('', text(cardTitle(card)), '');
+      this.setNote(text('potatoes.saved'));
+      this.showEndButtons(at.index + 1 < this.cards.length);
+      return;
+    }
     if (at.kind === 'end') {
       this.setActors({});
-      const { stars, opened } = this.handlers.onFinish(lesson.id, this.clean);
+      const { stars, opened, cards } = this.handlers.onFinish(lesson.id, this.clean);
       this.gaveKey = opened.length > 0;
-      this.againButton.setVisible(!this.gaveKey);
-      this.placeDone();
+      this.cards = cards;
+      this.showEndButtons(cards.length > 0);
+      this.potato.verdict(lesson.id, this.clean ? 'won' : 'again');
       this.showStars(stars);
       this.setSentence('', 'Well done!', '');
       this.setNote(
@@ -309,6 +375,15 @@ export class GrammarLesson {
     this.showWhole(step);
     this.setNote(localized(step.note));
     this.speak(lessonSentence(step));
+  }
+
+  /** Gdy czeka kartka, jest tylko „Dalej”; po ostatniej zostają przyciski końca lekcji. */
+  private showEndButtons(more: boolean): void {
+    this.nextButton.setVisible(more);
+    this.canRepeat = !this.gaveKey && this.cards.length === 0;
+    this.againButton.setVisible(this.canRepeat);
+    this.doneButton.setVisible(!more);
+    this.placeDone();
   }
 
   private currentTask(): LessonTask | null {
@@ -460,7 +535,7 @@ export class GrammarLesson {
     for (let index = 0; index < MAX_STARS; index += 1) {
       const earned = index < stars;
       const star = this.scene.add
-        .star((index - 1) * 110, 0, 5, 20, 46, earned ? 0xffd166 : 0x5a5180)
+        .star((index - 1) * 100, 0, 5, 18, 40, earned ? 0xffd166 : 0x5a5180)
         .setStrokeStyle(5, 0x3f2631);
       this.starRow.add(star);
       if (!earned) continue;
@@ -539,6 +614,11 @@ export class GrammarLesson {
       button.setVisible(false);
     }
   }
+}
+
+function cardTitle({ id, gold }: EarnedCard): string {
+  if (gold) return 'potatoes.newGold';
+  return id === SECRET_POTATO ? 'potatoes.newSecret' : 'potatoes.new';
 }
 
 function place(button: PixelButton, area: LessonLayout['skip']): void {

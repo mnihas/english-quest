@@ -176,7 +176,7 @@ const SILENT = [
   'fillRect', 'strokeRect', 'strokeRoundedRect', 'fillTriangle', 'fillCircle',
   'strokeCircle', 'fillEllipse', 'fillPoints', 'strokePoints', 'lineBetween',
   'setOrigin', 'setPadding', 'setResolution', 'setFontSize', 'setWordWrapWidth',
-  'setLineSpacing', 'setStroke', 'setFlipX', 'setTint', 'clearTint', 'setCrop',
+  'setLineSpacing', 'setStroke', 'setFlipX', 'setTint', 'clearTint', 'setCrop', 'setTintMode',
   'setDisplaySize', 'setAlign', 'setStrokeStyle', 'setShadow',
 ];
 for (const name of SILENT) {
@@ -200,6 +200,8 @@ interface FakeTween {
   end: number;
   onComplete?: () => void;
 }
+
+class FakeNoAudio {}
 
 /** Zegar: funkcje z `delayedCall` ruszają po upływie czasu. */
 class FakeClock {
@@ -285,12 +287,13 @@ export class FakeScene {
   readonly input = new FakeEvents();
   /** Klucze zagranych dźwięków, po kolei. */
   readonly played: string[] = [];
-  readonly sound = {
+  /** Przeglądarka bez Web Audio, więc nagrania głosów są pomijane. */
+  readonly sound = Object.assign(new FakeNoAudio(), {
     mute: false,
     play: (key: string): void => {
       this.played.push(key);
     },
-  };
+  });
   readonly cache = { audio: { exists: (): boolean => true } };
   /** Wszystkie obrazki są już „gotowe”, więc nic ich nie maluje. */
   readonly textures = {
@@ -403,6 +406,8 @@ const Phaser = {
   },
   Scale: { Events: { RESIZE: 'resize' } },
   Scenes: { Events: { SHUTDOWN: 'shutdown', UPDATE: 'update' } },
+  Sound: { NoAudioSoundManager: FakeNoAudio },
+  TintModes: { FILL: 1 },
   Textures: { FilterMode: { NEAREST: 1 } },
   Math: {
     Between: (min: number): number => min,

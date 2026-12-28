@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-28
 
+- **Każdą lekcję gramatyki zaczyna inny magiczny ziemniak, a lekcja bez pomyłki daje jego kartkę** (W-202–W-205).
+  *Powód:* pomysł Michała. Każdy ma własne tło, a wszystkie jeden wspólny głos: męski, wysoki i śmieszny, podnoszony po nagraniu. Ziemniaki tylko luźno kojarzą się ze znanymi
+  typami bohaterów: bez cudzych nazw, logo i cytatów, bo gra jest publiczna.
 - **Gra opiera się na pomocy Czekusiowi: prosi o jedzenie, a udane gry go karmią** (W-200, W-201, zmienia W-171 i W-180
   na mapie). *Powód:* decyzja Michała: gracz ma przy każdym wejściu widzieć, czego się nauczyć i po co. To nie jest stała
   fabuła, bo prośby zmieniają się codziennie.

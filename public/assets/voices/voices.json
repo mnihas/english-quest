@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-28T16:19:54.497Z",
+  "generatedAt": "2026-12-28T22:11:16.027Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -3024,6 +3024,66 @@
       "hash": "0255860feba2a5387e32d4603de8d7fd9ba185f05dc90b0c9ab57c68612664d3",
       "bytes": 30765
     },
+    "visitor/potato-1": {
+      "enemy": "visitor",
+      "file": "visitor/potato-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Are these chips?",
+      "chars": 16,
+      "hash": "07c0e41fbf66897bb10c4bb7bda59da9e622d8c6afadacd88c7047da51987881",
+      "bytes": 16557
+    },
+    "visitor/potato-2": {
+      "enemy": "visitor",
+      "file": "visitor/potato-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I can smell lunch. Yummy!",
+      "chars": 25,
+      "hash": "c68d83019fdc8dfdc0541cdad300fcef93f36670d584e3123c8b6a8ff4d13767",
+      "bytes": 29037
+    },
+    "visitor/potato-3": {
+      "enemy": "visitor",
+      "file": "visitor/potato-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I've got some ketchup. Just saying.",
+      "chars": 35,
+      "hash": "a4560a08bab4aa3a9192848592afcf67918309ee2675054421cfc018b5e0c293",
+      "bytes": 25197
+    },
+    "visitor/potato-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/potato-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czy to są frytki?",
+      "chars": 17,
+      "hash": "bd4b8369f1260321aaec3cec5f22a0d54db93fd6cba3a6bbff81317b5f9db873",
+      "bytes": 16365
+    },
+    "visitor/potato-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/potato-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Pachnie obiadem. Mniam!",
+      "chars": 23,
+      "hash": "d1fdd60cbda4c171e39369c4f697605808b70bb23ed2426adcdebbece2a9024c",
+      "bytes": 27309
+    },
+    "visitor/potato-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/potato-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Mam ketchup. Tak tylko mówię.",
+      "chars": 29,
+      "hash": "a92d2d5d1811bf30b57906454423192df3338cad14582f25b5bc17bafea18247",
+      "bytes": 30765
+    },
     "visitor/hook-1": {
       "enemy": "visitor",
       "file": "visitor/hook-1.mp3",
@@ -3503,6 +3563,676 @@
       "chars": 61,
       "hash": "34e5fef0a657564187a707daabd8e50f79fd48f8aee7c3143dca9579a73b27fa",
       "bytes": 53997
+    },
+    "potato/plural-1": {
+      "enemy": "potato",
+      "file": "potato/plural-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "One potato. Achoo! Now we are twelve potatoes. Who ate the banana?!",
+      "chars": 67,
+      "hash": "7378e6bb10693a7117352e28ff1448bda0149c9ca4e82c1473bac138eaf4ddcd",
+      "bytes": 44013
+    },
+    "potato/plural-pl-1": {
+      "enemy": "potato",
+      "file": "potato/plural-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Byłem tu jeden. A psik! I teraz jest nas dwunastu. Kto zjadł banana?!",
+      "chars": 69,
+      "hash": "d4dce607936ca03c38c4a3fd3f78747d1807f82e57b4b2cb1195950a609cd35d",
+      "bytes": 45165
+    },
+    "potato/imperative-1": {
+      "enemy": "potato",
+      "file": "potato/imperative-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Stop! Don't open this lesson! What? You said please? Oh. Come in, then.",
+      "chars": 71,
+      "hash": "22d1d0eb8980ab23dd2e09b58ab1eb457b075108b40de57bdca669ddb29af667",
+      "bytes": 57069
+    },
+    "potato/imperative-pl-1": {
+      "enemy": "potato",
+      "file": "potato/imperative-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Stój! Nie wejdziesz do tej lekcji! Co? Było „please”? A, to zapraszam.",
+      "chars": 70,
+      "hash": "92f25479df1e21fdc92e88f7e1bb7d9479d9683028515482bc6b811c9d3ef9cc",
+      "bytes": 51309
+    },
+    "potato/article-1": {
+      "enemy": "potato",
+      "file": "potato/article-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I've got a treasure! It's old, brown and round. Oh no, it's my brother.",
+      "chars": 71,
+      "hash": "5155da304f6264753c24bcf090980cb856c6cd7f1c26dccff79cce64737e2e84",
+      "bytes": 48237
+    },
+    "potato/article-pl-1": {
+      "enemy": "potato",
+      "file": "potato/article-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Znalazłem skarb! Jest stary, brązowy i okrągły. A nie, to mój brat.",
+      "chars": 67,
+      "hash": "5f636c148fb4c7c77128036ba5ade2c0abbeb0dc8939c8bbf3a768a4024c3f37",
+      "bytes": 45549
+    },
+    "potato/be-1": {
+      "enemy": "potato",
+      "file": "potato/be-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I am the night. I am a shadow. I am… hungry. Is there any ketchup?",
+      "chars": 66,
+      "hash": "82eb6ebceaba67f6583fb31280b6964a8baaa62c2d02f2630d19ac38200813a7",
+      "bytes": 47085
+    },
+    "potato/be-pl-1": {
+      "enemy": "potato",
+      "file": "potato/be-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Jestem nocą. Jestem cieniem. Jestem… głodny. Jest tu gdzieś ketchup?",
+      "chars": 68,
+      "hash": "b5649cea8f84c1eb1f84c5ec99fd7c2dfe56ad3046a0fafe79ed3fb12c17dd9d",
+      "bytes": 46893
+    },
+    "potato/questions-1": {
+      "enemy": "potato",
+      "file": "potato/questions-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Who? What? Where? My ketchup is gone! And my nose is red. Strange.",
+      "chars": 66,
+      "hash": "cca25e9b4c82dc54cec30672391bd3f07ce6dba8e7c813596950f64dfe0fbeb0",
+      "bytes": 57261
+    },
+    "potato/questions-pl-1": {
+      "enemy": "potato",
+      "file": "potato/questions-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Kto? Co? Gdzie? Zniknął mój ketchup! A ja mam czerwony nos. Dziwne.",
+      "chars": 67,
+      "hash": "b4a7e572e22344579c26b1e7cf4d99bd95f671eba1377cb8fb5b62bc3f0768bb",
+      "bytes": 49773
+    },
+    "potato/demonstratives-1": {
+      "enemy": "potato",
+      "file": "potato/demonstratives-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "A long time ago, in a galaxy far away… err… were there any potatoes? It was so far!",
+      "chars": 83,
+      "hash": "30f1e7c6de6b4606a6ebc9d9ab1d745fce312eace32e6296d288a7cdb0deae95",
+      "bytes": 53997
+    },
+    "potato/demonstratives-pl-1": {
+      "enemy": "potato",
+      "file": "potato/demonstratives-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Dawno, dawno temu, w odległej galaktyce… eee… czy tam na pewno rosły ziemniaki, jak to było tak daleko?",
+      "chars": 103,
+      "hash": "0483dc5139e5d20c318e3c806ed34a2fd7c252381684c417420f9d980cbda3a9",
+      "bytes": 63021
+    },
+    "potato/possession-1": {
+      "enemy": "potato",
+      "file": "potato/possession-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "It's mine! My golden ring! My lovely… onion ring. It's not yours!",
+      "chars": 65,
+      "hash": "8bd6d5637fe1377a2026247310b3486250ba69f65daca68875c794de38d3570a",
+      "bytes": 48429
+    },
+    "potato/possession-pl-1": {
+      "enemy": "potato",
+      "file": "potato/possession-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Mój! Mój złoty krążek! Mój najdroższy… krążek cebulowy. Nie oddam!",
+      "chars": 66,
+      "hash": "a31fe30ba2ed117a3aee38d3dadfa5a36f1a5360141a2a8bfad7e2179405c044",
+      "bytes": 43629
+    },
+    "potato/haveGot-1": {
+      "enemy": "potato",
+      "file": "potato/haveGot-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I've got them all! Well, I haven't got one. It's on your head.",
+      "chars": 62,
+      "hash": "3f6e19e953ba3d150124a6a3c5aaed6c0034f02c06c7e73ee795ddd73a74c790",
+      "bytes": 29037
+    },
+    "potato/haveGot-pl-1": {
+      "enemy": "potato",
+      "file": "potato/haveGot-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Mam już wszystkie! No, prawie. Nie mam jednego. Siedzi ci na głowie.",
+      "chars": 68,
+      "hash": "a784dbf71f51326b9b37cfc856dd30bab3ac1586517af842b7c08730b8d8b1e8",
+      "bytes": 46701
+    },
+    "potato/can-1": {
+      "enemy": "potato",
+      "file": "potato/can-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I can walk on walls! I can hang from the ceiling! But I can't get down. Help!",
+      "chars": 77,
+      "hash": "60b386c1735d53eeca77a764455a27c011fbe75414d5b6788d754bdc64d10546",
+      "bytes": 43821
+    },
+    "potato/can-pl-1": {
+      "enemy": "potato",
+      "file": "potato/can-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Umiem chodzić po ścianach! Umiem zwisać z sufitu! Nie umiem tylko zejść. Pomocy!",
+      "chars": 80,
+      "hash": "0022671845c30e992555d75d25e082106df46d5f8ae6b379726c60b5df66c932",
+      "bytes": 46893
+    },
+    "potato/thereIs-1": {
+      "enemy": "potato",
+      "file": "potato/thereIs-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I live in a bag under the stairs. There is a magic letter! Oh. It's for the onion.",
+      "chars": 82,
+      "hash": "e86a17568d595f424af627999bedaa7789bdc61cbbc37036155a73f3c86c299d",
+      "bytes": 48237
+    },
+    "potato/thereIs-pl-1": {
+      "enemy": "potato",
+      "file": "potato/thereIs-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Mieszkam pod schodami, w worku. Wczoraj przyszedł list z czarami! Niestety do cebuli.",
+      "chars": 85,
+      "hash": "1f1f14cdb66acc7cb039e8a6a0b6cb0590be1c45b202971fd4b0f9c6ade2d323",
+      "bytes": 48429
+    },
+    "potato/someAny-1": {
+      "enemy": "potato",
+      "file": "potato/someAny-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I've got some dirt. And some dirt. Any diamonds? No. But I've got some dirt!",
+      "chars": 76,
+      "hash": "708d0f0e0aa2f1010e82963e0ddc58090474c43612b3e0f5a09813872e89cf2d",
+      "bytes": 46893
+    },
+    "potato/someAny-pl-1": {
+      "enemy": "potato",
+      "file": "potato/someAny-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Mam trochę ziemi. I trochę ziemi. Diamenty? Żadnych. Ale mam trochę ziemi!",
+      "chars": 74,
+      "hash": "eeb611496bbf3ef0808c1c2a60beb4e83191d6bdb067ea06a005acafd165a8d8",
+      "bytes": 45357
+    },
+    "potato/heShe-1": {
+      "enemy": "potato",
+      "file": "potato/heShe-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Who lives in a pot in the kitchen sink? He does! I mean, me. Glug, glug!",
+      "chars": 72,
+      "hash": "52f82811597cd82080df463a20ba303766cb0697d89beae4690bc54bc5420dda",
+      "bytes": 47085
+    },
+    "potato/heShe-pl-1": {
+      "enemy": "potato",
+      "file": "potato/heShe-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Kto mieszka w garnku na dnie zlewu? On! To znaczy ja. Bul, bul!",
+      "chars": 63,
+      "hash": "7175d95a0970c184ea3eb35f7d62915a650994567b89de94b2cbbc2b94388abb",
+      "bytes": 48237
+    },
+    "potato/doDoes-1": {
+      "enemy": "potato",
+      "file": "potato/doDoes-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Does an onion have layers? Yes. Do I have layers? Skin and… OK, that's all.",
+      "chars": 75,
+      "hash": "57a2fad69c27622262a11532a9a50804617e35c903c1d6f5acc6b6489a350442",
+      "bytes": 61869
+    },
+    "potato/doDoes-pl-1": {
+      "enemy": "potato",
+      "file": "potato/doDoes-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Cebula ma warstwy. Ja też mam warstwy! Skórkę i… dobra, to już wszystkie.",
+      "chars": 73,
+      "hash": "6114bb7077fee78285aa947c0ad6626436843a54ca3ddc2cc716fccded791e09",
+      "bytes": 48429
+    },
+    "potato/time-1": {
+      "enemy": "potato",
+      "file": "potato/time-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I'm back from Friday! At eight I'm a potato. At nine I'm… chips?! Turn back!",
+      "chars": 76,
+      "hash": "82b436ecac95baf77ad737fd29c392a19f545b7b0bdba0d64ffc4cfaf7ed6a1b",
+      "bytes": 52653
+    },
+    "potato/time-pl-1": {
+      "enemy": "potato",
+      "file": "potato/time-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Wracam z piątku! O ósmej jestem ziemniakiem, a o dziewiątej… frytką?! Zawracamy!",
+      "chars": 80,
+      "hash": "f080c56481eace0ce16759a898972d8ba9af6de7e0d2741e3b9bef407d641bc5",
+      "bytes": 51501
+    },
+    "potato/continuous-1": {
+      "enemy": "potato",
+      "file": "potato/continuous-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I'm driving! I'm winning! What? We aren't moving? OK, I'm standing. Very fast.",
+      "chars": 78,
+      "hash": "925240a26e098939fcc08716d67b2c2586aedbebffb05d7a09a449f0435d88c4",
+      "bytes": 66285
+    },
+    "potato/continuous-pl-1": {
+      "enemy": "potato",
+      "file": "potato/continuous-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Pędzę! Wygrywam! Co? Jeszcze nie ruszyliśmy? Aha. To ja bardzo szybko stoję.",
+      "chars": 76,
+      "hash": "471a36843c4e9f451e5a4b49b09c0e4b3986ed2ae0309c2832c547d23aa2ccaa",
+      "bytes": 52653
+    },
+    "potato/nowUsually-1": {
+      "enemy": "potato",
+      "file": "potato/nowUsually-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Usually I am calm. Now I'm getting angry! Grrr! Who said “mash”?!",
+      "chars": 65,
+      "hash": "4560fa5e93827bfd0cb880d7e1ae1fd0651adfab72e1a85b639e95d2386c0c1e",
+      "bytes": 45357
+    },
+    "potato/nowUsually-pl-1": {
+      "enemy": "potato",
+      "file": "potato/nowUsually-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Zwykle jestem spokojny. Teraz się złoszczę! Wrrr! Kto powiedział „purée”?!",
+      "chars": 74,
+      "hash": "f440c8cac5d88bc04e621e6d7139750bec5decbe4870a99e40e8b9fe83a27079",
+      "bytes": 42285
+    },
+    "potato/plural-card-1": {
+      "enemy": "potato",
+      "file": "potato/plural-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "One potato, two potatoes, no bananas!",
+      "chars": 37,
+      "hash": "8c8f205245ab1887b433888aaef888d1183692b537e629c5488c7fdccafce31a",
+      "bytes": 30573
+    },
+    "potato/imperative-card-1": {
+      "enemy": "potato",
+      "file": "potato/imperative-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Stop! Don't eat me, please!",
+      "chars": 27,
+      "hash": "71c92c5a74ff3f9748196cf7367aaefb57acfba9d36fae46415a39c12c8abe70",
+      "bytes": 20205
+    },
+    "potato/article-card-1": {
+      "enemy": "potato",
+      "file": "potato/article-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "A hat, a map and an old potato.",
+      "chars": 31,
+      "hash": "afbf29e6a2769fb76070c1cd5b1392e9bb119e28db8d4e4fe4ca6da24ea56629",
+      "bytes": 25965
+    },
+    "potato/be-card-1": {
+      "enemy": "potato",
+      "file": "potato/be-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I am the night. You are my lunch box.",
+      "chars": 37,
+      "hash": "a79b1d6918b205074d8d6119ae9f52da0c3a61a50d766588c2d6d32a817d05b5",
+      "bytes": 20205
+    },
+    "potato/questions-card-1": {
+      "enemy": "potato",
+      "file": "potato/questions-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Who has got a red nose? Not me!",
+      "chars": 31,
+      "hash": "18d2b06a5b4246a1b89da341968afd99d26bce50f7bb6ca25373b2fbc1ffc7dc",
+      "bytes": 21549
+    },
+    "potato/demonstratives-card-1": {
+      "enemy": "potato",
+      "file": "potato/demonstratives-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "This potato is here. That galaxy is far away.",
+      "chars": 45,
+      "hash": "fddd1badd1257f54fe9d0b50d4cbb2add74edba06853e7465c93e16998ca14bb",
+      "bytes": 31917
+    },
+    "potato/possession-card-1": {
+      "enemy": "potato",
+      "file": "potato/possession-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Whose ring is this? It's my onion ring!",
+      "chars": 39,
+      "hash": "1132797ec99914f46c91138769e47afb9f4e7c509fd733c470528b5df1466946",
+      "bytes": 23085
+    },
+    "potato/haveGot-card-1": {
+      "enemy": "potato",
+      "file": "potato/haveGot-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I've got ten balls. I haven't got a pocket.",
+      "chars": 43,
+      "hash": "7b4355767345f589a96826bd8ac7e37928220ddc3cafc2eca44b3baca032393b",
+      "bytes": 25965
+    },
+    "potato/can-card-1": {
+      "enemy": "potato",
+      "file": "potato/can-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I can climb, but I can't get down.",
+      "chars": 34,
+      "hash": "f9957ba04204e07a00c7454875bf77edc2ef6d0a6635b4771ef8d603ca5fe9d2",
+      "bytes": 18669
+    },
+    "potato/thereIs-card-1": {
+      "enemy": "potato",
+      "file": "potato/thereIs-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "There is a wizard in the potato bag.",
+      "chars": 36,
+      "hash": "cd30126ca8d7cb1cc25625cc95bfb11d1f609e04896670b67fde211363c41ed2",
+      "bytes": 18669
+    },
+    "potato/someAny-card-1": {
+      "enemy": "potato",
+      "file": "potato/someAny-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Have you got any diamonds? No, but I've got some dirt.",
+      "chars": 54,
+      "hash": "5c2c622e3c90b21291fd8aaa26845d380814e4a19e4eec5b370cd9ddd2ba3e57",
+      "bytes": 25965
+    },
+    "potato/heShe-card-1": {
+      "enemy": "potato",
+      "file": "potato/heShe-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "He lives in a pot. He sings all day.",
+      "chars": 36,
+      "hash": "4ba068c3068479e1dccde0a0f5dec0357e6425f94f47e3a92787d173ce767c05",
+      "bytes": 27693
+    },
+    "potato/doDoes-card-1": {
+      "enemy": "potato",
+      "file": "potato/doDoes-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Do you like mud? Yes, I do!",
+      "chars": 27,
+      "hash": "7030ffc2472e6480c5f8dc0199fd589bdd121fb549c4065477ece04b88ec7a7a",
+      "bytes": 20205
+    },
+    "potato/time-card-1": {
+      "enemy": "potato",
+      "file": "potato/time-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "In July, on Friday, at six: run!",
+      "chars": 32,
+      "hash": "4619fc58ef877c63045d1011fbc7afa441478e168cb4f935e1d87bd107f48c18",
+      "bytes": 33645
+    },
+    "potato/continuous-card-1": {
+      "enemy": "potato",
+      "file": "potato/continuous-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I am driving. The snail is winning.",
+      "chars": 35,
+      "hash": "d76b1de3d631aecdb375b479dc6a204f587b620f749048f96e497a7417624fa1",
+      "bytes": 24621
+    },
+    "potato/nowUsually-card-1": {
+      "enemy": "potato",
+      "file": "potato/nowUsually-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I usually sleep. Now I am jumping!",
+      "chars": 34,
+      "hash": "8f3b9dc0d22982d8b70517928da8e4cc57e6ad71648c4483e8485c60347bc0d1",
+      "bytes": 23085
+    },
+    "potato/secret-card-1": {
+      "enemy": "potato",
+      "file": "potato/secret-card-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "I'm not Mr Wait. I'm a potato. Have you got any ketchup?",
+      "chars": 56,
+      "hash": "dd6a3b03f5da75b0e8043de5c5c34b0ea7f53ccc18b2cd6b4b7b9e952a492957",
+      "bytes": 33453
+    },
+    "potato/won-1": {
+      "enemy": "potato",
+      "file": "potato/won-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Bravo! I'm so happy, my skin is smiling.",
+      "chars": 40,
+      "hash": "a069f5d703e2b6091313ec27e277b6dbeb1f353f6e6bcb7a442fa13d4b119ff6",
+      "bytes": 27501
+    },
+    "potato/won-2": {
+      "enemy": "potato",
+      "file": "potato/won-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "No mistakes! You are smarter than a bag of potatoes.",
+      "chars": 52,
+      "hash": "5315bd9cf02a526d26b3b04c2d36e808d5e46fae4cfc90c3fcca7cafd78f617b",
+      "bytes": 27693
+    },
+    "potato/won-3": {
+      "enemy": "potato",
+      "file": "potato/won-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Perfect! I'm telling the carrots about it.",
+      "chars": 42,
+      "hash": "7b628c3dba85fba5ce2fe6aba123dfb51828e5b3c14a02531e5f9c7d5d8b1436",
+      "bytes": 23085
+    },
+    "potato/won-pl-1": {
+      "enemy": "potato",
+      "file": "potato/won-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Brawo! Aż mi się skórka marszczy ze szczęścia.",
+      "chars": 46,
+      "hash": "989b35a2a83797697a719905b63dcc23ba878e567c9ce3e4bd72b846c389e0cb",
+      "bytes": 32109
+    },
+    "potato/won-pl-2": {
+      "enemy": "potato",
+      "file": "potato/won-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Zero pomyłek! Twoja głowa jest lepsza niż cały worek ziemniaków.",
+      "chars": 64,
+      "hash": "30a306c5ad0baa511b77fccc1a1920e1a1bab865e62941b51f47e9776c3a49a5",
+      "bytes": 33453
+    },
+    "potato/won-pl-3": {
+      "enemy": "potato",
+      "file": "potato/won-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Pięknie! Idę opowiedzieć o tym marchewkom.",
+      "chars": 42,
+      "hash": "022b7e0529e04ddbdfdec00c675380bf1bdc821182bee0b049053c08c085cee7",
+      "bytes": 24621
+    },
+    "potato/again-1": {
+      "enemy": "potato",
+      "file": "potato/again-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "So close! I'm keeping your card. Try it with no mistakes.",
+      "chars": 57,
+      "hash": "0d8a26cc71fcd65c3fd26fb5dae08154f0512084f3ce7090eaaf167d3048178d",
+      "bytes": 37869
+    },
+    "potato/again-2": {
+      "enemy": "potato",
+      "file": "potato/again-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Oops! That was a hard potato. Your card can wait.",
+      "chars": 49,
+      "hash": "fd4c4da12dc474be885ebebf5262219c5381be807503dbcd94930b2ddfc0a491",
+      "bytes": 29037
+    },
+    "potato/again-3": {
+      "enemy": "potato",
+      "file": "potato/again-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "A mistake? I sometimes think I'm a pear. Try again!",
+      "chars": 51,
+      "hash": "a69f702c339a7d608856884f4b911050008e0a66346cee7c8037072ff175ee76",
+      "bytes": 33645
+    },
+    "potato/again-pl-1": {
+      "enemy": "potato",
+      "file": "potato/again-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Prawie! Kartkę trzymam pod skórką. Spróbuj bez pomyłki.",
+      "chars": 55,
+      "hash": "9f53735f39908c3ffcabd55e642b382b4ad2052b6ded2664e65a9d96dd3e06a1",
+      "bytes": 33453
+    },
+    "potato/again-pl-2": {
+      "enemy": "potato",
+      "file": "potato/again-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Ups! To była twarda bulwa. Kartka poczeka.",
+      "chars": 42,
+      "hash": "9c4d1b28a6a01eb43af42f64899ad750a25575717a85f495a8b51ec6afe2725f",
+      "bytes": 32109
+    },
+    "potato/again-pl-3": {
+      "enemy": "potato",
+      "file": "potato/again-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Pomyłka? Ja kiedyś pomyliłem się z gruszką. Próbuj dalej!",
+      "chars": 57,
+      "hash": "b2304d6b5b088fced09e399352becc08a604cb977c728dfff586b396de6ce58e",
+      "bytes": 36333
+    },
+    "potato/replies-1": {
+      "enemy": "potato",
+      "file": "potato/replies-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "No! It's me! Don't eat me!",
+      "chars": 26,
+      "hash": "bc05bcbeca0ffa9644484877b01080301e1fb3b288d6a42c8adfde61ec56b81a",
+      "bytes": 21549
+    },
+    "potato/replies-2": {
+      "enemy": "potato",
+      "file": "potato/replies-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "It isn't lunch. It's a lesson!",
+      "chars": 30,
+      "hash": "1109ed805988491f36aab845fabec1e40fa66b87d7ed0f4e04681d9697d01688",
+      "bytes": 18669
+    },
+    "potato/replies-3": {
+      "enemy": "potato",
+      "file": "potato/replies-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Help! Quick, let's start the lesson!",
+      "chars": 36,
+      "hash": "8a41c35e735a07692d6cc57ae06b00eb2f7520b0722f023e0b870822119a85fc",
+      "bytes": 20205
+    },
+    "potato/replies-pl-1": {
+      "enemy": "potato",
+      "file": "potato/replies-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Nie! To ja! Nie jedz mnie!",
+      "chars": 26,
+      "hash": "d9f8af1ad49de3386955c58177d93206cbc678417e7062394b3aeb8d8ce86142",
+      "bytes": 23277
+    },
+    "potato/replies-pl-2": {
+      "enemy": "potato",
+      "file": "potato/replies-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "To nie obiad. To lekcja!",
+      "chars": 24,
+      "hash": "64524c061c7bf1d2efc573bf4a309d53f0d76c133cbfa4f09bd7213e26106840",
+      "bytes": 18669
+    },
+    "potato/replies-pl-3": {
+      "enemy": "potato",
+      "file": "potato/replies-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "text": "Ratunku! Szybko, zaczynamy lekcję!",
+      "chars": 34,
+      "hash": "8a1f3ec99aeb81f361c01cc6852c1ab2ec42e66700ef2c82795c63ad128ffb63",
+      "bytes": 24621
     }
   }
 }

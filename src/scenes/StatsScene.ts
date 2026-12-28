@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { chapterName } from '../systems/chapterText';
+import { countCards } from '../systems/potatoes';
 import { countAchievements } from '../systems/achievements';
 import { visitorHat } from '../systems/visitor';
 import { countTrophies } from '../systems/visitorTrophies';
+import { potatoImage } from '../ui/potatoArt';
 import { visitorTexture } from '../ui/visitorArtTextures';
 import { TILE_SHEETS } from '../systems/assets';
 import { stepChapter } from '../systems/chapters';
@@ -94,6 +96,9 @@ export class StatsScene extends Phaser.Scene {
   private trophiesButton!: PixelButton;
   private trophiesIcon!: Phaser.GameObjects.Image;
   private trophiesLabel!: Phaser.GameObjects.Text;
+  private potatoesButton!: PixelButton;
+  private potatoesIcon!: Phaser.GameObjects.Image;
+  private potatoesLabel!: Phaser.GameObjects.Text;
   private achievementsButton!: PixelButton;
   private achievementsIcon!: Phaser.GameObjects.Image;
   private achievementsLabel!: Phaser.GameObjects.Text;
@@ -162,13 +167,21 @@ export class StatsScene extends Phaser.Scene {
       .setPadding(2)
       .setDepth(31);
 
+    this.potatoesButton = new PixelButton(this, { onClick: () => this.openScene('Potatoes') });
+    this.potatoesButton.root.setDepth(30);
+    this.potatoesIcon = potatoImage(this, 'plural', 1).setDepth(31);
+    this.potatoesLabel = crispText(this, 0, 0, '', bodyStyle(23, TEXT_COLORS.body, { align: 'center' }))
+      .setOrigin(0.5)
+      .setPadding(2)
+      .setDepth(31);
+
     this.achievementsButton = new PixelButton(this, { onClick: () => this.openScene('Achievements') });
     this.achievementsButton.root.setDepth(30);
     this.achievementsIcon = this.add
       .image(0, 0, TILE_SHEETS.town.key, COIN_FRAME)
       .setScale(3)
       .setDepth(31);
-    this.achievementsLabel = crispText(this, 0, 0, '', bodyStyle(25, TEXT_COLORS.body))
+    this.achievementsLabel = crispText(this, 0, 0, '', bodyStyle(23, TEXT_COLORS.body, { align: 'center' }))
       .setOrigin(0.5)
       .setPadding(2)
       .setDepth(31);
@@ -315,6 +328,7 @@ export class StatsScene extends Phaser.Scene {
   private refreshTexts(): void {
     this.titleText.setText(text('stats.title'));
     this.achievementsLabel.setText(text('achievements.button', countAchievements(this.save)));
+    this.potatoesLabel.setText(text('potatoes.button', countCards(this.save.school)));
     this.trophiesLabel.setText(text('trophies.button', countTrophies(this.save.visitor)));
     this.backButton.setLabel(text('stats.back'));
     this.headerRight.setText(
@@ -387,6 +401,16 @@ export class StatsScene extends Phaser.Scene {
       Math.round(trophies.x + 56 + (trophies.width - 62) / 2),
       trophiesY,
     );
+    const { potatoes } = l;
+    const potatoesY = Math.round(potatoes.y + potatoes.height / 2);
+    this.potatoesButton.setRect(
+      potatoes.x + potatoes.width / 2,
+      potatoesY,
+      potatoes.width,
+      potatoes.height,
+    );
+    this.potatoesIcon.setPosition(potatoes.x + 28, potatoesY);
+    this.potatoesLabel.setPosition(Math.round(potatoes.x + 50 + (potatoes.width - 56) / 2), potatoesY);
     const awards = l.achievements;
     const awardsY = Math.round(awards.y + awards.height / 2);
     this.achievementsButton.setRect(
@@ -395,8 +419,8 @@ export class StatsScene extends Phaser.Scene {
       awards.width,
       awards.height,
     );
-    this.achievementsIcon.setPosition(awards.x + 30, awardsY);
-    this.achievementsLabel.setPosition(Math.round(awards.x + 50 + (awards.width - 56) / 2), awardsY);
+    this.achievementsIcon.setPosition(awards.x + 26, awardsY);
+    this.achievementsLabel.setPosition(Math.round(awards.x + 48 + (awards.width - 52) / 2), awardsY);
     this.titleText.setPosition(
       Math.round(l.width / 2),
       Math.round(l.title.y + l.title.height / 2),
@@ -568,7 +592,7 @@ export class StatsScene extends Phaser.Scene {
     }
   }
 
-  private openScene(key: 'Achievements' | 'Trophies'): void {
+  private openScene(key: 'Achievements' | 'Trophies' | 'Potatoes'): void {
     if (this.starting) return;
     this.starting = true;
     cancelSpeech();

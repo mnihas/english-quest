@@ -4,6 +4,7 @@ import { CHAPTERS } from '../systems/chapters';
 import { addKeyBonuses, givesKey, openedGames } from '../systems/gameKeys';
 import { localizedText } from '../systems/i18n';
 import type { Rect } from '../systems/layout';
+import { earnedCards } from '../systems/potatoes';
 import { playLog } from '../systems/playLog';
 import { loadSave, writeSave, type SaveData } from '../systems/save';
 import {
@@ -16,14 +17,13 @@ import {
   recommendedLesson,
   schoolProgress,
   type Lesson,
-  type Stars,
 } from '../systems/school';
 import { layoutSchool } from '../systems/schoolLayout';
 import { getChapter, getUiLang } from '../systems/settings';
 import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import { localDateKey } from '../systems/wordStages';
-import { GrammarLesson } from '../ui/grammarLesson';
+import { GrammarLesson, type LessonResult } from '../ui/grammarLesson';
 import { rememberOpened } from '../ui/openedLocks';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { playSfx } from '../ui/sfxPlayer';
@@ -52,7 +52,7 @@ export class SchoolScene extends Phaser.Scene {
   private lesson!: GrammarLesson;
   private peek!: VisitorPeek;
   private dance!: VisitorDance;
-  /** Gracz przeszedł lekcję, a okienko jest jeszcze otwarte. */
+  /** Gracz przeszedł lekcję bez nowej kartki, a okienko jest jeszcze otwarte. */
   private lessonDone = false;
   /** Lekcję otworzyła kłódka na mapie, więc po niej gracz wraca na mapę (W-184). */
   private fromMap = false;
@@ -83,6 +83,7 @@ export class SchoolScene extends Phaser.Scene {
       },
     });
     this.lesson = new GrammarLesson(this, {
+      getSave: () => this.save,
       onStart: () => playLog.started('school'),
       onFinish: (id, clean) => this.finish(id, clean),
       onClose: () => {
@@ -108,9 +109,10 @@ export class SchoolScene extends Phaser.Scene {
     });
   }
 
-  private finish(id: string, clean: boolean): { stars: Stars; opened: string[] } {
+  private finish(id: string, clean: boolean): LessonResult {
     playLog.ended('school');
     const school = finishLesson(this.save.school, id, clean, localDateKey(new Date()));
+    const cards = earnedCards(this.save.school, school);
     const chapter = getChapter();
     // Lekcja może otworzyć grę także w innym zestawie: premia czeka tam na gracza.
     const keyBonuses = CHAPTERS.reduce(
@@ -123,8 +125,10 @@ export class SchoolScene extends Phaser.Scene {
     rememberOpened(this, opened);
     writeSave(this.save);
     playSfx(this, 'stars');
-    this.lessonDone = true;
+    // Po nowej kartce Czekuś już nie tańczy, żeby na końcu nie było za dużo okienek.
+    this.lessonDone = cards.length === 0;
     return {
+      cards,
       stars: lessonStars(school, id),
       opened: GAMES.filter((game) => opened.includes(game.id)).map((game) => text(game.titleKey)),
     };
