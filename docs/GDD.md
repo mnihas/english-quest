@@ -418,7 +418,7 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 
 **Towary:** 54, każdy to słówko z `words.json`. Wszystkie liczby, towary i klienci są w `src/data/bazaar.json`.
 
-### 8.9 Szkoła (W-155–W-157)
+### 8.9 Szkoła (W-155–W-157, W-202–W-205)
 
 1. Gracz wybiera jeden z 16 tematów. Wszystkie są otwarte, a gra poleca ten, w którym ostatnio się mylił.
 2. Ogląda 4–6 scenek z głosem: ruch pokazuje zasadę, a krótkie objaśnienie ją nazywa.
@@ -429,6 +429,13 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 
 Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza otwiera kopalnię i przystań,
 komplet kuźnię i bazar. Kuźnia w trzech pierwszych zestawach czeka też na lekcje, których używają jej zdania (W-188). Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
+
+**Magiczne ziemniaki (W-202–W-205).** Każdą lekcję zaczyna inny ziemniak na swoim tle, np. kosmiczny, który zastanawia się,
+czy w odległej galaktyce rosły ziemniaki. Jego żart używa zasady z lekcji. Lekcja bez pomyłki daje kartkę z nim i zdaniem
+do zapamiętania, a powtórka bez pomyłki innego dnia zmienia ją w złotą. Za komplet jest tajna 17. kartka. Album jest w „Postępach”.
+Czasem zagląda głodny Czekuś i pyta, czy to frytki.
+
+**Po co:** śmiech na początku lekcji, powód, żeby odpowiadać uważnie, i cel na powtórki. Kartki nie dają rudy ani monet.
 
 ### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179–W-182)
 

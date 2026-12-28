@@ -28,7 +28,7 @@ export type VisitorPlace = (typeof VISITOR_PLACES)[number];
 export const VISITOR_JOKES = ['hook', 'queue', 'lift', 'nap', 'scare', 'card'] as const;
 export type VisitorJoke = (typeof VISITOR_JOKES)[number];
 /** Wszystko, dla czego Czekuś ma zdania i nagrania. */
-export const VISITOR_LINE_PLACES = [...VISITOR_PLACES, ...VISITOR_JOKES, 'intro'] as const;
+export const VISITOR_LINE_PLACES = [...VISITOR_PLACES, ...VISITOR_JOKES, 'intro', 'potato'] as const;
 export type VisitorLinePlace = (typeof VISITOR_LINE_PLACES)[number];
 
 /** Zdanie do nauki: zawsze para PL i EN, jak w `sentences.json`. */

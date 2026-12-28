@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "jokeOneIn": 4,
+  "won": [
+    { "pl": "Brawo! Aż mi się skórka marszczy ze szczęścia.", "en": "Bravo! I'm so happy, my skin is smiling." },
+    { "pl": "Zero pomyłek! Twoja głowa jest lepsza niż cały worek ziemniaków.", "en": "No mistakes! You are smarter than a bag of potatoes." },
+    { "pl": "Pięknie! Idę opowiedzieć o tym marchewkom.", "en": "Perfect! I'm telling the carrots about it." }
+  ],
+  "again": [
+    { "pl": "Prawie! Kartkę trzymam pod skórką. Spróbuj bez pomyłki.", "en": "So close! I'm keeping your card. Try it with no mistakes." },
+    { "pl": "Ups! To była twarda bulwa. Kartka poczeka.", "en": "Oops! That was a hard potato. Your card can wait." },
+    { "pl": "Pomyłka? Ja kiedyś pomyliłem się z gruszką. Próbuj dalej!", "en": "A mistake? I sometimes think I'm a pear. Try again!" }
+  ],
+  "replies": [
+    { "pl": "Nie! To ja! Nie jedz mnie!", "en": "No! It's me! Don't eat me!" },
+    { "pl": "To nie obiad. To lekcja!", "en": "It isn't lunch. It's a lesson!" },
+    { "pl": "Ratunku! Szybko, zaczynamy lekcję!", "en": "Help! Quick, let's start the lesson!" }
+  ],
+  "potatoes": [
+    {
+      "id": "plural",
+      "name": { "pl": "Ziemniaki w goglach", "en": "The Goggle Potatoes" },
+      "short": { "pl": "W goglach", "en": "Goggle Potatoes" },
+      "hello": { "pl": "Byłem tu jeden. A psik! I teraz jest nas dwunastu. Kto zjadł banana?!", "en": "One potato. Achoo! Now we are twelve potatoes. Who ate the banana?!" },
+      "card": { "en": "One potato, two potatoes, no bananas!", "pl": "Jeden ziemniak, dwa ziemniaki, zero bananów!" }
+    },
+    {
+      "id": "imperative",
+      "name": { "pl": "Szary Kartofel", "en": "The Grey Potato" },
+      "hello": { "pl": "Stój! Nie wejdziesz do tej lekcji! Co? Było „please”? A, to zapraszam.", "en": "Stop! Don't open this lesson! What? You said please? Oh. Come in, then." },
+      "card": { "en": "Stop! Don't eat me, please!", "pl": "Stój! Nie jedz mnie, proszę!" }
+    },
+    {
+      "id": "article",
+      "name": { "pl": "Łowca skarbów", "en": "The Treasure Hunter" },
+      "short": { "pl": "Łowca skarbów", "en": "Treasure Hunter" },
+      "hello": { "pl": "Znalazłem skarb! Jest stary, brązowy i okrągły. A nie, to mój brat.", "en": "I've got a treasure! It's old, brown and round. Oh no, it's my brother." },
+      "card": { "en": "A hat, a map and an old potato.", "pl": "Kapelusz, mapa i stary ziemniak." }
+    },
+    {
+      "id": "be",
+      "name": { "pl": "Nocny Ziemniak", "en": "The Night Potato" },
+      "hello": { "pl": "Jestem nocą. Jestem cieniem. Jestem… głodny. Jest tu gdzieś ketchup?", "en": "I am the night. I am a shadow. I am… hungry. Is there any ketchup?" },
+      "card": { "en": "I am the night. You are my lunch box.", "pl": "Jestem nocą. Ty jesteś moją śniadaniówką." }
+    },
+    {
+      "id": "questions",
+      "name": { "pl": "Detektyw Bulwa", "en": "Detective Spud" },
+      "hello": { "pl": "Kto? Co? Gdzie? Zniknął mój ketchup! A ja mam czerwony nos. Dziwne.", "en": "Who? What? Where? My ketchup is gone! And my nose is red. Strange." },
+      "card": { "en": "Who has got a red nose? Not me!", "pl": "Kto ma czerwony nos? Nie ja!" }
+    },
+    {
+      "id": "demonstratives",
+      "name": { "pl": "Kosmiczny Ziemniak", "en": "The Space Potato" },
+      "short": { "pl": "Kosmiczny", "en": "The Space Potato" },
+      "hello": { "pl": "Dawno, dawno temu, w odległej galaktyce… eee… czy tam na pewno rosły ziemniaki, jak to było tak daleko?", "en": "A long time ago, in a galaxy far away… err… were there any potatoes? It was so far!" },
+      "card": { "en": "This potato is here. That galaxy is far away.", "pl": "Ten ziemniak jest tu. Tamta galaktyka jest daleko." }
+    },
+    {
+      "id": "possession",
+      "name": { "pl": "Pan Krążek", "en": "Mr Ring" },
+      "hello": { "pl": "Mój! Mój złoty krążek! Mój najdroższy… krążek cebulowy. Nie oddam!", "en": "It's mine! My golden ring! My lovely… onion ring. It's not yours!" },
+      "card": { "en": "Whose ring is this? It's my onion ring!", "pl": "Czyj to krążek? To mój krążek cebulowy!" }
+    },
+    {
+      "id": "haveGot",
+      "name": { "pl": "Łapacz", "en": "The Catcher" },
+      "hello": { "pl": "Mam już wszystkie! No, prawie. Nie mam jednego. Siedzi ci na głowie.", "en": "I've got them all! Well, I haven't got one. It's on your head." },
+      "card": { "en": "I've got ten balls. I haven't got a pocket.", "pl": "Mam dziesięć kul. Nie mam kieszeni." }
+    },
+    {
+      "id": "can",
+      "name": { "pl": "Pajęczy Ziemniak", "en": "The Web Potato" },
+      "hello": { "pl": "Umiem chodzić po ścianach! Umiem zwisać z sufitu! Nie umiem tylko zejść. Pomocy!", "en": "I can walk on walls! I can hang from the ceiling! But I can't get down. Help!" },
+      "card": { "en": "I can climb, but I can't get down.", "pl": "Umiem się wspinać, ale nie umiem zejść." }
+    },
+    {
+      "id": "thereIs",
+      "name": { "pl": "Czarodziej spod schodów", "en": "The Wizard under the Stairs" },
+      "short": { "pl": "Czarodziej", "en": "The Wizard" },
+      "hello": { "pl": "Mieszkam pod schodami, w worku. Wczoraj przyszedł list z czarami! Niestety do cebuli.", "en": "I live in a bag under the stairs. There is a magic letter! Oh. It's for the onion." },
+      "card": { "en": "There is a wizard in the potato bag.", "pl": "W worku ziemniaków jest czarodziej." }
+    },
+    {
+      "id": "someAny",
+      "name": { "pl": "Ziemniak Klocek", "en": "The Block Potato" },
+      "hello": { "pl": "Mam trochę ziemi. I trochę ziemi. Diamenty? Żadnych. Ale mam trochę ziemi!", "en": "I've got some dirt. And some dirt. Any diamonds? No. But I've got some dirt!" },
+      "card": { "en": "Have you got any diamonds? No, but I've got some dirt.", "pl": "Masz jakieś diamenty? Nie, ale mam trochę ziemi." }
+    },
+    {
+      "id": "heShe",
+      "name": { "pl": "Ziemniak z garnka", "en": "The Pot Potato" },
+      "short": { "pl": "Z garnka", "en": "The Pot Potato" },
+      "hello": { "pl": "Kto mieszka w garnku na dnie zlewu? On! To znaczy ja. Bul, bul!", "en": "Who lives in a pot in the kitchen sink? He does! I mean, me. Glug, glug!" },
+      "card": { "en": "He lives in a pot. He sings all day.", "pl": "On mieszka w garnku. Śpiewa cały dzień." }
+    },
+    {
+      "id": "doDoes",
+      "name": { "pl": "Bagienny Ziemniak", "en": "The Swamp Potato" },
+      "short": { "pl": "Bagienny", "en": "The Swamp Potato" },
+      "hello": { "pl": "Cebula ma warstwy. Ja też mam warstwy! Skórkę i… dobra, to już wszystkie.", "en": "Does an onion have layers? Yes. Do I have layers? Skin and… OK, that's all." },
+      "card": { "en": "Do you like mud? Yes, I do!", "pl": "Lubisz błoto? Tak, lubię!" }
+    },
+    {
+      "id": "time",
+      "name": { "pl": "Profesor Za Chwilę", "en": "Professor Later" },
+      "short": { "pl": "Profesor", "en": "Professor Later" },
+      "hello": { "pl": "Wracam z piątku! O ósmej jestem ziemniakiem, a o dziewiątej… frytką?! Zawracamy!", "en": "I'm back from Friday! At eight I'm a potato. At nine I'm… chips?! Turn back!" },
+      "card": { "en": "In July, on Friday, at six: run!", "pl": "W lipcu, w piątek, o szóstej: uciekaj!" }
+    },
+    {
+      "id": "continuous",
+      "name": { "pl": "Szybka Bulwa", "en": "The Fast Spud" },
+      "hello": { "pl": "Pędzę! Wygrywam! Co? Jeszcze nie ruszyliśmy? Aha. To ja bardzo szybko stoję.", "en": "I'm driving! I'm winning! What? We aren't moving? OK, I'm standing. Very fast." },
+      "card": { "en": "I am driving. The snail is winning.", "pl": "Ja jadę. Ślimak wygrywa." }
+    },
+    {
+      "id": "nowUsually",
+      "name": { "pl": "Zielony Siłacz", "en": "The Green Giant Spud" },
+      "short": { "pl": "Zielony Siłacz", "en": "Green Giant Spud" },
+      "hello": { "pl": "Zwykle jestem spokojny. Teraz się złoszczę! Wrrr! Kto powiedział „purée”?!", "en": "Usually I am calm. Now I'm getting angry! Grrr! Who said “mash”?!" },
+      "card": { "en": "I usually sleep. Now I am jumping!", "pl": "Zwykle śpię. Teraz skaczę!" }
+    }
+  ],
+  "secret": {
+    "id": "secret",
+    "name": { "pl": "Podejrzany Ziemniak", "en": "The Strange Potato" },
+    "short": { "pl": "Podejrzany", "en": "Strange Potato" },
+    "card": { "en": "I'm not Mr Wait. I'm a potato. Have you got any ketchup?", "pl": "Nie jestem Czekusiem. Jestem ziemniakiem. Masz ketchup?" }
+  }
+}

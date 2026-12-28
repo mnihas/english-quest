@@ -18,8 +18,9 @@ export function speechRow(scene: Phaser.Scene, content: string): Phaser.GameObje
 export function speechBubble(
   scene: Phaser.Scene,
   rows: readonly Phaser.GameObjects.Text[],
+  textWidth = TEXT_WIDTH,
 ): Phaser.GameObjects.Container {
-  for (const row of rows) row.setAlign('center').setWordWrapWidth(TEXT_WIDTH);
+  for (const row of rows) row.setAlign('center').setWordWrapWidth(textWidth);
   const width = Math.ceil(Math.max(...rows.map((row) => row.width))) + PAD * 2;
   const height = Math.ceil(rows.reduce((sum, row) => sum + row.height, 0)) + PAD;
   const box = scene.add.graphics();

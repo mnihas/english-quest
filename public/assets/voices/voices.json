@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-28T16:19:54.497Z",
+  "generatedAt": "2026-12-28T21:30:04.623Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -3022,6 +3022,66 @@
       "text": "Umiem spać z otwartymi oczami. Patrz!",
       "chars": 37,
       "hash": "0255860feba2a5387e32d4603de8d7fd9ba185f05dc90b0c9ab57c68612664d3",
+      "bytes": 30765
+    },
+    "visitor/potato-1": {
+      "enemy": "visitor",
+      "file": "visitor/potato-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Are these chips?",
+      "chars": 16,
+      "hash": "07c0e41fbf66897bb10c4bb7bda59da9e622d8c6afadacd88c7047da51987881",
+      "bytes": 16557
+    },
+    "visitor/potato-2": {
+      "enemy": "visitor",
+      "file": "visitor/potato-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I can smell lunch. Yummy!",
+      "chars": 25,
+      "hash": "c68d83019fdc8dfdc0541cdad300fcef93f36670d584e3123c8b6a8ff4d13767",
+      "bytes": 29037
+    },
+    "visitor/potato-3": {
+      "enemy": "visitor",
+      "file": "visitor/potato-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "I've got some ketchup. Just saying.",
+      "chars": 35,
+      "hash": "a4560a08bab4aa3a9192848592afcf67918309ee2675054421cfc018b5e0c293",
+      "bytes": 25197
+    },
+    "visitor/potato-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/potato-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Czy to są frytki?",
+      "chars": 17,
+      "hash": "bd4b8369f1260321aaec3cec5f22a0d54db93fd6cba3a6bbff81317b5f9db873",
+      "bytes": 16365
+    },
+    "visitor/potato-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/potato-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Pachnie obiadem. Mniam!",
+      "chars": 23,
+      "hash": "d1fdd60cbda4c171e39369c4f697605808b70bb23ed2426adcdebbece2a9024c",
+      "bytes": 27309
+    },
+    "visitor/potato-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/potato-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Mam ketchup. Tak tylko mówię.",
+      "chars": 29,
+      "hash": "a92d2d5d1811bf30b57906454423192df3338cad14582f25b5bc17bafea18247",
       "bytes": 30765
     },
     "visitor/hook-1": {

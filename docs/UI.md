@@ -246,7 +246,8 @@ Tło `#14121f`. Trzy panele: `#1b1730`, ramka 3 px `#ffd166`, róg 10. Położen
 |---|---|---|
 | „Wstecz” | 12, 12, 120×52 | `PixelButton`, VT323 26 px |
 | Tytuł „Postępy” | środek ekranu, środek w y = 38 | Press Start 2P 24 px, `#ffd166` |
-| „Osiągnięcia” | 700, 9, 248×58 | przycisk z monetą i liczbą zdobytych (5.9) |
+| „Ziemniaki” | 630, 9, 152×58 | przycisk z ziemniakiem i liczbą kartek w 2 liniach, 23 px (5.12.2) |
+| „Osiągnięcia” | 788, 9, 160×58 | przycisk z monetą i liczbą zdobytych w 2 liniach, 23 px (5.9) |
 | Panel słówek | 12, 76, 614×452; na szerszym ekranie rośnie | wiersz z nazwą zestawu między strzałkami i „Opanowane 9 z 39” (26 px), legenda (21 px) z liczbą przy każdym stopniu, kafelki, na dole 2 linie podpowiedzi (23 px) |
 | Rekordy | 638, 76, 310×206 | 7 wierszy: nazwa po lewej `#c9c1f0`, wartość po prawej `#f2eeff`, 22 px |
 | Ten tydzień | 638, 294, 310×234 | suma i 7 słupków szerokości 32; najwyższy dzień ma 84 px, reszta w proporcji, pusty dzień 3 px `#4a4270`; liczba nad słupkiem, skrót dnia pod nim (21 px) |
@@ -576,6 +577,15 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Koniec lekcji:** „Masz klucz! Kopalnia, Przystań” zamiast objaśnienia gwiazdek.
 - **Pasek premii** (`src/ui/keyBonusToast.ts`): u góry, 48 px, znika po 4,5 s; po tańcu Czekusia, na bazarze 95 px w prawo od środka. W kopalni premia stoi w wierszu rudy w podsumowaniu.
 
+### 5.12.2 Magiczne ziemniaki (W-202–W-204)
+
+- **Rysunki:** `public/assets/potatoes/`, skrypt `tools/make-potatoes.py`. Ziemniak 44×44, tło 170×62, oba ×4, więc tło wypełnia scenkę 680×248. W lekcji rysuje je `ui/potatoStage.ts`.
+- **Powitanie:** ziemniak wskakuje z góry i się kołysze, po prawej dymek z ogonkiem. U góry nazwa lekcji, pod nią imię ziemniaka.
+- **Czekuś:** ×5, wjeżdża z prawej; najpierw jego dymek, potem odpowiedź ziemniaka.
+- **Koniec lekcji:** tło ziemniaka, dymek z pochwałą i gwiazdki po prawej. Gdy jest nowa kartka, na dole tylko „Dalej”, a po niej „Gotowe”.
+- **Kartka:** 236×236, obrazek i imię, ramka 4 px `#8b7fd0`, złota 6 px `#ffd166`. Obok zdanie po angielsku 34 px `#ffd166` i tłumaczenie 25 px na przyciemnionym tle.
+- **Album:** scena `Potatoes`, miejsca w `systems/potatoesLayout.ts`. Siatka 6×3: 17 kartek (obrazek ×2) i pole „Złote 3/17”, na dole okienko ze zdaniem. Gdy pełna nazwa nie mieści się w polu, jest krótsza (`short` w `potatoes.json`).
+
 ### 5.13 Czekuś (W-167–W-170)
 
 - **Rysunek:** 26×26 pikseli w skali 3 (78 px), oddycha i mruga co ok. 3 s.
@@ -681,3 +691,4 @@ Jeśli zmiana dotyczy opisu wyżej, popraw też odpowiedni punkt.
 | 2026-12-28 | Okienko uderzenia na złotej żyle w kopalni, „Zguby 2/7” na kaflach w „Wybierz zestaw”, rząd i strony zgub w zdobyczach Czekusia, mniejsze obrazki w polach | chwila zręczności z nagrodą od Czekusia i powód, żeby zajrzeć do każdego zestawu (W-196, W-197) |
 | 2026-12-28 | Odkopana zguba Czekusia na całe okienko: większa, z promieniami, konfetti i cieszącym się Czekusiem | znalezienie było za mało widoczne (W-198) |
 | 2026-12-28 | Brzuch Czekusia w dymku i na pasku posiłku: napis „Brzuch:” i jeden pasek zamiast 4 kwadracików | puste kwadraciki wyglądały jak brakujące znaki (W-200) |
+| 2026-12-28 | Ziemniak na własnym tle na początku i na końcu lekcji, ekran nowej kartki, album w „Postępach”; „Osiągnięcia” w 2 liniach | każda lekcja zaczyna się inaczej, a kartki są osobno w statystykach (W-202–W-204) |

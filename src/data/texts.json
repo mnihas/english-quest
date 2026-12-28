@@ -297,6 +297,46 @@
       "pl": "Dotknij, żeby pominąć",
       "en": "Tap to skip"
     },
+    "potatoes.button": {
+      "pl": "Ziemniaki\n{n}/{all}",
+      "en": "Potatoes\n{n}/{all}"
+    },
+    "potatoes.title": {
+      "pl": "Magiczne ziemniaki",
+      "en": "Magic potatoes"
+    },
+    "potatoes.hint": {
+      "pl": "Dotknij kartki, żeby ją zobaczyć.",
+      "en": "Tap a card to see it."
+    },
+    "potatoes.how": {
+      "pl": "Zrób bez pomyłki lekcję „{lesson}” w Szkole.",
+      "en": "Do the lesson “{lesson}” at school with no mistakes."
+    },
+    "potatoes.secret": {
+      "pl": "Tajna kartka. Zbierz wszystkie pozostałe!",
+      "en": "A secret card. Get all the others!"
+    },
+    "potatoes.gold": {
+      "pl": "Złote\n{n}/{all}",
+      "en": "Gold\n{n}/{all}"
+    },
+    "potatoes.new": {
+      "pl": "Nowa kartka!",
+      "en": "A new card!"
+    },
+    "potatoes.newGold": {
+      "pl": "Złota kartka!",
+      "en": "A gold card!"
+    },
+    "potatoes.newSecret": {
+      "pl": "Tajna kartka!",
+      "en": "A secret card!"
+    },
+    "potatoes.saved": {
+      "pl": "Kartka czeka w albumie w „Postępach”.",
+      "en": "The card is in your album in “Progress”."
+    },
     "trophies.button": {
       "pl": "Czekuś\n{n}/{all}",
       "en": "Mr Wait\n{n}/{all}"
@@ -670,12 +710,12 @@
       "en": "Good!"
     },
     "mine.lesson.stars1": {
-      "pl": "Gwiazdka! Druga czeka za przejście bez pomyłki.",
-      "en": "One star! Get the second with no mistakes."
+      "pl": "Gwiazdka! Kartka czeka za przejście bez pomyłki.",
+      "en": "One star! Get the card with no mistakes."
     },
     "mine.lesson.stars2": {
-      "pl": "Trzecia gwiazdka: powtórz bez pomyłki innego dnia.",
-      "en": "Third star: no mistakes again on another day."
+      "pl": "Złota kartka: powtórz bez pomyłki innego dnia.",
+      "en": "Gold card: no mistakes again on another day."
     },
     "mine.lesson.stars3": {
       "pl": "Trzy gwiazdki! Umiesz to na dobre.",
@@ -1922,8 +1962,8 @@
       "en": "Earned: {n} of {all}"
     },
     "achievements.button": {
-      "pl": "Osiągnięcia {n}/{all}",
-      "en": "Awards {n}/{all}"
+      "pl": "Osiągnięcia\n{n}/{all}",
+      "en": "Awards\n{n}/{all}"
     },
     "achievements.hint": {
       "pl": "Dotknij osiągnięcia, żeby zobaczyć, jak je zdobyć.",

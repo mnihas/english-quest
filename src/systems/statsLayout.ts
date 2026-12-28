@@ -56,6 +56,8 @@ export interface StatsLayout {
   back: Rect;
   /** Miejsce na tytuł „Postępy” na środku (środek w y = 38). */
   title: Rect;
+  /** Przycisk „Ziemniaki 5/17” obok „Osiągnięć” (W-204). */
+  potatoes: Rect;
   /** Przycisk „Osiągnięcia 7/24” w prawym górnym rogu (W-136). */
   achievements: Rect;
   /** Przycisk „Czekuś 3/14” obok „Wstecz” (W-174). */
@@ -118,9 +120,10 @@ export function layoutStats(
 
   const back = rect(safeLeft, top + 12, 120, 52);
   const titleCenterY = top + 38;
-  const title = rect(Math.round(w / 2 - 100), Math.round(titleCenterY - 20), 200, 40);
+  const title = rect(Math.round(w / 2 - 88), Math.round(titleCenterY - 20), 176, 40);
   const trophies = rect(safeLeft + 128, top + 9, 168, 58);
-  const achievements = rect(safeRight - 248, top + 9, 248, 58);
+  const achievements = rect(safeRight - 160, top + 9, 160, 58);
+  const potatoes = rect(achievements.x - 158, top + 9, 152, 58);
 
   const panelsTop = top + STATS_PANELS_TOP;
   const panelHeight = Math.max(0, h - insets.bottom - STATS_MARGIN - panelsTop);
@@ -259,6 +262,7 @@ export function layoutStats(
     height: h,
     back,
     title,
+    potatoes,
     achievements,
     trophies,
     wordsPanel,

@@ -67,6 +67,15 @@ Grafiki użyte w grze (bohater w scenie walki i wrogowie z `src/data/enemies.jso
 | `public/assets/kenney-tiny-dungeon/Tiles/tile_0121.png` | wróg: Duch | Kenney | CC0 1.0 |
 | `public/assets/kenney-tiny-dungeon/Tiles/tile_0111.png` | wróg: Wilkołak (boss) | Kenney | CC0 1.0 |
 
+## Magiczne ziemniaki (`public/assets/potatoes/`)
+
+Własne postacie i tła, narysowane skryptem `tools/make-potatoes.py`.
+
+| Plik | Rola | Autor | Licencja |
+| --- | --- | --- | --- |
+| `public/assets/potatoes/potatoes.png` | 17 ziemniaków (W-202) | WordHill (własne) | CC0 |
+| `public/assets/potatoes/backgrounds.png` | 17 teł ziemniaków (W-202) | WordHill (własne) | CC0 |
+
 ## Dźwięki (`public/assets/sfx/`)
 
 Efekty wygenerowane własnym skryptem `tools/make-sfx.mjs` (synteza fal w stylu retro,

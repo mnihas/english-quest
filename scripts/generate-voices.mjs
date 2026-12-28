@@ -1,4 +1,4 @@
-// Generator nagrań głosów wrogów (zadanie 2.2) i Czekusia (W-170).
+// Generator nagrań głosów wrogów (zadanie 2.2), Czekusia (W-170) i ziemniaków (W-205).
 //
 // Czyta src/data/enemies.json (kwestie z tagami emocji + voiceId), src/data/visitor.json i scripts/voices.json
 // (tempo i instrukcje dla modelu), a potem nagrywa przez Seed-TTS 3.0 (OpenRouter) po jednym
@@ -10,7 +10,7 @@
 //
 // Uruchomienie (Michał, ręcznie):  npm run voices
 //   npm run voices -- --dry-run          pokaż plan i koszt, nic nie nagrywaj
-//   npm run voices -- --only=slime,bat   tylko wybrane postacie (visitor = Czekuś)
+//   npm run voices -- --only=slime,bat   tylko wybrane postacie (visitor = Czekuś, potato = ziemniaki)
 //   npm run voices -- --force            nagraj wszystko od nowa (ignoruj hash)
 //
 // Klucz: OPENROUTER_API_KEY z .env.local (tak jak `npm run tts:test`). Klucz nie jest wypisywany.
@@ -34,6 +34,7 @@ const MANIFEST_VERSION = 1;
 
 const enemiesData = JSON.parse(await readFile(join(ROOT, 'src/data/enemies.json'), 'utf8'));
 const visitorData = JSON.parse(await readFile(join(ROOT, 'src/data/visitor.json'), 'utf8'));
+const potatoData = JSON.parse(await readFile(join(ROOT, 'src/data/potatoes.json'), 'utf8'));
 const config = JSON.parse(await readFile(join(ROOT, 'scripts/voices.json'), 'utf8'));
 
 const model = config.model ?? 'bytedance-seed/seed-tts-3-0';
@@ -71,6 +72,23 @@ function visitorSpeaker() {
   };
 }
 
+/** Magiczne ziemniaki (W-205): powitanie i zdanie z kartki każdej lekcji oraz wspólne kwestie. */
+function potatoSpeaker() {
+  const both = (name, lines) => [
+    [name, 'en', lines.map((line) => line.en)],
+    [`${name}-pl`, 'pl', lines.map((line) => line.pl)],
+  ];
+  return {
+    id: 'potato',
+    voiceId: config.voices.potato?.voice,
+    groups: [
+      ...potatoData.potatoes.flatMap((potato) => both(potato.id, [potato.hello])),
+      ...[...potatoData.potatoes, potatoData.secret].map((potato) => [`${potato.id}-card`, 'en', [potato.card.en]]),
+      ...['won', 'again', 'replies'].flatMap((name) => both(name, potatoData[name])),
+    ],
+  };
+}
+
 /**
  * Buduje listę wszystkich kwestii do nagrania.
  * Identyfikator kwestii w ramach wroga to `cry-1`…, `hit-1`… albo `taunt-1`… — stały, więc nazwa pliku
@@ -80,7 +98,7 @@ function buildJobs() {
   const jobs = [];
   const problems = [];
 
-  for (const enemy of [...enemiesData.enemies, visitorSpeaker()]) {
+  for (const enemy of [...enemiesData.enemies, visitorSpeaker(), potatoSpeaker()]) {
     if (only.length > 0 && !only.includes(enemy.id)) continue;
 
     const preset = config.voices[enemy.id];
@@ -275,7 +293,7 @@ if (problems.length > 0) {
 if (jobs.length === 0) {
   console.error(
     only.length > 0
-      ? `Żaden wróg nie pasuje do --only ${only.join(',')}. Dostępni: ${enemiesData.enemies.map((e) => e.id).join(', ')}, visitor`
+      ? `Żaden wróg nie pasuje do --only ${only.join(',')}. Dostępni: ${enemiesData.enemies.map((e) => e.id).join(', ')}, visitor, potato`
       : 'enemies.json nie ma żadnych kwestii do nagrania.',
   );
   process.exit(1);

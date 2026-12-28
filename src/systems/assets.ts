@@ -34,6 +34,17 @@ export const FORGE_ART = {
   },
 } as const;
 
+/** Magiczne ziemniaki (W-202): rząd postaci i kolumna teł, w kolejności `POTATO_CARDS`. */
+export const POTATO_ART = {
+  potatoes: { key: 'potatoes', source: 'assets/potatoes/potatoes.png', width: 44, height: 44 },
+  backgrounds: {
+    key: 'potato-backgrounds',
+    source: 'assets/potatoes/backgrounds.png',
+    width: 170,
+    height: 62,
+  },
+} as const;
+
 /** Klucz tekstury obrazka mini gry na ekranie wyboru (W-97). */
 export function gameIconTextureKey(gameId: string): string {
   return `menu-icon-${gameId}`;

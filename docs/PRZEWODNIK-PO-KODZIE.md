@@ -216,6 +216,7 @@ konstruktor tworzy obiekty, `setRect` ustawia pozycję, `setValue` zmienia stan,
 - `HarbourScene.ts`: przystań (W-99); zasady w `systems/harbour*.ts`, widoki w `ui/harbour*.ts`, liczby w `data/harbour.json`. Wielkie ryby zestawów (W-194): `systems/legends.ts`, `ui/harbourLegendViews.ts`, `data/legends.json`.
 - `AchievementsScene.ts`: osiągnięcia (W-136); lista w `data/achievements.json`, zasady w `systems/achievements.ts`, komunikat po grze w `ui/achievementBanner.ts`.
 - `TrophiesScene.ts`: zdobycze Czekusia (W-174); lista w `systems/visitorTrophies.ts`, zguby z kopalni w `systems/visitorFinds.ts` i `finds.json` (W-197), a taniec po udanej grze w `ui/visitorDance.ts` (W-175).
+- `PotatoesScene.ts`: album magicznych ziemniaków (W-204); teksty w `data/potatoes.json`, zasady kartek w `systems/potatoes.ts`, ziemniak w lekcji w `ui/potatoStage.ts`, rysunki ze skryptu `tools/make-potatoes.py`. Nowa lekcja w `lessons.json` potrzebuje swojego ziemniaka i tła.
 - `MineScene.ts`: kopalnia słówek (ćwiczenie słów i zdań); pilnuje kolejności: pytanie, odpowiedź, wymowa, następne pytanie albo podsumowanie. Zasady w `systems/mine.ts`, lampa w `systems/mineLamp.ts`, uderzenie w złotą żyłę w `systems/mineStrike.ts` (zguby Czekusia w `systems/visitorFinds.ts`), a skały, rysy, pasek lampy i okienka w `ui/mine*.ts`.
 
 Sceny da się testować bez przeglądarki: `tests/fakePhaser.ts` udaje Phasera (czas, dotyk, napisy, dźwięki),
