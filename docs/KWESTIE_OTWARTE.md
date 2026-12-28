@@ -37,6 +37,7 @@ Zasady:
 | K-29 | 2026-12-27 | W-71, W-192 | `AGENTS.md` (zasada 9) mówi dalej „żadnej analityki”, a W-71 pozwala już liczyć na urządzeniu. Hermes może uznać licznik za błąd. Tego pliku nie zmieniamy bez zgody Michała. | Dopisać w zasadzie 9: „poza licznikiem na urządzeniu (W-192)”. |
 | K-30 | 2026-12-27 | W-194, W-195 (wielka ryba) | Próg 70% słówek i trudność trzech holi są z oceny, a nie z gry z graczem. Pożegnanie czyta głos przeglądarki, nie nagranie Czekusia. | Sprawdzić w grze; zmienić `wordsPercent` i `parts` w `src/data/legends.json`. Nagranie zrobić po zgodzie na koszt. |
 | K-31 | 2026-12-28 | W-196, W-197 (uderzenie w złotą żyłę, zguby) | Szybkość znacznika, szerokość pól, 2 kwadraciki na zgubę i progi słówek są z oceny, a nie z gry z graczem. | Sprawdzić w grze; zmienić `strike` w `src/data/mine.json` i `wordsPercent` w `src/data/finds.json`. |
+| K-32 | 2026-12-28 | W-199 (wprowadzenie) | Czekuś we wprowadzeniu nie mówi, bo nowe nagrania wymagają zgody Michała na koszt. | Nagrać 12 zdań z `intro.json` (6 po polsku, 6 po angielsku) tym samym głosem. |
 
 ## Zamknięte
 

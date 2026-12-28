@@ -9,6 +9,30 @@
       "pl": "Dotknij, aby zacząć",
       "en": "Tap to start"
     },
+    "intro.next": {
+      "pl": "Dalej",
+      "en": "Next"
+    },
+    "intro.skip": {
+      "pl": "Pomiń",
+      "en": "Skip"
+    },
+    "intro.play": {
+      "pl": "Gramy!",
+      "en": "Let's play!"
+    },
+    "intro.map": {
+      "pl": "Na mapę",
+      "en": "Map"
+    },
+    "intro.lesson": {
+      "pl": "Do Szkoły!",
+      "en": "To school!"
+    },
+    "settings.intro": {
+      "pl": "Jak grać?",
+      "en": "How to play?"
+    },
     "menu.arena": {
       "pl": "Arena",
       "en": "Arena"

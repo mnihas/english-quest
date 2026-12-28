@@ -23,7 +23,11 @@ export class StartPrompt {
   private readonly label: Phaser.GameObjects.Text;
   private open = false;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  /** `onHide` woła się po pierwszym dotknięciu; gdy napisu nie ma, wcale. */
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly onHide: () => void = () => undefined,
+  ) {
     this.modal = new ModalPanel(scene, { backdropAlpha: 0.35, backdropDepth: 1600 });
     this.label = crispText(scene, 0, 0, text('menu.start'), titleStyle(24, TITLE_COLOR, { align: 'center' }))
       .setOrigin(0.5)
@@ -60,8 +64,10 @@ export class StartPrompt {
   }
 
   private hide(): void {
+    if (!this.open) return;
     this.open = false;
     this.modal.hide();
     this.label.setVisible(false);
+    this.onHide();
   }
 }

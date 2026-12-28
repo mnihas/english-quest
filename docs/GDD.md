@@ -224,7 +224,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 6. Zapis
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
-  (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
+  (dziś 7): rekordy, postęp słówek, czy widziano wprowadzenie (W-199), podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
   z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar, monety, Szkoła i wielkie ryby (W-131, W-135, W-139, W-149, W-156, W-194).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
@@ -440,6 +440,9 @@ np. „My fish has got my homework!”. Robi to tylko wtedy, gdy nic nie mierzy 
 
 Ma własny, nagrany głos, komiczny i nosowy. Mówi i ma dymek w jednym języku,
 wybranym w ustawieniach („Kwestie postaci”).
+
+Nowego gracza wita na mapie (W-199): jest głodny, przespał lekcje i prosi o pomoc. Pokazuje, że najpierw jest Szkoła,
+potem klucz i gra, a na końcu prowadzi do pierwszej lekcji.
 
 Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
 

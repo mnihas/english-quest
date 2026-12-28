@@ -26,6 +26,8 @@ export interface SettingsWindowLayout {
   height: number;
   panel: Rect;
   title: Rect;
+  /** „Jak grać?” w prawym górnym rogu okienka (W-199). */
+  intro: Rect;
   rows: SettingsRowLayout[];
   done: Rect;
   /** „Zacznij od nowa” obok „Gotowe” (W-112). */
@@ -43,6 +45,8 @@ const ROW_HEIGHT = 44;
 const ROW_GAP = 4;
 const ROW_COUNT = 7;
 const PAD = 14;
+const INTRO_WIDTH = 150;
+const INTRO_HEIGHT = 44;
 
 /** Dzieli miejsce przełącznika na „ciszej”, poziom i „głośniej” (W-154). */
 export function splitStepper(toggle: Rect): { minus: Rect; value: Rect; plus: Rect } {
@@ -90,7 +94,9 @@ export function layoutSettingsWindow(
 
   const innerLeft = panelLeft + PAD;
   const innerWidth = panelWidth - PAD * 2;
-  const title = rect(innerLeft, panelTop + PAD, innerWidth, titleHeight);
+  const intro = rect(innerLeft + innerWidth - INTRO_WIDTH, panelTop + 8, INTRO_WIDTH, INTRO_HEIGHT);
+  const titleSide = INTRO_WIDTH + 8;
+  const title = rect(innerLeft + titleSide, panelTop + PAD, innerWidth - 2 * titleSide, titleHeight);
 
   const toggleWidth = Math.min(200, Math.round(innerWidth * 0.42));
   const rows: SettingsRowLayout[] = [];
@@ -110,5 +116,5 @@ export function layoutSettingsWindow(
   const stats = rect(reset.x + buttonWidth + bottomGap, buttonsTop, buttonWidth, doneHeight);
   const done = rect(stats.x + buttonWidth + bottomGap, buttonsTop, buttonWidth, doneHeight);
 
-  return { width: w, height: h, panel, title, rows, done, reset, stats, versionReserve };
+  return { width: w, height: h, panel, title, intro, rows, done, reset, stats, versionReserve };
 }

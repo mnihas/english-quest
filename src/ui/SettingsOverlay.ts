@@ -73,14 +73,16 @@ export class SettingsOverlay {
   private readonly statsButton: PixelButton;
   private readonly statsPanel: PlayStatsPanel;
   private readonly onReset?: () => void;
+  /** „Jak grać?”: wprowadzenie z Czekusiem jeszcze raz (W-199). */
+  private readonly introButton: PixelButton;
 
   private open = false;
 
   /**
    * `onReset` dostaje scena: woła się po skasowaniu postępu, żeby gra zaczęła
-   * od nowa z czystym zapisem (W-112).
+   * od nowa z czystym zapisem (W-112). `onIntro` puszcza wprowadzenie jeszcze raz (W-199).
    */
-  constructor(scene: Phaser.Scene, onChange?: () => void, onReset?: () => void) {
+  constructor(scene: Phaser.Scene, onChange?: () => void, onReset?: () => void, onIntro?: () => void) {
     this.scene = scene;
     this.onChange = onChange;
     this.onReset = onReset;
@@ -175,6 +177,16 @@ export class SettingsOverlay {
       onClose: () => undefined,
     });
 
+    this.introButton = new PixelButton(scene, {
+      label: text('settings.intro'),
+      onClick: () => {
+        this.hide();
+        onIntro?.();
+      },
+    });
+    this.introButton.root.setDepth(1503);
+    this.introButton.setVisible(false);
+
     this.statsPanel = new PlayStatsPanel(scene);
     this.statsButton = new PixelButton(scene, {
       label: text('play.title'),
@@ -202,6 +214,7 @@ export class SettingsOverlay {
     this.doneButton.setVisible(true);
     this.resetButton.setVisible(true);
     this.statsButton.setVisible(true);
+    this.introButton.setVisible(true);
     this.refreshTexts();
     this.refreshLabels();
     this.layout();
@@ -219,6 +232,7 @@ export class SettingsOverlay {
     this.doneButton.setVisible(false);
     this.resetButton.setVisible(false);
     this.statsButton.setVisible(false);
+    this.introButton.setVisible(false);
   }
 
   layout(): void {
@@ -253,6 +267,7 @@ export class SettingsOverlay {
     );
     this.placeButton(this.resetButton, layout.reset);
     this.placeButton(this.statsButton, layout.stats);
+    this.placeButton(this.introButton, layout.intro);
     this.statsPanel.layout();
     if (this.resetConfirm.isOpen()) {
       this.resetConfirm.layout(Math.round(width / 2), width, height);

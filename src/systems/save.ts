@@ -58,6 +58,8 @@ export interface SaveData {
   records: RunRecords;
   /** Postęp słówek — rośnie z każdą odpowiedzią i przetrwa zamknięcie gry. */
   words: WordProgressMap;
+  /** Czy gracz widział już wprowadzenie z Czekusiem (W-199). */
+  introSeen: boolean;
   /** Czy dziecko widziało już podpowiedzi do kart w pierwszej walce. */
   tutorialSeen: boolean;
   /** Czy dziecko widziało już samouczek kopalni „Jak grać?” (W-106). */
@@ -104,6 +106,7 @@ export function createEmptySave(): SaveData {
     version: SAVE_VERSION,
     records: { longestCombo: 0, fastestRunMs: null },
     words: {},
+    introSeen: false,
     tutorialSeen: false,
     mineTutorialSeen: false,
     school: createEmptySchoolSave(),
@@ -297,10 +300,17 @@ export function loadSave(storage: StorageLike | null = defaultStorage()): SaveDa
 
   const mine = legacy ? createEmptyMineSave() : sanitizeMine(value.mine, value.version < 7);
 
+  const words = sanitizeWords(value.words, legacy);
+
   return {
     version: SAVE_VERSION,
     records: { longestCombo, fastestRunMs },
-    words: sanitizeWords(value.words, legacy),
+    words,
+    // Kto grał przed wprowadzeniem, zna już mapę.
+    introSeen:
+      typeof value.introSeen === 'boolean'
+        ? value.introSeen
+        : value.tutorialSeen === true || Object.keys(words).length > 0,
     tutorialSeen: value.tutorialSeen === true,
     mineTutorialSeen: value.mineTutorialSeen === true,
     school: sanitizeSchoolSave(value.school),

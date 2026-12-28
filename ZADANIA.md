@@ -257,6 +257,7 @@ Zrobił Claude na prośbę Michała (2026-12-27).
 - [x] 2.118 Uderzenie w złotą żyłę: `mineStrike.ts`, `mineStrikePanel.ts`, `MineScene.ts`. → W-196
 - [x] 2.119 Zguby Czekusia, 7 na zestaw: `finds.json`, `findsData.ts`, `visitorFinds.ts`, `findArt.ts`, `TrophiesScene.ts`, `chapterPicker.ts`. → W-197
 - [x] 2.120 Wyraźne znalezienie zguby: `mineFindView.ts`, `mineStrikePanel.ts`, `timing.ts`. → W-198
+- [x] 2.121 Wprowadzenie z Czekusiem: `intro.json`, `intro.ts`, `introTour.ts`, `MenuScene.ts`, „Jak grać?” w `SettingsOverlay.ts`, `introSeen` w `save.ts`. → W-199
 
 ## Zacznij od nowa
 

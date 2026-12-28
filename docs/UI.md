@@ -583,6 +583,8 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Minigry:** `ui/visitorPeek.ts`; wjeżdża z prawej w 350 ms, 6 px od krawędzi, góra na y = 74, dymek pod nim, żeby nie zasłaniał pytania.
 - **Dymek:** kremowy z obrysem, zdanie 26 px w języku z ustawienia „Kwestie postaci”, zawijane do 280 px, nagrody 22 px („Nowa czapka!”, „+25 rudy”), licznik „Spotkania do nagrody: 2” 20 px; znika po 4,5 s, ale nie wcześniej niż skończy się nagranie. Na mapie nad głową, na arenie i w przystani po prawej, żeby nie zasłaniał serc ani powrotu.
 
+- **Wprowadzenie** (W-199, `systems/intro.ts`, `ui/introTour.ts`): mapa przyciemniona `#0a0913` 78%, pokazywane miejsce jasne w pulsującej złotej ramce 5 px. Czekuś 38×30 w skali 5 z łapką w stronę tego miejsca, dymek 370×156 (30 px) z 6 kropkami kroków, pod nim „Pomiń” 130×56 i „Dalej” 224×56. Szkoła i przystań są przesuwane do brzegu ekranu, a Czekuś stoi obok. „Jak grać?” 150×44 w prawym górnym rogu „Ustawień”.
+
 ### 5.14 Zdobycze i taniec Czekusia (W-174, W-175)
 
 - **Wejście:** w „Postępach” obok „Wstecz” przycisk 168×58: Czekuś w swojej czapce ×2 i „Czekuś 3/77” w dwóch liniach. Tytuł ma przez to 200 px zamiast 300.
