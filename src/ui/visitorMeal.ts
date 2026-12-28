@@ -16,21 +16,20 @@ import { visitorTexture } from './visitorArtTextures';
 const PENDING = 'visitorMeal';
 const HEIGHT = 72;
 const PAD = 16;
-const BITE = 14;
+export const BELLY_WIDTH = 100;
+const BELLY_HEIGHT = 14;
 
 export function foodTexture(scene: Phaser.Scene, place: MealPlace): string {
   return ensureArtTexture(scene, `visitor-food-${place}`, () => paintFood(MEALS.foods[place]));
 }
 
-/** Brzuch jako rząd kwadracików od punktu (x, y) w prawo. */
+/** Brzuch jako jeden pasek od punktu (x, y) w prawo; zawsze obok napisu „Brzuch:”. */
 export function drawBelly(g: Phaser.GameObjects.Graphics, x: number, y: number, bites: number): void {
-  for (let index = 0; index < MEALS.full; index += 1) {
-    g.fillStyle(0x3f2631, 1).fillRect(x + index * (BITE + 4), y, BITE, BITE);
-    g.fillStyle(index < bites ? 0x4fb559 : 0xfff6e4, 1);
-    g.fillRect(x + index * (BITE + 4) + 2, y + 2, BITE - 4, BITE - 4);
-  }
+  g.fillStyle(0x3f2631, 1).fillRect(x, y, BELLY_WIDTH, BELLY_HEIGHT);
+  g.fillStyle(0xcdbfae, 1).fillRect(x + 2, y + 2, BELLY_WIDTH - 4, BELLY_HEIGHT - 4);
+  const filled = Math.round(((BELLY_WIDTH - 4) * bites) / MEALS.full);
+  g.fillStyle(0x4fb559, 1).fillRect(x + 2, y + 2, filled, BELLY_HEIGHT - 4);
 }
-export const BELLY_WIDTH = MEALS.full * (BITE + 4) - 4;
 
 /** Karmi Czekusia po udanej grze i pokazuje to na pasku u góry (W-201). */
 export function serveMeal(
