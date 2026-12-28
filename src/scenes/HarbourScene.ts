@@ -37,14 +37,30 @@ import { HARBOUR_DATA, HARBOUR_SENTENCES, wordsUpToChapter } from '../systems/ga
 import { layoutGameFrame, type GameFrame } from '../systems/gameFrame';
 import { HIT_SPEECH_DELAY_MS } from '../systems/timing';
 import { payKeyBonus } from '../systems/gameKeys';
+import {
+  LEGENDS_DATA,
+  catchLegend,
+  createLegendRound,
+  createLegendTrip,
+  finishLegendCast,
+  legendFish,
+  legendPart,
+  legendProgress,
+  nextChapter,
+  openLegends,
+  type LegendFish,
+  type LegendLine,
+} from '../systems/legends';
 import { playLog } from '../systems/playLog';
 import { learnedSentences } from '../systems/school';
-import { getChapter, getEnemyLineLang } from '../systems/settings';
+import { text } from '../systems/texts';
+import { getChapter, getEnemyLineLang, setChapter } from '../systems/settings';
 import { isJokeTime, pickVisitorLine, visitorHat, type VisitorLine } from '../systems/visitor';
 import { isMuted } from '../systems/sfx';
 import { WORD_RATE_NORMAL, WORD_RATE_SLOW, cancelSpeech, speakEnglish } from '../systems/speech';
 import { HarbourBackdrop, type LineEnd } from '../ui/harbourBackdrop';
 import { drawFishAlbum, drawPier } from '../ui/harbourPierView';
+import { drawFarewell, drawNetHelper, drawPostcard } from '../ui/harbourLegendViews';
 import { HarbourShed } from '../ui/harbourShed';
 import {
   drawBottle,
@@ -57,6 +73,7 @@ import {
   hookedLineEnd,
   reelFishPlace,
   type CastResult,
+  type CaughtResult,
 } from '../ui/harbourTripViews';
 import { HarbourTutorial } from '../ui/harbourTutorial';
 import { showKeyBonus } from '../ui/keyBonusToast';
@@ -79,20 +96,30 @@ const SPLASH_SPEECH_DELAY_MS = 350;
 const VOICE_START_LIMIT_MS = 1800;
 /** Gracz trzymał palec na ekranie w czasie holu, więc przycisk czeka, aż go puści. */
 const HOOKED_INPUT_DELAY_MS = 700;
+const FAREWELL_DELAY_MS = 900;
 /** Pętla przeglądarki po powrocie z tła potrafi podać ogromne delta. */
 const MAX_DELTA_MS = 50;
+/** Wielka ryba w holu; zwykłe mają 5. */
+const LEGEND_SCALE = 7;
+
+/** Wielka ryba zestawu nie ma strefy ani ceny. */
+function isSpecies(fish: FishSpecies | LegendFish): fish is FishSpecies {
+  return 'coins' in fish;
+}
 
 /** Ryba na haczyku i jej słowo. */
 interface Hook {
   readonly round: HarbourRound;
   /** Ryby przy odpowiedziach, w tej samej kolejności. */
-  readonly shoal: readonly FishSpecies[];
+  readonly shoal: ReadonlyArray<FishSpecies | LegendFish>;
   /** Czy gracz słuchał jeszcze raz: mniejsze pole i mniejsza ryba. */
   repeated: boolean;
 }
 
-/** Ekrany przystani; na pomoście i w albumie wyprawa nie trwa. */
-type Phase = 'pier' | 'album' | 'choose' | 'listen' | 'reel' | 'hooked' | 'result' | 'bottle';
+/** Ekrany przystani; na pomoście, w albumie i po wielkim połowie wyprawa nie trwa. */
+type Phase =
+  | 'pier' | 'album' | 'choose' | 'listen' | 'reel' | 'hooked' | 'result' | 'bottle'
+  | 'farewell' | 'postcard';
 
 /**
  * Mini gra Przystań (W-99): łowienie ze słuchu, hol, album i kosz z rybami.
@@ -104,7 +131,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
   private trip!: HarbourTrip;
   private lastTrip: HarbourTrip | null = null;
   private hook: Hook | null = null;
-  private fish: FishSpecies | null = null;
+  private fish: FishSpecies | LegendFish | null = null;
   private reel: ReelState | null = null;
   private result: CastResult | null = null;
   private bottle: BottleRound | null = null;
@@ -120,7 +147,9 @@ export class HarbourScene extends MiniGameScene<Phase> {
   private visitorWaits = false;
   private visitorVoice!: VisitorVoice;
   /** Czekuś na haczyku (W-176): co mówi i wynik rzutu, który pokażemy po nim. */
-  private joke: { readonly line: VisitorLine; readonly result: CastResult } | null = null;
+  private joke: { readonly line: VisitorLine; readonly result: CaughtResult } | null = null;
+  /** Wielka ryba, którą gracz właśnie łowi (W-195); null = zwykła wyprawa. */
+  private legend: LegendFish | null = null;
   /** Najwyżej raz na wyprawę. */
   private joked = false;
   /** Wartość koszyka na początku wyprawy i monety z butelki: podstawa premii (W-185). */
@@ -156,6 +185,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.visitorWaits = false;
     this.joke = null;
     this.joked = false;
+    this.legend = null;
     this.visitorVoice = new VisitorVoice(this);
     preloadVisitorVoice(this, 'hook');
     this.visitor = Visitor.maybe(this, {
@@ -205,7 +235,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
   // --- Stan ---
 
   protected isPlaying(): boolean {
-    return this.phase !== 'pier' && this.phase !== 'album';
+    return !['pier', 'album', 'farewell', 'postcard'].includes(this.phase);
   }
 
   private castCount(): number {
@@ -241,6 +271,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.lastTrip = finished;
     this.visitorVoice.stop();
     this.joke = null;
+    this.legend = null;
     this.clearCast();
     this.bottle = null;
     this.setPhase('pier');
@@ -408,14 +439,14 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.fish = fish;
     if (!right) {
       playSfx(this, 'wrong');
-      this.showResult({ round, outcome: 'missed', fish, cm: 0, news: null });
+      this.showResult({ round, outcome: 'missed' });
       return;
     }
     playSfx(this, 'splash');
     const { rod, reel } = this.save.harbour.upgrades;
     this.reel = createReel(
       HARBOUR_DATA,
-      round.zone,
+      this.legend === null ? round.zone : legendPart(this.trip).reel,
       harbourUpgradeValue(HARBOUR_DATA, 'rod', rod),
       harbourUpgradeValue(HARBOUR_DATA, 'reel', reel),
       hook.repeated,
@@ -439,24 +470,32 @@ export class HarbourScene extends MiniGameScene<Phase> {
     if (outcome === 'pulling') return;
     if (outcome === 'lost') {
       playSfx(this, 'hitDull');
-      this.showResult({ round: hook.round, outcome: 'escaped', fish, cm: 0, news: null });
+      this.showResult({
+        round: hook.round,
+        outcome: 'escaped',
+        ...(this.legend === null ? {} : { title: text('harbour.legend.escaped') }),
+      });
+      return;
+    }
+    if (!isSpecies(fish)) {
+      this.winLegendPart(fish, hook.round);
       return;
     }
     const cm = drawFishSize(HARBOUR_DATA, fish, hook.repeated, this.rng);
     const caught = addCatch(this.save.harbour, fish.id, cm);
     this.setSave({ harbour: caught.save });
-    const result: CastResult = { round: hook.round, outcome: 'caught', fish, cm, news: caught.news };
+    const result: CaughtResult = { round: hook.round, outcome: 'caught', fish, cm, news: caught.news };
     if (!this.joked && isJokeTime(this.rng, 'hook')) this.openJoke(result);
     else this.showCatch(result);
   }
 
-  private showCatch(result: CastResult): void {
+  private showCatch(result: CaughtResult): void {
     playSfx(this, result.news === null ? 'splash' : 'win');
     this.showResult(result);
   }
 
   /** Ryba jest już w koszu, więc żart niczego graczowi nie zabiera (W-176). */
-  private openJoke(result: CastResult): void {
+  private openJoke(result: CaughtResult): void {
     this.token += 1;
     this.joked = true;
     this.reel = null;
@@ -481,12 +520,15 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.result = result;
     this.reel = null;
     this.busy = true;
-    this.trip = finishCast(
-      this.trip,
-      result.round,
-      { heard: result.outcome !== 'missed', caught: result.outcome === 'caught' },
-      HARBOUR_DATA,
-    );
+    this.trip =
+      this.legend === null
+        ? finishCast(
+            this.trip,
+            result.round,
+            { heard: result.outcome !== 'missed', caught: result.outcome === 'caught' },
+            HARBOUR_DATA,
+          )
+        : finishLegendCast(this.trip, result.round, result.outcome === 'tired');
     this.setPhase('result');
     const done = (): void => {
       if (token !== this.token) return;
@@ -504,6 +546,10 @@ export class HarbourScene extends MiniGameScene<Phase> {
 
   private nextCast(): void {
     if (!this.canTap() || this.busy) return;
+    if (this.legend !== null) {
+      this.nextLegendCast(this.legend);
+      return;
+    }
     this.token += 1;
     this.clearCast();
     if (isBottleDue(this.trip, HARBOUR_DATA)) {
@@ -521,12 +567,94 @@ export class HarbourScene extends MiniGameScene<Phase> {
     const caught = basketValue(this.save.harbour, HARBOUR_DATA) - this.valueAtStart;
     const earned = caught + this.bottleCoins;
     const bonus = payKeyBonus(this.save, getChapter(), 'harbour', 'coins', earned);
-    const award = this.saveWithAchievements(bonus.save);
+    const award = this.saveWithAchievements(openLegends(bonus.save));
     playSfx(this, 'win');
     this.showPier(this.trip);
     this.achievementBanner.show(award);
     if (this.trip.results.some(Boolean)) this.dance.maybeShow(award);
     showKeyBonus(this, 'coins', bonus.amount, () => this.dance.isOpen());
+  }
+
+  // --- Wielka ryba zestawu (W-195) ---
+
+  private startLegend(): void {
+    const chapter = getChapter();
+    if (legendProgress(this.save, chapter).state !== 'ready') return;
+    playLog.started('harbour');
+    this.visitor?.hideBubble();
+    this.visitorVoice.stop();
+    this.achievementBanner.hide();
+    this.legend = legendFish(chapter);
+    this.trip = createLegendTrip();
+    this.castLegend(this.legend);
+  }
+
+  /** Nowe pytanie; przy każdej odpowiedzi pływa cień tej samej wielkiej ryby. */
+  private castLegend(legend: LegendFish): void {
+    this.token += 1;
+    this.clearCast();
+    const round = createLegendRound(this.context(), this.trip);
+    this.hook = { round, shoal: round.options.map(() => legend), repeated: false };
+    this.written = this.isSilent();
+    playSfx(this, 'splash');
+    this.setPhase('listen');
+    this.sayLater(round.spoken);
+  }
+
+  private winLegendPart(legend: LegendFish, round: HarbourRound): void {
+    const n = this.trip.results.length + 1;
+    const all = this.trip.casts;
+    if (n < all) {
+      playSfx(this, 'correct');
+      this.showResult({ round, outcome: 'tired', title: text('harbour.legend.tired', { n, all }) });
+      return;
+    }
+    this.token += 1;
+    this.reel = null;
+    playLog.ended('harbour');
+    this.saveWithAchievements({
+      ...this.save,
+      legends: catchLegend(this.save.legends, legend.unit),
+    });
+    playSfx(this, 'win');
+    this.setPhase('farewell', HOOKED_INPUT_DELAY_MS);
+    this.sayFarewell(legend);
+  }
+
+  private farewellLine(legend: LegendFish): LegendLine {
+    const last = nextChapter(this.save.legends, legend.unit) === null;
+    return last ? LEGENDS_DATA.farewellLast : LEGENDS_DATA.farewell;
+  }
+
+  /** Najpierw wybrzmiewa fanfara, potem Czekuś się żegna. */
+  private sayFarewell(legend: LegendFish): void {
+    const { token } = this;
+    this.time.delayedCall(FAREWELL_DELAY_MS, () => {
+      if (token === this.token && !isMuted()) speakEnglish(this.farewellLine(legend).en);
+    });
+  }
+
+  private nextLegendCast(legend: LegendFish): void {
+    if (this.result?.outcome === 'escaped') {
+      playLog.ended('harbour');
+      this.showPier(null);
+    } else {
+      this.castLegend(legend);
+    }
+  }
+
+  private openPostcard(): void {
+    this.token += 1;
+    cancelSpeech();
+    this.visitor?.hideBubble();
+    this.achievementBanner.hide();
+    this.setPhase('postcard');
+  }
+
+  /** Czekuś zaprasza do następnego zestawu: gra wybiera go i wraca na mapę. */
+  private goToSet(chapter: number): void {
+    setChapter(chapter);
+    this.scene.start('Menu');
   }
 
   // --- List w butelce ---
@@ -589,22 +717,64 @@ export class HarbourScene extends MiniGameScene<Phase> {
     this.backdrop.layout(frame, this.isPlaying() ? this.trip.time : 'day');
 
     this.visitor?.setPosition(frame.x + VISITOR_X, frame.y + SEA_LEVEL - 42);
-    this.visitor?.setVisible(this.phase !== 'album' && this.phase !== 'hooked' && !this.dance.isOpen());
+    this.visitor?.setVisible(this.phase !== 'album' && this.phase !== 'hooked' && !this.isLegendScreen() && !this.dance.isOpen());
 
     const sketch = this.clearView();
     this.animate = null;
     if (this.phase === 'pier') this.drawPierScreen(sketch);
     else if (this.phase === 'album') this.drawAlbumScreen(sketch);
+    else if (this.phase === 'farewell') this.drawFarewellScreen(sketch);
+    else if (this.phase === 'postcard') this.drawPostcardScreen(sketch);
     else this.drawTrip(sketch);
 
     this.achievementBanner.setPosition(frame.x + 480, frame.y + 146);
   }
 
-  private drawPierScreen(sketch: Sketch): void {
-    drawPier(
+  /** Na tych ekranach Czekuś jest narysowany razem z wielką rybą. */
+  private isLegendScreen(): boolean {
+    return this.legend !== null || this.phase === 'postcard';
+  }
+
+  private drawFarewellScreen(sketch: Sketch): void {
+    const { legend } = this;
+    if (legend === null) return;
+    this.animate = drawFarewell(
       sketch,
       this.frame,
-      { harbour: this.save.harbour, coins: this.save.coins, trip: this.lastTrip },
+      { fish: legend, hat: visitorHat(this.save.visitor), line: this.farewellLine(legend) },
+      this.tapped(() => this.openPostcard()),
+    );
+    this.animate(this.time.now);
+  }
+
+  private drawPostcardScreen(sketch: Sketch): void {
+    const chapter = getChapter();
+    drawPostcard(
+      sketch,
+      this.frame,
+      {
+        fish: legendFish(chapter),
+        hat: visitorHat(this.save.visitor),
+        next: nextChapter(this.save.legends, chapter),
+      },
+      {
+        onNext: this.tapped((next: number) => this.goToSet(next)),
+        onBack: this.tapped(() => this.showPier(null)),
+      },
+    );
+  }
+
+  private drawPierScreen(sketch: Sketch): void {
+    const chapter = getChapter();
+    this.animate = drawPier(
+      sketch,
+      this.frame,
+      {
+        harbour: this.save.harbour,
+        coins: this.save.coins,
+        trip: this.lastTrip,
+        legend: { fish: legendFish(chapter), progress: legendProgress(this.save, chapter) },
+      },
       {
         onExit: this.tapped(() => this.scene.start('Menu')),
         onHelp: this.tapped(() => this.openTutorial()),
@@ -616,8 +786,11 @@ export class HarbourScene extends MiniGameScene<Phase> {
           this.setPhase('album');
         }),
         onShed: this.tapped(() => this.openShop()),
+        onHunt: this.tapped(() => this.startLegend()),
+        onPostcard: this.tapped(() => this.openPostcard()),
       },
     );
+    this.animate(this.time.now);
   }
 
   private drawAlbumScreen(sketch: Sketch): void {
@@ -652,6 +825,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
         onMute: () => this.toggleMute(),
       },
     );
+    if (this.legend !== null) drawNetHelper(sketch, frame, visitorHat(this.save.visitor));
     if (this.phase === 'choose') {
       const silent = this.isSilent();
       drawChoose(sketch, frame, { trip: this.trip, silent }, (zone) => this.cast(zone));
@@ -666,7 +840,7 @@ export class HarbourScene extends MiniGameScene<Phase> {
         },
       );
     } else if (this.phase === 'reel' && fish !== null) {
-      const animateReel = drawReel(sketch, frame, fish.id);
+      const animateReel = drawReel(sketch, frame, fish.id, this.legend === null ? undefined : LEGEND_SCALE);
       this.animate = (timeMs) => {
         if (this.reel !== null) animateReel(this.reel, timeMs);
       };

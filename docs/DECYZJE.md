@@ -6,6 +6,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-27
 
+- **Każdy zestaw kończy się połowem wielkiej ryby i pożegnaniem Czekusia** (W-194, W-195). *Powód:* decyzja Michała:
+  zestaw nie miał widocznego końca ani nagrody. Zestawy dalej są otwarte, żeby można było
+  wybrać bieżący temat.
 - **Gra liczy na urządzeniu, co gracz wybiera i gdzie spędza czas** (W-192, W-193, doprecyzowuje W-71). *Powód:* decyzja
   Michała: chce wiedzieć, co w grze wciąga. Serwer i gotowa analityka odpadły na teraz: wymagałyby zgód i wysyłania danych.
 

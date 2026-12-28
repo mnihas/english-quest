@@ -12,7 +12,7 @@ export const FISH_HEIGHT = 22;
 const OUTLINE = 0x1a1220;
 const EYE = 0x14121f;
 const WHITE = 0xffffff;
-const MIDDLE_Y = 11;
+export const MIDDLE_Y = 11;
 
 type FishShape =
   | 'plain'
@@ -27,7 +27,7 @@ type FishShape =
   | 'squid'
   | 'octopus';
 
-interface FishLook {
+export interface FishLook {
   readonly shape: FishShape;
   /** Wymiary tułowia; tylko dla zwykłych ryb. */
   readonly width?: number;
@@ -60,7 +60,7 @@ const FISH_LOOKS: Readonly<Record<string, FishLook>> = {
 };
 
 /** Zbiera piksele, a na koniec dokłada ciemny obrys. */
-class SpriteCanvas {
+export class SpriteCanvas {
   private readonly pixels = new Map<number, number>();
 
   set(x: number, y: number, color: number): void {
@@ -109,7 +109,7 @@ class SpriteCanvas {
 }
 
 /** Zwykła ryba: ogon, płetwa grzbietowa, tułów i wzór. */
-function paintSwimmer(c: SpriteCanvas, look: FishLook): void {
+export function paintSwimmer(c: SpriteCanvas, look: FishLook): void {
   const rx = (look.width ?? 24) / 2 - 2;
   const ry = (look.height ?? 10) / 2;
   const cx = 19;
@@ -177,7 +177,7 @@ function paintJelly(c: SpriteCanvas, { body, belly, fin }: FishLook): void {
   c.set(20, 8, EYE);
 }
 
-function paintEel(c: SpriteCanvas, { body, belly }: FishLook): void {
+export function paintEel(c: SpriteCanvas, { body, belly }: FishLook): void {
   const wave = (x: number): number => MIDDLE_Y + Math.sin(x * 0.42) * 4;
   for (let x = 3; x < 33; x += 1) {
     for (let t = -1; t <= 2; t += 1) c.set(x, wave(x) + t, t > 0 ? belly : body);
