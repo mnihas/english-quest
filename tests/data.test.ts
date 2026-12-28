@@ -339,6 +339,13 @@ describe('mine.json', () => {
         throw new Error(`mine.json: złe pole ${String(key)} = ${String(value)}`);
       }
     }
+    const { strike } = mineData;
+    for (const value of Object.values(strike)) expect(value).toBeGreaterThan(0);
+    expect(strike.fastestMs).toBeLessThanOrEqual(strike.sweepMs);
+    expect(strike.perfectHalf).toBeLessThan(strike.goodHalf);
+    expect(strike.goodHalf).toBeLessThan(0.5);
+    // Jedno uderzenie nie odkopuje dwóch zgub naraz.
+    expect(strike.perfectDig).toBeLessThan(strike.digToFind);
     expect(mineData.rocks).toBeLessThan(mineData.rocksDeep);
     expect(mineData.medalBronze).toBeLessThan(mineData.medalSilver);
     expect(mineData.medalSilver).toBeLessThan(mineData.medalGold);

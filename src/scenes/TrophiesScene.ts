@@ -1,9 +1,7 @@
 import Phaser from 'phaser';
 import { layoutAchievements } from '../systems/achievementsLayout';
-import { DEFAULT_LANG } from '../systems/i18n';
 import type { Rect } from '../systems/layout';
 import { loadSave, type SaveData } from '../systems/save';
-import { getUiLang } from '../systems/settings';
 import { isMuted } from '../systems/sfx';
 import { text } from '../systems/texts';
 import { visitorHat } from '../systems/visitor';
@@ -12,18 +10,20 @@ import {
   VISITOR_TROPHIES,
   countTrophies,
   hasTrophy,
+  trophyFullName,
   type VisitorTrophy,
 } from '../systems/visitorTrophies';
 import { readSafeAreaInsets } from '../ui/safeArea';
 import { Sketch } from '../ui/sketch';
 import { updateTextResolution } from '../ui/textResolution';
-import { dancerTexture, souvenirTexture, visitorTexture } from '../ui/visitorArtTextures';
+import { dancerTexture, findTexture, souvenirTexture, visitorTexture } from '../ui/visitorArtTextures';
 import { VisitorDance } from '../ui/visitorDance';
 
 const BACKGROUND = 0x14121f;
 const KIND_COLORS: Record<VisitorTrophy['kind'], string> = {
   hat: '#ff7a55',
   souvenir: '#8ef0b0',
+  find: '#ffd166',
   dance: '#ff9ec4',
 };
 /** Najwięcej jest pamiątek, po jednej z każdego miejsca. */
@@ -31,6 +31,8 @@ const COLUMNS = Math.max(
   ...TROPHY_KINDS.map((kind) => VISITOR_TROPHIES.filter((item) => item.kind === kind).length),
 );
 const NAME_HEIGHT = 30;
+/** Skrajne wiersze rysunków są puste, więc mogą wejść pod ramkę pola albo nazwę. */
+const EMPTY_EDGE = 4;
 
 /**
  * Ekran „Zdobycze Czekusia” (W-174), otwierany z „Postępów”. Niezdobyte są ciemnym
@@ -110,7 +112,8 @@ export class TrophiesScene extends Phaser.Scene {
       stroke: item === this.selected ? 0xffffff : earned ? 0xffd166 : 0x4a4270,
       radius: 10,
     });
-    this.drawPicture(sketch, item, earned, x + width / 2, y + (height - NAME_HEIGHT) / 2 + 4);
+    const space = height - NAME_HEIGHT;
+    this.drawPicture(sketch, item, earned, x + width / 2, y + space / 2 + 3, space + EMPTY_EDGE);
     const name = earned ? text(`trophies.${item.kind}.${item.id}.name`) : '???';
     sketch.text(x + 4, y + height - NAME_HEIGHT - 2, width - 8, NAME_HEIGHT - 4, name, {
       size: 22,
@@ -133,18 +136,24 @@ export class TrophiesScene extends Phaser.Scene {
     earned: boolean,
     centerX: number,
     centerY: number,
+    maxHeight: number,
   ): void {
-    const [key, scale] = ((): [string, number] => {
+    const [key, maxScale] = ((): [string, number] => {
       switch (item.kind) {
         case 'hat':
           return [visitorTexture(this, item.prize.hat, 'open', earned), 3];
         case 'souvenir':
           return [souvenirTexture(this, item.place, earned), 4];
+        case 'find':
+          return [findTexture(this, item.find, earned), 3];
         case 'dance':
           return [dancerTexture(this, visitorHat(this.save.visitor), DANCE_PICTURE[item.dance], earned), 2];
       }
     })();
-    const image = sketch.image(key, 0, 0, scale);
+    const image = sketch.image(key, 0, 0, maxScale);
+    // Cały piksel na piksel, ale nie wyżej niż miejsce nad nazwą.
+    const scale = Math.max(1, Math.min(maxScale, Math.floor(maxHeight / image.height)));
+    image.setScale(scale);
     image.setPosition(
       Math.round(centerX - (image.width * scale) / 2),
       Math.round(centerY - (image.height * scale) / 2),
@@ -164,7 +173,7 @@ export class TrophiesScene extends Phaser.Scene {
     }
     const earned = hasTrophy(this.save.visitor, item);
     const key = `trophies.${item.kind}.${item.id}`;
-    sketch.text(x + 16, y + 4, width - 32, 28, earned ? this.fullName(`${key}.name`) : '???', {
+    sketch.text(x + 16, y + 4, width - 32, 28, earned ? trophyFullName(item.kind, item.id) : '???', {
       size: 26,
       color: '#ffd166',
     });
@@ -173,17 +182,10 @@ export class TrophiesScene extends Phaser.Scene {
     const about =
       item.kind === 'hat'
         ? text('trophies.hat.how', { n, all: meetings })
-        : item.kind === 'dance' && !earned
-          ? text('trophies.dance.how')
+        : !earned && (item.kind === 'dance' || item.kind === 'find')
+          ? text(`trophies.${item.kind}.how`)
           : text(`${key}.${earned ? 'about' : 'how'}`);
     sketch.text(x + 16, y + 30, width - 32, 26, about, { size: 24 });
-  }
-
-  /** Po polsku nazwa jest też po angielsku, żeby przy okazji zapamiętać słowo. */
-  private fullName(key: string): string {
-    const name = text(key);
-    const english = text(key, undefined, 'en');
-    return getUiLang() === DEFAULT_LANG && english !== name ? `${name} = ${english}` : name;
   }
 }
 

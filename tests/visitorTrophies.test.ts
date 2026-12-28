@@ -12,7 +12,8 @@ import {
   pickDance,
 } from '../src/systems/visitorDance';
 import { DANCE_ART_HEIGHT, DANCE_ART_WIDTH, paintDancer } from '../src/systems/visitorDanceArt';
-import { paintSouvenir, silhouette } from '../src/systems/visitorTrophyArt';
+import { paintFind, paintSouvenir, silhouette } from '../src/systems/visitorTrophyArt';
+import { FIND_IDS } from '../src/systems/visitorFinds';
 import {
   TROPHY_KINDS,
   VISITOR_TROPHIES,
@@ -22,7 +23,7 @@ import {
 
 describe('zdobycze Czekusia (W-174)', () => {
   it('na początku nie ma żadnej, a wszystkie da się zebrać', () => {
-    expect(countTrophies(createEmptyVisitorSave())).toEqual({ n: 0, all: 14 });
+    expect(countTrophies(createEmptyVisitorSave())).toEqual({ n: 0, all: 21 });
     let save = createEmptySave();
     for (let day = 1; day <= 3; day += 1) {
       for (const place of VISITOR_PLACES) {
@@ -34,7 +35,8 @@ describe('zdobycze Czekusia (W-174)', () => {
     }
     expect(countTrophies(save.visitor).n).toBe(11);
     const visitor = DANCE_IDS.reduce(withDance, save.visitor);
-    expect(countTrophies(visitor)).toEqual({ n: 14, all: 14 });
+    expect(countTrophies(visitor)).toEqual({ n: 14, all: 21 });
+    expect(countTrophies({ ...visitor, finds: FIND_IDS })).toEqual({ n: 21, all: 21 });
     expect(withDance(visitor, 'wave')).toBe(visitor);
   });
 
@@ -54,9 +56,11 @@ describe('zdobycze Czekusia (W-174)', () => {
     }
   });
 
-  it('pamiątki różnią się od siebie, a niezdobyte są jednym kolorem', () => {
-    const looks = VISITOR_PLACES.map((place) => paintSouvenir(place).data.join());
-    expect(new Set(looks).size).toBe(VISITOR_PLACES.length);
+  it('pamiątki i zguby różnią się od siebie, a niezdobyte są jednym kolorem', () => {
+    const looks = [...VISITOR_PLACES.map(paintSouvenir), ...FIND_IDS.map(paintFind)].map((art) =>
+      art.data.join(),
+    );
+    expect(new Set(looks).size).toBe(VISITOR_PLACES.length + FIND_IDS.length);
     const shape = silhouette(paintSouvenir('mine'), 0x112233);
     const at = (8 * shape.width + 8) * 4;
     expect([...shape.data.subarray(at, at + 4)]).toEqual([0x11, 0x22, 0x33, 255]);
@@ -69,8 +73,8 @@ describe('zdobycze Czekusia (W-174)', () => {
     [1168, { top: 0, right: 47, bottom: 21, left: 47 }],
   ])('%i px: pola mieszczą się na ekranie i dają się dotknąć', (width, insets) => {
     const l = layoutAchievements(width, 540, insets, { rows: TROPHY_KINDS.length, columns: 7 });
-    expect(l.tiles.map((row) => row.length)).toEqual([7, 7, 7]);
-    const last = l.tiles[2]![6]!;
+    expect(l.tiles.map((row) => row.length)).toEqual([7, 7, 7, 7]);
+    const last = l.tiles[3]![6]!;
     expect(last.x + last.width).toBeLessThanOrEqual(width - insets.right);
     expect(last.y + last.height).toBeLessThan(l.detail.y);
     expect(last.width).toBeGreaterThanOrEqual(80);

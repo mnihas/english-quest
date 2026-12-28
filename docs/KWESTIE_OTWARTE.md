@@ -36,6 +36,7 @@ Zasady:
 | K-28 | 2026-12-26 | W-184 (klucze) | Gracz może omijać nowe lekcje, zostając w otwartym już zestawie. Nie wiadomo też, czy zamknięte gry nie zniechęcają. | Sprawdzić w grze; zmienić `lock` w `src/data/games.json`. |
 | K-29 | 2026-12-27 | W-71, W-192 | `AGENTS.md` (zasada 9) mówi dalej „żadnej analityki”, a W-71 pozwala już liczyć na urządzeniu. Hermes może uznać licznik za błąd. Tego pliku nie zmieniamy bez zgody Michała. | Dopisać w zasadzie 9: „poza licznikiem na urządzeniu (W-192)”. |
 | K-30 | 2026-12-27 | W-194, W-195 (wielka ryba) | Próg 70% słówek i trudność trzech holi są z oceny, a nie z gry z graczem. Pożegnanie czyta głos przeglądarki, nie nagranie Czekusia. | Sprawdzić w grze; zmienić `wordsPercent` i `parts` w `src/data/legends.json`. Nagranie zrobić po zgodzie na koszt. |
+| K-31 | 2026-12-28 | W-196 (uderzenie w złotą żyłę) | Szybkość znacznika, szerokość pól i 3 kwadraciki na zgubę są z oceny, a nie z gry z graczem. | Sprawdzić w grze; zmienić `strike` w `src/data/mine.json`. |
 
 ## Zamknięte
 

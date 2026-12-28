@@ -252,6 +252,10 @@ Zrobił Claude na prośbę Michała (2026-12-27).
 - [x] 2.116 Wielka ryba: `legends.json`, `legends.ts`, `legendArt.ts`, zapis, pas na pomoście, napis na mapie. → W-194
 - [x] 2.117 Wielki połów, pożegnanie i pocztówka: `harbourLegendViews.ts`, `HarbourScene.ts`. → W-195
 
+## Złota żyła
+
+- [x] 2.118 Uderzenie w złotą żyłę i zguby Czekusia: `mineStrike.ts`, `visitorFinds.ts`, `mineStrikePanel.ts`, `MineScene.ts`, wiersz w `TrophiesScene.ts`. → W-196
+
 ## Zacznij od nowa
 
 Zrobił Claude na prośbę Michała (2026-12-26).

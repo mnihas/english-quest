@@ -37,6 +37,7 @@ import {
   HIT_SPEECH_DELAY_MS,
   NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
+  STRIKE_RESULT_MS,
   inputReadyAt,
   isInputReady,
 } from '../systems/timing';
@@ -61,6 +62,7 @@ import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import type { Sentence, Word } from '../systems/types';
 import { visitorHat } from '../systems/visitor';
+import { digForVisitor } from '../systems/visitorFinds';
 import {
   localDateKey,
   WORD_STAGES,
@@ -79,6 +81,8 @@ import { HERO_TEXTURE } from '../systems/assets';
 import { mineBiome } from '../systems/mineArt';
 import { burnLamp, lightLamp } from '../systems/mineLamp';
 import type { MineLamp } from '../systems/mineLamp';
+import { createStrike, stepStrike, strikeDig, strikeResult } from '../systems/mineStrike';
+import type { MineStrike } from '../systems/mineStrike';
 import { answerSpeech, revealContent, wordPairs } from '../systems/mineReveal';
 import { playLog } from '../systems/playLog';
 import { ExitConfirm } from '../ui/exitConfirm';
@@ -95,6 +99,7 @@ import { drawLampBar } from '../ui/mineLampBar';
 import { MineRevealPanel } from '../ui/mineRevealPanel';
 import { RockView } from '../ui/mineRock';
 import { MineStartPanel } from '../ui/mineStartPanel';
+import { MineStrikePanel } from '../ui/mineStrikePanel';
 import { MineSummaryPanel } from '../ui/mineSummaryPanel';
 import { placeButton } from '../ui/panelParts';
 import { playSfx } from '../ui/sfxPlayer';
@@ -126,8 +131,11 @@ export class MineScene extends Phaser.Scene {
   private words: readonly Word[] = [];
   private sentences: readonly Sentence[] = [];
   private run: MineRun | null = null;
-  /** `speaking`: dobra odpowiedź jest czytana, następne słowo czeka (W-120). */
-  private phase: 'playing' | 'speaking' | 'reveal' | 'collapse' | 'summary' = 'playing';
+  /**
+   * `speaking`: dobra odpowiedź jest czytana, następne słowo czeka (W-120).
+   * `strike`: uderzenie w złotą żyłę (W-196).
+   */
+  private phase: 'playing' | 'speaking' | 'strike' | 'reveal' | 'collapse' | 'summary' = 'playing';
   private answering = false;
   private settled = false;
   private revealToken = 0;
@@ -142,6 +150,10 @@ export class MineScene extends Phaser.Scene {
 
   /** null, gdy pytanie nie ma limitu czasu. */
   private lamp: MineLamp | null = null;
+
+  /** Znacznik w ruchu; null, gdy gracz już uderzył albo nie ma złotej żyły (W-196). */
+  private strike: MineStrike | null = null;
+  private strikeDone: (() => void) | null = null;
 
   private titleText!: Phaser.GameObjects.Text;
   private recordText!: Phaser.GameObjects.Text;
@@ -167,6 +179,7 @@ export class MineScene extends Phaser.Scene {
 
   private stones!: FallingStones;
   private revealPanel!: MineRevealPanel;
+  private strikePanel!: MineStrikePanel;
   private summaryPanel!: MineSummaryPanel;
   private startPanel!: MineStartPanel;
 
@@ -201,6 +214,8 @@ export class MineScene extends Phaser.Scene {
     this.collapsed = false;
     this.currentLayout = null;
     this.lamp = null;
+    this.strike = null;
+    this.strikeDone = null;
     this.advancedWordIds = [];
     this.missedWordIds = [];
     this.tutorialOpen = false;
@@ -323,6 +338,7 @@ export class MineScene extends Phaser.Scene {
 
     this.stones = new FallingStones(this);
     this.revealPanel = new MineRevealPanel(this);
+    this.strikePanel = new MineStrikePanel(this, () => this.hitVein());
     this.summaryPanel = new MineSummaryPanel(this, {
       onAgain: () => this.playAgain(),
       onWorkshop: () => this.openWorkshop(),
@@ -487,8 +503,13 @@ export class MineScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    if (this.lamp === null || !this.canPlay()) return;
     if (typeof document !== 'undefined' && document.hidden) return;
+    if (this.strike !== null) {
+      this.strike = stepStrike(this.strike, delta);
+      this.strikePanel.setMarker(this.strike.position);
+      return;
+    }
+    if (this.lamp === null || !this.canPlay()) return;
     this.lamp = burnLamp(this.lamp, delta);
     this.drawLamp();
     if (this.lamp.remainingMs <= 0) this.onTimeout();
@@ -712,14 +733,11 @@ export class MineScene extends Phaser.Scene {
       this.revealToken = token;
       this.speakAfterHit(answerSpeech(answeredRound, result.correctLabel), () => {
         if (token !== this.revealToken) return;
-        this.elevatorButton.setEnabled(true);
-        this.helpButton.setEnabled(true);
-        this.run = result.run;
-        this.showRound(result.run.round);
-        // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
-        if (result.run.round !== null) this.backdrop.descend();
-        // Czekuś zagaduje tylko wtedy, gdy nie gaśnie lampa (W-169).
-        if (this.lamp === null && !this.tutorialOpen) this.peek.maybeShow();
+        if (result.golden) {
+          this.openStrike(answeredRound.level, () => this.goDeeper(result.run));
+        } else {
+          this.goDeeper(result.run);
+        }
       });
       return;
     }
@@ -749,6 +767,69 @@ export class MineScene extends Phaser.Scene {
       if (!this.sys.isActive() || token !== this.revealToken) return;
       this.finishReveal(result);
     });
+  }
+
+  /** Po dobrej skale: nowy stan wyprawy, następne słowo i zjazd niżej. */
+  private goDeeper(run: MineRun): void {
+    this.elevatorButton.setEnabled(true);
+    this.helpButton.setEnabled(true);
+    this.run = run;
+    this.showRound(run.round);
+    // Zjazd niżej: obraz przesuwa się w górę w 300 ms, skały z napisami zostają (W-108).
+    if (run.round !== null) this.backdrop.descend();
+    // Czekuś zagaduje tylko wtedy, gdy nie gaśnie lampa (W-169).
+    if (this.lamp === null && !this.tutorialOpen) this.peek.maybeShow();
+  }
+
+  /** Uderzenie w złotą żyłę po zgubę Czekusia; czeka na gracza bez limitu czasu (W-196). */
+  private openStrike(level: number, onDone: () => void): void {
+    this.phase = 'strike';
+    this.strike = createStrike(level, MINE_DATA);
+    this.strikeDone = onDone;
+    this.inputReadyAt = inputReadyAt(this.time.now, NEW_ROUND_INPUT_DELAY_MS);
+    this.strikePanel.open({
+      level,
+      rules: MINE_DATA.strike,
+      dug: this.save.visitor.dug,
+      hat: visitorHat(this.save.visitor),
+    });
+    this.layout();
+  }
+
+  /** Jedno dotknięcie zatrzymuje znacznik; pudło nic nie zabiera. */
+  private hitVein(): void {
+    if (this.strike === null || !isInputReady(this.time.now, this.inputReadyAt)) return;
+    const rules = MINE_DATA.strike;
+    const result = strikeResult(this.strike.position, rules);
+    this.strike = null;
+    const dig = digForVisitor(
+      this.save.visitor,
+      strikeDig(result, rules),
+      rules.digToFind,
+      this.rng,
+    );
+    // Zguba zostaje, nawet gdy strop się potem zawali.
+    this.save = { ...this.save, visitor: dig.visitor };
+    writeSave(this.save);
+    this.strikePanel.showResult(result, dig);
+
+    if (result === 'miss') {
+      playSfx(this, 'hitDull');
+    } else {
+      playSfx(this, 'hit');
+      playSfx(this, dig.found === null ? 'correct' : 'special', HIT_FOLLOWUP_MS);
+      const { x, y } = this.strikePanel.rockCenter();
+      this.backdrop.smash(x, y, true);
+    }
+
+    const token = this.revealToken;
+    const done = (): void => {
+      if (!this.sys.isActive() || token !== this.revealToken) return;
+      this.strikePanel.close();
+      this.strikeDone?.();
+    };
+    if (dig.found === null) this.time.delayedCall(STRIKE_RESULT_MS, done);
+    else waitForWordPairReveal(this, text(`trophies.find.${dig.found}.name`, undefined, 'en'), done);
   }
 
   private finishReveal(result: MineAnswerResult): void {
@@ -1014,6 +1095,7 @@ export class MineScene extends Phaser.Scene {
     this.drawLamp();
 
     this.revealPanel.layout(width, height);
+    this.strikePanel.layout(width, height);
     this.summaryPanel.layout(width, height, insets);
     this.startPanel.layout(width, height, insets);
     this.liftConfirm.layout(Math.round(width / 2), width, height);

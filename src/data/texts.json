@@ -145,6 +145,34 @@
       "pl": "Złota żyła! +{n}",
       "en": "Golden vein! +{n}"
     },
+    "mine.strike.title": {
+      "pl": "Czekuś coś tu zgubił!",
+      "en": "Mr Wait lost something here!"
+    },
+    "mine.strike.hint": {
+      "pl": "Dotknij, gdy znacznik jest na złotym polu.",
+      "en": "Tap when the marker is on the gold."
+    },
+    "mine.strike.perfect": {
+      "pl": "W sam środek! Coś tu wystaje…",
+      "en": "Right in the middle! I can see something…"
+    },
+    "mine.strike.good": {
+      "pl": "Dobre uderzenie! Kop dalej.",
+      "en": "Good hit! Keep digging."
+    },
+    "mine.strike.miss": {
+      "pl": "Obok! Spróbuj na następnej złotej żyle.",
+      "en": "Missed! Try again at the next golden vein."
+    },
+    "mine.strike.found": {
+      "pl": "Zguba Czekusia!",
+      "en": "You found it!"
+    },
+    "mine.strike.again": {
+      "pl": "Czekuś znowu to zgubił!",
+      "en": "Mr Wait lost it again!"
+    },
     "visitor.coins": {
       "pl": "+{n} monet",
       "en": "+{n} coins"
@@ -340,6 +368,70 @@
     "trophies.souvenir.school.how": {
       "pl": "Spotkaj Czekusia w Szkole i dotknij go.",
       "en": "Meet Mr Wait at School and tap him."
+    },
+    "trophies.find": {
+      "pl": "Zguby",
+      "en": "Lost things"
+    },
+    "trophies.find.how": {
+      "pl": "Traf w środek paska na złotej żyle w kopalni (poziomy 5, 10, 15…).",
+      "en": "Hit the middle of the bar at a golden vein in the mine (levels 5, 10, 15…)."
+    },
+    "trophies.find.sock.name": {
+      "pl": "Skarpetka",
+      "en": "Sock"
+    },
+    "trophies.find.sock.about": {
+      "pl": "Druga jest w praniu. Od marca.",
+      "en": "The other one is in the wash. Since March."
+    },
+    "trophies.find.umbrella.name": {
+      "pl": "Parasol",
+      "en": "Umbrella"
+    },
+    "trophies.find.umbrella.about": {
+      "pl": "W kopalni nie pada, ale Czekuś woli poczekać.",
+      "en": "It doesn't rain in the mine, but Mr Wait can wait."
+    },
+    "trophies.find.cup.name": {
+      "pl": "Kubek",
+      "en": "Cup"
+    },
+    "trophies.find.cup.about": {
+      "pl": "Kakao jeszcze ciepłe. Nikt nie wie, dlaczego.",
+      "en": "The cocoa is still warm. Nobody knows why."
+    },
+    "trophies.find.teddy.name": {
+      "pl": "Miś",
+      "en": "Teddy bear"
+    },
+    "trophies.find.teddy.about": {
+      "pl": "Też umie czekać. Uczył się od najlepszego.",
+      "en": "He can wait too. He learned from the best."
+    },
+    "trophies.find.key.name": {
+      "pl": "Klucz",
+      "en": "Key"
+    },
+    "trophies.find.key.about": {
+      "pl": "Czekuś nie pamięta, do czego jest. Czeka, aż sobie przypomni.",
+      "en": "Mr Wait can't remember what it opens. He is waiting to remember."
+    },
+    "trophies.find.pillow.name": {
+      "pl": "Poduszka",
+      "en": "Pillow"
+    },
+    "trophies.find.pillow.about": {
+      "pl": "Najważniejsze narzędzie w kopalni.",
+      "en": "The most important tool in the mine."
+    },
+    "trophies.find.chair.name": {
+      "pl": "Krzesło",
+      "en": "Chair"
+    },
+    "trophies.find.chair.about": {
+      "pl": "Teraz można czekać na siedząco!",
+      "en": "Now he can sit and wait!"
     },
     "trophies.dance.wave.name": {
       "pl": "Machanie",

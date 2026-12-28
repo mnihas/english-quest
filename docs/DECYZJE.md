@@ -4,6 +4,12 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-28
+
+- **Złota żyła w kopalni ma uderzenie w odpowiednim momencie, a nagrodą są zguby Czekusia** (W-196). *Powód:* decyzja
+  Michała: chwila zręczności ma zachęcać do innych gier niż łowienie. Nagrodą miała być ruda, ale Michał wolał
+  coś związanego z Czekusiem. Pudło nic nie zabiera, żeby o wyniku dalej decydował angielski.
+
 ## 2026-12-27
 
 - **Każdy zestaw kończy się połowem wielkiej ryby i pożegnaniem Czekusia** (W-194, W-195). *Powód:* decyzja Michała:

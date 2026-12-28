@@ -103,6 +103,8 @@ describe('Czekuś (W-167)', () => {
       meetings: 0,
       met: { arena: '2026-12-25' },
       dances: [],
+      finds: [],
+      dug: 0,
     });
     expect(load({ lastGift: 'wczoraj' }).visitor.lastGift).toBeNull();
     expect(load({ lastGift: '2026-12-25' }).visitor.lastGift).toBe('2026-12-25');
