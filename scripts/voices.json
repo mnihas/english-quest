@@ -49,6 +49,14 @@
       "instructions": "Very deep, slow, dumb giant voice. Simple words, long pauses.",
       "why": "Troll mówi wolno i prosto („Me angry!”) — najniższy, najwolniejszy głos w zestawie."
     },
+    "potato": {
+      "label": "Kailangdidi (zadziorny, podniesiony)",
+      "voice": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "speed": 1,
+      "pitch": { "factor": 1.4, "tempo": 1.08 },
+      "instructions": "A silly, theatrical potato who takes itself very seriously, then gets confused. Comic timing, funny pauses. Clear words for a child. When the text is Polish, speak like a native Polish speaker. Bright, cheeky voice.",
+      "why": "Wspólny głos magicznych ziemniaków (W-205): męski, wysoki i śmieszny. Michał wybrał go z próbek; pole pitch podnosi nagranie jak w kreskówce."
+    },
     "visitor": {
       "label": "Zhubajie (komiczny, nosowy)",
       "voice": "multi_male_zhubajie_v3_uranus_bigtts",

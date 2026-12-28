@@ -32,7 +32,7 @@ npm run dev -- --host  # serwer deweloperski, gra pod http://localhost:5173
 npm test             # wszystkie testy Vitest
 npm run build        # sprawdzenie typów (tsc) + build do dist/
 npm run preview      # podgląd zbudowanej wersji (jak na Pages)
-npm run voices       # nagranie głosów wrogów i Czekusia przez OpenRouter (kosztuje, uruchamiasz ręcznie)
+npm run voices       # nagranie głosów wrogów, Czekusia i ziemniaków przez OpenRouter (kosztuje, uruchamiasz ręcznie)
 ```
 
 ---

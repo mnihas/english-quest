@@ -268,7 +268,7 @@ Zrobił Claude na prośbę Michała (2026-12-28).
 - [x] 2.124 Ziemniak na początku lekcji i rozmowa z Czekusiem: `potatoes.json`, `potatoes.ts`, `potatoStage.ts`, `grammarLesson.ts`, `make-potatoes.py`. → W-202
 - [x] 2.125 Kartki, złote i tajna: `potatoes.ts`, `grammarLesson.ts`, `SchoolScene.ts`. → W-203
 - [x] 2.126 Album w „Postępach”: `PotatoesScene.ts`, `potatoesLayout.ts`, `StatsScene.ts`. → W-204
-- [ ] 2.127 Głos ziemniaków: kod w `lineVoice.ts` i `generate-voices.mjs` gotowy, zostały nagrania po wyborze głosu. → W-205
+- [x] 2.127 Głos ziemniaków: `lineVoice.ts`, `generate-voices.mjs`, 67 nagrań. → W-205
 
 ## Zacznij od nowa
 

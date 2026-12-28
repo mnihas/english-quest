@@ -2,6 +2,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import rawEnemies from '../src/data/enemies.json';
 import rawManifest from '../public/assets/voices/voices.json';
 import { parseEnemies, stripAudioTags } from '../src/systems/enemies';
+import {
+  POTATO_CARDS,
+  POTATO_DATA,
+  cardVoiceFile,
+  potatoVoiceFile,
+  type PotatoLineGroup,
+} from '../src/systems/potatoes';
 import { createRng } from '../src/systems/rng';
 import { resetSettings, setEnemyCryLang, setEnemyLineLang } from '../src/systems/settings';
 import { VISITOR_DATA, VISITOR_LINE_PLACES, visitorVoiceFile } from '../src/systems/visitor';
@@ -123,8 +130,26 @@ describe('manifest voices.json', () => {
     expect(missing).toEqual([]);
   });
 
+  it('ma nagranie każdej kwestii magicznych ziemniaków (W-205)', () => {
+    const { potatoes, won, again, replies } = POTATO_DATA;
+    const wanted = (['en', 'pl'] as const).flatMap((lang) => [
+      ...potatoes.map(({ id, hello }) => [potatoVoiceFile(id, lang), hello[lang]] as const),
+      ...Object.entries({ won, again, replies }).flatMap(([group, lines]) =>
+        lines.map((line, index) => [potatoVoiceFile(group as PotatoLineGroup, lang, index), line[lang]] as const),
+      ),
+    ]);
+    const cards = POTATO_CARDS.map(({ id, card }) => [cardVoiceFile(id), card.en] as const);
+    const lines = rawManifest.lines as Record<string, { text: string }>;
+    const missing = [...wanted, ...cards].filter(
+      ([file, line]) =>
+        lines[file.replace(/\.mp3$/, '')]?.text !== line ||
+        audioFiles[`../public/assets/voices/${file}`] === undefined,
+    );
+    expect(missing).toEqual([]);
+  });
+
   it('wpisy manifestu znają tylko istniejące postacie i właściwy język', () => {
-    const ids = new Set([...enemies.map((enemy) => enemy.id), 'visitor']);
+    const ids = new Set([...enemies.map((enemy) => enemy.id), 'visitor', 'potato']);
     const problems: string[] = [];
     for (const [key, entry] of manifest.entries) {
       if (!ids.has(entry.enemy)) problems.push(`${key}: nieznany wróg "${entry.enemy}"`);

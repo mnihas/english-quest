@@ -13,8 +13,11 @@
 //   npm run voices -- --only=slime,bat   tylko wybrane postacie (visitor = Czekuś, potato = ziemniaki)
 //   npm run voices -- --force            nagraj wszystko od nowa (ignoruj hash)
 //
+// Postać z polem `pitch` w scripts/voices.json (ziemniaki) wymaga programu ffmpeg.
+//
 // Klucz: OPENROUTER_API_KEY z .env.local (tak jak `npm run tts:test`). Klucz nie jest wypisywany.
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -131,7 +134,7 @@ function buildJobs() {
         const relFile = `${enemy.id}/${lineId}.mp3`;
         const input = String(text);
         // Niewyraźna kwestia może mieć w voices.json własne tempo i instrukcje.
-        const { speed = 1, instructions } = { ...preset, ...preset.lines?.[lineId] };
+        const { speed = 1, instructions, pitch } = { ...preset, ...preset.lines?.[lineId] };
         jobs.push({
           key: `${enemy.id}/${lineId}`,
           enemyId: enemy.id,
@@ -141,6 +144,7 @@ function buildJobs() {
           voiceId: enemy.voiceId,
           speed,
           instructions,
+          pitch,
           label: preset.label ?? enemy.id,
           relFile,
           absFile: join(VOICES_DIR, relFile),
@@ -150,6 +154,7 @@ function buildJobs() {
             speed,
             instructions,
             input,
+            pitch,
           }),
           chars: input.length,
         });
@@ -160,10 +165,10 @@ function buildJobs() {
   return { jobs, problems };
 }
 
-/** Hash wszystkich ustawień, które zmieniają brzmienie pliku (tekst, głos, tempo, instrukcje). */
-function hashOf({ model: modelName, voice, speed, instructions, input }) {
+/** Hash wszystkich ustawień, które zmieniają brzmienie pliku (tekst, głos, tempo, instrukcje, wysokość). */
+function hashOf({ model: modelName, voice, speed, instructions, input, pitch }) {
   return createHash('sha256')
-    .update(JSON.stringify({ model: modelName, voice, speed, instructions, input }))
+    .update(JSON.stringify({ model: modelName, voice, speed, instructions, input, pitch }))
     .digest('hex');
 }
 
@@ -220,6 +225,22 @@ async function checkVoices(jobs) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Podnosi głos `factor` razy jak w kreskówce i przyspiesza go `tempo` razy. */
+function raisePitch(mp3, { factor, tempo }) {
+  const filter = [
+    'aresample=48000',
+    `asetrate=${Math.round(48000 * factor)}`,
+    'aresample=24000',
+    `atempo=${(tempo / factor).toFixed(4)}`,
+    'volume=1.5dB',
+    'alimiter=limit=0.95',
+  ].join(',');
+  const args = ['-v', 'error', '-f', 'mp3', '-i', 'pipe:0', '-af', filter, '-b:a', '64k', '-f', 'mp3', 'pipe:1'];
+  const { status, stdout, stderr } = spawnSync('ffmpeg', args, { input: mp3, maxBuffer: 1 << 26 });
+  if (status !== 0 || stdout.length === 0) throw new Error(`ffmpeg: ${stderr}`);
+  return stdout;
+}
+
 /** Nagrywa jedną kwestię i zwraca liczbę bajtów MP3. */
 async function synthesize(job) {
   let lastError = null;
@@ -243,7 +264,7 @@ async function synthesize(job) {
       });
 
       const contentType = res.headers.get('content-type') ?? '';
-      const bytes = Buffer.from(await res.arrayBuffer());
+      let bytes = Buffer.from(await res.arrayBuffer());
 
       if (!res.ok) {
         const detail = bytes.toString('utf8').slice(0, 300);
@@ -262,6 +283,7 @@ async function synthesize(job) {
       }
       if (bytes.byteLength === 0) throw new Error('puste odpowiedzi (0 bajtów)');
 
+      if (job.pitch !== undefined) bytes = raisePitch(bytes, job.pitch);
       await mkdir(dirname(job.absFile), { recursive: true });
       await writeFile(job.absFile, bytes);
       return { bytes: bytes.byteLength };
@@ -296,6 +318,12 @@ if (jobs.length === 0) {
       ? `Żaden wróg nie pasuje do --only ${only.join(',')}. Dostępni: ${enemiesData.enemies.map((e) => e.id).join(', ')}, visitor, potato`
       : 'enemies.json nie ma żadnych kwestii do nagrania.',
   );
+  process.exit(1);
+}
+
+// Sprawdzamy przed nagrywaniem, żeby nie zapłacić za pliki, których nie da się przerobić.
+if (!dryRun && jobs.some((job) => job.pitch !== undefined) && spawnSync('ffmpeg', ['-version']).status !== 0) {
+  console.error('Brak programu ffmpeg, a głos ziemniaków go potrzebuje (pole pitch w scripts/voices.json).');
   process.exit(1);
 }
 
