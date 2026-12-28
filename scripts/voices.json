@@ -139,6 +139,30 @@
         "school-pl-1": {
           "speed": 0.9,
           "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "intro-pl-1": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "intro-pl-2": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "intro-pl-3": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "intro-pl-4": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "intro-pl-5": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
+        },
+        "intro-pl-6": {
+          "speed": 0.9,
+          "instructions": "Slow, sleepy, gentle and very patient creature. Deadpan funny. Comic, nasal voice of someone with a huge nose. The text is Polish: speak it as a native Polish speaker with careful, correct Polish pronunciation. Articulate every word clearly, especially the first one."
         }
       }
     }

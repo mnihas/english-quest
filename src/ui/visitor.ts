@@ -43,6 +43,10 @@ export interface VisitorOptions {
   readonly onQuiet?: () => void;
   /** Dotknięcie, na które nie mógł odpowiedzieć. */
   readonly onMissed?: () => void;
+  /** Dymek, który wisi, gdy Czekuś nic nie mówi: prośba na mapie (W-200). */
+  readonly idleBubble?: () => Phaser.GameObjects.Container;
+  /** Najedzony śpi, dopóki go nie dotknąć (W-201). */
+  readonly asleep?: boolean;
   readonly getSave: () => SaveData;
   readonly setSave: (save: SaveData) => void;
 }
@@ -53,6 +57,7 @@ export class Visitor {
   private openKey = '';
   private closedKey = '';
   private bubble: Phaser.GameObjects.Container | null = null;
+  private idle: Phaser.GameObjects.Container | null = null;
   private bubbleTimer: Phaser.Time.TimerEvent | null = null;
   private line: VisitorLine | null = null;
   private readonly voice: VisitorVoice;
@@ -71,9 +76,10 @@ export class Visitor {
     private readonly rng: Rng,
   ) {
     this.wearHat();
+    this.idle = options.idleBubble?.() ?? null;
     const visibleRows = VISITOR_ART_SIZE - (options.hiddenRows ?? 1);
     this.image = scene.add
-      .image(0, 0, this.openKey)
+      .image(0, 0, this.restKey())
       .setOrigin(0.5, visibleRows / VISITOR_ART_SIZE)
       .setScale(ART_SCALE)
       .setDepth(options.depth)
@@ -104,9 +110,22 @@ export class Visitor {
     this.placeBubble();
   }
 
+  /** Rysuje od nowa dymek z prośbą, gdy zmieniła się jego treść. */
+  refreshIdle(): void {
+    this.idle?.destroy();
+    this.idle = this.options.idleBubble?.() ?? null;
+    this.idle?.setVisible(this.bubble === null && this.image.visible);
+    this.placeBubble();
+  }
+
   setVisible(visible: boolean): void {
     this.image.setVisible(visible);
     if (!visible) this.hideBubble();
+    else if (this.bubble === null) this.idle?.setVisible(true);
+  }
+
+  private restKey(): string {
+    return this.options.asleep === true && this.bubble === null ? this.closedKey : this.openKey;
   }
 
   /** Bierze rysunki z czapką z ostatniej nagrody (W-168). */
@@ -135,7 +154,6 @@ export class Visitor {
     }
     if (meeting.prize !== null) {
       this.wearHat();
-      this.image.setTexture(this.openKey);
     }
     this.showBubble(this.line, meeting);
     this.voice.say(this.options.place, this.line);
@@ -148,6 +166,8 @@ export class Visitor {
     this.bubbleTimer = null;
     this.bubble?.destroy();
     this.bubble = null;
+    this.idle?.setVisible(this.image.visible);
+    this.image.setTexture(this.restKey());
   }
 
   private tapped(): void {
@@ -161,7 +181,7 @@ export class Visitor {
 
   private blink(): void {
     this.image.setTexture(this.closedKey);
-    this.scene.time.delayedCall(BLINK_MS, () => this.image.setTexture(this.openKey));
+    this.scene.time.delayedCall(BLINK_MS, () => this.image.setTexture(this.restKey()));
   }
 
   private showBubble(line: VisitorLine, meeting: VisitorMeeting | null): void {
@@ -169,6 +189,8 @@ export class Visitor {
     const rows = [speechRow(this.scene, line[getEnemyLineLang()])];
     if (meeting !== null) this.addGiftRows(rows, meeting);
     this.bubble = speechBubble(this.scene, rows);
+    this.idle?.setVisible(false);
+    this.image.setTexture(this.openKey);
     this.placeBubble();
     this.closeBubbleAfter(BUBBLE_MS);
   }
@@ -209,8 +231,12 @@ export class Visitor {
 
   /** Dymek przy postaci, cały na ekranie. */
   private placeBubble(): void {
-    const { bubble, image } = this;
-    if (bubble === null) return;
+    if (this.bubble !== null) this.place(this.bubble);
+    if (this.idle !== null) this.place(this.idle);
+  }
+
+  private place(bubble: Phaser.GameObjects.Container): void {
+    const { image } = this;
     const half = bubble.width / 2 + BUBBLE_MARGIN;
     const side = this.options.bubbleSide ?? 'top';
     const wantedX = side === 'right' ? image.x + VISITOR_SIZE / 2 + half : image.x;

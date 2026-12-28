@@ -109,6 +109,7 @@ import { playSfx } from '../ui/sfxPlayer';
 import { speakThen } from '../ui/speakThen';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleSize, titleStyle } from '../ui/textStyles';
+import { serveMeal } from '../ui/visitorMeal';
 import { VisitorDance } from '../ui/visitorDance';
 import { VisitorLift } from '../ui/visitorLift';
 import { VisitorPeek } from '../ui/visitorPeek';
@@ -926,7 +927,13 @@ export class MineScene extends Phaser.Scene {
     this.openSummary(bonus.amount);
     this.summaryPanel.showAward(award);
     // Czekuś tańczy po powrocie windą, a nie po zawale (W-175).
-    if (!collapsed && this.run.deepestLevel > 0) this.dance.maybeShow(award);
+    if (!collapsed && this.run.deepestLevel > 0) {
+      this.dance.maybeShow(award);
+      serveMeal(this, 'mine', this.save, (save) => {
+        this.save = save;
+        writeSave(save);
+      }, { isCovered: () => this.dance.isOpen() });
+    }
   }
 
   private openSummary(keyBonus: number): void {

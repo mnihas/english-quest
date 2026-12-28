@@ -6,6 +6,11 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 
 ## 2026-12-28
 
+- **Gra opiera się na pomocy Czekusiowi: prosi o jedzenie, a udane gry go karmią** (W-200, W-201, zmienia W-171 i W-180
+  na mapie). *Powód:* decyzja Michała: gracz ma przy każdym wejściu widzieć, czego się nauczyć i po co. To nie jest stała
+  fabuła, bo prośby zmieniają się codziennie.
+- **Nowego gracza wprowadza Czekuś, który prosi o pomoc: najpierw nauka, potem gra** (W-199). *Powód:* Michał: gracz nie
+  rozumie, że ma się czegoś nauczyć, zanim w coś zagra. Czekuś przespał lekcje i jest głodny, więc nauka ma powód w świecie gry.
 - **Ostatnia zguba w zestawie dopiero po utrwaleniu 80% słówek** (zmienia progi W-197: 0, 0, 15, 30, 45, 60, 80%).
   *Powód:* decyzja Michała. Zguba po wielkiej rybie zachęca, żeby dokończyć słówka zestawu.
 - **Złota żyła w kopalni ma uderzenie w odpowiednim momencie, a nagrodą są zguby Czekusia** (W-196). *Powód:* decyzja

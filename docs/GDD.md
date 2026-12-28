@@ -224,7 +224,7 @@ w słowach. Dla takiego gracza potrzebne są trudniejsze zadania (W-23), nie wi�
 ## 6. Zapis
 
 - `localStorage`, klucz `english-quest/save`, jeden obiekt `SaveData` z polem `version`
-  (dziś 7): rekordy, postęp słówek, czy widziano podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
+  (dziś 7): rekordy, postęp słówek, czy widziano wprowadzenie (W-199), podpowiedzi, samouczek kopalni i lekcję this / that, postęp kopalni
   z ulepszeniami warsztatu i dobre odpowiedzi w ostatnich dniach (W-42, W-110, W-111), a także kuźnia, osiągnięcia, przystań, bazar, monety, Szkoła i wielkie ryby (W-131, W-135, W-139, W-149, W-156, W-194).
 - Dostęp tylko przez `src/systems/save.ts`. Zły lub stary zapis daje czysty zapis
   zamiast błędu. Migracja zamiast kasowania przy zmianie wersji (W-42).
@@ -432,7 +432,7 @@ komplet kuźnię i bazar. Kuźnia w trzech pierwszych zestawach czeka też na le
 
 ### 8.10 Czekuś (W-167–W-172, W-174–W-177, W-179–W-182)
 
-Cierpliwy gość, który czasem na kogoś czeka: na mapie, na widowni areny albo na pomoście przystani (średnio raz na 2 wejścia).
+Cierpliwy gość, który zawsze czeka na mapie, a czasem na widowni areny albo na pomoście przystani (średnio raz na 2 wejścia).
 Dotknięty mówi jedno ze zdań dla tego miejsca, np. „I'm waiting.”, a raz dziennie daje 5 rudy.
 
 W kopalni, kuźni, na bazarze i w Szkole czasem wychyla się z prawego górnego rogu i mówi coś śmiesznego,
@@ -440,6 +440,23 @@ np. „My fish has got my homework!”. Robi to tylko wtedy, gdy nic nie mierzy 
 
 Ma własny, nagrany głos, komiczny i nosowy. Mówi i ma dymek w jednym języku,
 wybranym w ustawieniach („Kwestie postaci”).
+
+Nowego gracza wita na mapie (W-199): jest głodny, przespał lekcje i prosi o pomoc. Pokazuje, że najpierw jest Szkoła,
+potem klucz i gra, a na końcu prowadzi do pierwszej lekcji.
+
+**Głodny Czekuś** (W-200, W-201) jest zawsze na mapie i prosi o jedzenie z jednej z gier. Gdy gra jest zamknięta, mówi,
+jaka lekcja jest najpierw potrzebna. Każda udana gra go karmi:
+
+| Gra | Jedzenie |
+|---|---|
+| Arena | popcorn |
+| Szkoła | truskawka |
+| Kuźnia | ciepły chleb |
+| Bazar | ciasto |
+| Kopalnia | grzyb |
+| Przystań | ryba |
+
+Brzuch ma 4 kęsy: spełniona prośba to 2, inne jedzenie 1. Najedzony daje 20 monet i śpi do jutra.
 
 Do nagród liczy się jedno spotkanie dziennie w każdym miejscu:
 

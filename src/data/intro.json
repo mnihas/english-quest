@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "steps": [
+    { "target": null, "pose": "wave" },
+    { "target": null, "pose": "wave" },
+    { "target": "chapter", "pose": "point" },
+    { "target": "school", "pose": "point" },
+    { "target": "harbour", "pose": "point" },
+    { "target": null, "pose": "wave" }
+  ]
+}

@@ -4,6 +4,7 @@ import { ALL_WORDS, BAZAAR_DATA, FORGE_DATA, GAMES, HARBOUR_DATA, chapterWords }
 import { gameLock, nextSentenceLesson, type GameLock } from '../systems/gameKeys';
 import { GAME_SCENES } from '../systems/gameScenes';
 import { localizedText } from '../systems/i18n';
+import { introScroll } from '../systems/intro';
 import { gameIconTextureKey } from '../systems/assets';
 import { chapterName } from '../systems/chapterText';
 import { legendProgress, openLegends } from '../systems/legends';
@@ -16,7 +17,7 @@ import type { Medal } from '../systems/mine';
 import { playLog } from '../systems/playLog';
 import { loadSave, writeSave } from '../systems/save';
 import type { SaveData } from '../systems/save';
-import { createRng } from '../systems/rng';
+import { createRng, type Rng } from '../systems/rng';
 import { schoolProgress } from '../systems/school';
 import { getChapter, getUiLang } from '../systems/settings';
 import { SEA_COLOR } from '../systems/worldMapArt';
@@ -24,10 +25,12 @@ import { text } from '../systems/texts';
 import type { GameEntry } from '../systems/types';
 import { formatVersionLabel } from '../systems/version';
 import { isJokeTime, visitorHat } from '../systems/visitor';
-import { countMasteredWords, countWordStages } from '../systems/wordStages';
+import { ensureWish, isFull } from '../systems/visitorMeals';
+import { countMasteredWords, countWordStages, localDateKey } from '../systems/wordStages';
 import { ChapterPicker } from '../ui/chapterPicker';
 import { ExitConfirm } from '../ui/exitConfirm';
 import { GameCard, type GameCardMedal } from '../ui/gameCard';
+import { IntroTour } from '../ui/introTour';
 import { paintArrowIcon, paintGearIcon, paintProgressIcon } from '../ui/icons';
 import { PixelButton } from '../ui/pixelButton';
 import { pauseMenuMusic, updateMenuMusic } from '../ui/menuMusic';
@@ -40,6 +43,9 @@ import { SettingsOverlay } from '../ui/SettingsOverlay';
 import { crispText, updateTextResolution } from '../ui/textResolution';
 import { TEXT_COLORS, bodyStyle, fitTileLabel, titleSize, titleStyle } from '../ui/textStyles';
 import { Visitor } from '../ui/visitor';
+import { showPendingMeal } from '../ui/visitorMeal';
+import { requestBubble } from '../ui/visitorRequest';
+import { preloadVisitorVoice } from '../ui/visitorVoice';
 import { VisitorNap } from '../ui/visitorNap';
 import { WorldMap } from '../ui/worldMap';
 
@@ -57,6 +63,8 @@ const VISITOR_DEPTH = 11;
 const SCROLL_MS = 260;
 /** Gra wybrana ostatnio: po powrocie mapa pokazuje jej pole (W-144). */
 let lastGameId: string | null = null;
+/** Gracz poprosił o wprowadzenie jeszcze raz w „Ustawieniach” (W-199). */
+let replayIntro = false;
 
 /**
  * Ekran główny (W-109): mapa wyspy z tytułem i paskiem krainy na górze,
@@ -67,6 +75,8 @@ let lastGameId: string | null = null;
 export class MenuScene extends Phaser.Scene {
   private worldMap!: WorldMap;
   private visitor: Visitor | null = null;
+  /** Czekuś oprowadza po mapie (W-199). */
+  private intro: IntroTour | null = null;
   /** Czekuś śpiący na polu gry o tym numerze (W-180). */
   private nap: { readonly visitor: VisitorNap; readonly card: number } | null = null;
   private topBarPanel!: Phaser.GameObjects.Graphics;
@@ -148,8 +158,13 @@ export class MenuScene extends Phaser.Scene {
       // Po „Zacznij od nowa” (W-112) przeładowujemy stronę: każda scena i moduł
       // startują od czystego zapisu, bez resztek starego stanu w pamięci.
       () => window.location.reload(),
+      () => {
+        replayIntro = true;
+        this.scene.restart();
+      },
     );
-    this.startPrompt = new StartPrompt(this);
+    this.intro = null;
+    this.startPrompt = new StartPrompt(this, () => this.openIntro());
     this.wanted = null;
     this.keyNotice = new ExitConfirm(this, {
       texts: {
@@ -207,11 +222,14 @@ export class MenuScene extends Phaser.Scene {
     const opened = takeOpened(this);
     const last = GAMES.findIndex((entry) => entry.id === (opened[0] ?? lastGameId));
     this.setScroll(scrollToCard(this.menuLayout, Math.max(0, last), 0));
-    this.inviteCzekus();
+    if (!this.needsIntro()) this.inviteCzekus();
+    else if (!this.startPrompt.isOpen()) this.openIntro();
     this.cards.forEach((card, index) => {
       const first = GAMES[index]!.id === opened[0];
       if (opened.includes(GAMES[index]!.id)) card.breakLock(() => first && playSfx(this, 'special'));
     });
+
+    showPendingMeal(this);
 
     // Muzyka gra tylko na tym ekranie (W-153).
     updateMenuMusic(this);
@@ -313,6 +331,7 @@ export class MenuScene extends Phaser.Scene {
       );
     }
     this.scrollTween?.stop();
+    if (this.intro !== null) this.scroll = introScroll(this.intro.step(), l);
     this.setScroll(this.drag === null ? snapScroll(this.scroll, l) : this.scroll);
     if (this.settingsOverlay.isOpen()) this.settingsOverlay.layout();
     this.chapterPicker.layout();
@@ -359,6 +378,8 @@ export class MenuScene extends Phaser.Scene {
         true,
       );
     }
+    // Inny zestaw albo język zmienia lekcję i słowa w prośbie Czekusia.
+    this.visitor?.refreshIdle();
     this.layout();
   }
 
@@ -401,10 +422,43 @@ export class MenuScene extends Phaser.Scene {
     return { id, label: text(`menu.medal.${id}`) };
   }
 
-  /** Czekuś śpi na widocznym polu gry (W-180) albo, jak zwykle, czasem siedzi na mapie. */
+  private needsIntro(): boolean {
+    return replayIntro || !this.save.introSeen;
+  }
+
+  /** Wprowadzenie dla nowego gracza, po napisie „Dotknij, aby zacząć” (W-199). */
+  private openIntro(): void {
+    if (!this.needsIntro() || this.intro !== null) return;
+    // Pierwsza lekcja otwiera przystań, którą Czekuś przed chwilą pokazał.
+    const entry = GAMES.find((game) => game.id === 'harbour')!;
+    const lock = gameLock(entry, this.save.school, getChapter());
+    this.intro = new IntroTour(this, {
+      hasLesson: lock !== null,
+      hat: visitorHat(this.save.visitor),
+      onStep: (step) => {
+        this.scrollTween?.stop();
+        this.setScroll(introScroll(step, this.menuLayout));
+      },
+      onEnd: (learn) => {
+        this.intro = null;
+        replayIntro = false;
+        this.save = { ...this.save, introSeen: true };
+        writeSave(this.save);
+        if (!learn || lock === null) {
+          this.inviteCzekus();
+          return;
+        }
+        this.wanted = { entry, lock };
+        this.goToLesson();
+      },
+    });
+    this.intro.start();
+  }
+
+  /** Czekuś siedzi na mapie z prośbą (W-200); najedzony śpi, a czasem na polu gry (W-180). */
   private inviteCzekus(): void {
     const rng = createRng(Date.now() >>> 0);
-    if (!isJokeTime(rng, 'nap')) {
+    if (!isFull(this.save, localDateKey(new Date())) || !isJokeTime(rng, 'nap')) {
       this.inviteVisitor();
       return;
     }
@@ -429,17 +483,37 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private inviteVisitor(): void {
-    this.visitor = Visitor.maybe(this, {
-      place: 'map',
-      depth: VISITOR_DEPTH,
-      canTalk: () => this.canTouchCzekus(),
-      getSave: () => this.save,
-      setSave: (save) => {
-        this.save = save;
-        writeSave(save);
+    const rng = createRng(Date.now() >>> 0);
+    preloadVisitorVoice(this, 'map');
+    this.visitor = new Visitor(
+      this,
+      {
+        place: 'map',
+        depth: VISITOR_DEPTH,
+        asleep: isFull(this.save, localDateKey(new Date())),
+        idleBubble: () => this.askForFood(rng),
+        canTalk: () => this.canTouchCzekus(),
+        getSave: () => this.save,
+        setSave: (save) => {
+          this.save = save;
+          writeSave(save);
+        },
       },
-    });
+      rng,
+    );
     this.setScroll(this.scroll);
+  }
+
+  /** Dymek z prośbą; dotknięty prowadzi do gry albo do brakującej lekcji (W-200). */
+  private askForFood(rng: Rng): Phaser.GameObjects.Container {
+    const { save, wish } = ensureWish(this.save, getChapter(), localDateKey(new Date()), rng);
+    if (save !== this.save) {
+      this.save = save;
+      writeSave(save);
+    }
+    return requestBubble(this, wish, save.visitor.meal.bites, () => {
+      if (wish !== null && this.canTouchCzekus()) this.chooseGame(wish.game);
+    }).setDepth(VISITOR_DEPTH);
   }
 
   private canTouchCzekus(): boolean {
@@ -458,15 +532,19 @@ export class MenuScene extends Phaser.Scene {
       l.cards[0]?.y ?? l.height / 2,
       (l.safeLeft + l.safeRight) / 2,
     );
-    const spot = this.worldMap.visitorSpot();
-    this.visitor?.setPosition(spot.x, spot.y);
+    // Czekuś idzie za graczem: siedzi w przerwie za środkowym z widocznych pól (W-200).
+    const gap = Math.min(l.cards.length - 2, Math.round(this.scroll / l.cardStep) + 1);
+    const beside = l.cards[gap]!;
+    const gapX = beside.x + (beside.width + l.cardStep) / 2 - this.scroll;
+    this.visitor?.setPosition(gapX, this.worldMap.visitorGroundY());
     this.cards.forEach((card, index) => {
       const place = l.cards[index]!;
       card.setRect(place.x - this.scroll, place.y, place.width, place.height);
       if (index === this.nap?.card) this.nap.visitor.setCard({ ...place, x: place.x - this.scroll });
     });
-    this.scrollLeftButton.setVisible(this.scroll > 1);
-    this.scrollRightButton.setVisible(this.scroll < l.scrollMax - 1);
+    this.scrollLeftButton.setVisible(this.intro === null && this.scroll > 1);
+    this.scrollRightButton.setVisible(this.intro === null && this.scroll < l.scrollMax - 1);
+    this.intro?.place(l, this.scroll);
   }
 
   private glideTo(target: number): void {
@@ -530,6 +608,7 @@ export class MenuScene extends Phaser.Scene {
     return (
       this.starting ||
       this.startPrompt.isOpen() ||
+      this.intro !== null ||
       this.settingsOverlay.isOpen() ||
       this.keyNotice.isOpen() ||
       this.chapterPicker.isOpen()

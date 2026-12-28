@@ -2,7 +2,7 @@
   "version": 1,
   "model": "bytedance-seed/seed-tts-3-0",
   "priceUsdPerMillionChars": 20,
-  "generatedAt": "2026-12-26T13:08:12.256Z",
+  "generatedAt": "2026-12-28T16:19:54.497Z",
   "lines": {
     "slime/cry-1": {
       "enemy": "slime",
@@ -3383,6 +3383,126 @@
       "chars": 16,
       "hash": "ca560dab50bb6c71f73930901e674f38d8aaa5e0e799b76affb36abefd4ea423",
       "bytes": 16557
+    },
+    "visitor/intro-1": {
+      "enemy": "visitor",
+      "file": "visitor/intro-1.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Hi! I'm Mr Wait. I like sleeping and eating. Now I'm very, very hungry!",
+      "chars": 71,
+      "hash": "cca288ee8ffa36b9d5432e625672d29a098096b70794f1b148cc709fec251f21",
+      "bytes": 73389
+    },
+    "visitor/intro-2": {
+      "enemy": "visitor",
+      "file": "visitor/intro-2.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Everyone speaks English here, but I slept through every lesson. Can you help me?",
+      "chars": 80,
+      "hash": "f2ba50ddd024c9d17803abc1247471c3039250458f9fdaa5a965dc08eafbceec",
+      "bytes": 52269
+    },
+    "visitor/intro-3": {
+      "enemy": "visitor",
+      "file": "visitor/intro-3.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Choose your words here. You can change them any time.",
+      "chars": 53,
+      "hash": "3fbde25b0e7f71237c83fc075968565a4d788330bab0aaeea432434ea15f4f2c",
+      "bytes": 36141
+    },
+    "visitor/intro-4": {
+      "enemy": "visitor",
+      "file": "visitor/intro-4.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "School first! You learn and you get a key to a game.",
+      "chars": 52,
+      "hash": "536b325f7f49e7f5276df6954404f3486f976d45c2120bdfcc0433af1cf53182",
+      "bytes": 39789
+    },
+    "visitor/intro-5": {
+      "enemy": "visitor",
+      "file": "visitor/intro-5.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Then we play! One lesson opens the harbour. It's full of fish. Yummy!",
+      "chars": 69,
+      "hash": "972f5f5e8ef3a4ce0b518643e30484c8ac9f50ecb2d33e52bb6d536201871737",
+      "bytes": 66477
+    },
+    "visitor/intro-6": {
+      "enemy": "visitor",
+      "file": "visitor/intro-6.mp3",
+      "lang": "en",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Ready for the first lesson? You learn, and I look after my pillow.",
+      "chars": 66,
+      "hash": "169dbe371f7409dd5ed6030393acbdd919a8b751a67400261d14c7d2abe4f7f7",
+      "bytes": 53997
+    },
+    "visitor/intro-pl-1": {
+      "enemy": "visitor",
+      "file": "visitor/intro-pl-1.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Cześć! Jestem Czekuś. Lubię spać i jeść. Teraz jestem baaardzo głodny!",
+      "chars": 70,
+      "hash": "5df6560d84fc0b4cb8797e10a708ea8f0606b6fcaf5275cc5d607680d8999457",
+      "bytes": 68205
+    },
+    "visitor/intro-pl-2": {
+      "enemy": "visitor",
+      "file": "visitor/intro-pl-2.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Tu wszyscy mówią po angielsku, a ja przespałem wszystkie lekcje. Pomożesz?",
+      "chars": 74,
+      "hash": "41d8ab7ad594ee5e06e9e95620c99b02cba5edc67f8288a6cd77215c27ad8164",
+      "bytes": 60909
+    },
+    "visitor/intro-pl-3": {
+      "enemy": "visitor",
+      "file": "visitor/intro-pl-3.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Tu wybierasz słówka do nauki. Możesz je zmienić, kiedy chcesz.",
+      "chars": 62,
+      "hash": "d7b2ddc132943de914550e81e59954b9af19b97a34c8987e1f45cbbfdd66726a",
+      "bytes": 50349
+    },
+    "visitor/intro-pl-4": {
+      "enemy": "visitor",
+      "file": "visitor/intro-pl-4.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Najpierw Szkoła! Uczysz się i dostajesz klucz do gry.",
+      "chars": 53,
+      "hash": "c116702f02249ddedf3f97b42aa82f6e036ff7ec9d01b67fc4482081a347e8c9",
+      "bytes": 41517
+    },
+    "visitor/intro-pl-5": {
+      "enemy": "visitor",
+      "file": "visitor/intro-pl-5.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "Potem gra! Jedna lekcja otwiera przystań, a tam są ryby. Mniam!",
+      "chars": 63,
+      "hash": "be3d638063b8119e8e3c395101ac9155fa9dc5c4f11f2c6fe0418e091e48e495",
+      "bytes": 59181
+    },
+    "visitor/intro-pl-6": {
+      "enemy": "visitor",
+      "file": "visitor/intro-pl-6.mp3",
+      "lang": "pl",
+      "voiceId": "multi_male_zhubajie_v3_uranus_bigtts",
+      "text": "To co, pierwsza lekcja? Ty się uczysz, a ja pilnuję poduszki.",
+      "chars": 61,
+      "hash": "34e5fef0a657564187a707daabd8e50f79fd48f8aee7c3143dca9579a73b27fa",
+      "bytes": 53997
     }
   }
 }

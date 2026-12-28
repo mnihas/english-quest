@@ -9,6 +9,7 @@ describe('okienko ustawień (W-80)', () => {
       expect(layout.rows).toHaveLength(7);
       const all = [
         layout.title,
+        layout.intro,
         ...layout.rows.flatMap((row) => [row.label, row.toggle]),
         layout.done,
         layout.reset,
@@ -57,6 +58,11 @@ describe('okienko ustawień (W-80)', () => {
         expect(intersects(row.toggle, layout.reset)).toBe(false);
         expect(intersects(row.label, layout.reset)).toBe(false);
       }
+
+      // „Jak grać?” (W-199) obok tytułu, nad wierszami.
+      expect(intersects(layout.intro, layout.title)).toBe(false);
+      expect(intersects(layout.intro, layout.rows[0]!.toggle)).toBe(false);
+      expect(layout.intro.height).toBeGreaterThanOrEqual(44);
 
       // „Statystyki gry” (W-193) między nimi.
       expect(intersects(layout.stats, layout.reset)).toBe(false);

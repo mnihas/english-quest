@@ -67,6 +67,7 @@ import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
 import { visitorTexture } from '../ui/visitorArtTextures';
+import { serveMeal } from '../ui/visitorMeal';
 import { VisitorDance } from '../ui/visitorDance';
 import { VisitorPeek } from '../ui/visitorPeek';
 import { VisitorVoice, preloadVisitorVoice } from '../ui/visitorVoice';
@@ -549,6 +550,12 @@ export class BazaarScene extends MiniGameScene<Phase> {
     this.achievementBanner.show(award);
     if (clean > 0) this.dance.maybeShow(award);
     showKeyBonus(this, 'coins', bonus.amount, () => this.dance.isOpen(), BONUS_OFFSET_X);
+    if (clean > 0) {
+      serveMeal(this, 'bazaar', this.save, (save) => this.setSave(save), {
+        isCovered: () => this.dance.isOpen(),
+        offsetX: BONUS_OFFSET_X,
+      });
+    }
   }
 
   private fishCoins(): number {

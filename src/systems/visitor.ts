@@ -12,6 +12,7 @@ import { safeCount } from './upgrades';
 import { VISITOR_HATS, type VisitorHat } from './visitorArt';
 import { DANCE_IDS, type DanceId } from './visitorDance';
 import { ALL_FINDS } from './findsData';
+import { createEmptyMeal, sanitizeMeal, type MealSave } from './visitorMealSave';
 import { isDateKey } from './wordStages';
 
 /** Minigry, w których wygląda z prawego górnego rogu (W-169). */
@@ -27,7 +28,7 @@ export type VisitorPlace = (typeof VISITOR_PLACES)[number];
 export const VISITOR_JOKES = ['hook', 'queue', 'lift', 'nap', 'scare', 'card'] as const;
 export type VisitorJoke = (typeof VISITOR_JOKES)[number];
 /** Wszystko, dla czego Czekuś ma zdania i nagrania. */
-export const VISITOR_LINE_PLACES = [...VISITOR_PLACES, ...VISITOR_JOKES] as const;
+export const VISITOR_LINE_PLACES = [...VISITOR_PLACES, ...VISITOR_JOKES, 'intro'] as const;
 export type VisitorLinePlace = (typeof VISITOR_LINE_PLACES)[number];
 
 /** Zdanie do nauki: zawsze para PL i EN, jak w `sentences.json`. */
@@ -80,6 +81,8 @@ export interface VisitorSave {
   readonly finds: readonly string[];
   /** Ile już odkopano z następnej zguby. */
   readonly dug: number;
+  /** Brzuch i prośba (W-200, W-201). */
+  readonly meal: MealSave;
 }
 
 /** Sprawdza czapki i kolejność nagród przy starcie gry. */
@@ -101,7 +104,7 @@ function parseVisitorData(
 }
 
 export function createEmptyVisitorSave(): VisitorSave {
-  return { lastGift: null, meetings: 0, met: {}, dances: [], finds: [], dug: 0 };
+  return { lastGift: null, meetings: 0, met: {}, dances: [], finds: [], dug: 0, meal: createEmptyMeal() };
 }
 
 export function sanitizeVisitorSave(value: unknown): VisitorSave {
@@ -124,6 +127,7 @@ export function sanitizeVisitorSave(value: unknown): VisitorSave {
     dances: DANCE_IDS.filter((id) => dances.includes(id)),
     finds: ALL_FINDS.map((find) => find.id).filter((id) => finds.includes(id)),
     dug: safeCount(entry.dug),
+    meal: sanitizeMeal(entry.meal),
   };
 }
 

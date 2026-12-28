@@ -61,6 +61,7 @@ import { showKeyBonus } from '../ui/keyBonusToast';
 import { playSfx } from '../ui/sfxPlayer';
 import { Sketch } from '../ui/sketch';
 import { speakThen } from '../ui/speakThen';
+import { serveMeal } from '../ui/visitorMeal';
 import { VisitorDance } from '../ui/visitorDance';
 import { visitorTexture } from '../ui/visitorArtTextures';
 import { VisitorPeek } from '../ui/visitorPeek';
@@ -464,6 +465,11 @@ export class ForgeScene extends MiniGameScene<Phase> {
       // Albo był już na karcie, albo tańczy, albo tylko zagląda (W-175).
       if (!joke && (!success || !this.dance.maybeShow(award))) this.peek.maybeShow();
       showKeyBonus(this, 'ore', bonus.amount, () => this.dance.isOpen());
+      if (success) {
+        serveMeal(this, 'forge', this.save, (save) => this.setSave(save), {
+          isCovered: () => this.dance.isOpen(),
+        });
+      }
     };
     if (joke) this.openJoke(showResult);
     else showResult();

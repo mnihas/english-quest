@@ -49,6 +49,9 @@ vi.mock('../src/ui/visitorDance', () => ({
       peek.dances += 1;
       return false;
     }
+    isOpen(): boolean {
+      return false;
+    }
   },
 }));
 
@@ -641,6 +644,18 @@ describe('kopalnia: Czekuś (W-169)', () => {
     hit(game);
     rideUp(game);
     expect(peek.dances).toBe(1);
+  });
+
+  it('po powrocie windą dostaje grzyba, a po zawale nic (W-201)', () => {
+    const lost = startMine();
+    for (let i = 0; i < 3; i += 1) miss(lost);
+    lost.advance(COLLAPSE_FALL_MS + 1000);
+    expect(loadSave().visitor.meal.bites).toBe(0);
+    const game = startMine();
+    hit(game);
+    rideUp(game);
+    expect(loadSave().visitor.meal).toMatchObject({ bites: 1, eaten: ['mine'] });
+    expect(game.shownTexts()).toContain(text('meal.ate', { food: 'grzyba' }));
   });
 });
 

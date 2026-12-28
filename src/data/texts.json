@@ -9,6 +9,54 @@
       "pl": "Dotknij, aby zacząć",
       "en": "Tap to start"
     },
+    "intro.next": {
+      "pl": "Dalej",
+      "en": "Next"
+    },
+    "intro.skip": {
+      "pl": "Pomiń",
+      "en": "Skip"
+    },
+    "intro.play": {
+      "pl": "Gramy!",
+      "en": "Let's play!"
+    },
+    "intro.map": {
+      "pl": "Na mapę",
+      "en": "Map"
+    },
+    "intro.lesson": {
+      "pl": "Do Szkoły!",
+      "en": "To school!"
+    },
+    "settings.intro": {
+      "pl": "Jak grać?",
+      "en": "How to play?"
+    },
+    "meal.wished": {
+      "pl": "Czekuś dostał {food}. Mniam!",
+      "en": "Mr Wait has got {food}. Yummy!"
+    },
+    "meal.ate": {
+      "pl": "Czekuś zjadł {food}.",
+      "en": "Mr Wait ate {food}."
+    },
+    "meal.belly": {
+      "pl": "Brzuch:",
+      "en": "Tummy:"
+    },
+    "meal.full": {
+      "pl": "Najedzony! Idzie spać. +{n} monet",
+      "en": "He's full! Time to sleep. +{n} coins"
+    },
+    "meal.asleep": {
+      "pl": "Zzz... Najadłem się. Dzięki!",
+      "en": "Zzz... I'm full. Thanks!"
+    },
+    "meal.lessonFirst": {
+      "pl": "Najpierw lekcja: {title}",
+      "en": "Lesson first: {title}"
+    },
     "menu.arena": {
       "pl": "Arena",
       "en": "Arena"
