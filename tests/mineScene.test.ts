@@ -388,10 +388,14 @@ describe('kopalnia: uderzenie w złotą żyłę (W-196)', () => {
     expect(game.shownTexts()).toContain(text('mine.strike.found'));
     expect(game.shownTexts()).toContain('Skarpetka = Sock');
     expect(loadSave().visitor).toMatchObject({ finds: ['sock'], dug: 0 });
-    game.advance(1900);
+    // Zguba zajmuje całe okienko (W-198).
+    expect(game.shownTexts()).not.toContain(TITLE);
+    expect(game.shownTexts()).not.toContain(text('mine.strike.hint'));
+    game.advance(2900);
     expect(game.run?.level).toBe(5);
     game.advance(300);
     expect(game.run?.level).toBe(6);
+    expect(game.shownTexts()).not.toContain('Skarpetka = Sock');
   });
 
   it('gdy brakuje utrwalonych słówek, wraca stara zguba i gra mówi, ile ich zostało', () => {

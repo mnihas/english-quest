@@ -3,13 +3,14 @@ import type { StrikeResult } from '../systems/mineStrike';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { text } from '../systems/texts';
 import type { VisitorHat } from '../systems/visitorArt';
-import { findFullName, type VisitorDig } from '../systems/visitorFinds';
+import type { VisitorDig } from '../systems/visitorFinds';
 import type { MineStrikeData } from '../systems/types';
 import { rockTexture } from './mineBackdrop';
+import { MineFindView } from './mineFindView';
 import { ModalPanel } from './modalPanel';
 import { crispText } from './textResolution';
 import { TEXT_COLORS, bodySize, bodyStyle, titleStyle } from './textStyles';
-import { findTexture, visitorTexture } from './visitorArtTextures';
+import { visitorTexture } from './visitorArtTextures';
 
 /** Pod odłamkami skały (1100), a nad skałami, przyciskami i bohaterem. */
 const PANEL_DEPTH = 900;
@@ -18,7 +19,6 @@ const PANEL_HEIGHT = 350;
 const ROCK_WIDTH = 168;
 const ROCK_HEIGHT = 114;
 const BAR_HEIGHT = 40;
-const FIND_SCALE = 6;
 /** Czekuś stoi z prawej strony skały i patrzy. */
 const VISITOR_OFFSET = 170;
 const PIP_SIZE = 18;
@@ -58,6 +58,7 @@ export class MineStrikePanel {
   private readonly bar: Phaser.GameObjects.Graphics;
   private readonly marker: Phaser.GameObjects.Graphics;
   private readonly hint: Phaser.GameObjects.Text;
+  private readonly findView: MineFindView;
   private opened = false;
   private view: StrikeView | null = null;
   private dug: number | null = null;
@@ -91,6 +92,7 @@ export class MineStrikePanel {
     this.pips = scene.add.graphics().setDepth(PANEL_DEPTH + 2).setVisible(false);
     this.bar = scene.add.graphics().setDepth(PANEL_DEPTH + 2).setVisible(false);
     this.marker = scene.add.graphics().setDepth(PANEL_DEPTH + 3).setVisible(false);
+    this.findView = new MineFindView(scene, PANEL_DEPTH + 2);
   }
 
   open(view: StrikeView): void {
@@ -112,22 +114,21 @@ export class MineStrikePanel {
     this.opened = false;
     this.modal.hide();
     this.setPartsVisible(false);
+    this.findView.hide();
   }
 
-  /** Znacznik zostaje tam, gdzie zatrzymał go gracz; ze skały wychodzi zguba. */
+  /** Znacznik zostaje tam, gdzie zatrzymał go gracz; odkopana zguba zajmuje całe okienko (W-198). */
   showResult(result: StrikeResult, dig: VisitorDig, note: string): void {
-    if (dig.found === null) {
+    if (dig.found === null || this.view === null) {
       if (this.dug !== null) this.dug = dig.visitor.dug;
       this.hint.setText(text(`mine.strike.${result}`)).setColor(RESULT_COLORS[result]);
-    } else {
-      if (this.dug !== null) this.dug = this.view?.rules.digToFind ?? 0;
-      this.title.setText(text(dig.again ? 'mine.strike.again' : 'mine.strike.found'));
-      this.hint
-        .setText(note === '' ? findFullName(dig.found) : `${findFullName(dig.found)}\n${note}`)
-        .setColor(TEXT_COLORS.title);
-      this.rock.setTexture(findTexture(this.scene, dig.found)).setScale(FIND_SCALE);
+      this.drawPips();
+      return;
     }
-    this.drawPips();
+    this.setPartsVisible(false);
+    this.findView.show({ find: dig.found, again: dig.again, hat: this.view.hat, note });
+    this.layout(this.scene.scale.width, this.scene.scale.height);
+    this.findView.play();
   }
 
   setMarker(position: number): void {
@@ -161,6 +162,7 @@ export class MineStrikePanel {
     this.drawPips();
     this.drawBar();
     this.drawMarker();
+    this.findView.layout(middle, top, panelWidth);
   }
 
   private setPartsVisible(visible: boolean): void {

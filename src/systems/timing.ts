@@ -25,6 +25,9 @@ export const AFTER_SPEECH_PAUSE_MS = 150;
 /** Po uderzeniu w złotą żyłę wynik widać tyle, zanim pojawi się następne słowo (W-196). */
 export const STRIKE_RESULT_MS = 1000;
 
+/** Nową zgubę widać o tyle dłużej, żeby gracz zdążył się nacieszyć (W-198). */
+export const NEW_FIND_MS = 1000;
+
 /** Dodatkowy czas na przeczytanie, gdzie jest następna zguba (W-196). */
 export const STRIKE_NOTE_MS = 1500;
 
