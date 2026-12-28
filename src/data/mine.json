@@ -21,7 +21,7 @@
     "goodHalf": 0.2,
     "perfectDig": 2,
     "goodDig": 1,
-    "digToFind": 3
+    "digToFind": 2
   },
   "cracksToCollapse": 3,
   "collapseDivisor": 2,

@@ -13,6 +13,7 @@ import { text } from '../src/systems/texts';
 import { COLLAPSE_FALL_MS, HIT_FOLLOWUP_MS, HIT_SPEECH_DELAY_MS } from '../src/systems/timing';
 import { mineWithUpgrades } from '../src/systems/workshop';
 import { workshopArtTexture } from '../src/ui/workshopArtTextures';
+import { findGoal } from '../src/systems/visitorFinds';
 import type { FakeObject, FakeScene } from './fakePhaser';
 
 vi.mock('phaser', async () => await import('./fakePhaser'));
@@ -363,24 +364,24 @@ describe('kopalnia: uderzenie w złotą żyłę (W-196)', () => {
     expect(game.shownTexts()).toContain(TITLE);
   });
 
-  it('trafienie w środek zbliża do zguby, a ruda ze złotej żyły się nie zmienia', () => {
+  it('zielone pole zbliża do zguby, a ruda ze złotej żyły się nie zmienia', () => {
     const game = golden();
     game.press(goodRock(game));
     // Za wczesne dotknięcie się nie liczy.
     game.advance(100);
     tapScreen(game);
-    game.advance(sweepMs / 2 - 100);
+    game.advance(sweepMs * 0.4 - 100);
     tapScreen(game);
     tapScreen(game);
-    expect(game.shownTexts()).toContain(text('mine.strike.perfect'));
-    expect(loadSave().visitor).toMatchObject({ finds: [], dug: 2 });
+    expect(game.shownTexts()).toContain(text('mine.strike.good'));
+    expect(loadSave().visitor).toMatchObject({ finds: [], dug: 1 });
     game.advance(1100);
     expect(game.shownTexts()).not.toContain(TITLE);
     expect(game.run).toMatchObject({ level: 6, ore: 15 });
   });
 
   it('odkopana zguba pokazuje nazwę w obu językach i jest od razu w zapisie', () => {
-    const game = golden({ dug: 1 });
+    const game = golden();
     game.press(goodRock(game));
     game.advance(sweepMs / 2);
     tapScreen(game);
@@ -390,6 +391,24 @@ describe('kopalnia: uderzenie w złotą żyłę (W-196)', () => {
     game.advance(1900);
     expect(game.run?.level).toBe(5);
     game.advance(300);
+    expect(game.run?.level).toBe(6);
+  });
+
+  it('gdy brakuje utrwalonych słówek, wraca stara zguba i gra mówi, ile ich zostało', () => {
+    const game = golden({ finds: ['sock', 'umbrella'] });
+    game.press(goodRock(game));
+    game.advance(sweepMs / 2);
+    tapScreen(game);
+    const { words } = findGoal(loadSave(), DEFAULT_CHAPTER);
+    expect(words).toBeGreaterThan(0);
+    const shown = game.shownTexts();
+    expect(shown).toContain(text('mine.strike.again'));
+    expect(shown.join()).toContain(text('mine.strike.locked', { n: words }));
+    expect(loadSave().visitor.finds).toEqual(['sock', 'umbrella']);
+    // Na przeczytanie podpowiedzi jest więcej czasu.
+    game.advance(3400);
+    expect(game.run?.level).toBe(5);
+    game.advance(200);
     expect(game.run?.level).toBe(6);
   });
 

@@ -11,7 +11,7 @@ import type { SaveData } from './save';
 import { safeCount } from './upgrades';
 import { VISITOR_HATS, type VisitorHat } from './visitorArt';
 import { DANCE_IDS, type DanceId } from './visitorDance';
-import { FIND_IDS, type FindId } from './visitorFinds';
+import { ALL_FINDS } from './findsData';
 import { isDateKey } from './wordStages';
 
 /** Minigry, w których wygląda z prawego górnego rogu (W-169). */
@@ -77,7 +77,7 @@ export interface VisitorSave {
   /** Tańce, które gracz widział (W-174). */
   readonly dances: readonly DanceId[];
   /** Zguby odkopane w kopalni (W-196). */
-  readonly finds: readonly FindId[];
+  readonly finds: readonly string[];
   /** Ile już odkopano z następnej zguby. */
   readonly dug: number;
 }
@@ -122,7 +122,7 @@ export function sanitizeVisitorSave(value: unknown): VisitorSave {
     meetings: safeCount(entry.meetings),
     met,
     dances: DANCE_IDS.filter((id) => dances.includes(id)),
-    finds: FIND_IDS.filter((id) => finds.includes(id)),
+    finds: ALL_FINDS.map((find) => find.id).filter((id) => finds.includes(id)),
     dug: safeCount(entry.dug),
   };
 }

@@ -345,7 +345,7 @@ describe('mine.json', () => {
     expect(strike.perfectHalf).toBeLessThan(strike.goodHalf);
     expect(strike.goodHalf).toBeLessThan(0.5);
     // Jedno uderzenie nie odkopuje dwóch zgub naraz.
-    expect(strike.perfectDig).toBeLessThan(strike.digToFind);
+    expect(strike.perfectDig).toBeLessThanOrEqual(strike.digToFind);
     expect(mineData.rocks).toBeLessThan(mineData.rocksDeep);
     expect(mineData.medalBronze).toBeLessThan(mineData.medalSilver);
     expect(mineData.medalSilver).toBeLessThan(mineData.medalGold);

@@ -32,6 +32,8 @@ export interface ChapterPickerLayout {
   tileName: Rect;
   tileBar: Rect;
   tileMastered: Rect;
+  /** Zguby Czekusia z tego zestawu (W-196). */
+  tileFinds: Rect;
   tileMedal: Rect;
 }
 
@@ -78,9 +80,10 @@ export function layoutChapterPicker(
     hint: rect(panel.x + SIDE_PAD + titleWidth, panel.y + 24, inner - titleWidth, 28),
     tiles,
     close: rect(panel.x + Math.round((panelWidth - 200) / 2), panel.y + 420, 200, 60),
-    tileName: rect(TILE_PAD, 10, tileInner, 28),
-    tileBar: rect(TILE_PAD, 46, tileInner, 14),
-    tileMastered: rect(TILE_PAD, 70, tileInner - MEDAL_SIZE - 8, 26),
+    tileName: rect(TILE_PAD, 6, tileInner, 28),
+    tileBar: rect(TILE_PAD, 37, tileInner, 14),
+    tileMastered: rect(TILE_PAD, 54, tileInner - MEDAL_SIZE - 8, 24),
+    tileFinds: rect(TILE_PAD, 78, tileInner - MEDAL_SIZE - 8, 24),
     tileMedal: rect(tileWidth - TILE_PAD - MEDAL_SIZE, 72, MEDAL_SIZE, MEDAL_SIZE),
   };
 }

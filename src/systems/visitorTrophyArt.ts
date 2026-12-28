@@ -1,8 +1,7 @@
-/** Rysunki pamiątek (W-174) i zgub (W-196) Czekusia, 16×16 pikseli. Czysty TypeScript bez Phasera. */
+/** Rysunki pamiątek po Czekusiu (W-174), 16×16 pikseli. Czysty TypeScript bez Phasera. */
 
 import { PixelBuffer } from './pixelBuffer';
 import type { VisitorPlace } from './visitor';
-import type { FindId } from './visitorFinds';
 
 export const SOUVENIR_ART_SIZE = 16;
 
@@ -161,153 +160,15 @@ const SOUVENIRS: Readonly<Record<VisitorPlace, readonly string[]>> = {
   ],
 };
 
-/** Rzeczy, które Czekuś pogubił w kopalni. */
-const FINDS: Readonly<Record<FindId, readonly string[]>> = {
-  sock: [
-    '................',
-    '.....ooooooo....',
-    '.....owwwwWo....',
-    '.....owwwwWo....',
-    '.....orrrrRo....',
-    '.....owwwwWo....',
-    '.....orrrrRo....',
-    '.....owwwwWo....',
-    '.....orrrrRo....',
-    '....oowwwwWo....',
-    '..oowwwrrrRo....',
-    '.orrwwwwwwWo....',
-    '.orrrwwwwwWo....',
-    '.oRRRWWWWWo.....',
-    '..oooooooo......',
-    '................',
-  ],
-  umbrella: [
-    '.......oo.......',
-    '.....oobboo.....',
-    '...oobbbbwwoo...',
-    '..obbbbbbwwwwo..',
-    '.obwwbbbbwwwWBo.',
-    '.owwwbbbbwwwWBo.',
-    'obwwwbbbbwwwWBBo',
-    'oooowoooooowoooo',
-    '...o..onno..o...',
-    '......onno......',
-    '......onno......',
-    '......onno......',
-    '......onno.oo...',
-    '......onno.ono..',
-    '......onnoono...',
-    '.......oooo.....',
-  ],
-  cup: [
-    '....w....w......',
-    '.....w....w.....',
-    '....w....w......',
-    '................',
-    '..oooooooooo....',
-    '.onnnnnnnnnno...',
-    '.oyyyyyyyyyYooo.',
-    '.oyyyyyyyyyYo.oo',
-    '.oyyrryrryyYo.oo',
-    '.oyyrrrrryyYo.oo',
-    '.oyyyrrryyyYooo.',
-    '.oyyyyryyyyYo...',
-    '.oyyyyyyyyyYo...',
-    '..oYYYYYYYYo....',
-    '...oooooooo.....',
-    '................',
-  ],
-  teddy: [
-    '..ooo.....ooo...',
-    '.onnno...onnno..',
-    '.onpnooooonpno..',
-    '..onnnnnnnnno...',
-    '..onnnnnnnnno...',
-    '..onknnnnnkno...',
-    '..onnnwwwnnno...',
-    '...onnwkwnno....',
-    '....oonnnoo.....',
-    '..oonrrrrrnoo...',
-    '.onnnnrrrnnnno..',
-    '.onnonnnnnonno..',
-    '..oo.onnno.oo...',
-    '...onnnonnno....',
-    '...onpnonpno....',
-    '....ooo.ooo.....',
-  ],
-  key: [
-    '................',
-    '....oooo........',
-    '..ooyyyyoo......',
-    '.oyyyyyyyYo.....',
-    '.oyyooooyYo.....',
-    'oyyo....oyYo....',
-    'oyyo....oyYo....',
-    '.oyyooooyYo.....',
-    '.oyyyyyyyyyo....',
-    '..ooYYYYyyyyo...',
-    '....oooooyyyyo..',
-    '.........oyyyyo.',
-    '........oyyoyyyo',
-    '.........ooyyoyo',
-    '..........oyo.o.',
-    '...........o....',
-  ],
-  pillow: [
-    '................',
-    '................',
-    '.oo..........oo.',
-    'obboooooooooobbo',
-    'obbbbbbbbbbbbbBo',
-    '.obwbbbbbbwbbBo.',
-    '.obbbbwbbbbbbBo.',
-    '.obbbbbbbbbbbBo.',
-    '.obbwbbbbbwbbBo.',
-    '.obbbbbwbbbbbBo.',
-    '.obbbbbbbbbbbBo.',
-    'obbBBBBBBBBBBBBo',
-    'oBBooooooooooBBo',
-    '.oo..........oo.',
-    '................',
-    '................',
-  ],
-  chair: [
-    '..ooooo.........',
-    '..onnno.........',
-    '..onrno.........',
-    '..onrno.........',
-    '..onrno.........',
-    '..onrno.........',
-    '..onrno.........',
-    '..onnnooooooo...',
-    '..onrrrrrrrrro..',
-    '..onRRRRRRRRRo..',
-    '..onnnnnnnnnno..',
-    '..onnoooooonno..',
-    '..ono......ono..',
-    '..ono......ono..',
-    '..ono......ono..',
-    '..ooo......ooo..',
-  ],
-};
-
-function paintRows(rows: readonly string[]): PixelBuffer {
+export function paintSouvenir(place: VisitorPlace): PixelBuffer {
   const buffer = new PixelBuffer(SOUVENIR_ART_SIZE, SOUVENIR_ART_SIZE);
-  rows.forEach((row, y) => {
+  SOUVENIRS[place].forEach((row, y) => {
     [...row].forEach((pixel, x) => {
       const color = PALETTE[pixel];
       if (color !== undefined) buffer.set(x, y, color);
     });
   });
   return buffer;
-}
-
-export function paintSouvenir(place: VisitorPlace): PixelBuffer {
-  return paintRows(SOUVENIRS[place]);
-}
-
-export function paintFind(find: FindId): PixelBuffer {
-  return paintRows(FINDS[find]);
 }
 
 /** Ciemny kształt zdobyczy, której gracz jeszcze nie ma. */

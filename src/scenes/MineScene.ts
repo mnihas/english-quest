@@ -37,6 +37,7 @@ import {
   HIT_SPEECH_DELAY_MS,
   NEW_ROUND_INPUT_DELAY_MS,
   OVERLAY_INPUT_DELAY_MS,
+  STRIKE_NOTE_MS,
   STRIKE_RESULT_MS,
   inputReadyAt,
   isInputReady,
@@ -44,6 +45,7 @@ import {
 import { awardAchievements } from '../systems/achievements';
 import { recordAnswers } from '../systems/answers';
 import { DEFAULT_CHAPTER } from '../systems/chapters';
+import { chapterName } from '../systems/chapterText';
 import { createRng } from '../systems/rng';
 import type { Rng } from '../systems/rng';
 import { loadSave, writeSave } from '../systems/save';
@@ -62,7 +64,7 @@ import { cancelSpeech, isSpeechSupported } from '../systems/speech';
 import { text } from '../systems/texts';
 import type { Sentence, Word } from '../systems/types';
 import { visitorHat } from '../systems/visitor';
-import { digForVisitor } from '../systems/visitorFinds';
+import { digForVisitor, findGoal, nextFindChapter } from '../systems/visitorFinds';
 import {
   localDateKey,
   WORD_STAGES,
@@ -790,7 +792,7 @@ export class MineScene extends Phaser.Scene {
     this.strikePanel.open({
       level,
       rules: MINE_DATA.strike,
-      dug: this.save.visitor.dug,
+      dug: this.canDig() ? this.save.visitor.dug : null,
       hat: visitorHat(this.save.visitor),
     });
     this.layout();
@@ -803,7 +805,8 @@ export class MineScene extends Phaser.Scene {
     const result = strikeResult(this.strike.position, rules);
     this.strike = null;
     const dig = digForVisitor(
-      this.save.visitor,
+      this.save,
+      this.chapter,
       strikeDig(result, rules),
       rules.digToFind,
       this.rng,
@@ -811,7 +814,8 @@ export class MineScene extends Phaser.Scene {
     // Zguba zostaje, nawet gdy strop się potem zawali.
     this.save = { ...this.save, visitor: dig.visitor };
     writeSave(this.save);
-    this.strikePanel.showResult(result, dig);
+    const note = dig.found === null ? '' : this.nextFindNote();
+    this.strikePanel.showResult(result, dig, note);
 
     if (result === 'miss') {
       playSfx(this, 'hitDull');
@@ -829,7 +833,27 @@ export class MineScene extends Phaser.Scene {
       this.strikeDone?.();
     };
     if (dig.found === null) this.time.delayedCall(STRIKE_RESULT_MS, done);
-    else waitForWordPairReveal(this, text(`trophies.find.${dig.found}.name`, undefined, 'en'), done);
+    else {
+      waitForWordPairReveal(this, dig.found.en, () => {
+        this.time.delayedCall(note === '' ? 0 : STRIKE_NOTE_MS, done);
+      });
+    }
+  }
+
+  /** Czy w tym zestawie da się teraz odkopać nową zgubę. */
+  private canDig(): boolean {
+    const goal = findGoal(this.save, this.chapter);
+    return goal.find !== null && goal.words === 0;
+  }
+
+  /** Co zrobić, żeby znaleźć następną zgubę; puste, gdy wystarczy kopać dalej. */
+  private nextFindNote(): string {
+    const { find, words } = findGoal(this.save, this.chapter);
+    if (find !== null) return words === 0 ? '' : text('mine.strike.locked', { n: words });
+    const next = nextFindChapter(this.save.visitor, this.chapter);
+    return next === null
+      ? text('mine.strike.all')
+      : text('mine.strike.next', { name: chapterName(next) });
   }
 
   private finishReveal(result: MineAnswerResult): void {

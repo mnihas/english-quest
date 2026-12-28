@@ -3,8 +3,7 @@ import type { StrikeResult } from '../systems/mineStrike';
 import { ART_SCALE } from '../systems/pixelBuffer';
 import { text } from '../systems/texts';
 import type { VisitorHat } from '../systems/visitorArt';
-import type { VisitorDig } from '../systems/visitorFinds';
-import { trophyFullName } from '../systems/visitorTrophies';
+import { findFullName, type VisitorDig } from '../systems/visitorFinds';
 import type { MineStrikeData } from '../systems/types';
 import { rockTexture } from './mineBackdrop';
 import { ModalPanel } from './modalPanel';
@@ -15,7 +14,7 @@ import { findTexture, visitorTexture } from './visitorArtTextures';
 /** Pod odłamkami skały (1100), a nad skałami, przyciskami i bohaterem. */
 const PANEL_DEPTH = 900;
 const PANEL_WIDTH = 620;
-const PANEL_HEIGHT = 330;
+const PANEL_HEIGHT = 350;
 const ROCK_WIDTH = 168;
 const ROCK_HEIGHT = 114;
 const BAR_HEIGHT = 40;
@@ -40,8 +39,8 @@ const RESULT_COLORS: Record<StrikeResult, string> = {
 export interface StrikeView {
   readonly level: number;
   readonly rules: MineStrikeData;
-  /** Ile już odkopano z następnej zguby. */
-  readonly dug: number;
+  /** Ile już odkopano z następnej zguby; null = teraz nie ma nowej, więc bez kwadracików. */
+  readonly dug: number | null;
   readonly hat: VisitorHat;
 }
 
@@ -61,7 +60,7 @@ export class MineStrikePanel {
   private readonly hint: Phaser.GameObjects.Text;
   private opened = false;
   private view: StrikeView | null = null;
-  private dug = 0;
+  private dug: number | null = null;
   private position = 0;
   private barLeft = 0;
   private barTop = 0;
@@ -116,14 +115,16 @@ export class MineStrikePanel {
   }
 
   /** Znacznik zostaje tam, gdzie zatrzymał go gracz; ze skały wychodzi zguba. */
-  showResult(result: StrikeResult, dig: VisitorDig): void {
+  showResult(result: StrikeResult, dig: VisitorDig, note: string): void {
     if (dig.found === null) {
-      this.dug = dig.visitor.dug;
+      if (this.dug !== null) this.dug = dig.visitor.dug;
       this.hint.setText(text(`mine.strike.${result}`)).setColor(RESULT_COLORS[result]);
     } else {
-      this.dug = this.view?.rules.digToFind ?? 0;
+      if (this.dug !== null) this.dug = this.view?.rules.digToFind ?? 0;
       this.title.setText(text(dig.again ? 'mine.strike.again' : 'mine.strike.found'));
-      this.hint.setText(trophyFullName('find', dig.found)).setColor(TEXT_COLORS.title);
+      this.hint
+        .setText(note === '' ? findFullName(dig.found) : `${findFullName(dig.found)}\n${note}`)
+        .setColor(TEXT_COLORS.title);
       this.rock.setTexture(findTexture(this.scene, dig.found)).setScale(FIND_SCALE);
     }
     this.drawPips();
@@ -152,11 +153,11 @@ export class MineStrikePanel {
     this.title.setPosition(middle, top + 36);
     this.rock.setPosition(this.center.x, this.center.y);
     this.visitor.setPosition(middle + VISITOR_OFFSET, this.center.y);
-    this.hint.setFontSize(bodySize(30)).setPosition(middle, top + panelHeight - 38);
+    this.hint.setFontSize(bodySize(30)).setPosition(middle, top + panelHeight - 48);
 
     this.barWidth = panelWidth - 72;
     this.barLeft = middle - Math.round(this.barWidth / 2);
-    this.barTop = top + panelHeight - 122;
+    this.barTop = top + panelHeight - 142;
     this.drawPips();
     this.drawBar();
     this.drawMarker();
@@ -184,6 +185,7 @@ export class MineStrikePanel {
     const x = this.center.x - VISITOR_OFFSET - PIP_SIZE / 2;
     const bottom = this.center.y + (digToFind * step - PIP_GAP) / 2 - PIP_SIZE;
     this.pips.clear();
+    if (this.dug === null) return;
     for (let index = 0; index < digToFind; index += 1) {
       const y = Math.round(bottom - index * step);
       this.pips.fillStyle(EDGE_COLOR, 1);

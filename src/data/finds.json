@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "wordsPercent": [0, 0, 10, 20, 30, 45, 60],
+  "sets": [
+    { "unit": 0, "finds": [
+      { "id": "box", "art": "box", "color": "red", "pl": "Pudełko", "en": "Box", "aboutPl": "W środku jest drugie pudełko. I trzecie.", "aboutEn": "There is a box in the box. And one more." },
+      { "id": "mouse", "art": "mouse", "color": "pink", "pl": "Myszka", "en": "Mouse", "aboutPl": "Zabawka. Czekuś karmi ją od roku.", "aboutEn": "It's a toy. Mr Wait feeds it every day." },
+      { "id": "magazine", "art": "magazine", "color": "blue", "pl": "Czasopismo", "en": "Magazine", "aboutPl": "Tytuł: „Czekanie dziś”.", "aboutEn": "The title is \"Waiting Today\"." },
+      { "id": "frog", "art": "frog", "color": null, "pl": "Żaba", "en": "Frog", "aboutPl": "Gumowa. Mówi „kum”, gdy na nią usiądziesz.", "aboutEn": "A rubber frog. It says \"ribbit\" when you sit on it." },
+      { "id": "house", "art": "house", "color": "red", "pl": "Domek", "en": "House", "aboutPl": "Dla ślimaka, który już ma dom.", "aboutEn": "For a snail. The snail has got a house." },
+      { "id": "snake", "art": "snake", "color": "green", "pl": "Wąż", "en": "Snake", "aboutPl": "To szalik. Chyba.", "aboutEn": "It's a scarf. Maybe." },
+      { "id": "dinosaur", "art": "dinosaur", "color": null, "pl": "Dinozaur", "en": "Dinosaur", "aboutPl": "Czeka najdłużej ze wszystkich.", "aboutEn": "He is the best at waiting." }
+    ] },
+    { "unit": 1, "finds": [
+      { "id": "pencil", "art": "pencil", "color": "yellow", "pl": "Ołówek", "en": "Pencil", "aboutPl": "Narysował jedną kreskę i odpoczywa.", "aboutEn": "It made one line. Now it's resting." },
+      { "id": "rubber", "art": "rubber", "color": "blue", "pl": "Gumka", "en": "Rubber", "aboutPl": "Zmazała zadanie domowe. Całe.", "aboutEn": "It ate the homework. All of it." },
+      { "id": "ruler", "art": "ruler", "color": "green", "pl": "Linijka", "en": "Ruler", "aboutPl": "Czekuś mierzy nią drzemki.", "aboutEn": "Mr Wait measures his naps with it." },
+      { "id": "book", "art": "book", "color": "purple", "pl": "Książka", "en": "Book", "aboutPl": "Zakładka jest na pierwszej stronie.", "aboutEn": "The bookmark is on page one." },
+      { "id": "schoolbag", "art": "schoolbag", "color": "red", "pl": "Tornister", "en": "Schoolbag", "aboutPl": "W środku kanapka z zeszłego roku.", "aboutEn": "There is a sandwich from last year." },
+      { "id": "board", "art": "board", "color": null, "pl": "Tablica", "en": "Board", "aboutPl": "Napisane: „Zaraz wracam”.", "aboutEn": "It says \"Back soon\"." },
+      { "id": "chair", "art": "chair", "color": null, "pl": "Krzesło", "en": "Chair", "aboutPl": "Teraz można czekać na siedząco!", "aboutEn": "Now he can sit and wait!" }
+    ] },
+    { "unit": 2, "finds": [
+      { "id": "crayon", "art": "crayon", "color": "red", "pl": "Kredka", "en": "Crayon", "aboutPl": "Rysuje tylko powoli.", "aboutEn": "It only draws slowly." },
+      { "id": "sharpener", "art": "sharpener", "color": "blue", "pl": "Temperówka", "en": "Sharpener", "aboutPl": "Próbował zaostrzyć marchewkę.", "aboutEn": "He tried to sharpen a carrot." },
+      { "id": "glue", "art": "glue-stick", "color": null, "pl": "Klej", "en": "Glue stick", "aboutPl": "Czekuś przykleił się do kanapy.", "aboutEn": "Mr Wait is glued to the sofa." },
+      { "id": "tape", "art": "tape", "color": null, "pl": "Taśma klejąca", "en": "Sticky tape", "aboutPl": "Trzyma kubek, but i drzwi.", "aboutEn": "It holds a cup, a shoe and a door." },
+      { "id": "recorder", "art": "recorder", "color": null, "pl": "Flet", "en": "Recorder", "aboutPl": "Zna jedną piosenkę: „Fiu”.", "aboutEn": "It knows one song: \"Toot\"." },
+      { "id": "lunchbox", "art": "lunch-box", "color": "green", "pl": "Pudełko na lunch", "en": "Lunch box", "aboutPl": "Puste. Lunch też się zgubił.", "aboutEn": "It's empty. The lunch is lost too." },
+      { "id": "noticeboard", "art": "noticeboard", "color": null, "pl": "Tablica ogłoszeń", "en": "Noticeboard", "aboutPl": "Ogłoszenie: „Zgubiono wszystko”.", "aboutEn": "The note says \"I lost everything\"." }
+    ] },
+    { "unit": 3, "finds": [
+      { "id": "sock", "art": "sock", "color": null, "pl": "Skarpetka", "en": "Sock", "aboutPl": "Druga jest w praniu. Od marca.", "aboutEn": "The other one is in the wash. Since March." },
+      { "id": "umbrella", "art": "umbrella", "color": "blue", "pl": "Parasol", "en": "Umbrella", "aboutPl": "W kopalni nie pada, ale nigdy nie wiadomo.", "aboutEn": "There is no rain in the mine. But who knows?" },
+      { "id": "comb", "art": "comb", "color": null, "pl": "Grzebień", "en": "Comb", "aboutPl": "Czekuś ma trzy włosy. Każdy ma imię.", "aboutEn": "Mr Wait has got three hairs. They have got names." },
+      { "id": "key", "art": "key", "color": null, "pl": "Klucz", "en": "Key", "aboutPl": "Nie pamięta, do czego. Czeka, aż sobie przypomni.", "aboutEn": "What does it open? He is waiting to remember." },
+      { "id": "camera", "art": "camera", "color": "red", "pl": "Aparat", "en": "Camera", "aboutPl": "Same zdjęcia własnego nosa.", "aboutEn": "All the photos are of his nose." },
+      { "id": "headphones", "art": "headphones", "color": "purple", "pl": "Słuchawki", "en": "Headphones", "aboutPl": "Słucha w nich ciszy.", "aboutEn": "He listens to nothing. He loves it." },
+      { "id": "remote", "art": "remote", "color": null, "pl": "Pilot", "en": "Remote", "aboutPl": "Szukał go trzy lata. Siedział na nim.", "aboutEn": "He looked for it for three years. He was sitting on it." }
+    ] },
+    { "unit": 4, "finds": [
+      { "id": "crown", "art": "crown", "color": null, "pl": "Korona", "en": "Crown", "aboutPl": "Papierowa, z urodzin wujka.", "aboutEn": "A paper crown from his uncle's birthday." },
+      { "id": "king", "art": "king", "color": null, "pl": "Król", "en": "King", "aboutPl": "Szachowy. Czeka na swój ruch.", "aboutEn": "A chess king. He is waiting for his turn." },
+      { "id": "photo", "art": "family", "color": null, "pl": "Zdjęcie rodziny", "en": "Family photo", "aboutPl": "Wszyscy mają ten sam nos.", "aboutEn": "They have all got the same nose." },
+      { "id": "wig", "art": "wig", "color": null, "pl": "Rude włosy", "en": "Red hair", "aboutPl": "To peruka. Nikt się nie domyślił.", "aboutEn": "It's a wig. Nobody knows." },
+      { "id": "scarecrow", "art": "scarecrow", "color": null, "pl": "Strach na wróble", "en": "Scarecrow", "aboutPl": "Wróble go lubią. Przynoszą mu herbatę.", "aboutEn": "The birds like him. They bring him tea." },
+      { "id": "castle", "art": "castle", "color": null, "pl": "Zamek", "en": "Castle", "aboutPl": "Z piasku. Nie kichać!", "aboutEn": "It's a sandcastle. Don't sneeze!" },
+      { "id": "brain", "art": "brain", "color": null, "pl": "Mózg", "en": "Brain", "aboutPl": "Czekuś nie zauważył, że go nie ma.", "aboutEn": "Mr Wait didn't know it was missing." }
+    ] },
+    { "unit": 5, "finds": [
+      { "id": "stick", "art": "stick", "color": null, "pl": "Kij", "en": "Stick", "aboutPl": "Najlepszy kij na świecie. Czekuś sprawdził dwa.", "aboutEn": "The best stick in the world. He looked at two." },
+      { "id": "paint", "art": "paint", "color": null, "pl": "Farba", "en": "Paint", "aboutPl": "Kolor: „prawie zielony”.", "aboutEn": "The colour is \"almost green\"." },
+      { "id": "skis", "art": "skis", "color": null, "pl": "Narty", "en": "Skis", "aboutPl": "Czekuś jeździ na nich pod górę.", "aboutEn": "Mr Wait skis up the hill. Slowly." },
+      { "id": "skates", "art": "skates", "color": null, "pl": "Łyżwy", "en": "Ice skates", "aboutPl": "Do stania na lodzie.", "aboutEn": "They are for standing on ice." },
+      { "id": "car", "art": "car", "color": null, "pl": "Samochód", "en": "Car", "aboutPl": "Prowadzi go bardzo ostrożnie. Stoi.", "aboutEn": "He drives very safely. The car doesn't move." },
+      { "id": "surfboard", "art": "surfboard", "color": "yellow", "pl": "Deska surfingowa", "en": "Surfboard", "aboutPl": "Fala jeszcze nie przyszła.", "aboutEn": "The wave isn't here yet." },
+      { "id": "piano", "art": "piano", "color": null, "pl": "Pianino", "en": "Piano", "aboutPl": "Jak zgubić pianino? Czekuś umie.", "aboutEn": "How can you lose a piano? Mr Wait can." }
+    ] },
+    { "unit": 6, "finds": [
+      { "id": "carrot", "art": "carrot", "color": null, "pl": "Marchewka", "en": "Carrot", "aboutPl": "Trochę zaostrzona.", "aboutEn": "Somebody sharpened it." },
+      { "id": "lemon", "art": "lemon", "color": null, "pl": "Cytryna", "en": "Lemon", "aboutPl": "Skrzywiła się pierwsza.", "aboutEn": "It made a funny face first." },
+      { "id": "cheese", "art": "cheese", "color": null, "pl": "Ser", "en": "Cheese", "aboutPl": "Dziury zjadł Czekuś.", "aboutEn": "Mr Wait ate the holes." },
+      { "id": "mushroom", "art": "mushroom", "color": null, "pl": "Grzyb", "en": "Mushroom", "aboutPl": "Wyrósł, gdy Czekuś czekał.", "aboutEn": "It grew while Mr Wait was waiting." },
+      { "id": "strawberry", "art": "strawberry", "color": null, "pl": "Truskawka", "en": "Strawberry", "aboutPl": "Ma na imię Halina.", "aboutEn": "Her name is Helen." },
+      { "id": "pineapple", "art": "pineapple", "color": null, "pl": "Ananas", "en": "Pineapple", "aboutPl": "Ma lepszą fryzurę niż Czekuś.", "aboutEn": "It has got better hair than Mr Wait." },
+      { "id": "cake", "art": "cake", "color": null, "pl": "Ciasto", "en": "Cake", "aboutPl": "Na urodziny. Nikt nie pamięta czyje.", "aboutEn": "It's for a birthday. But whose?" }
+    ] },
+    { "unit": 7, "finds": [
+      { "id": "toothbrush", "art": "toothbrush", "color": null, "pl": "Szczoteczka", "en": "Toothbrush", "aboutPl": "Jak nowa. Podejrzane.", "aboutEn": "It looks new. That's strange." },
+      { "id": "mobile", "art": "mobile", "color": null, "pl": "Komórka", "en": "Mobile", "aboutPl": "99 nieodebranych połączeń od mamy.", "aboutEn": "99 missed calls from Mum." },
+      { "id": "volleyball", "art": "ball", "color": "yellow", "pl": "Piłka", "en": "Volleyball", "aboutPl": "Czekuś jest świetny w siatkę. Jest siatką.", "aboutEn": "Mr Wait is great at volleyball. He is the net." },
+      { "id": "tv", "art": "tv", "color": null, "pl": "Telewizor", "en": "TV", "aboutPl": "Leci serial o schnącej farbie.", "aboutEn": "There is a film about a wall." },
+      { "id": "tent", "art": "tent", "color": "green", "pl": "Namiot", "en": "Tent", "aboutPl": "W środku drugi Czekuś? Nie, lustro.", "aboutEn": "Is there another Mr Wait? No, it's a mirror." },
+      { "id": "suit", "art": "suit", "color": null, "pl": "Kombinezon kosmiczny", "en": "Space suit", "aboutPl": "Z kieszenią na poduszkę.", "aboutEn": "It has got a pocket for a pillow." },
+      { "id": "rocket", "art": "rocket", "color": "red", "pl": "Rakieta", "en": "Rocket", "aboutPl": "Odliczanie trwa od wtorku.", "aboutEn": "The countdown started on Tuesday." }
+    ] },
+    { "unit": 8, "finds": [
+      { "id": "ticket", "art": "ticket", "color": null, "pl": "Bilet", "en": "Ticket", "aboutPl": "Na wczoraj.", "aboutEn": "It's for yesterday." },
+      { "id": "wand", "art": "wand", "color": null, "pl": "Różdżka", "en": "Magic wand", "aboutPl": "Zamienia minutę w godzinę.", "aboutEn": "It turns a minute into an hour." },
+      { "id": "stop", "art": "stop", "color": null, "pl": "Znak stop", "en": "Stop sign", "aboutPl": "Ulubiony znak Czekusia.", "aboutEn": "Mr Wait's favourite sign." },
+      { "id": "prize", "art": "prize", "color": null, "pl": "Nagroda", "en": "Prize", "aboutPl": "Pierwsze miejsce w staniu w kolejce.", "aboutEn": "First place for standing in a queue." },
+      { "id": "busstop", "art": "busstop", "color": null, "pl": "Przystanek", "en": "Bus stop", "aboutPl": "Tu Czekuś spędził wakacje.", "aboutEn": "Mr Wait had his holiday here." },
+      { "id": "train", "art": "train", "color": null, "pl": "Pociąg", "en": "Train", "aboutPl": "Spóźniony. Czekuś jest z niego dumny.", "aboutEn": "It's late. Mr Wait is very proud." },
+      { "id": "treasure", "art": "treasure", "color": null, "pl": "Skarb", "en": "Treasure", "aboutPl": "W skrzyni jest... druga skarpetka!", "aboutEn": "In the chest there is... the other sock!" }
+    ] }
+  ]
+}

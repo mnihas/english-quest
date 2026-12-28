@@ -9,6 +9,9 @@ nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotycz
 - **Złota żyła w kopalni ma uderzenie w odpowiednim momencie, a nagrodą są zguby Czekusia** (W-196). *Powód:* decyzja
   Michała: chwila zręczności ma zachęcać do innych gier niż łowienie. Nagrodą miała być ruda, ale Michał wolał
   coś związanego z Czekusiem. Pudło nic nie zabiera, żeby o wyniku dalej decydował angielski.
+- **Każdy zestaw ma 7 własnych zgub Czekusia** (W-197). *Powód:* decyzja Michała: rzeczy mają zachęcać do nauki
+  wszystkich zestawów. Dalsze wymagają utrwalonych słówek, więc samo trafianie młotem nie wystarczy, a zestawy
+  zostają otwarte, żeby można było wybrać bieżący temat.
 
 ## 2026-12-27
 

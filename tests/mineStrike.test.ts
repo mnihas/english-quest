@@ -7,9 +7,6 @@ import {
   strikeResult,
   type StrikeResult,
 } from '../src/systems/mineStrike';
-import { createRng } from '../src/systems/rng';
-import { createEmptyVisitorSave, sanitizeVisitorSave } from '../src/systems/visitor';
-import { FIND_IDS, digForVisitor } from '../src/systems/visitorFinds';
 
 const RULES = MINE_DATA.strike;
 
@@ -56,37 +53,5 @@ describe('uderzenie w złotą żyłę (W-196)', () => {
     expect(strikeDig('perfect', RULES)).toBeGreaterThan(strikeDig('good', RULES));
     expect(strikeDig('good', RULES)).toBeGreaterThan(0);
     expect(strikeDig('miss', RULES)).toBe(0);
-  });
-});
-
-describe('zguby Czekusia (W-196)', () => {
-  const rng = createRng(3);
-
-  it('odkopuje je po kolei, a nadmiar siły przechodzi na następną', () => {
-    const first = digForVisitor(createEmptyVisitorSave(), 2, 3, rng);
-    expect(first).toMatchObject({ found: null, visitor: { dug: 2, finds: [] } });
-    const second = digForVisitor(first.visitor, 2, 3, rng);
-    expect(second).toMatchObject({
-      found: FIND_IDS[0],
-      again: false,
-      visitor: { dug: 1, finds: [FIND_IDS[0]] },
-    });
-    expect(digForVisitor(second.visitor, 0, 3, rng)).toMatchObject({ found: null, visitor: { dug: 1 } });
-  });
-
-  it('gdy gracz ma już wszystkie, Czekuś gubi którąś jeszcze raz', () => {
-    const all = { ...createEmptyVisitorSave(), finds: FIND_IDS };
-    const dig = digForVisitor(all, 3, 3, rng);
-    expect(dig.again).toBe(true);
-    expect(FIND_IDS).toContain(dig.found);
-    expect(dig.visitor.finds).toEqual(FIND_IDS);
-  });
-
-  it('stary zapis nie ma zgub, a złe wartości są pomijane', () => {
-    expect(sanitizeVisitorSave({ meetings: 2 })).toMatchObject({ finds: [], dug: 0 });
-    expect(sanitizeVisitorSave({ finds: ['key', 'x', 'key', 'sock'], dug: -4 })).toMatchObject({
-      finds: ['sock', 'key'],
-      dug: 0,
-    });
   });
 });
