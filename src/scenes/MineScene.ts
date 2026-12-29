@@ -55,7 +55,7 @@ import {
   DEMONSTRATIVES_LESSON,
   learnedSentences,
   lessonForGrammar,
-  lessonStars,
+  isLessonDone,
   recordGrammarAnswer,
 } from '../systems/school';
 import { payKeyBonus } from '../systems/gameKeys';
@@ -562,7 +562,7 @@ export class MineScene extends Phaser.Scene {
       chapter: this.chapter,
       words: this.words,
       sentences: this.sentences,
-      demonstratives: lessonStars(this.save.school, DEMONSTRATIVES_LESSON) > 0,
+      demonstratives: isLessonDone(this.save.school, DEMONSTRATIVES_LESSON),
       progress: this.progress,
       rng: this.rng,
     };

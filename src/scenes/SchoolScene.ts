@@ -12,6 +12,7 @@ import {
   MAX_STARS,
   findLesson,
   finishLesson,
+  isLessonDone,
   isLessonReady,
   lessonStars,
   recommendedLesson,
@@ -206,6 +207,13 @@ export class SchoolScene extends Phaser.Scene {
       sketch.text(x + 100, footY - 12, width - 112, 24, label, {
         size: 21,
         color: '#ffd166',
+        align: 'right',
+      });
+    } else if (stars === 0 && isLessonDone(this.save.school, lesson.id)) {
+      // Lekcja z pomyłkami nie ma gwiazdki, ale nie może wyglądać na nieruszoną (W-206).
+      sketch.text(x + 100, footY - 12, width - 112, 24, text('school.done'), {
+        size: 21,
+        color: '#c9c1f0',
         align: 'right',
       });
     }

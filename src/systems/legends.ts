@@ -16,7 +16,7 @@ import {
 } from './harbour';
 import { HARBOUR_ZONES, type HarbourZone } from './harbourData';
 import type { SaveData } from './save';
-import { lessonStars } from './school';
+import { isLessonDone } from './school';
 import { countWordStages } from './wordStages';
 
 export interface LegendFish {
@@ -108,7 +108,7 @@ type LegendInput = Pick<SaveData, 'legends' | 'school' | 'words'>;
 
 export function legendProgress(save: LegendInput, chapter: number): LegendProgress {
   const lessons = chapterLessons(chapter);
-  const done = lessons.filter((lesson) => lessonStars(save.school, lesson.id) > 0).length;
+  const done = lessons.filter((lesson) => isLessonDone(save.school, lesson.id)).length;
   const counts = countWordStages(save.words, chapterWords(chapter));
   const needed = Math.ceil((counts.total * LEGENDS_DATA.wordsPercent) / 100);
   const firm = counts.consolidated + counts.mastered;

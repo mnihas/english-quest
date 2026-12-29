@@ -235,7 +235,7 @@ Wzór: ekran „2. Kopalnia” w https://claude.ai/artifact/9rN37wR4W41Eosh17cHP
 - **Okienko:** ten sam rozmiar co samouczek kopalni, układ `layoutLesson`, rysuje `src/ui/grammarLesson.ts`, treść w `src/data/lessons.json`. Tylko w Szkole (W-183).
 - **Góra:** zdanie po angielsku VT323 40 px (słowo z lekcji żółte), pod nim objaśnienie 26 px; po prawej „Pomiń” 110×48.
 - **Scenka:** 680×248, niebo, trawa, dwa drzewa, na nich postacie i przedmioty z Kenney oraz towary narysowane dla bazaru (książka, parasol, pies…). Miejsca w `lessons.json` liczone od lewego dolnego rogu. Przejście trwa 0,8 s, postać może skakać, latać, biegać, tańczyć albo spać na boku. Nad głową może mieć biały dymek z krótkim słowem („Hi!”, „Zzz”), VT323 26 px.
-- **Dół:** w scenkach „Dalej”, w zadaniach 2–4 odpowiedzi (dobra zielona, zła czerwona i wyłączona), 0,9 s po dobrej w ich miejscu „Dalej”; na końcu trzy gwiazdki, „Jeszcze raz” i „Gotowe”.
+- **Dół:** w scenkach „Dalej”, w zadaniach 2–4 odpowiedzi (dobra zielona, zła czerwona i wyłączona), 0,9 s po dobrej w ich miejscu „Dalej”; na końcu dwie gwiazdki, „Jeszcze raz” i „Gotowe”.
 
 ### 5.4 Ekran „Postępy” (W-110)
 
@@ -564,8 +564,8 @@ Scena `Bazaar`, miejsca przycisków w `src/systems/bazaarLayout.ts`, widoki w `s
 
 Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 
-- **Pasek:** „Wstecz” po lewej, tytuł na środku, „Gwiazdki: 5 z 12” po prawej.
-- **Siatka:** 4×4 kafelki na całą szerokość bez marginesów telefonu. Kafelek: nazwa tematu 26 px, przykład po angielsku 21 px, na dole 3 gwiazdki albo „Wkrótce”.
+- **Pasek:** „Wstecz” po lewej, tytuł na środku, „Gwiazdki: 5 z 32” po prawej.
+- **Siatka:** 4×4 kafelki na całą szerokość bez marginesów telefonu. Kafelek: nazwa tematu 26 px, przykład po angielsku 21 px, na dole 2 gwiazdki albo „Wkrótce”; ukończona z pomyłkami ma napis „Ukończona” `#c9c1f0` (W-206).
 - **Stany:** gotowa lekcja ma ramkę `PixelButton`, polecana złotą ramkę i napis „Polecana”, lekcja bez treści jest przygaszona i nie reaguje.
 - **Mapa główna:** Szkoła stoi między areną i kuźnią (`schoolTiles` w `worldMapArt.ts`), tablica ABC i dwoje uczniów w `worldMap.ts`. Wszystko od kuźni w prawo przesunięte o 106.
 

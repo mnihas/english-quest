@@ -22,7 +22,7 @@ import {
   finishLesson,
   learnedSentences,
   lessonForGrammar,
-  lessonStars,
+  isLessonDone,
   type SchoolSave,
 } from '../src/systems/school';
 
@@ -48,7 +48,7 @@ function mineRounds(school: SchoolSave, chapter: number, seed: number): MineRoun
     chapter,
     words: wordsUpToChapter(chapter),
     sentences: learnedSentences(school, sentencesUpToChapter(chapter)),
-    demonstratives: lessonStars(school, DEMONSTRATIVES_LESSON) > 0,
+    demonstratives: isLessonDone(school, DEMONSTRATIVES_LESSON),
     progress: {},
     rng: createRng(seed),
   };

@@ -270,6 +270,12 @@ Zrobił Claude na prośbę Michała (2026-12-28).
 - [x] 2.126 Album w „Postępach”: `PotatoesScene.ts`, `potatoesLayout.ts`, `StatsScene.ts`. → W-204
 - [x] 2.127 Głos ziemniaków: `lineVoice.ts`, `generate-voices.mjs`, 67 nagrań. → W-205
 
+## Gwiazdki w Szkole
+
+Zrobił Claude na prośbę Michała (2026-12-29).
+
+- [x] 2.128 Gwiazdka tylko za lekcję bez pomyłki: `school.ts`, `gameKeys.ts`, `potatoes.ts`, `SchoolScene.ts`, `grammarLesson.ts`. → W-206
+
 ## Zacznij od nowa
 
 Zrobił Claude na prośbę Michała (2026-12-26).

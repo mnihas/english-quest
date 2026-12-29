@@ -10,6 +10,7 @@ import {
   LESSON_SPRITES,
   createEmptySchoolSave,
   finishLesson,
+  isLessonDone,
   isLessonReady,
   lessonForGrammar,
   lessonSentence,
@@ -103,7 +104,7 @@ describe('lekcje w lessons.json (W-156)', () => {
         }
       }
       for (const lang of SUPPORTED_LANGS) {
-        for (const key of ['stars1', 'stars2', 'stars3', 'question']) {
+        for (const key of ['stars0', 'stars1', 'stars2', 'question']) {
           const note = text(`mine.lesson.${key}`, { n: 5, max: 5 }, lang);
           expect(fittedWidth(note, area.width, 26), note).toBeLessThanOrEqual(area.width);
         }
@@ -123,21 +124,24 @@ describe('lekcje w lessons.json (W-156)', () => {
   });
 });
 
-describe('gwiazdki (W-156)', () => {
-  it('1 za przejście, 2 bez pomyłki, 3 za czystą powtórkę innego dnia', () => {
+describe('gwiazdki (W-206)', () => {
+  it('tylko bez pomyłki, druga za czystą powtórkę innego dnia', () => {
     let save = finishLesson(EMPTY, 'can', false, '2026-12-25');
+    expect(lessonStars(save, 'can')).toBe(0);
+    expect(isLessonDone(save, 'can')).toBe(true);
+    expect(schoolProgress(save)).toEqual({ n: 1, total: 16, stars: 0, maxStars: 32 });
+    expect(recommendedLesson(save, 2)).not.toBe('can');
+    save = finishLesson(save, 'can', true, '2026-12-25');
     expect(lessonStars(save, 'can')).toBe(1);
     save = finishLesson(save, 'can', true, '2026-12-25');
-    expect(lessonStars(save, 'can')).toBe(2);
-    save = finishLesson(save, 'can', true, '2026-12-25');
-    expect(lessonStars(save, 'can')).toBe(2);
+    expect(lessonStars(save, 'can')).toBe(1);
     save = finishLesson(save, 'can', false, '2026-12-26');
-    expect(lessonStars(save, 'can')).toBe(2);
+    expect(lessonStars(save, 'can')).toBe(1);
     save = finishLesson(save, 'can', true, '2026-12-26');
-    expect(lessonStars(save, 'can')).toBe(3);
+    expect(lessonStars(save, 'can')).toBe(2);
     save = finishLesson(save, 'can', false, '2026-12-27');
-    expect(lessonStars(save, 'can')).toBe(3);
-    expect(schoolProgress(save)).toEqual({ n: 1, total: 16, stars: 3, maxStars: 48 });
+    expect(lessonStars(save, 'can')).toBe(2);
+    expect(schoolProgress(save)).toEqual({ n: 1, total: 16, stars: 2, maxStars: 32 });
   });
 });
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SchoolScene, type SchoolSceneData } from '../src/scenes/SchoolScene';
-import { LESSONS } from '../src/systems/school';
+import { LESSONS, lessonStars } from '../src/systems/school';
 import { POTATO_DATA, findPotato } from '../src/systems/potatoes';
 import { playLog } from '../src/systems/playLog';
 import { createEmptySave, loadSave, writeSave } from '../src/systems/save';
@@ -102,6 +102,8 @@ describe('klucz tylko za ukończoną lekcję (W-184, W-186)', () => {
       game.tap(NEXT);
     });
     expect(game.shownTexts()).not.toContain(potato.card.en);
+    expect(lessonStars(loadSave().school, 'demonstratives')).toBe(0);
+    expect(loadSave().keyBonuses).toEqual(['3:mine', '3:harbour']);
     expect(game.findButton(DONE)?.isShown()).toBe(true);
     game.tap(DONE);
 

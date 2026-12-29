@@ -535,7 +535,7 @@ export class GrammarLesson {
     for (let index = 0; index < MAX_STARS; index += 1) {
       const earned = index < stars;
       const star = this.scene.add
-        .star((index - 1) * 100, 0, 5, 18, 40, earned ? 0xffd166 : 0x5a5180)
+        .star((index - (MAX_STARS - 1) / 2) * 100, 0, 5, 18, 40, earned ? 0xffd166 : 0x5a5180)
         .setStrokeStyle(5, 0x3f2631);
       this.starRow.add(star);
       if (!earned) continue;

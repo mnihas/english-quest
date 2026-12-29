@@ -423,7 +423,8 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 1. Gracz wybiera jeden z 16 tematów. Wszystkie są otwarte, a gra poleca ten, w którym ostatnio się mylił.
 2. Ogląda 4–6 scenek z głosem: ruch pokazuje zasadę, a krótkie objaśnienie ją nazywa.
 3. Rozwiązuje 5 zadań z luką. Zła odpowiedź daje podpowiedź i kolejną próbę, bez kary.
-4. Gwiazdki: 1 za przejście, 2 bez pomyłki, 3 za powtórkę bez pomyłki innego dnia.
+4. Gwiazdka jest tylko za wszystkie zadania bez pomyłki, druga za powtórkę bez pomyłki innego dnia (W-206).
+   Lekcja z pomyłkami jest ukończona i daje klucz, ale nie ma gwiazdki.
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
 

@@ -58,15 +58,19 @@ export interface Lesson {
 
 export const LESSONS = (rawLessons as unknown as { lessons: readonly Lesson[] }).lessons;
 export const DEMONSTRATIVES_LESSON = 'demonstratives';
-export const MAX_STARS = 3;
+export const MAX_STARS = 2;
 /** Więcej pomyłek nie zmienia już polecenia, a dobre odpowiedzi szybciej je zdejmują. */
 const MAX_MISSES = 5;
 
-export type Stars = 0 | 1 | 2 | 3;
+export type Stars = 0 | 1 | 2;
 
 export interface LessonProgress {
-  readonly stars: Stars;
-  /** Dzień pierwszego przejścia bez pomyłki; trzecia gwiazdka wymaga innego dnia. */
+  /**
+   * Poziom lekcji: 1 = ukończona, 2 = bez pomyłki, 3 = powtórzona bez pomyłki innego dnia.
+   * Gwiazdek jest o jedną mniej (W-206); nazwa pola została ze starszych zapisów.
+   */
+  readonly stars: 1 | 2 | 3;
+  /** Dzień pierwszego przejścia bez pomyłki; druga gwiazdka wymaga innego dnia. */
   readonly cleanDate: string | null;
 }
 
@@ -95,7 +99,12 @@ export function lessonSentence(step: Pick<LessonStep, 'before' | 'word' | 'after
 }
 
 export function lessonStars(save: SchoolSave, id: string): Stars {
-  return save.lessons[id]?.stars ?? 0;
+  return ((save.lessons[id]?.stars ?? 1) - 1) as Stars;
+}
+
+/** Lekcja przerobiona do końca, także z pomyłkami: otwiera gry i ich zdania. */
+export function isLessonDone(save: SchoolSave, id: string): boolean {
+  return save.lessons[id] !== undefined;
 }
 
 /** Liczby na pole Szkoły na mapie i na jej ekran. */
@@ -106,18 +115,17 @@ export function schoolProgress(save: SchoolSave): {
   maxStars: number;
 } {
   const ready = LESSONS.filter(isLessonReady);
-  const stars = ready.map((lesson) => lessonStars(save, lesson.id));
   return {
-    n: stars.filter((count) => count > 0).length,
+    n: ready.filter((lesson) => isLessonDone(save, lesson.id)).length,
     total: ready.length,
-    stars: stars.reduce<number>((sum, count) => sum + count, 0),
+    stars: ready.reduce((sum, lesson) => sum + lessonStars(save, lesson.id), 0),
     maxStars: ready.length * MAX_STARS,
   };
 }
 
 /**
- * Wynik lekcji: 1 gwiazdka za przejście, 2 za zadania bez pomyłki, 3 za powtórkę
- * bez pomyłki innego dnia. Gwiazdek nie da się stracić.
+ * Wynik lekcji: gwiazdka tylko za wszystkie zadania bez pomyłki, druga za powtórkę
+ * bez pomyłki innego dnia (W-206). Gwiazdek nie da się stracić.
  */
 export function finishLesson(
   save: SchoolSave,
@@ -125,11 +133,11 @@ export function finishLesson(
   clean: boolean,
   today: string,
 ): SchoolSave {
-  const before = save.lessons[id] ?? { stars: 0, cleanDate: null };
-  let after: LessonProgress = { ...before, stars: before.stars === 0 ? 1 : before.stars };
+  const before = save.lessons[id] ?? { stars: 1, cleanDate: null };
+  let after: LessonProgress = before;
   if (clean) {
     if (before.cleanDate === null) after = { stars: 2, cleanDate: today };
-    else if (before.cleanDate !== today) after = { ...before, stars: MAX_STARS };
+    else if (before.cleanDate !== today) after = { ...before, stars: 3 };
   }
   const misses = { ...save.misses };
   delete misses[id];
@@ -150,7 +158,7 @@ export function learnedSentences<
 >(save: SchoolSave, sentences: readonly T[]): T[] {
   return sentences.filter((sentence) => {
     const ids = 'lessons' in sentence ? sentence.lessons : [lessonForGrammar(sentence.grammar)];
-    return ids.every((id) => id === null || lessonStars(save, id) > 0);
+    return ids.every((id) => id === null || isLessonDone(save, id));
   });
 }
 
@@ -180,7 +188,7 @@ export function recommendedLesson(save: SchoolSave, chapter: number): string | n
     .sort((a, b) => save.misses[b.id]! - save.misses[a.id]!);
   if (missed[0] !== undefined) return missed[0].id;
   const fresh = ready
-    .filter((lesson) => lesson.unit <= chapter && lessonStars(save, lesson.id) === 0)
+    .filter((lesson) => lesson.unit <= chapter && !isLessonDone(save, lesson.id))
     .sort((a, b) => b.unit - a.unit);
   return fresh[0]?.id ?? null;
 }
@@ -199,7 +207,7 @@ export function sanitizeSchoolSave(value: unknown): SchoolSave {
     if (stars === 1 || stars === 2 || stars === 3) {
       const date = progress?.cleanDate;
       const cleanDate = isDateKey(date) ? date : null;
-      // Bez dnia czystego przejścia trzecia gwiazdka nie dałaby się zdobyć.
+      // Bez dnia czystego przejścia druga gwiazdka nie dałaby się zdobyć.
       lessons[id] = stars === 2 && cleanDate === null ? { stars: 1, cleanDate } : { stars, cleanDate };
     }
     const count = entry.misses?.[id];
