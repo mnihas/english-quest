@@ -565,7 +565,7 @@ Scena `Bazaar`, miejsca przycisków w `src/systems/bazaarLayout.ts`, widoki w `s
 Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 
 - **Pasek:** „Wstecz” po lewej, tytuł na środku, „Gwiazdki: 5 z 32” po prawej.
-- **Siatka:** 4×4 kafelki na całą szerokość bez marginesów telefonu. Kafelek: nazwa tematu 26 px, przykład po angielsku 21 px, na dole 2 gwiazdki albo „Wkrótce”; ukończona z pomyłkami ma napis „Ukończona” `#c9c1f0` (W-206).
+- **Siatka:** 4×4 kafelki na całą szerokość bez marginesów telefonu. Kafelek: nazwa tematu 26 px, przykład po angielsku 21 px, na dole 2 gwiazdki albo „Wkrótce”; ukończona z pomyłkami przed W-206 ma napis „Ukończona” `#c9c1f0` (W-206).
 - **Stany:** gotowa lekcja ma ramkę `PixelButton`, polecana złotą ramkę i napis „Polecana”, lekcja bez treści jest przygaszona i nie reaguje.
 - **Mapa główna:** Szkoła stoi między areną i kuźnią (`schoolTiles` w `worldMapArt.ts`), tablica ABC i dwoje uczniów w `worldMap.ts`. Wszystko od kuźni w prawo przesunięte o 106.
 
@@ -574,7 +574,7 @@ Scena `School`, miejsca w `src/systems/schoolLayout.ts`.
 - **Kłódka** 64×84 px na budynku, 60 px nad tabliczką (`src/ui/padlock.ts`). Po lekcji mapa przesuwa się do otwartej gry, kłódka drży, kabłąk odskakuje i całość znika (razem ok. 2 s).
 - **Tabliczka zamkniętej gry:** „Lekcja: …”, „Lekcje do klucza: 0 z 2”, przycisk „Ucz się”.
 - **Dopisek o nowych zdaniach** (W-189): nad tabliczką otwartej kopalni i przystani, dwa wiersze złotym 22 px na ciemnym tle, 8 px odstępu (`src/ui/gameCard.ts`).
-- **Koniec lekcji:** „Masz klucz! Kopalnia, Przystań” zamiast objaśnienia gwiazdek.
+- **Koniec lekcji:** „Masz klucz! Kopalnia, Przystań” zamiast objaśnienia gwiazdek. Z pomyłkami: „Almost!”, „Klucz i gwiazdka są za lekcję bez pomyłki.” i „Jeszcze raz” (W-206).
 - **Pasek premii** (`src/ui/keyBonusToast.ts`): u góry, 48 px, znika po 4,5 s; po tańcu Czekusia, na bazarze 95 px w prawo od środka. W kopalni premia stoi w wierszu rudy w podsumowaniu.
 
 ### 5.12.2 Magiczne ziemniaki (W-202–W-204)

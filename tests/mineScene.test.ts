@@ -702,7 +702,7 @@ describe('kopalnia: samouczek (W-106)', () => {
 
   it('pytanie o this/that nie otwiera lekcji ze Szkoły, a pomyłka ją poleca (W-183)', () => {
     const mine = mineSave({}, 12);
-    const school = finishLesson(createEmptySchoolSave(), DEMONSTRATIVES_LESSON, false, '2026-12-26');
+    const school = finishLesson(createEmptySchoolSave(), DEMONSTRATIVES_LESSON, true, '2026-12-26');
     // Bez ukończonej lekcji nie ma pytań o this/that (W-188).
     const before = openMine(playerSave({ mine }));
     before.advance(400);

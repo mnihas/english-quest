@@ -131,6 +131,7 @@ export class SchoolScene extends Phaser.Scene {
     return {
       cards,
       stars: lessonStars(school, id),
+      keyWaits: givesKey(school, chapter, id),
       opened: GAMES.filter((game) => opened.includes(game.id)).map((game) => text(game.titleKey)),
     };
   }
@@ -210,7 +211,7 @@ export class SchoolScene extends Phaser.Scene {
         align: 'right',
       });
     } else if (stars === 0 && isLessonDone(this.save.school, lesson.id)) {
-      // Lekcja z pomyłkami nie ma gwiazdki, ale nie może wyglądać na nieruszoną (W-206).
+      // Lekcja przerobiona z pomyłkami przed W-206: ma klucz, ale nie ma gwiazdki.
       sketch.text(x + 100, footY - 12, width - 112, 24, text('school.done'), {
         size: 21,
         color: '#c9c1f0',

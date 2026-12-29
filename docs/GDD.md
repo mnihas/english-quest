@@ -424,11 +424,11 @@ dają powód, żeby wrócić, a wymiana monet na rudę i sprzedaż ryb łączy b
 2. Ogląda 4–6 scenek z głosem: ruch pokazuje zasadę, a krótkie objaśnienie ją nazywa.
 3. Rozwiązuje 5 zadań z luką. Zła odpowiedź daje podpowiedź i kolejną próbę, bez kary.
 4. Gwiazdka jest tylko za wszystkie zadania bez pomyłki, druga za powtórkę bez pomyłki innego dnia (W-206).
-   Lekcja z pomyłkami jest ukończona i daje klucz, ale nie ma gwiazdki.
+   Lekcja z pomyłkami nie jest ukończona: nie daje gwiazdki, kartki, klucza ani zdań w grach. Można ją od razu powtórzyć.
 
 **Po co:** pozostałe gry ćwiczą gramatykę, ale jej nie tłumaczą. Wszystkie 16 lekcji ma treść; lista jest w W-156.
 
-Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza otwiera kopalnię i przystań,
+Lekcje są kluczami do mini gier w swoim zestawie (W-184): pierwsza ukończona bez pomyłki otwiera kopalnię i przystań,
 komplet kuźnię i bazar. Kuźnia w trzech pierwszych zestawach czeka też na lekcje, których używają jej zdania (W-188). Arena jest zawsze otwarta. Pierwsza gra po otwarciu daje podwójną nagrodę (W-185).
 
 **Magiczne ziemniaki (W-202–W-205).** Każdą lekcję zaczyna inny ziemniak na swoim tle, np. kosmiczny, który zastanawia się,

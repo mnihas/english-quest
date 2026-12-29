@@ -66,7 +66,7 @@ export type Stars = 0 | 1 | 2;
 
 export interface LessonProgress {
   /**
-   * Poziom lekcji: 1 = ukończona, 2 = bez pomyłki, 3 = powtórzona bez pomyłki innego dnia.
+   * Poziom lekcji: 1 = przerobiona z pomyłkami przed W-206 (nowych już nie ma), 2 = bez pomyłki, 3 = powtórzona bez pomyłki innego dnia.
    * Gwiazdek jest o jedną mniej (W-206); nazwa pola została ze starszych zapisów.
    */
   readonly stars: 1 | 2 | 3;
@@ -102,7 +102,10 @@ export function lessonStars(save: SchoolSave, id: string): Stars {
   return ((save.lessons[id]?.stars ?? 1) - 1) as Stars;
 }
 
-/** Lekcja przerobiona do końca, także z pomyłkami: otwiera gry i ich zdania. */
+/**
+ * Lekcja ukończona, czyli przerobiona bez pomyłki: daje klucz i zdania w grach (W-206).
+ * Lekcje przerobione z pomyłkami przed W-206 (poziom 1 w zapisie) też się liczą.
+ */
 export function isLessonDone(save: SchoolSave, id: string): boolean {
   return save.lessons[id] !== undefined;
 }
@@ -125,7 +128,8 @@ export function schoolProgress(save: SchoolSave): {
 
 /**
  * Wynik lekcji: gwiazdka tylko za wszystkie zadania bez pomyłki, druga za powtórkę
- * bez pomyłki innego dnia (W-206). Gwiazdek nie da się stracić.
+ * bez pomyłki innego dnia (W-206). Lekcja z pomyłkami niczego nie zapisuje poza
+ * skasowaniem licznika pomyłek z gier. Gwiazdek nie da się stracić.
  */
 export function finishLesson(
   save: SchoolSave,
@@ -133,14 +137,16 @@ export function finishLesson(
   clean: boolean,
   today: string,
 ): SchoolSave {
-  const before = save.lessons[id] ?? { stars: 1, cleanDate: null };
-  let after: LessonProgress = before;
-  if (clean) {
-    if (before.cleanDate === null) after = { stars: 2, cleanDate: today };
-    else if (before.cleanDate !== today) after = { ...before, stars: 3 };
-  }
   const misses = { ...save.misses };
   delete misses[id];
+  if (!clean) return { ...save, misses };
+  const cleanDate = save.lessons[id]?.cleanDate ?? null;
+  const after: LessonProgress =
+    cleanDate === null
+      ? { stars: 2, cleanDate: today }
+      : cleanDate === today
+        ? save.lessons[id]!
+        : { stars: 3, cleanDate };
   return { lessons: { ...save.lessons, [id]: after }, misses };
 }
 

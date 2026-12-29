@@ -124,6 +124,8 @@ interface Actor {
 
 export interface LessonResult {
   readonly stars: Stars;
+  /** Lekcja z pomyłkami: klucz do gry dalej czeka (W-206). */
+  readonly keyWaits: boolean;
   /** Nazwy gier otwartych kluczem. */
   readonly opened: readonly string[];
   /** Nowe i złote kartki z ziemniakami (W-203). */
@@ -341,17 +343,17 @@ export class GrammarLesson {
     }
     if (at.kind === 'end') {
       this.setActors({});
-      const { stars, opened, cards } = this.handlers.onFinish(lesson.id, this.clean);
+      const { stars, keyWaits, opened, cards } = this.handlers.onFinish(lesson.id, this.clean);
       this.gaveKey = opened.length > 0;
       this.cards = cards;
       this.showEndButtons(cards.length > 0);
       this.potato.verdict(lesson.id, this.clean ? 'won' : 'again');
       this.showStars(stars);
-      this.setSentence('', 'Well done!', '');
+      this.setSentence('', this.clean ? 'Well done!' : 'Almost!', '');
       this.setNote(
         opened.length > 0
           ? text('keys.opened', { games: opened.join(', ') })
-          : text(`mine.lesson.stars${String(stars)}`),
+          : text(keyWaits ? 'keys.waits' : `mine.lesson.stars${String(stars)}`),
       );
       return;
     }

@@ -2,7 +2,8 @@
  * Klucze do mini gier (W-184, W-185): lekcje zestawu otwierają gry w tym zestawie.
  *
  * Co otwiera grę, mówi pole `lock` w `games.json`: `first` = jedna dowolna lekcja
- * zestawu, `all` = wszystkie. Klucz daje ukończona lekcja, także z pomyłkami (W-206), i nie da się go stracić.
+ * zestawu, `all` = wszystkie. Klucz daje lekcja bez pomyłki (W-206)
+ * i nie da się go stracić.
  * Osobno zapisane są tylko premie za pierwszą grę po otwarciu.
  * Czysty TypeScript bez Phasera.
  */
@@ -84,7 +85,7 @@ export function nextSentenceLesson(
   };
   const now = known(school);
   const missing = chapterLessons(chapter).filter((item) => !isLessonDone(school, item.id));
-  return missing.find((item) => known(finishLesson(school, item.id, false, '')) > now) ?? null;
+  return missing.find((item) => known(finishLesson(school, item.id, true, '')) > now) ?? null;
 }
 
 // --- Premia: pierwsza gra po otwarciu daje podwójną nagrodę (W-185) ---

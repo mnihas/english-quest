@@ -104,8 +104,8 @@ describe('lekcje w lessons.json (W-156)', () => {
         }
       }
       for (const lang of SUPPORTED_LANGS) {
-        for (const key of ['stars0', 'stars1', 'stars2', 'question']) {
-          const note = text(`mine.lesson.${key}`, { n: 5, max: 5 }, lang);
+        for (const key of ['stars0', 'stars1', 'stars2', 'question', 'waits']) {
+          const note = text(key === 'waits' ? 'keys.waits' : `mine.lesson.${key}`, { n: 5, max: 5 }, lang);
           expect(fittedWidth(note, area.width, 26), note).toBeLessThanOrEqual(area.width);
         }
       }
@@ -128,9 +128,8 @@ describe('gwiazdki (W-206)', () => {
   it('tylko bez pomyłki, druga za czystą powtórkę innego dnia', () => {
     let save = finishLesson(EMPTY, 'can', false, '2026-12-25');
     expect(lessonStars(save, 'can')).toBe(0);
-    expect(isLessonDone(save, 'can')).toBe(true);
-    expect(schoolProgress(save)).toEqual({ n: 1, total: 16, stars: 0, maxStars: 32 });
-    expect(recommendedLesson(save, 2)).not.toBe('can');
+    expect(isLessonDone(save, 'can')).toBe(false);
+    expect(schoolProgress(save)).toEqual({ n: 0, total: 16, stars: 0, maxStars: 32 });
     save = finishLesson(save, 'can', true, '2026-12-25');
     expect(lessonStars(save, 'can')).toBe(1);
     save = finishLesson(save, 'can', true, '2026-12-25');
@@ -142,6 +141,16 @@ describe('gwiazdki (W-206)', () => {
     save = finishLesson(save, 'can', false, '2026-12-27');
     expect(lessonStars(save, 'can')).toBe(2);
     expect(schoolProgress(save)).toEqual({ n: 1, total: 16, stars: 2, maxStars: 32 });
+  });
+});
+
+describe('lekcja z pomyłkami sprzed W-206', () => {
+  it('zostaje ukończona bez gwiazdki, a czyste przejście daje pierwszą', () => {
+    const old = sanitizeSchoolSave({ lessons: { can: { stars: 1, cleanDate: null } } });
+    expect(isLessonDone(old, 'can')).toBe(true);
+    expect(lessonStars(old, 'can')).toBe(0);
+    expect(isLessonDone(finishLesson(old, 'can', false, '2026-12-29'), 'can')).toBe(true);
+    expect(lessonStars(finishLesson(old, 'can', true, '2026-12-29'), 'can')).toBe(1);
   });
 });
 

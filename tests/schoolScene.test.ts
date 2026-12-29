@@ -103,12 +103,15 @@ describe('klucz tylko za ukończoną lekcję (W-184, W-186)', () => {
     });
     expect(game.shownTexts()).not.toContain(potato.card.en);
     expect(lessonStars(loadSave().school, 'demonstratives')).toBe(0);
-    expect(loadSave().keyBonuses).toEqual(['3:mine', '3:harbour']);
+    expect(loadSave().keyBonuses).toEqual([]);
+    expect(game.shownTexts()).toContain(text('keys.waits'));
+    expect(game.findButton(AGAIN)?.isShown()).toBe(true);
     expect(game.findButton(DONE)?.isShown()).toBe(true);
     game.tap(DONE);
 
     const second = openLesson();
     play(second, 5);
+    expect(loadSave().keyBonuses).toEqual(['3:mine', '3:harbour']);
     second.tap(NEXT);
     expect(second.shownTexts()).toContain(potato.card.en);
     expect(second.shownTexts()).toContain(text('potatoes.new'));
