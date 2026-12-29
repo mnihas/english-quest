@@ -12,7 +12,7 @@ const TODAY = '2026-12-28';
 function learn(save: SaveData, count: number): SaveData {
   const school = chapterLessons(3)
     .slice(0, count)
-    .reduce((done, lesson) => finishLesson(done, lesson.id, false, TODAY), save.school);
+    .reduce((done, lesson) => finishLesson(done, lesson.id, true, TODAY), save.school);
   return { ...save, school };
 }
 

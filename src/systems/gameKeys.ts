@@ -2,7 +2,8 @@
  * Klucze do mini gier (W-184, W-185): lekcje zestawu otwierają gry w tym zestawie.
  *
  * Co otwiera grę, mówi pole `lock` w `games.json`: `first` = jedna dowolna lekcja
- * zestawu, `all` = wszystkie. Klucz to gwiazdki lekcji, więc nie da się go stracić.
+ * zestawu, `all` = wszystkie. Klucz daje lekcja bez pomyłki (W-206)
+ * i nie da się go stracić.
  * Osobno zapisane są tylko premie za pierwszą grę po otwarciu.
  * Czysty TypeScript bez Phasera.
  */
@@ -13,9 +14,9 @@ import {
   LESSONS,
   findLesson,
   finishLesson,
+  isLessonDone,
   isLessonReady,
   learnedSentences,
-  lessonStars,
   type Lesson,
   type SchoolSave,
 } from './school';
@@ -43,7 +44,7 @@ function lockLessons(game: GameEntry, chapter: number): Lesson[] {
 /** Kłódka na grze w tym zestawie albo null, gdy gra jest otwarta. */
 export function gameLock(game: GameEntry, school: SchoolSave, chapter: number): GameLock | null {
   const lessons = lockLessons(game, chapter);
-  const missing = lessons.filter((lesson) => lessonStars(school, lesson.id) === 0);
+  const missing = lessons.filter((lesson) => !isLessonDone(school, lesson.id));
   const done = lessons.length - missing.length;
   const total = game.lock === 'all' ? lessons.length : Math.min(1, lessons.length);
   const lesson = missing[0];
@@ -59,7 +60,7 @@ export function openedGames(before: SchoolSave, after: SchoolSave, chapter: numb
 
 /** Czy bez tej lekcji jakaś gra w zestawie jest jeszcze zamknięta. */
 export function givesKey(school: SchoolSave, chapter: number, lessonId: string): boolean {
-  if (lessonStars(school, lessonId) > 0) return false;
+  if (isLessonDone(school, lessonId)) return false;
   return GAMES.some(
     (game) =>
       gameLock(game, school, chapter) !== null &&
@@ -83,8 +84,8 @@ export function nextSentenceLesson(
     return learnedSentences(save, sentences).length;
   };
   const now = known(school);
-  const missing = chapterLessons(chapter).filter((item) => lessonStars(school, item.id) === 0);
-  return missing.find((item) => known(finishLesson(school, item.id, false, '')) > now) ?? null;
+  const missing = chapterLessons(chapter).filter((item) => !isLessonDone(school, item.id));
+  return missing.find((item) => known(finishLesson(school, item.id, true, '')) > now) ?? null;
 }
 
 // --- Premia: pierwsza gra po otwarciu daje podwójną nagrodę (W-185) ---

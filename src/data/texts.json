@@ -709,17 +709,17 @@
       "pl": "Dobrze!",
       "en": "Good!"
     },
+    "mine.lesson.stars0": {
+      "pl": "Gwiazdka jest za lekcję bez pomyłki. Jeszcze raz?",
+      "en": "You get a star for no mistakes. One more time?"
+    },
     "mine.lesson.stars1": {
-      "pl": "Gwiazdka! Kartka czeka za przejście bez pomyłki.",
-      "en": "One star! Get the card with no mistakes."
+      "pl": "Druga gwiazdka: powtórz bez pomyłki innego dnia.",
+      "en": "Second star: no mistakes again on another day."
     },
     "mine.lesson.stars2": {
-      "pl": "Złota kartka: powtórz bez pomyłki innego dnia.",
-      "en": "Gold card: no mistakes again on another day."
-    },
-    "mine.lesson.stars3": {
-      "pl": "Trzy gwiazdki! Umiesz to na dobre.",
-      "en": "Three stars! You really know it."
+      "pl": "Dwie gwiazdki! Umiesz to na dobre.",
+      "en": "Two stars! You really know it."
     },
     "menu.school": {
       "pl": "Szkoła",
@@ -762,12 +762,12 @@
       "en": "First learn something at School.\n{how}"
     },
     "keys.needed.one": {
-      "pl": "Klucz dostaniesz po całej lekcji:\n„{lesson}”.",
-      "en": "You get the key after the whole lesson:\n{lesson}"
+      "pl": "Klucz dostaniesz za lekcję bez pomyłki:\n„{lesson}”.",
+      "en": "You get the key for no mistakes in:\n{lesson}"
     },
     "keys.needed.many": {
-      "pl": "Do klucza brakuje lekcji: {n}. Teraz:\n„{lesson}”.",
-      "en": "Lessons left for the key: {n}. Now:\n{lesson}"
+      "pl": "Lekcje bez pomyłki do klucza: {n}. Teraz:\n„{lesson}”.",
+      "en": "Lessons with no mistakes left: {n}. Now:\n{lesson}"
     },
     "keys.needed.stay": {
       "pl": "Nie teraz",
@@ -776,6 +776,10 @@
     "keys.needed.go": {
       "pl": "Do Szkoły",
       "en": "To School"
+    },
+    "keys.waits": {
+      "pl": "Klucz i gwiazdka są za lekcję bez pomyłki.",
+      "en": "The key and the star are for no mistakes."
     },
     "keys.opened": {
       "pl": "Masz klucz! {games}",
@@ -792,6 +796,10 @@
     "school.key": {
       "pl": "Daje klucz",
       "en": "Gives a key"
+    },
+    "school.done": {
+      "pl": "Ukończona",
+      "en": "Done"
     },
     "school.recommended": {
       "pl": "Polecana",

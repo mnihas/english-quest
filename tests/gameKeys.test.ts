@@ -15,7 +15,7 @@ import { createEmptySchoolSave, finishLesson, type SchoolSave } from '../src/sys
 
 const EMPTY = createEmptySchoolSave();
 const learn = (school: SchoolSave, id: string): SchoolSave =>
-  finishLesson(school, id, false, '2026-12-26');
+  finishLesson(school, id, true, '2026-12-26');
 const lockedIds = (school: SchoolSave, chapter: number): string[] =>
   GAMES.filter((game) => gameLock(game, school, chapter) !== null).map((game) => game.id);
 

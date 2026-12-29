@@ -22,13 +22,13 @@ import {
   finishLesson,
   learnedSentences,
   lessonForGrammar,
-  lessonStars,
+  isLessonDone,
   type SchoolSave,
 } from '../src/systems/school';
 
 const EMPTY = createEmptySchoolSave();
 const learn = (...ids: string[]): SchoolSave =>
-  ids.reduce((school, id) => finishLesson(school, id, false, '2026-12-26'), EMPTY);
+  ids.reduce((school, id) => finishLesson(school, id, true, '2026-12-26'), EMPTY);
 const forge = GAMES.find((game) => game.id === 'forge')!;
 const FORMS = ['statement', 'negative', 'question'] as const;
 
@@ -36,7 +36,7 @@ const FORMS = ['statement', 'negative', 'question'] as const;
 function openForge(chapter: number): SchoolSave {
   let school = EMPTY;
   for (let lock = gameLock(forge, school, chapter); lock !== null; ) {
-    school = finishLesson(school, lock.lesson.id, false, '2026-12-26');
+    school = finishLesson(school, lock.lesson.id, true, '2026-12-26');
     lock = gameLock(forge, school, chapter);
   }
   return school;
@@ -48,7 +48,7 @@ function mineRounds(school: SchoolSave, chapter: number, seed: number): MineRoun
     chapter,
     words: wordsUpToChapter(chapter),
     sentences: learnedSentences(school, sentencesUpToChapter(chapter)),
-    demonstratives: lessonStars(school, DEMONSTRATIVES_LESSON) > 0,
+    demonstratives: isLessonDone(school, DEMONSTRATIVES_LESSON),
     progress: {},
     rng: createRng(seed),
   };

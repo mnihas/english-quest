@@ -36,7 +36,7 @@ function progressSave(
   }
   if (lessons) {
     for (const lesson of chapterLessons(chapter)) {
-      save.school = finishLesson(save.school, lesson.id, false, '2026-01-01');
+      save.school = finishLesson(save.school, lesson.id, true, '2026-01-01');
     }
   }
   return save;

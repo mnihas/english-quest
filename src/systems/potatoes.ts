@@ -1,13 +1,13 @@
 /**
  * Magiczne ziemniaki (W-202–W-205): każdą lekcję gramatyki zaczyna inny ziemniak, a lekcja
  * bez pomyłki daje jego kartkę. Kartki wynikają z gwiazdek Szkoły, więc nie mają
- * własnego zapisu: 2 gwiazdki to kartka, 3 to złota kartka.
+ * własnego zapisu: gwiazdka to kartka, 2 gwiazdki to złota kartka.
  * Czysty TypeScript bez Phasera; rysuje `ui/potatoStage.ts` i `scenes/PotatoesScene.ts`.
  */
 import rawPotatoes from '../data/potatoes.json';
 import type { LocalizedText } from './i18n';
 import type { Rng } from './rng';
-import { lessonStars, type SchoolSave } from './school';
+import { MAX_STARS, lessonStars, type SchoolSave } from './school';
 
 type Line = Readonly<Record<'pl' | 'en', string>>;
 
@@ -65,7 +65,7 @@ export function cardKind(school: SchoolSave, id: string): CardKind {
     id === SECRET_POTATO
       ? Math.min(...POTATO_DATA.potatoes.map((item) => lessonStars(school, item.id)))
       : lessonStars(school, id);
-  return stars >= 3 ? 'gold' : stars === 2 ? 'normal' : 'none';
+  return stars >= MAX_STARS ? 'gold' : stars > 0 ? 'normal' : 'none';
 }
 
 /** Kartki zdobyte albo zamienione w złote między dwoma zapisami. */

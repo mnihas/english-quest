@@ -4,6 +4,13 @@ Decyzje, które zmieniają zasady gry, wygląd albo sposób pracy. Najnowsze na 
 Nowa decyzja = nowy wpis (nie zmieniamy starych; jeśli decyzja się zmienia, dopisz
 nową i wskaż, którą zastępuje). Format: data, decyzja, powód, czego dotyczy.
 
+## 2026-12-29
+
+- **Gwiazdka za lekcję gramatyki jest tylko za zadania bez żadnej pomyłki** (W-206, zmienia W-156). *Powód:* decyzja Michała.
+  Gwiazdka za samo przejście znika, więc najwięcej są dwie.
+- **Klucz do mini gier też jest tylko za lekcję bez pomyłki** (W-206, zmienia W-184 i W-188). *Powód:* decyzja Michała.
+  Gry otwarte w starych zapisach zostają otwarte.
+
 ## 2026-12-28
 
 - **Każdą lekcję gramatyki zaczyna inny magiczny ziemniak, a lekcja bez pomyłki daje jego kartkę** (W-202–W-205).
